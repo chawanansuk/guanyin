@@ -4,6 +4,7 @@ import PageHero from '../../components/PageHero.astro';
 import { allPang } from '../../lib/pang';
 import { displayName } from '../../lib/pang';
 import { thaiNum } from '../../lib/format';
+import ShrinePhoto from '../../components/ShrinePhoto.astro';
 import photoMeta from '../../data/photo-meta.json';
 // ปางที่ยังใช้ภาพประกอบ ตำหนักยังไม่ยืนยันว่ามีองค์จริง
 const illustrated = new Set(photoMeta.illustrations as string[]);
@@ -23,6 +24,23 @@ const pang = await allPang();
     title="สิ่งศักดิ์สิทธิ์และผังจุดไหว้"
     lede="ลำดับการเดินไหว้ในตำหนัก เรียงตามจุดที่ ๑ ถึง ๓๓ ที่ฐานของแต่ละองค์มีป้ายบอกชื่อปางและรหัสสำหรับสแกนดูความหมาย"
   />
+  <section class="band band--sunk">
+    <div class="wrap main-statue">
+      <div class="main-statue__photo">
+        <ShrinePhoto name="shrine-main" alt="องค์ประธานกลางตำหนัก กวนอิมพันกร ประทับบนดอกบัว มีประภามณฑลแกะเป็นรูปพระหัตถ์อยู่ด้านหลัง" ratio="3 / 4" sizes="(max-width: 759px) 92vw, 340px" />
+      </div>
+      <div>
+        <h2>องค์ประธาน<span class="main-statue__tag">รอตำหนักยืนยัน</span></h2>
+        <p>
+          องค์ประธานกลางตำหนักเป็นพระโพธิสัตว์กวนอิมพันกร (千手觀音) ประทับขัดสมาธิบนดอกบัว
+          พระหัตถ์คู่หน้าประนมระดับพระอุระ อีกคู่หนึ่งวางซ้อนกันบนพระเพลา
+          พระหัตถ์อื่นแผ่ออกรอบพระองค์และถือเครื่องหมายต่าง ๆ
+          ด้านหลังเป็นประภามณฑลแกะเป็นรูปพระหัตถ์เรียงซ้อนเป็นวง ยอดประภามณฑลมีพระพุทธรูปองค์เล็ก
+        </p>
+        <p>เริ่มไหว้ที่องค์ประธานก่อนเสมอ แล้วจึงเดินไหว้ปางอื่นตามที่ตั้งใจ ดูขั้นตอนได้ที่<a href="/worship/how-to">หน้าวิธีไหว้</a></p>
+      </div>
+    </div>
+  </section>
   <section class="band">
     <div class="wrap">
       <div class="note">
@@ -47,6 +65,12 @@ const pang = await allPang();
 </BaseLayout>
 
 <style>
+  .main-statue { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 28px 40px; align-items: start; }
+  @media (max-width: 759px) { .main-statue { grid-template-columns: 1fr; } .main-statue__photo { max-width: 420px; } }
+  .main-statue__photo :global(.shrine-photo) { border-radius: var(--radius); box-shadow: 0 0 0 1px var(--gold-line), var(--shadow-lift); }
+  .main-statue h2 { margin-top: 0; }
+  .main-statue__tag { border: 1px solid var(--line-strong); border-radius: var(--radius-pill); font-family: var(--sans); font-size: var(--fs-caption); color: var(--ink-3); vertical-align: middle; margin-left: 10px; padding: 1px 9px; font-weight: 400; display: inline-block; letter-spacing: 0; }
+
   .points { list-style: none; margin: 26px 0 0; padding: 0; columns: 2; column-gap: 40px; }
   @media (max-width: 759px) { .points { columns: 1; } }
   .points li {
