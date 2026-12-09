@@ -127,6 +127,16 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
           </section>
         )}
 
+        {z?.shrine_statue && (
+          <section class="pang__sec">
+            <h2>
+              本堂這一尊
+              {!shrineConfirmed && <span class="pang__tag">尚待本堂確認</span>}
+            </h2>
+            {paras(z.shrine_statue).map((p) => <p>{p}</p>)}
+          </section>
+        )}
+
         {z && z.keypoints.length > 0 && (
           <section class="pang__sec">
             <h2>要點</h2>

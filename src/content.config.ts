@@ -215,6 +215,8 @@ const pangZh = defineCollection({
     order: z.number().int().min(1).max(33),
     slug: z.string(),
     marks: z.string(),
+    /** คำบรรยายองค์จริงในตำหนัก ฉบับแปลจาก shrine_statue ฝั่งไทย */
+    shrine_statue: z.string().default(''),
     essence: z.string(),
     tagline: z.string().default(''),
     short_prayer: z.string().default(''),

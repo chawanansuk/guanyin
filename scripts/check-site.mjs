@@ -4,6 +4,7 @@
 //   ๓. id ซ้ำในหน้าเดียวกัน (ลิงก์ #… และ aria-labelledby จะชี้ผิด)
 //   ๔. หน้าที่ไม่มี h1 หรือมีมากกว่าหนึ่ง
 //   ๕. หน้าที่ตั้ง noindex แต่ยังอยู่ใน sitemap (Search Console เตือนว่าสัญญาณขัดกัน)
+//   ๖. ตัวอักษรจีนที่ฟอนต์ของเว็บไม่มี (เพิ่มเนื้อหาจีนแล้วลืมรัน npm run build && npm run fonts && npm run build)
 // ใช้: npm run build && npm run check:site
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -27,6 +28,18 @@ const redirects = (JSON.parse(readFileSync('vercel.json', 'utf8')).redirects ?? 
 const isRedirect = (u) => redirects.some((s) => new RegExp('^' + s.replace(/:[a-z]+/g, '[^/]+').replace(/\(\.\*\)/g, '.*') + '$').test(u));
 
 const problems = [];
+// ช่วงตัวอักษรของฟอนต์: ชุดกลางใน fonts.css + ชุดเฉพาะหน้าที่ฝังในหน้า
+const rangesOf = (txt) => {
+  const out = new Set();
+  for (const m of txt.matchAll(/unicode-range:([^};]*)/g))
+    for (const part of m[1].split(',')) {
+      const t = part.trim().toUpperCase().replace('U+', ''); if (!t) continue;
+      const [a, b] = t.split('-'); for (let c = parseInt(a, 16); c <= parseInt(b ?? a, 16); c++) out.add(c);
+    }
+  return out;
+};
+const fontCss = existsSync('src/styles/fonts.css') ? readFileSync('src/styles/fonts.css', 'utf8') : '';
+const globalRanges = rangesOf(fontCss);
 const add = (kind, page, detail) => problems.push(`${kind}  ${page}  ${detail}`);
 const sitemap = existsSync(join(DIST, 'sitemap-0.xml')) ? readFileSync(join(DIST, 'sitemap-0.xml'), 'utf8') : '';
 
@@ -52,6 +65,15 @@ for (const f of pages) {
   const seen = new Map();
   for (const m of body.matchAll(/\sid="([^"]+)"/g)) seen.set(m[1], (seen.get(m[1]) ?? 0) + 1);
   for (const [id, n] of seen) if (n > 1) add('id ซ้ำ', page, `#${id} × ${n}`);
+
+  // ๖ ตัวอักษรจีนที่ไม่มีในฟอนต์
+  if (fontCss && !page.startsWith('/admin')) {
+    const raw = readFileSync(f, 'utf8');
+    const local = rangesOf(raw);
+    const text = body.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]+>/g, ' ');
+    const miss = [...new Set([...text].filter((c) => { const u = c.codePointAt(0); return u >= 0x3400 && u <= 0x9fff && !globalRanges.has(u) && !local.has(u); }))];
+    if (miss.length) add('ฟอนต์ไม่มีตัวอักษร', page, miss.slice(0, 20).join(''));
+  }
 
   // ๔ h1
   if (!page.startsWith('/admin')) {
