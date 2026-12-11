@@ -142,11 +142,11 @@ function chip(t, text, x, y, t0, t1) {
   cx.restore();
 }
 
-function seriesTag(a, y = 100) {
+function seriesTag(a, y = 100, text = '๓๓ ปางเจ้าแม่กวนอิม', size = window.TAG_SIZE ?? 52) {
   if (a <= 0) return;
   cx.save(); cx.globalAlpha = a;
-  cx.font = '500 52px Plex'; cx.letterSpacing = '4px'; cx.fillStyle = C.goldPale; cx.textAlign = 'center';
-  cx.fillText('๓๓ ปางเจ้าแม่กวนอิม', 540, y);
+  cx.font = `500 ${size}px Plex`; cx.letterSpacing = '4px'; cx.fillStyle = C.goldPale; cx.textAlign = 'center';
+  cx.fillText(text, 540, y);
   cx.strokeStyle = 'rgba(216,169,63,.55)'; cx.lineWidth = 2;
   cx.beginPath(); cx.moveTo(300, y + 28); cx.lineTo(780, y + 28); cx.stroke();
   cx.restore();
@@ -167,6 +167,20 @@ function shrineShot(t, EXT, t0, t1, path = 0) {
     { text: 'ถนนพุทธมณฑลสาย ๒', fam: 'plex', w: 500, size: 58, color: gold },
     { text: 'ไม่จุดธูปเทียน กราบด้วยการพนมมือ', fam: 'tri', w: 600, size: 58, color: cream, gapBefore: 14 },
   ], 540, 1368, t0 + 1, t1 - .3);
+}
+
+/** เงาองค์สีทองเรือง ใช้เป็นฉากหลังจาง ๆ (แทนการวาดภาพองค์โปร่ง ที่ดูเป็นรอยเปื้อนบนพื้นมืด) */
+function goldGhost(im, c, a) {
+  if (a <= 0) return;
+  const [u, v, sx, sy, s] = c, w = im.width * s, h = im.height * s;
+  ox.clearRect(0, 0, W, H); ox.globalCompositeOperation = 'source-over';
+  ox.drawImage(im, sx - u * w, sy - v * h, w, h);
+  ox.globalCompositeOperation = 'source-in';
+  const g = ox.createLinearGradient(0, sy - v * h, 0, sy + (1 - v) * h);
+  g.addColorStop(0, 'rgba(240,200,120,1)'); g.addColorStop(1, 'rgba(240,200,120,0)');
+  ox.fillStyle = g; ox.fillRect(0, 0, W, H); ox.globalCompositeOperation = 'source-over';
+  cx.save(); cx.globalAlpha = a * .22; cx.shadowColor = 'rgba(240,200,120,.9)'; cx.shadowBlur = 50;
+  cx.drawImage(off, 0, 0); cx.restore();
 }
 
 async function loadFonts() {
