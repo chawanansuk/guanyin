@@ -1,0 +1,8 @@
+{
+  "slug": "yu-lan",
+  "out": "pang-10-yu-lan",
+  "music": "../../public/audio/pang-10-yu-lan.m4a",
+  "music_start": 0,
+  "fade_out": [48.0, 2.0],
+  "poster_at": 9
+}

@@ -1,0 +1,176 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../lib/fonts.css">
+</head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="../lib/clip.js"></script>
+<script>
+// ๓๓ ปาง · ปางถือตะกร้าปลา 魚籃觀音 — ทุกเฟรมเป็นฟังก์ชันของเวลา t
+const DUR = 50;
+window.SWEEP_ALPHA = .45; // แสงทองกวาดผ่านองค์ให้เห็นชัด
+let STATUE, EXT;
+
+// ---------- ภาพประกอบวาดด้วยโค้ด (ลายเส้นทอง ไม่ใช่ภาพถ่าย) ----------
+/** ปลาเส้นทอง หัวหันซ้าย ตัวโค้งตามคลื่น tail = มุมโบกหาง */
+function fish(x, y, s, tail, a = 1, dir = -1) {
+  cx.save(); cx.translate(x, y); cx.scale(s * -dir, s); cx.globalAlpha = a;
+  cx.strokeStyle = C.goldPale; cx.lineWidth = 3.2 / s; cx.lineJoin = 'round'; cx.lineCap = 'round';
+  cx.shadowColor = 'rgba(242,220,166,.45)'; cx.shadowBlur = 14;
+  // ลำตัว
+  cx.beginPath();
+  cx.moveTo(-100, 0);
+  cx.bezierCurveTo(-70, -46, 20, -52, 70, -10);
+  cx.lineTo(70, 10);
+  cx.bezierCurveTo(20, 52, -70, 46, -100, 0);
+  cx.stroke();
+  // หางโบก
+  cx.save(); cx.translate(70, 0); cx.rotate(tail);
+  cx.beginPath(); cx.moveTo(0, -10); cx.bezierCurveTo(30, -30, 52, -52, 62, -46);
+  cx.bezierCurveTo(48, -16, 48, 16, 62, 46); cx.bezierCurveTo(52, 52, 30, 30, 0, 10); cx.stroke();
+  cx.restore();
+  // ตา ครีบ เกล็ด
+  cx.beginPath(); cx.arc(-72, -8, 5, 0, Math.PI * 2); cx.stroke();
+  cx.beginPath(); cx.moveTo(-30, -38); cx.quadraticCurveTo(-4, -70, 24, -44); cx.stroke();
+  cx.beginPath(); cx.moveTo(-40, 22); cx.quadraticCurveTo(-30, 48, -8, 40); cx.stroke();
+  for (let i = 0; i < 3; i++) { cx.beginPath(); cx.arc(-40 + i * 30, 0, 16, -1.1, 1.1); cx.stroke(); }
+  cx.restore();
+}
+/** ลายสานไม้ไผ่ เส้นทแยงสองทิศ ค่อย ๆ ลากออกมา k 0..1 */
+function weave(k, a = .35, region = [0, 0, W, H]) {
+  if (k <= 0 || a <= 0) return;
+  const [x0, y0, x1, y1] = region;
+  cx.save(); cx.beginPath(); cx.rect(x0, y0, x1 - x0, y1 - y0); cx.clip();
+  cx.globalAlpha = a; cx.strokeStyle = C.goldBright; cx.lineWidth = 2;
+  const step = 64, len = (y1 - y0) * 1.5;
+  for (let i = -30; i < 40; i++) {
+    const kk = clamp(k * 1.6 - (i + 30) / 70 * .6);
+    if (kk <= 0) continue;
+    const bx = x0 + i * step;
+    cx.beginPath(); cx.moveTo(bx, y0); cx.lineTo(bx + len * kk, y0 + len * kk); cx.stroke();
+    cx.beginPath(); cx.moveTo(bx + len, y0); cx.lineTo(bx + len - len * kk, y0 + len * kk); cx.stroke();
+  }
+  cx.restore();
+}
+/** ตะกร้าไม้ไผ่ลายเส้น ลากเส้นออกมาตาม k */
+function basket(x, y, s, k, a = 1) {
+  if (k <= 0) return;
+  cx.save(); cx.translate(x, y); cx.scale(s, s); cx.globalAlpha = a;
+  cx.strokeStyle = C.goldPale; cx.lineWidth = 3.4 / s; cx.lineCap = 'round';
+  cx.shadowColor = 'rgba(242,220,166,.4)'; cx.shadowBlur = 12;
+  const L = (p) => { cx.setLineDash([2000]); cx.lineDashOffset = 2000 * (1 - clamp(p)); };
+  // ขอบปาก (วงรี) ตัวตะกร้าสอบลง หูหิ้ว
+  L(k * 1.3); cx.beginPath(); cx.ellipse(0, 0, 150, 34, 0, 0, Math.PI * 2); cx.stroke();
+  L(k * 1.3 - .15); cx.beginPath(); cx.moveTo(-150, 0); cx.bezierCurveTo(-140, 120, -100, 190, 0, 200);
+  cx.bezierCurveTo(100, 190, 140, 120, 150, 0); cx.stroke();
+  L(k * 1.3 - .3); cx.beginPath(); cx.moveTo(-120, -10); cx.bezierCurveTo(-110, -190, 110, -190, 120, -10); cx.stroke();
+  cx.setLineDash([]);
+  // ลายสานบนตัวตะกร้า
+  cx.save(); cx.beginPath(); cx.moveTo(-150, 0); cx.bezierCurveTo(-140, 120, -100, 190, 0, 200);
+  cx.bezierCurveTo(100, 190, 140, 120, 150, 0); cx.closePath(); cx.clip();
+  cx.globalAlpha = a * clamp(k * 1.4 - .5) * .7; cx.lineWidth = 2 / s;
+  for (let i = -6; i <= 6; i++) { cx.beginPath(); cx.moveTo(i * 30 - 120, 0); cx.lineTo(i * 30 + 120, 220); cx.stroke();
+    cx.beginPath(); cx.moveTo(i * 30 + 120, 0); cx.lineTo(i * 30 - 120, 220); cx.stroke(); }
+  cx.restore();
+  cx.restore();
+}
+
+const SH = 1262; // ความสูงภาพองค์ (photos-src/pang-10.jpg ตัดพื้นหลัง)
+const camTitle = [
+  [6.2, .50, .55, 540, 760, 1100 / SH],
+  [7.2, .50, .50, 540, 560, 930 / SH],
+  [12.5, .50, .50, 540, 552, 955 / SH],
+  [13.9, .50, .30, 540, 560, 1.05],       // ครึ่งองค์บน (ภาพจริงไม่ขยายเกินราว ๑.๑ เท่า)
+  [19.5, .49, .27, 540, 548, 1.11],
+];
+const camHands = [ // หมวดพร: พระหัตถ์ที่ยกขึ้น
+  [26.5, .27, .25, 540, 600, 1.36],
+  [30.8, .27, .23, 540, 585, 1.42],
+];
+const camFace = [ // คำอธิษฐาน: พระพักตร์ ดันเข้าช้า
+  [30.8, .52, .10, 540, 470, 1.5],
+  [35.5, .52, .10, 540, 465, 1.58],
+];
+
+function render(t) {
+  cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.filter = 'none';
+  background();
+
+  if (t < 7.2) {
+    // ฮุก: ลายสานไม้ไผ่ลากออกมา ปลาเส้นทองว่ายผ่านตลาดในความคิด
+    cx.fillStyle = 'rgba(30,4,3,.55)'; cx.fillRect(0, 0, W, H);
+    weave(seg(t, -1.4, 4.0), .3 * clamp(1 - seg(t, 5.6, 6.6)), [0, 700, W, 1560]);
+    const fx = lerp(640, -240, seg(t, 0, 6.6));
+    fish(fx, 1140 + Math.sin(t * 2.2) * 30, 1.9, Math.sin(t * 7) * .32, clamp(1 - seg(t, 6.0, 6.6)));
+    fish(lerp(1150, 200, seg(t, 1.2, 6.6)), 1380 + Math.sin(t * 2 + 1) * 24, .9, Math.sin(t * 8 + 2) * .35, .7 * clamp(seg(t, 1.2, 1.6)) * clamp(1 - seg(t, 6.0, 6.6)));
+    if (t > 6.2) drawStatue(STATUE, cam(camTitle, t), -1, outQ(seg(t, 6.2, 6.9)));
+    seriesTag(clamp(1 - seg(t, 5.4, 5.8)), 150);
+    block(t, [
+      { text: 'ความศักดิ์สิทธิ์', fam: 'tri', w: 600, size: 104, color: cream },
+      { text: 'อาจเดินปะปน', fam: 'tri', w: 600, size: 84, color: gold },
+      { text: 'อยู่ในตลาดสดข้างบ้านเรา', fam: 'tri', w: 600, size: 76, color: gold },
+    ], 540, 222, 0, 5.6, { instant: true });
+  } else if (t < 19.5) {
+    drawStatue(STATUE, cam(camTitle, t), -1, 1, t < 12.5 ? null : [lerp(1700, 900, seg(t, 12.5, 13.9)), lerp(1920, 1090, seg(t, 12.5, 13.9))]);
+    block(t, [
+      { text: 'ปางที่ ๑๐ ใน ๓๓ ปาง', fam: 'plex', w: 500, size: 58, color: gold, track: 2 },
+      { text: 'ปางถือตะกร้าปลา', fam: 'tri', w: 600, size: 104, color: cream, gapBefore: 4 },
+      { text: '魚籃觀音', fam: 'tc', w: 700, size: 112, color: bright, gapBefore: 8, lh: 132 },
+      { text: 'อวี๋หลานกวนอิน', fam: 'plex', w: 500, size: 58, color: gold },
+    ], 540, 1032, 6.9, 12.7);
+    block(t, [
+      { text: 'ตำนานเล่าว่า', fam: 'plex', w: 500, size: 58, color: gold, track: 2 },
+      { text: 'พระกวนอิมปรากฏเป็นหญิงสามัญ', fam: 'tri', w: 600, size: 70, color: cream, gapBefore: 8 },
+      { text: 'เพื่อชักนำผู้คน', fam: 'tri', w: 600, size: 70, color: cream },
+      { text: 'ให้ศึกษาพระธรรม', fam: 'tri', w: 600, size: 70, color: gold },
+    ], 540, 1110, 13.3, 19.2);
+  } else if (t < 26.5) {
+    // รู้ไหม: ไซอิ๋ว ตอนที่ ๔๙ — ตะกร้าไม้ไผ่ลายเส้นลากออกมา ปลาว่ายเข้าตะกร้า
+    cx.fillStyle = 'rgba(30,4,3,.55)'; cx.fillRect(0, 0, W, H);
+    basket(540, 1180, 1.55, seg(t, 20.2, 22.6));
+    const k = seg(t, 22.4, 25.6);
+    fish(lerp(1100, 560, outQ(k)), lerp(1500, 1250, outQ(k)) + Math.sin(t * 2.4) * 10, lerp(.9, .55, k), Math.sin(t * 8) * .35, clamp(seg(t, 22.4, 22.8)) * clamp(1 - seg(t, 25.4, 26.0)));
+    block(t, [
+      { text: 'รู้ไหม', fam: 'plex', w: 500, size: 60, color: gold, track: 2 },
+      { text: 'ในไซอิ๋ว ตอนที่ ๔๙', fam: 'tri', w: 600, size: 74, color: cream, gapBefore: 6 },
+      { text: 'พระองค์รีบมาช่วยโดยไม่แต่งองค์', fam: 'tri', w: 600, size: 62, color: cream },
+      { text: 'และปราบปีศาจปลาทอง', fam: 'tri', w: 600, size: 74, color: gold },
+      { text: 'ด้วยตะกร้าไม้ไผ่', fam: 'tri', w: 600, size: 74, color: gold },
+    ], 540, 150, 19.8, 26.2);
+  } else if (t < 35.5) {
+    drawStatue(STATUE, t < 30.8 ? cam(camHands, t) : cam(camFace, t), seg(t, 31.6, 34.2), 1, t < 30.8 ? [900, 1090] : [780, 1060]);
+    block(t, [
+      { text: 'ตามธรรมเนียมของตำหนัก', fam: 'tri', w: 600, size: 66, color: cream },
+      { text: 'ปางนี้อยู่ในหมวด', fam: 'tri', w: 600, size: 66, color: cream },
+    ], 540, 1100, 26.9, 30.6);
+    chip(t, 'ค้าขาย', 380, 1375, 27.5, 30.6);
+    chip(t, 'คุ้มครอง', 700, 1375, 27.65, 30.6);
+    block(t, [
+      { text: 'คำอธิษฐานตามธรรมเนียมตำหนัก', fam: 'plex', w: 500, size: 56, color: gold, track: 1 },
+      { text: '“ขอให้การค้าขายคล่องตัว', fam: 'tri', w: 600, size: 72, color: cream, gapBefore: 8 },
+      { text: 'ปราศจากภัยจากผู้คิดร้าย”', fam: 'tri', w: 600, size: 72, color: cream },
+    ], 540, 1110, 31.0, 35.2);
+  } else if (t < 42) {
+    shrineShot(t, EXT, 35.5, 42);
+  } else {
+    // ปิด: ลายสานกับปลาตัวเดิมว่ายช้า ๆ (ตอบฉากเปิด)
+    cx.fillStyle = 'rgba(30,4,3,.55)'; cx.fillRect(0, 0, W, H);
+    weave(1, .22 * outQ(seg(t, 42, 42.8)), [0, 700, W, 1560]);
+    fish(lerp(-150, 1230, seg(t, 42, 50)), 1150 + Math.sin(t * 1.8) * 26, 1.4, Math.sin(t * 5) * .28, outQ(seg(t, 42.2, 42.8)), 1);
+    seriesTag(outQ(seg(t, 42.3, 42.9)), 150);
+    block(t, [
+      { text: 'อ่านเรื่องเต็มของปางนี้', fam: 'plex', w: 500, size: 58, color: gold },
+      { text: 'putuoguanyin.com', fam: 'tri', w: 600, size: 88, color: cream, gapBefore: 6 },
+    ], 540, 240, 42.6, 99);
+    const f = seg(t, 49.3, 50);
+    if (f > 0) { cx.fillStyle = `rgba(20,3,2,${inOut(f) * .92})`; cx.fillRect(0, 0, W, H); }
+  }
+}
+
+window.DUR = DUR; window.FPS = FPS; window.render = render;
+window.READY = (async () => {
+  [STATUE, EXT] = await Promise.all([img('assets/statue.webp'), img('../../photos-src/shrine-exterior.jpg')]);
+  await loadFonts();
+  render(0);
+  return true;
+})();
+</script></body></html>

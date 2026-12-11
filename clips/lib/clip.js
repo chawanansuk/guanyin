@@ -54,7 +54,7 @@ function drawStatue(im, c, sweep = -1, alpha = 1, fade = null) {
     ox.globalCompositeOperation = 'source-atop';
     const bx = lerp(-500, W + 500, sweep);
     const g = ox.createLinearGradient(bx - 260, 0, bx + 260, 0);
-    g.addColorStop(0, 'rgba(255,226,150,0)'); g.addColorStop(.5, 'rgba(255,226,150,.28)'); g.addColorStop(1, 'rgba(255,226,150,0)');
+    g.addColorStop(0, 'rgba(255,226,150,0)'); g.addColorStop(.5, `rgba(255,226,150,${window.SWEEP_ALPHA ?? .28})`); g.addColorStop(1, 'rgba(255,226,150,0)');
     ox.fillStyle = g; ox.fillRect(0, 0, W, H); ox.globalCompositeOperation = 'source-over';
   }
   cx.save(); cx.globalAlpha = alpha;
@@ -118,13 +118,13 @@ function chip(t, text, x, y, t0, t1) {
   cx.restore();
 }
 
-function seriesTag(a) {
+function seriesTag(a, y = 100) {
   if (a <= 0) return;
   cx.save(); cx.globalAlpha = a;
   cx.font = '500 52px Plex'; cx.letterSpacing = '4px'; cx.fillStyle = C.goldPale; cx.textAlign = 'center';
-  cx.fillText('๓๓ ปางเจ้าแม่กวนอิม', 540, 100);
+  cx.fillText('๓๓ ปางเจ้าแม่กวนอิม', 540, y);
   cx.strokeStyle = 'rgba(216,169,63,.55)'; cx.lineWidth = 2;
-  cx.beginPath(); cx.moveTo(300, 128); cx.lineTo(780, 128); cx.stroke();
+  cx.beginPath(); cx.moveTo(300, y + 28); cx.lineTo(780, y + 28); cx.stroke();
   cx.restore();
 }
 
