@@ -1,0 +1,168 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link rel="stylesheet" href="../lib/fonts.css">
+</head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="../lib/clip.js"></script>
+<script>
+// ๓๓ ปาง · ปางจันทร์ในน้ำ 水月觀音 — ทุกเฟรมเป็นฟังก์ชันของเวลา t
+const DUR = 50;
+let STATUE, EXT;
+
+// ---------- ฉากเงาจันทร์บนผิวน้ำ (วาดด้วยโค้ด เป็นภาพประกอบความหมาย ไม่ใช่ภาพถ่าย) ----------
+// moonY = ตำแหน่งดวงจันทร์  horizon = เส้นขอบน้ำ  disturb = เวลาที่น้ำถูกแตะ (ระลอกคลื่น)  calm 0..1 = ผิวน้ำนิ่งกลับมา
+function waterMoon(t, o) {
+  const { moonY = 640, r = 108, horizon = 1000, disturb = -1, alpha = 1, moon = true } = o;
+  cx.save(); cx.globalAlpha = alpha;
+  // ฟ้าและน้ำ: แดงชาดเข้มแบบกลางคืน
+  const sky = cx.createLinearGradient(0, 0, 0, horizon);
+  sky.addColorStop(0, '#1C0504'); sky.addColorStop(1, '#4A0E0B');
+  cx.fillStyle = sky; cx.fillRect(0, 0, W, horizon);
+  const sea = cx.createLinearGradient(0, horizon, 0, H);
+  sea.addColorStop(0, '#3A0B09'); sea.addColorStop(1, '#120302');
+  cx.fillStyle = sea; cx.fillRect(0, horizon, W, H - horizon);
+  // แสงเรือง + ดวงจันทร์
+  const glow = cx.createRadialGradient(540, moonY, r * .6, 540, moonY, r * 3.4);
+  glow.addColorStop(0, 'rgba(242,220,166,.34)'); glow.addColorStop(1, 'rgba(242,220,166,0)');
+  cx.fillStyle = glow; cx.fillRect(0, 0, W, horizon);
+  if (moon) { cx.beginPath(); cx.arc(540, moonY, r, 0, Math.PI * 2); cx.fillStyle = '#F6E7C1'; cx.fill(); }
+  // เส้นขอบน้ำ
+  cx.fillStyle = 'rgba(242,220,166,.18)'; cx.fillRect(0, horizon, W, 2);
+  // เงาจันทร์: แถบแนวนอนเรียงลงมา สั่นตามคลื่น
+  const dt = disturb >= 0 ? t - disturb : -1;
+  const amp = dt > 0 ? 70 * Math.exp(-dt * .75) * clamp(dt / .25) : 0;
+  const broken = dt > 0 ? clamp(Math.exp(-dt * .6) * 1.2) : 0; // แตกกระจายแล้วค่อยรวมกลับ
+  const top = horizon + 40, span = 520;
+  for (let y = top; y < top + span; y += 13) {
+    const d = (y - top) / span;
+    const hw = r * 1.05 * Math.pow(1 - d, .7) * (1 + .25 * Math.sin(y * .21 + t * 1.3));
+    const wob = Math.sin(y * .05 + t * 2.6) * (10 + 18 * d) + amp * Math.sin(y * .085 - dt * 8);
+    const a = (.95 - .5 * d) * (1 - .7 * broken * (.5 + .5 * Math.sin(y * .37 + dt * 5)));
+    if (hw <= 2) continue;
+    cx.fillStyle = `rgba(246,231,193,${clamp(a)})`;
+    cx.fillRect(540 - hw + wob, y, hw * 2, 5);
+  }
+  // หยดน้ำเล็ก ๆ (ตำแหน่งตายตัว ไม่สุ่ม)
+  for (const [t0, x, yy] of (o.drops || [])) {
+    const tt = t - t0; if (tt <= 0 || tt > 2.0) continue;
+    const rr = 14 + tt * 110, a = clamp(.8 * (1 - tt / 2.0));
+    cx.beginPath(); cx.ellipse(x, yy, rr, rr * .22, 0, 0, Math.PI * 2);
+    cx.strokeStyle = `rgba(242,220,166,${a})`; cx.lineWidth = 2; cx.stroke();
+  }
+  // ระลอกวงรีจากจุดที่มือแตะน้ำ
+  if (dt > 0) for (let i = 0; i < 3; i++) {
+    const tt = dt - i * .35; if (tt <= 0) continue;
+    const rr = 40 + tt * 230, a = clamp(.55 * (1 - tt / 2.6));
+    if (a <= 0) continue;
+    cx.beginPath(); cx.ellipse(540, top + 230, rr, rr * .22, 0, 0, Math.PI * 2);
+    cx.strokeStyle = `rgba(242,220,166,${a})`; cx.lineWidth = 3; cx.stroke();
+  }
+  cx.restore();
+}
+
+const SH = 1367; // ความสูงภาพองค์ (photos-src/pang-12.jpg ตัดพื้นหลัง)
+const camTitle = [
+  [6.0, .50, .50, 540, 640, 1080 / SH],
+  [7.2, .50, .50, 540, 560, 900 / SH],
+  [12.5, .50, .50, 540, 555, 925 / SH],
+  [13.9, .48, .30, 540, 560, 1.05],          // ครึ่งองค์บน ส่วนล่างจางเข้าพื้นแดง (ไม่ขยายเกิน ~1.1 เท่าของภาพจริง)
+  [19.5, .48, .28, 540, 550, 1.12],
+];
+const camPose = [ // โจวฝ่าง: ทั้งองค์ใต้ข้อความ ยึดฐานไว้ที่ขอบล่างแล้วดันเข้าช้า ๆ
+  [19.5, .50, 1.0, 540, 1780, .78],
+  [26.5, .50, 1.0, 540, 1775, .82],
+];
+const camHands = [
+  [26.5, .44, .42, 540, 640, .92],
+  [35.5, .45, .40, 540, 625, .97],
+];
+
+function render(t) {
+  cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.filter = 'none';
+  background();
+
+  if (t < 7.2) {
+    // ฮุก: เงาจันทร์ในน้ำ งามจนอยากคว้า → น้ำถูกแตะ เงาแตกกระจาย
+    // น้ำจางหายก่อน ดวงจันทร์ลอยขึ้นขยายเป็นฉากหลังจาง ๆ แล้วองค์จึงปรากฏ (ไม่ซ้อนภาพกันเลอะ)
+    const wf = inOut(seg(t, 5.5, 6.3)), m = inOut(seg(t, 5.6, 6.6));
+    // ดันภาพเข้าช้า ๆ ตั้งแต่เฟรมแรก
+    const zz = 1 + .07 * outQ(seg(t, 0, 5.5));
+    cx.save(); cx.translate(540, 900); cx.scale(zz, zz); cx.translate(-540, -900);
+    waterMoon(t, { moonY: 640, r: 108, disturb: 2.9, alpha: 1 - wf, moon: false, drops: [[.5, 540, 1190], [1.5, 470, 1330], [2.2, 610, 1260]] });
+    cx.restore();
+    cx.save(); cx.globalAlpha = lerp(1, .25, m); cx.beginPath(); cx.arc(540, lerp(640 + (zz - 1) * -260, 430, m), lerp(108 * zz, 300, m), 0, Math.PI * 2);
+    cx.fillStyle = '#F6E7C1'; cx.fill(); cx.restore();
+    if (t > 6.6) drawStatue(STATUE, cam(camTitle, t), -1, outQ(seg(t, 6.6, 7.0)));
+    seriesTag(clamp(1 - seg(t, 2.7, 3.0)));
+    block(t, [
+      { text: 'เงาจันทร์ในน้ำ', fam: 'tri', w: 600, size: 104, color: cream },
+      { text: 'งามจนอยากคว้า', fam: 'tri', w: 600, size: 84, color: gold },
+    ], 540, 176, 0, 2.75, { instant: true });
+    block(t, [
+      { text: 'แต่เมื่อยื่นมือไป', fam: 'tri', w: 600, size: 84, color: gold },
+      { text: 'พบเพียงน้ำ', fam: 'tri', w: 600, size: 104, color: cream },
+    ], 540, 176, 3.0, 5.6);
+  } else if (t < 19.5) {
+    // ฉากหลังดวงจันทร์จาง ๆ ค่อยหายไป
+    const ma = .25 * clamp(1 - seg(t, 9.5, 12.5));
+    if (ma > 0) { cx.save(); cx.globalAlpha = ma; cx.beginPath(); cx.arc(540, 470, 300, 0, Math.PI * 2); cx.fillStyle = '#F6E7C1'; cx.fill(); cx.restore(); }
+    drawStatue(STATUE, cam(camTitle, t), -1, 1, t < 12.5 ? null : [lerp(1700, 860, seg(t, 12.5, 13.9)), lerp(1920, 1080, seg(t, 12.5, 13.9))]);
+    block(t, [
+      { text: 'ปางที่ ๑๒ ใน ๓๓ ปาง', fam: 'plex', w: 500, size: 58, color: gold, track: 2 },
+      { text: 'ปางจันทร์ในน้ำ', fam: 'tri', w: 600, size: 108, color: cream, gapBefore: 4 },
+      { text: '水月觀音', fam: 'tc', w: 700, size: 112, color: bright, gapBefore: 8, lh: 132 },
+      { text: 'สุ่ยเยว่กวนอิน', fam: 'plex', w: 500, size: 58, color: gold },
+    ], 540, 1032, 7.4, 12.3);
+    block(t, [
+      { text: 'ข้อคิดของปาง', fam: 'plex', w: 500, size: 58, color: gold, track: 2 },
+      { text: 'มองเห็นความงาม', fam: 'tri', w: 600, size: 96, color: cream, gapBefore: 8 },
+      { text: 'แต่ไม่ยึดติด', fam: 'tri', w: 600, size: 96, color: gold },
+    ], 540, 1120, 14.2, 19.2);
+  } else if (t < 26.5) {
+    // รู้ไหม: กลับไปที่ผิวน้ำ จันทร์ต่ำลง น้ำนิ่ง
+    drawStatue(STATUE, cam(camPose, t), -1, outQ(seg(t, 19.5, 20.0)));
+    shade('top', 760, 1);
+    block(t, [
+      { text: 'รู้ไหม', fam: 'plex', w: 500, size: 60, color: gold, track: 2 },
+      { text: 'บันทึกจีนระบุว่า', fam: 'tri', w: 600, size: 70, color: cream, gapBefore: 6 },
+      { text: 'จิตรกรโจวฝ่าง', fam: 'tri', w: 600, size: 92, color: gold },
+      { text: 'แห่งราชวงศ์ถัง', fam: 'tri', w: 600, size: 70, color: cream },
+      { text: 'เป็นผู้สร้างแบบภาพนี้', fam: 'tri', w: 600, size: 70, color: cream },
+    ], 540, 150, 19.9, 26.2);
+  } else if (t < 35.5) {
+    drawStatue(STATUE, cam(camHands, t), seg(t, 31.6, 34.2), 1, [880, 1070]);
+    block(t, [
+      { text: 'ตามธรรมเนียมของตำหนัก', fam: 'tri', w: 600, size: 66, color: cream },
+      { text: 'ปางนี้อยู่ในหมวด', fam: 'tri', w: 600, size: 66, color: cream },
+    ], 540, 1090, 26.9, 30.6);
+    chip(t, 'ความรัก', 380, 1365, 27.5, 30.6);
+    chip(t, 'คลายทุกข์', 700, 1365, 27.65, 30.6);
+    block(t, [
+      { text: 'คำอธิษฐานตามธรรมเนียมตำหนัก', fam: 'plex', w: 500, size: 56, color: gold, track: 1 },
+      { text: '“ขอให้เห็นความจริง', fam: 'tri', w: 600, size: 70, color: cream, gapBefore: 8 },
+      { text: 'ของสิ่งที่ยึดถือ', fam: 'tri', w: 600, size: 70, color: cream },
+      { text: 'และคลายจากความลุ่มหลง”', fam: 'tri', w: 600, size: 70, color: cream },
+    ], 540, 1075, 31.0, 35.2);
+  } else if (t < 42) {
+    shrineShot(t, EXT, 35.5, 42);
+  } else {
+    // ปิด: ผิวน้ำนิ่ง เงาจันทร์กลับมาเต็มดวง (ตอบฉากเปิด)
+    waterMoon(t, { moonY: 640, r: 108, alpha: outQ(seg(t, 42, 42.6)) });
+    seriesTag(outQ(seg(t, 42.3, 42.9)));
+    block(t, [
+      { text: 'อ่านเรื่องเต็มของปางนี้', fam: 'plex', w: 500, size: 58, color: gold },
+      { text: 'putuoguanyin.com', fam: 'tri', w: 600, size: 88, color: cream, gapBefore: 6 },
+    ], 540, 196, 42.6, 99);
+    const f = seg(t, 49.3, 50);
+    if (f > 0) { cx.fillStyle = `rgba(20,3,2,${inOut(f) * .92})`; cx.fillRect(0, 0, W, H); }
+  }
+}
+
+window.DUR = DUR; window.FPS = FPS; window.render = render;
+window.READY = (async () => {
+  [STATUE, EXT] = await Promise.all([img('assets/statue.webp'), img('../../photos-src/shrine-exterior.jpg')]);
+  await loadFonts();
+  render(0);
+  return true;
+})();
+</script></body></html>

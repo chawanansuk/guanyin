@@ -3,6 +3,9 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHero from '../../../components/PageHero.astro';
 import { allPang } from '../../../lib/pang';
 import ShrinePhoto from '../../../components/ShrinePhoto.astro';
+import photos from '../../../data/photos.json';
+// ภาพองค์ประธาน: แสดงคอลัมน์ภาพเฉพาะเมื่อมีไฟล์จริง ไม่งั้นข้อความเต็มความกว้าง
+const hasMain = 'shrine-main' in (photos.images as Record<string, unknown>);
 import photoMeta from '../../../data/photo-meta.json';
 const lang = 'zh' as const;
 // 仍用示意圖的法相：本堂尚未確認有此尊
@@ -25,10 +28,10 @@ const pang = await allPang();
     lede="堂內參拜順序，依第1位至第33位排列。各尊台座設有名牌，標示法相名號，並附可掃描查看意涵的條碼。"
   />
   <section class="band band--sunk">
-    <div class="wrap main-statue">
-      <div class="main-statue__photo">
+    <div class:list={['wrap main-statue', !hasMain && 'main-statue--text']}>
+      {hasMain && <div class="main-statue__photo">
         <ShrinePhoto name="shrine-main" alt="本堂主尊千手觀音，坐於蓮座之上，身後背光雕成層層手掌" ratio="3 / 4" sizes="(max-width: 759px) 92vw, 340px" />
-      </div>
+      </div>}
       <div>
         <h2>主尊<span class="main-statue__tag">待本堂確認</span></h2>
         <p>
@@ -67,6 +70,7 @@ const pang = await allPang();
   @media (max-width: 759px) { .main-statue { grid-template-columns: 1fr; } .main-statue__photo { max-width: 420px; } }
   .main-statue__photo :global(.shrine-photo) { border-radius: var(--radius); box-shadow: 0 0 0 1px var(--gold-line), var(--shadow-lift); }
   .main-statue h2 { margin-top: 0; }
+  .main-statue--text { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
   .main-statue__tag { border: 1px solid var(--line-strong); border-radius: var(--radius-pill); font-family: var(--sans); font-size: var(--fs-caption); color: var(--ink-3); vertical-align: middle; margin-left: 10px; padding: 1px 9px; font-weight: 400; display: inline-block; letter-spacing: 0; }
 
   .points { list-style: none; margin: 26px 0 0; padding: 0; columns: 2; column-gap: 40px; }

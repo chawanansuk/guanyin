@@ -14,6 +14,7 @@ photos-src/**
 !photos-src/shrine-exterior.jpg
 !photos-src/visit-map.jpg
 !photos-src/pang-*.jpg
+!photos-src/shrine-main.jpg
 
 # แผ่นพิมพ์ป้าย QR — สร้างใหม่ได้เสมอด้วย npm run qr
 dist-qr/
@@ -29,6 +30,7 @@ public/images/pang/*
 !public/images/pang/shrine-exterior-*.webp
 !public/images/pang/visit-map-*.webp
 !public/images/pang/pang-*.webp
+!public/images/pang/shrine-main-*.webp
 
 # วิดีโอต้นฉบับความละเอียดเต็ม — ไฟล์ใหญ่ ไม่ commit
 # ยกเว้นคลิปที่เว็บใช้อยู่จริง เพราะยังไม่มีคลังกลางให้ sync

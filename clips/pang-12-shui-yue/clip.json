@@ -1,0 +1,8 @@
+{
+  "slug": "shui-yue",
+  "out": "pang-12-shui-yue",
+  "music": "../../public/audio/pang-12-shui-yue.m4a",
+  "music_start": 0,
+  "fade_out": [48.0, 2.0],
+  "poster_at": 9
+}

@@ -1,0 +1,8 @@
+/* ฟอนต์ต้นฉบับใน .fonts-src/ (รัน npm run fonts หนึ่งครั้งจะโหลดมาให้) */
+@font-face{font-family:Tri;src:url(../../.fonts-src/Trirong-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Tri;src:url(../../.fonts-src/Trirong-Medium.ttf);font-weight:500}
+@font-face{font-family:Plex;src:url(../../.fonts-src/IBMPlexSansThai-Regular.ttf);font-weight:400}
+@font-face{font-family:Plex;src:url(../../.fonts-src/IBMPlexSansThai-Medium.ttf);font-weight:500}
+@font-face{font-family:TC;src:url("../../.fonts-src/NotoSerifTC[wght].ttf");font-weight:100 900}
+html,body{margin:0;background:#000}
+canvas{display:block}

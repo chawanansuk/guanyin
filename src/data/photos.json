@@ -1,6 +1,6 @@
 {
   "note": "สร้างอัตโนมัติโดย scripts/build-images.mjs — อย่าแก้ด้วยมือ",
-  "generated": "2026-12-06T10:54:53.759Z",
+  "generated": "2026-12-11T02:40:25.102Z",
   "sizes": [
     480,
     960,
@@ -344,16 +344,6 @@
       "ext": "webp",
       "w": 1086,
       "h": 772
-    },
-    "shrine-main": {
-      "widths": [
-        480,
-        960,
-        1086
-      ],
-      "ext": "webp",
-      "w": 1086,
-      "h": 1448
     },
     "visit-map": {
       "widths": [

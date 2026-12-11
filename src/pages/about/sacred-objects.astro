@@ -5,6 +5,9 @@ import { allPang } from '../../lib/pang';
 import { displayName } from '../../lib/pang';
 import { thaiNum } from '../../lib/format';
 import ShrinePhoto from '../../components/ShrinePhoto.astro';
+import photos from '../../data/photos.json';
+// ภาพองค์ประธาน: แสดงคอลัมน์ภาพเฉพาะเมื่อมีไฟล์จริง ไม่งั้นข้อความเต็มความกว้าง
+const hasMain = 'shrine-main' in (photos.images as Record<string, unknown>);
 import photoMeta from '../../data/photo-meta.json';
 // ปางที่ยังใช้ภาพประกอบ ตำหนักยังไม่ยืนยันว่ามีองค์จริง
 const illustrated = new Set(photoMeta.illustrations as string[]);
@@ -25,10 +28,10 @@ const pang = await allPang();
     lede="ลำดับการเดินไหว้ในตำหนัก เรียงตามจุดที่ ๑ ถึง ๓๓ ที่ฐานของแต่ละองค์มีป้ายบอกชื่อปางและรหัสสำหรับสแกนดูความหมาย"
   />
   <section class="band band--sunk">
-    <div class="wrap main-statue">
-      <div class="main-statue__photo">
+    <div class:list={['wrap main-statue', !hasMain && 'main-statue--text']}>
+      {hasMain && <div class="main-statue__photo">
         <ShrinePhoto name="shrine-main" alt="องค์ประธานกลางตำหนัก กวนอิมพันกร ประทับบนดอกบัว มีประภามณฑลแกะเป็นรูปพระหัตถ์อยู่ด้านหลัง" ratio="3 / 4" sizes="(max-width: 759px) 92vw, 340px" />
-      </div>
+      </div>}
       <div>
         <h2>องค์ประธาน<span class="main-statue__tag">รอตำหนักยืนยัน</span></h2>
         <p>
@@ -69,6 +72,7 @@ const pang = await allPang();
   @media (max-width: 759px) { .main-statue { grid-template-columns: 1fr; } .main-statue__photo { max-width: 420px; } }
   .main-statue__photo :global(.shrine-photo) { border-radius: var(--radius); box-shadow: 0 0 0 1px var(--gold-line), var(--shadow-lift); }
   .main-statue h2 { margin-top: 0; }
+  .main-statue--text { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
   .main-statue__tag { border: 1px solid var(--line-strong); border-radius: var(--radius-pill); font-family: var(--sans); font-size: var(--fs-caption); color: var(--ink-3); vertical-align: middle; margin-left: 10px; padding: 1px 9px; font-weight: 400; display: inline-block; letter-spacing: 0; }
 
   .points { list-style: none; margin: 26px 0 0; padding: 0; columns: 2; column-gap: 40px; }
