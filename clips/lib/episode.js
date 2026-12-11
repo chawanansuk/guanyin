@@ -25,16 +25,16 @@ function cams() {
   const ar = STATUE.width / STATUE.height, wide = ar > .7;
   const full = wide ? 900 / STATUE.width * 1.0 : base * .93;
   const [fu, fv] = E.face, [hu, hv] = E.hand;
-  const upper = cap(base * (wide ? 1.55 : 1.8)), handS = cap(base * 2.2), faceS = cap(base * 2.6);
-  // ครอปพระหัตถ์: ถ้ามงกุฎอยู่ในกรอบได้ทั้งหมดก็เอาไว้ ถ้าไม่ได้ให้พระพักตร์พ้นขอบบนไปเลย ไม่ตัดครึ่งพระพักตร์
-  const hh = STATUE.height * handS, hu2 = lerp(hu, .5, .55), hyDown = 90 + hv * hh, hyUp = (hv - fv) * hh - 200;
-  const hy = hyDown <= 760 ? Math.max(600, hyDown) : Math.max(hyUp, 420);
+  const upper = cap(base * (wide ? 1.55 : 1.8)), handS = cap(base * 2.2), faceS = cap(base * 2.6) * (E.faceZoom || 1);
+  // ครอปพระหัตถ์: พระพักตร์และมงกุฎต้องอยู่ในกรอบเสมอ ถ้าพระหัตถ์อยู่ต่ำมาก ให้ถอยกล้องออกจนเห็นทั้งสองอย่าง
+  const handS2 = Math.min(handS, 700 / (hv * STATUE.height)), hu2 = lerp(hu, .5, .55);
+  const hy = Math.max(600, 70 + hv * STATUE.height * handS2);
   // ครอปพระพักตร์: เลื่อนกรอบให้พระหัตถ์ไม่ไปอยู่ใต้ปุ่มแอปขอบขวา (หรือชิดขอบซ้าย)
   const fw = STATUE.width * faceS, hx = 540 + (hu - fu) * fw;
   const fx = 540 - (hx > 880 ? Math.min(220, hx - 860) : 0) + (hx < 160 ? Math.min(160, 180 - hx) : 0);
   return {
     // ฮุก: องค์ค่อย ๆ ลอยขึ้นจากขอบล่าง จนพระพักตร์อยู่กลางจอ ใต้ข้อความ (ต่างจากครอปอื่นที่นิ่ง)
-    hook: [[0, fu, fv, fx, 1480, upper * 1.08], [6.6, fu, fv, fx, 1040, upper * 1.14]],
+    hook: [[0, fu, fv, fx, 1300, upper * 1.08], [6.6, fu, fv, fx, 1040, upper * 1.14]],
     end: [[42, .5, .5, 540, 1270, full * .78], [50, .5, .5, 540, 1250, full * .82]],
     title: [
       [6.2, .50, .55, 540, 760, full * 1.15],
@@ -43,7 +43,7 @@ function cams() {
       [13.9, fu, fv + .2, 540, 600, upper],
       [19.5, fu, fv + .17, 540, 585, upper * 1.06],
     ],
-    hand: [[26.5, hu2, hv, 540, hy, handS], [30.8, hu2, hv - .02, 540, hy - 15, handS * 1.05]],
+    hand: [[26.5, hu2, hv, 540, hy, handS2], [30.8, hu2, hv - .02, 540, hy - 15, handS2 * 1.04]],
     face: [[30.8, fu, fv + .02, fx, 470, faceS], [35.5, fu, fv + .02, fx, 465, faceS * 1.05]],
   };
 }
@@ -57,7 +57,7 @@ function render(t) {
     motifScene(t, seg(t, -2.6, 3.6), { a: .7 * clamp(1 - seg(t, 5.6, 6.6)) });
     drawStatue(STATUE, cam(K.hook, t), seg(t, .2, 3.4), clamp(1 - seg(t, 5.8, 6.6)), [1520, 1880]);
     if (t > 6.2) drawStatue(STATUE, cam(K.title, t), -1, outQ(seg(t, 6.2, 6.9)));
-    seriesTag(clamp(1 - seg(t, 5.4, 5.8)), 150, `ปางที่ ${E.no} จาก ๓๓`);
+    seriesTag(clamp(1 - seg(t, 5.4, 5.8)), 150, `ปางที่ ${E.no} ใน ๓๓ ปาง`);
     block(t, E.hook.map((s, i) => ({ text: s, fam: 'tri', w: 600, size: i ? 80 : 100, color: i ? gold : cream })), 540, 222, 0, 5.6, { instant: true });
   } else if (t < 19.5) {
     drawStatue(STATUE, cam(K.title, t), -1, 1, t < 12.5 ? null : [lerp(1700, 900, seg(t, 12.5, 13.9)), lerp(1920, 1090, seg(t, 12.5, 13.9))]);

@@ -39,5 +39,6 @@ window.EP = {
   "hand": [
     0.45,
     0.2
-  ]
+  ],
+  "faceZoom": 0.85
 };
