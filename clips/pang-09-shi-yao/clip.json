@@ -1,0 +1,11 @@
+{
+  "slug": "shi-yao",
+  "out": "pang-09-shi-yao",
+  "music": "../../public/audio/pang-09-shi-yao.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

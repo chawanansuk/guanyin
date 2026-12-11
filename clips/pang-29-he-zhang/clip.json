@@ -1,0 +1,11 @@
+{
+  "slug": "he-zhang",
+  "out": "pang-29-he-zhang",
+  "music": "../../public/audio/pang-29-he-zhang.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

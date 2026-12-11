@@ -1,0 +1,11 @@
+{
+  "slug": "zhong-bao",
+  "out": "pang-17-zhong-bao",
+  "music": "../../public/audio/pang-17-zhong-bao.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

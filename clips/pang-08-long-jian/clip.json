@@ -1,0 +1,11 @@
+{
+  "slug": "long-jian",
+  "out": "pang-08-long-jian",
+  "music": "../../public/audio/pang-08-long-jian.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

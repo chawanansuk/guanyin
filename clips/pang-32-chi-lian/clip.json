@@ -1,0 +1,11 @@
+{
+  "slug": "chi-lian",
+  "out": "pang-32-chi-lian",
+  "music": "../../public/audio/pang-32-chi-lian.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

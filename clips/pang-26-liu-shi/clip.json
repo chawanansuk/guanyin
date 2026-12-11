@@ -1,0 +1,11 @@
+{
+  "slug": "liu-shi",
+  "out": "pang-26-liu-shi",
+  "music": "../../public/audio/pang-26-liu-shi.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

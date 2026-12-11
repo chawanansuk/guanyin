@@ -1,0 +1,11 @@
+{
+  "slug": "yi-ye",
+  "out": "pang-13-yi-ye",
+  "music": "../../public/audio/pang-13-yi-ye.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

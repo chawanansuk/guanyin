@@ -1,0 +1,11 @@
+{
+  "slug": "de-wang",
+  "out": "pang-11-de-wang",
+  "music": "../../public/audio/pang-11-de-wang.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

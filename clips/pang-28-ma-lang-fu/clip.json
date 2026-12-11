@@ -1,0 +1,11 @@
+{
+  "slug": "ma-lang-fu",
+  "out": "pang-28-ma-lang-fu",
+  "music": "../../public/audio/pang-28-ma-lang-fu.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

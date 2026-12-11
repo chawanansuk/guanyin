@@ -1,0 +1,11 @@
+{
+  "slug": "wei-de",
+  "out": "pang-15-wei-de",
+  "music": "../../public/audio/pang-15-wei-de.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

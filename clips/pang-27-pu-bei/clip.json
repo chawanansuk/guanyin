@@ -1,0 +1,11 @@
+{
+  "slug": "pu-bei",
+  "out": "pang-27-pu-bei",
+  "music": "../../public/audio/pang-27-pu-bei.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

@@ -1,0 +1,11 @@
+{
+  "slug": "yan-ming",
+  "out": "pang-16-yan-ming",
+  "music": "../../public/audio/pang-16-yan-ming.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

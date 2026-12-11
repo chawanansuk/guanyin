@@ -1,0 +1,11 @@
+{
+  "slug": "qing-jing",
+  "out": "pang-14-qing-jing",
+  "music": "../../public/audio/pang-14-qing-jing.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

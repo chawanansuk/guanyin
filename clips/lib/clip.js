@@ -57,7 +57,7 @@ function drawStatue(im, c, sweep = -1, alpha = 1, fade = null) {
     g.addColorStop(0, 'rgba(255,226,150,0)'); g.addColorStop(.5, `rgba(255,226,150,${window.SWEEP_ALPHA ?? .28})`); g.addColorStop(1, 'rgba(255,226,150,0)');
     ox.fillStyle = g; ox.fillRect(0, 0, W, H); ox.globalCompositeOperation = 'source-over';
   }
-  cx.save(); cx.globalAlpha = alpha;
+  cx.save(); cx.globalAlpha = alpha; cx.filter = window.STATUE_FILTER ?? 'contrast(1.1) brightness(.95)';
   cx.shadowColor = 'rgba(30,4,3,.55)'; cx.shadowBlur = 60; cx.shadowOffsetY = 24;
   cx.drawImage(off, 0, 0); cx.restore();
 }
@@ -153,11 +153,12 @@ function seriesTag(a, y = 100) {
 }
 
 /** ภาพหน้าอาคารตำหนัก ช็อตปิดท้ายที่ทุกตอนใช้ร่วมกัน (t ในช่วง t0..t1) */
-function shrineShot(t, EXT, t0, t1) {
-  const k = seg(t, t0, t1);
-  const z = lerp(1.2, 1.3, k), w = 1080 * z, h = EXT.height * (w / EXT.width);
+function shrineShot(t, EXT, t0, t1, path = 0) {
+  // path 0: ซูมเข้า เลื่อนซ้าย · 1: ซูมออก เลื่อนขวา · 2: ซูมเข้า ไล่ขึ้น
+  const k = seg(t, t0, t1), P = [[1.2, 1.3, 30, -30, 0, 0], [1.34, 1.22, -40, 40, 0, 0], [1.22, 1.36, 0, 0, 40, -40]][path];
+  const z = lerp(P[0], P[1], k), w = 1080 * z, h = EXT.height * (w / EXT.width);
   cx.save(); cx.globalAlpha = outQ(seg(t, t0, t0 + .4)); cx.shadowColor = 'rgba(30,4,3,.6)'; cx.shadowBlur = 50;
-  cx.drawImage(EXT, 540 - w / 2 + lerp(30, -30, k), 845 - h / 2, w, h); cx.restore();
+  cx.drawImage(EXT, 540 - w / 2 + lerp(P[2], P[3], k), 845 - h / 2 + lerp(P[4], P[5], k), w, h); cx.restore();
   block(t, [
     { text: 'ตำหนักผู่โถวเจ้าแม่กวนอิม', fam: 'tri', w: 600, size: 72, color: cream },
     { text: '普陀觀音堂', fam: 'tc', w: 700, size: 92, color: bright, gapBefore: 8, lh: 124 },

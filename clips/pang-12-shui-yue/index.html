@@ -158,6 +158,7 @@ function render(t) {
   }
 }
 
+window.STATUE_FILTER = 'none'; // สร้างก่อนมีการปรับสีองค์ในตัวช่วยกลาง
 window.DUR = DUR; window.FPS = FPS; window.render = render;
 window.READY = (async () => {
   [STATUE, EXT] = await Promise.all([img('assets/statue.webp'), img('../../photos-src/shrine-exterior.jpg')]);

@@ -1,0 +1,11 @@
+{
+  "slug": "lian-wo",
+  "out": "pang-07-lian-wo",
+  "music": "../../public/audio/pang-07-lian-wo.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

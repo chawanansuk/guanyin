@@ -1,0 +1,11 @@
+{
+  "slug": "sa-shui",
+  "out": "pang-33-sa-shui",
+  "music": "../../public/audio/pang-33-sa-shui.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}
