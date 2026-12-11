@@ -1,0 +1,11 @@
+{
+  "slug": "chi-jing",
+  "out": "pang-03-chi-jing",
+  "music": "../../public/audio/pang-03-chi-jing.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

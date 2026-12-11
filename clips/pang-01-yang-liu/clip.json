@@ -1,0 +1,11 @@
+{
+  "slug": "yang-liu",
+  "out": "pang-01-yang-liu",
+  "music": "../../public/audio/pang-01-yang-liu.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

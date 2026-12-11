@@ -62,11 +62,35 @@ function drawStatue(im, c, sweep = -1, alpha = 1, fade = null) {
   cx.drawImage(off, 0, 0); cx.restore();
 }
 
-function font(f) { return `${f.w || 500} ${f.size}px ${{ tri: 'Tri', plex: 'Plex', tc: 'TC' }[f.fam]}`; }
+// ตัวจีนที่แทรกในบรรทัดไทยใช้ Noto Serif TC เป็นฟอนต์สำรอง
+function font(f) { return `${f.w || 500} ${f.size}px ${{ tri: 'Tri', plex: 'Plex', tc: 'TC' }[f.fam]}, TC`; }
 
 /** บล็อกตัวหนังสือ y = ขอบบน  แต่ละบรรทัดลอยขึ้นทีละบรรทัด  opt.plate = แผ่นเข้มขอบฟุ้งหลังข้อความ */
+/** ตัดบรรทัดภาษาไทยที่ยาวเกินจอ ตามขอบคำ (Intl.Segmenter) — บรรทัดที่สั้นพออยู่แล้วไม่แตะ */
+const _seg = new Intl.Segmenter('th', { granularity: 'word' });
+function wrapLines(lines, maxW = 960) {
+  const out = [];
+  for (const L of lines) {
+    cx.font = font(L);
+    if (cx.measureText(L.text).width <= maxW) { out.push(L); continue; }
+    const words = [..._seg.segment(L.text)].map((s) => s.segment);
+    // แบ่งให้แต่ละบรรทัดยาวใกล้เคียงกัน: หาจำนวนบรรทัดน้อยที่สุดที่พอ แล้วตัดที่ความยาวเฉลี่ย
+    const total = cx.measureText(L.text).width, n = Math.ceil(total / maxW), target = total / n;
+    let cur = '', first = true;
+    for (const w of words) {
+      const next = cur + w;
+      if (cur && (cx.measureText(next).width > maxW || (cx.measureText(cur).width >= target && out.length + 1 < 99 && /\s$/.test(cur) === false && cx.measureText(next).width > target * 1.08))) {
+        out.push({ ...L, text: cur.trim(), gapBefore: first ? L.gapBefore : 0 }); first = false; cur = w.trimStart();
+      } else cur = next;
+    }
+    if (cur.trim()) out.push({ ...L, text: cur.trim(), gapBefore: first ? L.gapBefore : 0 });
+  }
+  return out;
+}
+
 function block(t, lines, x, y, t0, t1, opt = {}) {
   if (t < t0 || t > t1 + .4) return 0;
+  lines = wrapLines(lines, opt.maxW);
   const stag = opt.stagger ?? .14, dur = .6;
   let yy = y, vis = 0;
   const out = t1 < DUR ? clamp(1 - (t - t1) / .35) : 1;

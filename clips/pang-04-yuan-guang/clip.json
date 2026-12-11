@@ -1,0 +1,11 @@
+{
+  "slug": "yuan-guang",
+  "out": "pang-04-yuan-guang",
+  "music": "../../public/audio/pang-04-yuan-guang.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}

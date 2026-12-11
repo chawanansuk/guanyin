@@ -26,6 +26,20 @@ node clips/build.mjs pang-06-bai-yi                        # คลิปเต�
 | `TREATMENT.md` | ไอเดีย storyboard และที่มาของทุกข้อความ |
 | `assets/` | ภาพองค์ที่ตัดพื้นหลัง (webp) และภาพป้ายที่ฐาน |
 
+## ตอนจากแม่แบบ (ทำทีละหลายตอน)
+
+ตั้งแต่ตอนที่ ๔ ใช้แม่แบบ `clips/lib/episode.js` (ยาว ๕๐ วินาที) ที่อ่านข้อมูลจาก `window.EP`
+ฉาก: ลายเส้นทอง + ฮุก → ชื่อปาง → ความหมาย (ครอปครึ่งองค์) → "รู้ไหม" → หมวดขอพร (ครอปพระหัตถ์) → คำอธิษฐาน (ครอปพระพักตร์) → หน้าตำหนัก → ลิงก์เว็บ
+ลายเส้นทองอยู่ใน `clips/lib/motifs.js`: `willow waves scroll rays clouds lotus falls leaves`
+
+```bash
+python3 clips/make-episode.py clips/batches/batch-01.json   # เขียน index.html ep.js clip.json ให้ทุกตอนในไฟล์
+```
+
+`batch.json` เป็นรายการตอน แต่ละตอนมี `n` `slug` `no` `name` `zh` `reading` `motif` `hook` `meaning` `know` `wishes` `note` `prayer` `face` `hand`
+(`face` `hand` คือตำแหน่งในภาพองค์เป็นสัดส่วน 0–1) ต้องมี `clips/pang-NN-slug/assets/statue.webp` ก่อน
+ถ้ามี `note` จะขึ้นใต้ชิปหมวดขอพร เช่น ปางที่มีหมวดสุขภาพต้องใส่ "การขอพรเดินคู่กับการรักษาของแพทย์ ไม่ใช่เดินแทน"
+
 ตอนใหม่: copy โฟลเดอร์ `pang-12-shui-yue` (ตอนที่ใช้ตัวช่วยกลาง) เปลี่ยนภาพ ข้อความ และกล้อง
 ตัวช่วยที่ทุกตอนใช้ร่วมกันอยู่ใน `clips/lib/` (`clip.js` กล้อง ตัวหนังสือ แผ่นรอง ชิป ป้ายซีรีส์ ช็อตหน้าตำหนัก · `fonts.css`)
 ตอนแรก `pang-06-bai-yi` เขียนก่อนมีตัวช่วยกลาง จึงมีโค้ดครบในไฟล์ของตัวเอง

@@ -1,0 +1,11 @@
+{
+  "slug": "long-tou",
+  "out": "pang-02-long-tou",
+  "music": "../../public/audio/pang-02-long-tou.m4a",
+  "music_start": 0,
+  "fade_out": [
+    48.0,
+    2.0
+  ],
+  "poster_at": 9
+}
