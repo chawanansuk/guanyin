@@ -5,6 +5,8 @@ import ShrinePhoto from '../../components/ShrinePhoto.astro';
 import photoMeta from '../../data/photo-meta.json';
 import ShareBar from '../../components/ShareBar.astro';
 import PangChant from '../../components/PangChant.astro';
+import PangClip from '../../components/PangClip.astro';
+import pangClips from '../../data/pang-clips.json';
 import site from '../../lib/site';
 import { getCollection, render } from 'astro:content';
 import { allPang, displayName, altNames, isVerified, prevPang, nextPang } from '../../lib/pang';
@@ -65,6 +67,7 @@ const myWishes = wishes
   .sort((a: any, b: any) => a.data.order - b.data.order);
 
 const path = `/33-pang/${d.slug}`;
+const clip = (pangClips.clips as Record<string, any>)[d.slug];
 // Google แสดงราว ๑๖๐ ตัวอักษร: ชื่อ ลำดับ แก่น และเรื่องที่นิยมขอ ต้องอยู่ครบ ส่วนประโยคแก่นใส่เมื่อยังมีที่
 const descCore =
   `${name} (${d.name_zh}) ปางที่ ${thaiNum(d.order)} ใน ๓๓ ปางเจ้าแม่กวนอิม${d.tagline ? ` — ${d.tagline}` : ''} ` +
@@ -75,11 +78,24 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
   title={`${name} ${d.name_zh}`}
   description={description}
   noindex={!verified}
-  schema={d.faq.length > 0 ? [{
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-  }] : []}
+  schema={[
+    ...(d.faq.length > 0 ? [{
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: d.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    }] : []),
+    ...(clip ? [{
+      '@context': 'https://schema.org',
+      '@type': 'VideoObject',
+      name: `${name} ${d.name_zh} — คลิป ๓๓ ปางเจ้าแม่กวนอิม`,
+      description: clip.summary,
+      thumbnailUrl: `${site.url}/video/pang/${clip.poster}`,
+      contentUrl: `${site.url}/video/pang/${clip.file}`,
+      uploadDate: `${clip.published}T00:00:00+07:00`,
+      duration: `PT${clip.seconds}S`,
+      inLanguage: 'th',
+    }] : []),
+  ]}
   ogImage={`/og/pang-${String(d.order).padStart(2, '0')}.jpg`}
   breadcrumbs={[
     { label: 'หน้าแรก', href: '/' },
@@ -157,6 +173,8 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
             </ul>
           </section>
         )}
+
+        <PangClip slug={d.slug} name={name} />
 
         {hasShrine && (
           <section class="pang__sec">

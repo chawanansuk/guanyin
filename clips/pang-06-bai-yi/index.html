@@ -1,0 +1,282 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Tri;src:url(../../.fonts-src/Trirong-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Tri;src:url(../../.fonts-src/Trirong-Medium.ttf);font-weight:500}
+@font-face{font-family:Plex;src:url(../../.fonts-src/IBMPlexSansThai-Regular.ttf);font-weight:400}
+@font-face{font-family:Plex;src:url(../../.fonts-src/IBMPlexSansThai-Medium.ttf);font-weight:500}
+@font-face{font-family:TC;src:url("../../.fonts-src/NotoSerifTC[wght].ttf");font-weight:100 900}
+html,body{margin:0;background:#000}
+canvas{display:block}
+</style></head>
+<body><canvas id="c" width="1080" height="1920"></canvas>
+<script>
+// ๓๓ ปาง · ตอนที่ ๑ — ทุกเฟรมเป็นฟังก์ชันของเวลา t เท่านั้น
+const W = 1080, H = 1920, FPS = 30, DUR = 54;
+const C = {
+  red: '#A0201C', redDeep: '#5E0E0C', ink: '#1E0706',
+  goldBright: '#D8A93F', goldPale: '#F2DCA6', cream: '#FFF5E2',
+};
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+const off = document.createElement('canvas'); off.width = W; off.height = H; const ox = off.getContext('2d');
+const img = (src) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.src = src; });
+let STATUE, PLATE, EXT;
+
+const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const outQ = (k) => 1 - Math.pow(1 - clamp(k), 4);            // เข้า: ease-out แรง
+const inOut = (k) => { k = clamp(k); return k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2; };
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+
+// ---------- กล้องบนองค์ ----------
+// คีย์: [เวลา, u, v, sx, sy, scale]  (u,v = จุดบนภาพองค์ 0..1  วางที่ตำแหน่งจอ sx,sy  ขนาดพิกเซลต่อพิกเซลภาพ)
+const SH = 3915;
+const camKeys = [
+  [0.0, .50, .52, 540, 1275, 1260 / SH],
+  [2.2, .50, .46, 540, 1240, 1440 / SH],   // ฮุก: ดันเข้าชัดตั้งแต่วินาทีแรก
+  [4.5, .50, .44, 540, 1232, 1500 / SH],
+  [5.8, .50, .50, 540, 592, 900 / SH],     // ย่อขึ้นด้านบน ให้ที่ชื่อปาง
+  [11.0, .50, .50, 540, 580, 925 / SH],
+  [12.6, .46, .14, 540, 520, .92],        // พระพักตร์ (ไม่เกินขนาดจริงของภาพ จึงไม่นุ่ม)
+  [18.5, .46, .14, 540, 505, .98],
+  [19.6, .50, .34, 540, 620, .74],         // ไล่ลงตามผ้าคลุม
+  [25.5, .50, .78, 540, 620, .74],
+];
+const camKeys2 = [ // คำอธิษฐาน: ครอปครึ่งองค์บน เห็นพระหัตถ์ที่ยกขึ้น (ไม่ใช่องค์เต็มซ้ำ)
+  [33.0, .34, .27, 540, 700, .60],
+  [42.0, .36, .24, 540, 680, .67],
+];
+
+function cam(keys, t) {
+  if (t <= keys[0][0]) return keys[0].slice(1);
+  for (let i = 0; i < keys.length - 1; i++) {
+    const a = keys[i], b = keys[i + 1];
+    if (t <= b[0]) {
+      // ช่วงที่ยาวกว่า 3 วิ คือการเลื่อนช้าต่อเนื่อง ใช้ linear ช่วงสั้นคือการย้ายกล้อง ใช้ ease-in-out
+      const r = (t - a[0]) / (b[0] - a[0]);
+      const k = a[0] === 0 ? 1 - Math.pow(1 - r, 2) : (b[0] - a[0]) > 3 ? r : inOut(r);
+      return a.slice(1).map((v, j) => lerp(v, b[j + 1], k));
+    }
+  }
+  return keys[keys.length - 1].slice(1);
+}
+
+function background() {
+  const g = cx.createRadialGradient(540, 900, 80, 540, 960, 1250);
+  g.addColorStop(0, '#A8231E'); g.addColorStop(.55, '#86170F'); g.addColorStop(1, C.redDeep);
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+}
+
+function drawStatue(c, sweep = -1, alpha = 1) {
+  const [u, v, sx, sy, s] = c;
+  const w = STATUE.width * s, h = STATUE.height * s;
+  const x = sx - u * w, y = sy - v * h;
+  ox.clearRect(0, 0, W, H);
+  ox.globalCompositeOperation = 'source-over';
+  ox.drawImage(STATUE, x, y, w, h);
+  if (sweep >= 0 && sweep <= 1) { // แสงทองกวาดผ่านองค์ (hero) เฉพาะบนเนื้อองค์
+    ox.globalCompositeOperation = 'source-atop';
+    const bx = lerp(-500, W + 500, sweep);
+    const g = ox.createLinearGradient(bx - 260, 0, bx + 260, 0);
+    g.addColorStop(0, 'rgba(255,226,150,0)'); g.addColorStop(.5, 'rgba(255,226,150,.28)'); g.addColorStop(1, 'rgba(255,226,150,0)');
+    ox.save(); ox.translate(0, 0); ox.fillStyle = g; ox.fillRect(0, 0, W, H); ox.restore();
+    ox.globalCompositeOperation = 'source-over';
+  }
+  cx.save(); cx.globalAlpha = alpha;
+  cx.shadowColor = 'rgba(30,4,3,.55)'; cx.shadowBlur = 60; cx.shadowOffsetY = 24;
+  cx.drawImage(off, 0, 0); cx.restore();
+}
+
+// ---------- ตัวหนังสือ ----------
+function font(f) {
+  const fam = { tri: 'Tri', plex: 'Plex', tc: 'TC' }[f.fam];
+  return `${f.w || 500} ${f.size}px ${fam}`;
+}
+/** บล็อกตัวหนังสือ: แต่ละบรรทัดลอยขึ้นและชัดขึ้นทีละบรรทัด ออกพร้อมกัน */
+function block(t, lines, x, y, t0, t1, opt = {}) {
+  if (t < t0 || t > t1 + .4) return 0;
+  const stag = opt.stagger ?? .14, dur = .6;
+  let yy = y, vis = 0;
+  const out = t1 < DUR ? clamp(1 - (t - t1) / .35) : 1;
+  if (opt.plate) {
+    let hgt = 0, wid = 0;
+    for (const L of lines) { cx.font = font(L); wid = Math.max(wid, cx.measureText(L.text).width); hgt += (L.gapBefore || 0) + (L.lh || L.size * 1.42); }
+    const pa = outQ((t - t0) / .5) * out;
+    cx.save(); cx.filter = 'blur(34px)'; cx.fillStyle = `rgba(34,4,3,${.68 * pa})`;
+    cx.beginPath(); cx.roundRect(x - wid / 2 - 70, y - 30, wid + 140, hgt + 50, 60); cx.fill(); cx.restore();
+  }
+  for (let i = 0; i < lines.length; i++) {
+    const L = lines[i];
+    const k = outQ((t - t0 - (opt.instant ? 0 : i * stag)) / dur);
+    const a = (opt.instant ? 1 : k) * out;
+    yy += (L.gapBefore || 0);
+    if (a > 0) {
+      cx.save();
+      cx.globalAlpha = a; cx.font = font(L); cx.textAlign = opt.align || 'center'; cx.textBaseline = 'alphabetic';
+      cx.shadowColor = 'rgba(25,3,2,.75)'; cx.shadowBlur = 22; cx.shadowOffsetY = 3;
+      if (L.track) cx.letterSpacing = L.track + 'px';
+      cx.fillStyle = L.color || C.goldPale;
+      const dy = (opt.instant ? 0 : (1 - k) * 30) - (1 - out) * 10;
+      cx.fillText(L.text, x, yy + L.size * 1.02 + dy);
+      cx.restore();
+    }
+    yy += L.lh || L.size * 1.42;
+    vis = Math.max(vis, a);
+  }
+  return vis;
+}
+/** แถบไล่เฉดเข้มด้านบนหรือล่าง ให้ตัวหนังสืออ่านออกบนภาพ */
+function shade(where, h, a) {
+  if (a <= 0) return;
+  const g = where === 'top' ? cx.createLinearGradient(0, 0, 0, h) : cx.createLinearGradient(0, H, 0, H - h);
+  g.addColorStop(0, `rgba(36,4,3,${.92 * a})`); g.addColorStop(.55, `rgba(36,4,3,${.66 * a})`); g.addColorStop(1, 'rgba(40,5,4,0)');
+  cx.fillStyle = g;
+  if (where === 'top') cx.fillRect(0, 0, W, h); else cx.fillRect(0, H - h, W, h);
+}
+function chip(t, text, x, y, t0, t1) {
+  const k = outQ((t - t0) / .6) * clamp(1 - (t - t1) / .35);
+  if (k <= 0) return;
+  cx.save(); cx.globalAlpha = k;
+  cx.font = '500 50px Plex'; const w = cx.measureText(text).width + 72, h = 86;
+  const yy = y + (1 - k) * 24;
+  cx.beginPath(); cx.roundRect(x - w / 2, yy - h / 2, w, h, h / 2);
+  cx.fillStyle = 'rgba(40,5,4,.55)'; cx.fill();
+  cx.lineWidth = 2.5; cx.strokeStyle = C.goldBright; cx.stroke();
+  cx.fillStyle = C.goldPale; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+  cx.fillText(text, x, yy + 3);
+  cx.restore();
+}
+function seriesTag(t, a) {
+  if (a <= 0) return;
+  cx.save(); cx.globalAlpha = a;
+  cx.font = '500 52px Plex'; cx.letterSpacing = '4px'; cx.fillStyle = C.goldPale; cx.textAlign = 'center';
+  cx.fillText('๓๓ ปางเจ้าแม่กวนอิม', 540, 100);
+  cx.strokeStyle = 'rgba(216,169,63,.55)'; cx.lineWidth = 2;
+  cx.beginPath(); cx.moveTo(300, 128); cx.lineTo(780, 128); cx.stroke();
+  cx.restore();
+}
+
+// ---------- ฉาก ----------
+// ข้อความสำคัญอยู่ระหว่าง y 120–1540 เท่านั้น ด้านล่างกว่านี้แอปโซเชียลวางปุ่มและแคปชันทับ
+const gold = C.goldPale, bright = C.goldBright, cream = C.cream;
+
+function render(t) {
+  cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over';
+  background();
+
+  if (t < 25.5) {
+    drawStatue(cam(camKeys, t));
+    // ฮุก (เฟรม 0 อ่านได้ทันที)
+    shade('top', 660, clamp(1 - seg(t, 4.3, 4.9)));
+    block(t, [
+      { text: 'กวนอิมชุดขาว', fam: 'tri', w: 600, size: 104, color: cream },
+      { text: 'ที่คนไทยคุ้นตาที่สุด', fam: 'tri', w: 600, size: 84, color: gold },
+      { text: 'คือปางไหน', fam: 'plex', w: 500, size: 60, color: bright, gapBefore: 14 },
+    ], 540, 168, 0, 4.35, { instant: true });
+    seriesTag(t, clamp(1 - seg(t, 4.3, 4.8)));
+    // ชื่อปาง
+    shade('bottom', 980, seg(t, 4.6, 5.4) * clamp(1 - seg(t, 10.8, 11.4)));
+    block(t, [
+      { text: 'ปางที่ ๖ ใน ๓๓ ปาง', fam: 'plex', w: 500, size: 58, color: gold, track: 2 },
+      { text: 'ปางอาภรณ์ขาว', fam: 'tri', w: 600, size: 108, color: cream, gapBefore: 4 },
+      { text: '白衣觀音', fam: 'tc', w: 700, size: 112, color: bright, gapBefore: 8, lh: 140 },
+      { text: 'ไป๋อีกวนอิน', fam: 'plex', w: 500, size: 58, color: gold },
+    ], 540, 1066, 5.2, 10.7);
+    // แก่นของปาง
+    shade('bottom', 900, .35 * seg(t, 11.6, 12.4) * clamp(1 - seg(t, 25.0, 25.5)));
+    block(t, [
+      { text: 'แก่นของปาง', fam: 'plex', w: 500, size: 58, color: gold, track: 2 },
+      { text: 'ผ้าขาวที่คลุมพระองค์', fam: 'tri', w: 600, size: 78, color: cream, gapBefore: 8 },
+      { text: 'คือสีของใจ', fam: 'tri', w: 600, size: 78, color: cream },
+      { text: 'ที่ตั้งมั่นจะช่วยเหลือผู้อื่น', fam: 'tri', w: 600, size: 78, color: gold },
+    ], 540, 1108, 12.2, 18.2, { plate: true });
+    // สีขาวคือโพธิจิต
+    block(t, [
+      { text: 'สีขาว คือ “โพธิจิต”', fam: 'tri', w: 600, size: 86, color: cream },
+      { text: 'ใจที่มุ่งตื่นรู้', fam: 'tri', w: 600, size: 74, color: gold, gapBefore: 8 },
+      { text: 'และช่วยเหลือผู้อื่น', fam: 'tri', w: 600, size: 74, color: gold },
+    ], 540, 1190, 19.4, 25.2, { plate: true });
+  } else if (t < 33) {
+    // ภาพฐานจริงพร้อมป้ายชื่อ: ป้ายอยู่กลางจอค่อนล่าง ไม่ตกเขตปุ่มของแอป
+    const k = seg(t, 25.5, 33);
+    const z = lerp(1.0, 1.05, k), sc = 0.70 * z;
+    const pw = PLATE.width * sc, ph = PLATE.height * sc;
+    const px = 540 - .49 * pw, py = 1300 - .80 * ph;
+    ox.clearRect(0, 0, W, H); ox.globalCompositeOperation = 'source-over'; ox.drawImage(PLATE, px, py, pw, ph);
+    ox.globalCompositeOperation = 'destination-in';
+    // ขอบบนและขอบล่างของภาพจางเข้าพื้นแดง (ใช้ gradient เดียวทั้งจอ เพราะ destination-in ลบทุกอย่างนอกรูปที่วาด)
+    const y0 = Math.max(py, 0) + 260, y1 = py + ph, f = 520 / (y1 - y0);
+    const g = ox.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(f, 'rgba(0,0,0,1)');
+    g.addColorStop(1 - f, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ox.fillStyle = g; ox.fillRect(0, 0, W, H);
+    ox.globalCompositeOperation = 'source-over';
+    cx.drawImage(off, 0, 0);
+    shade('top', 760, 1);
+    block(t, [
+      { text: 'รู้ไหม', fam: 'plex', w: 500, size: 60, color: gold, track: 2 },
+      { text: 'พระสีขาว', fam: 'tri', w: 600, size: 96, color: cream, gapBefore: 6 },
+      { text: 'ไม่ได้เป็นปางนี้ทุกองค์', fam: 'tri', w: 600, size: 78, color: gold },
+    ], 540, 150, 25.9, 32.6);
+    // เส้นทองลากใต้ป้ายชื่อ ตอนที่ข้อความบอกให้ดูป้าย
+    const lk = inOut(seg(t, 28.3, 29.3)) * clamp(1 - seg(t, 32.6, 33));
+    if (lk > 0) {
+      const y = 1300 + 62, x0 = 540 - 440, x1 = lerp(x0, 540 + 440, lk);
+      cx.save(); cx.strokeStyle = C.goldBright; cx.lineWidth = 7; cx.lineCap = 'round';
+      cx.shadowColor = 'rgba(255,210,120,.8)'; cx.shadowBlur = 16;
+      cx.beginPath(); cx.moveTo(x0, y); cx.lineTo(x1, y); cx.stroke(); cx.restore();
+    }
+    block(t, [
+      { text: 'ดูชื่อปางที่ป้ายบนฐานทุกครั้ง', fam: 'tri', w: 600, size: 64, color: cream },
+    ], 540, 1410, 29.0, 32.6);
+  } else if (t < 42) {
+    const sweep = seg(t, 38.0, 40.6);
+    drawStatue(cam(camKeys2, t), sweep > 0 && sweep < 1 ? sweep : -1);
+    shade('bottom', 900, .35 * seg(t, 33.2, 33.8) * clamp(1 - seg(t, 41.7, 42)));
+    block(t, [
+      { text: 'ตามธรรมเนียมของตำหนัก', fam: 'tri', w: 600, size: 66, color: cream },
+      { text: 'ปางนี้อยู่ในหมวด', fam: 'tri', w: 600, size: 66, color: cream },
+    ], 540, 1060, 33.6, 37.2, { plate: true });
+    chip(t, 'ขอบุตร', 380, 1330, 34.2, 37.2);
+    chip(t, 'คลายทุกข์', 700, 1330, 34.35, 37.2);
+    block(t, [
+      { text: 'คำอธิษฐานตามธรรมเนียมตำหนัก', fam: 'plex', w: 500, size: 56, color: gold, track: 1 },
+      { text: '“ขอให้ได้บุตรที่สมบูรณ์', fam: 'tri', w: 600, size: 72, color: cream, gapBefore: 8 },
+      { text: 'ครอบครัวร่มเย็นเป็นสุข”', fam: 'tri', w: 600, size: 72, color: cream },
+    ], 540, 1130, 37.7, 41.7, { plate: true });
+  } else if (t < 48.5) {
+    // ตำหนัก: ครอปเข้าหาประตูให้ภาพเต็มกลางจอ ดันเข้าช้า
+    const k = seg(t, 42, 48.5);
+    const z = lerp(1.2, 1.3, k), w = 1080 * z, h = EXT.height * (w / EXT.width);
+    cx.save(); cx.shadowColor = 'rgba(30,4,3,.6)'; cx.shadowBlur = 50;
+    cx.drawImage(EXT, 540 - w / 2 + lerp(30, -30, k), 845 - h / 2, w, h); cx.restore();
+    block(t, [
+      { text: 'ตำหนักผู่โถวเจ้าแม่กวนอิม', fam: 'tri', w: 600, size: 72, color: cream },
+      { text: '普陀觀音堂', fam: 'tc', w: 700, size: 92, color: bright, gapBefore: 8, lh: 124 },
+    ], 540, 96, 42.3, 48.2);
+    block(t, [
+      { text: 'ถนนพุทธมณฑลสาย ๒', fam: 'plex', w: 500, size: 58, color: gold },
+      { text: 'ไม่จุดธูปเทียน กราบด้วยการพนมมือ', fam: 'tri', w: 600, size: 58, color: cream, gapBefore: 14 },
+    ], 540, 1368, 43.0, 48.2);
+  } else {
+    // ปิด: กลับมาที่พระพักตร์ (ตอบฉากเปิด) พร้อมลิงก์
+    drawStatue(cam([[48.5, .47, .16, 540, 640, .84], [54, .47, .15, 540, 620, .9]], t));
+    seriesTag(t, outQ(seg(t, 48.7, 49.3)));
+    shade('bottom', 900, .35 * seg(t, 48.6, 49.2));
+    block(t, [
+      { text: 'อ่านเรื่องเต็มของปางนี้', fam: 'plex', w: 500, size: 56, color: gold },
+      { text: 'putuoguanyin.com', fam: 'tri', w: 600, size: 88, color: cream, gapBefore: 6 },
+    ], 540, 1250, 49.0, 99, { plate: true });
+    const f = seg(t, 53.3, 54);
+    if (f > 0) { cx.fillStyle = `rgba(30,4,3,${inOut(f) * .9})`; cx.fillRect(0, 0, W, H); }
+  }
+}
+
+window.DUR = DUR; window.FPS = FPS; window.render = render;
+window.READY = (async () => {
+  [STATUE, PLATE, EXT] = await Promise.all([img('assets/statue.webp'), img('assets/plate.jpg'), img('../../photos-src/shrine-exterior.jpg')]);
+  await Promise.all(['600 80px Tri', '500 80px Tri', '400 40px Plex', '500 40px Plex', '700 80px TC'].map((f) => document.fonts.load(f, 'กวน白衣觀音普陀堂')));
+  render(0);
+  return true;
+})();
+</script></body></html>

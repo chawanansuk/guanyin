@@ -1,0 +1,40 @@
+---
+/**
+ * คลิปประจำปาง (ซีรีส์ ๓๓ ปาง ตอนละองค์) — แสดงเมื่อมีคลิปของปางนั้นใน src/data/pang-clips.json
+ * คลิปเป็นแนวตั้ง 9:16 มีเพลง จึงกดเล่นเองเสมอ (preload none ไม่กินเน็ตจนกว่าจะกด)
+ */
+import clips from '../data/pang-clips.json';
+import { thaiNum } from '../lib/format';
+
+interface Props { slug: string; name: string }
+const { slug, name } = Astro.props;
+const c = (clips.clips as Record<string, any>)[slug];
+const src = c ? `/video/pang/${c.file}` : '';
+const poster = c ? `/video/pang/${c.poster}` : '';
+---
+{c && (
+  <section class="pang__sec clip" aria-labelledby={`clip-${slug}`}>
+    <h2 id={`clip-${slug}`}>คลิปประจำปาง</h2>
+    <figure class="clip__fig">
+      <video
+        controls preload="none" playsinline
+        poster={poster} width={c.width} height={c.height}
+        aria-label={`คลิป ${name} ความยาว ${thaiNum(c.seconds)} วินาที`}
+      >
+        <source src={src} type="video/mp4" />
+        <a href={src}>ดาวน์โหลดคลิป</a>
+      </video>
+      <figcaption>{c.summary} · {thaiNum(c.seconds)} วินาที มีเพลงประกอบ</figcaption>
+    </figure>
+  </section>
+)}
+
+<style>
+  .clip__fig { margin: 0; max-width: 340px; }
+  .clip__fig video {
+    display: block; width: 100%; height: auto; aspect-ratio: 9 / 16;
+    border-radius: var(--radius); background: #5E0E0C;
+    box-shadow: 0 0 0 1px var(--gold-line), var(--shadow-lift);
+  }
+  .clip__fig figcaption { margin-top: 10px; font-size: var(--fs-sm); color: var(--ink-3); line-height: 1.6; }
+</style>

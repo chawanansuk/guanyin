@@ -1,0 +1,8 @@
+{
+  "slug": "bai-yi",
+  "out": "pang-06-bai-yi",
+  "music": "../../public/audio/pang-06-bai-yi.m4a",
+  "music_start": 0,
+  "fade_out": [52.0, 2.0],
+  "poster_at": 8
+}

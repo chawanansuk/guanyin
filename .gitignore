@@ -43,3 +43,6 @@ print/
 music-src/
 .soundfonts/
 __pycache__/
+
+# คลิปซีรีส์ ๓๓ ปาง: เฟรมและไฟล์ต้นฉบับ 1080×1920 สร้างใหม่ได้ด้วย node clips/build.mjs
+clips/*/.out/
