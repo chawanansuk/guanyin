@@ -2,7 +2,7 @@
 import site from '../lib/site';
 import LangSwitch from './LangSwitch.astro';
 import ShrineMark from './ShrineMark.astro';
-import { useT, withLang, type Lang } from '../i18n';
+import { cleanPath, useT, withLang, type Lang } from '../i18n';
 
 interface Props { lang?: Lang }
 const { lang = 'th' } = Astro.props;
@@ -28,7 +28,7 @@ const NAV = lang === 'zh'
       { href: '/visit', label: t('nav.visit'), short: 'เดินทาง' },
     ];
 
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = cleanPath(Astro.url.pathname);
 const isOn = (href: string) => path === href || path.startsWith(href + '/');
 ---
 <header class="site-head">
@@ -43,7 +43,15 @@ const isOn = (href: string) => path === href || path.startsWith(href + '/');
       </a>
       <div class="site-head__right">
         <LangSwitch lang={lang} path={path} />
-        {path !== withLang('/', lang) && (
+        {path === withLang('/', lang) ? (
+          <a class="btn btn--plaque site-head__nav-btn" href={withLang('/33-pang', lang)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="7" />
+              <path d="M16 16l5 5" stroke-linecap="round" />
+            </svg>
+            {lang === 'zh' ? '查看三十三觀音' : 'ค้นหา ๓๓ ปาง'}
+          </a>
+        ) : (
           <a class="btn btn--plaque site-head__nav-btn" href={site.maps_url} target="_blank" rel="noopener">
             {t('cta.directions')}
           </a>
