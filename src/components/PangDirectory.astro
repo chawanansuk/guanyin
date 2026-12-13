@@ -8,19 +8,19 @@ const zh = lang === 'zh';
 <div data-directory data-lang={lang}>
   <div class="controls">
     <div class="lookup" data-lookup hidden>
-      <label for="pang-query">{zh ? '搜尋名號或編號' : 'ค้นหาจากชื่อปางหรือหมายเลข'}</label>
+      <label for="pang-query">{zh ? '觀音名號或 01–33' : 'ค้นหาจากชื่อปางหรือหมายเลข'}</label>
       <input type="search" id="pang-query" autocomplete="off" enterkeyhint="search" maxlength="100"
         placeholder={zh ? '例如 楊柳觀音、01' : 'เช่น กิ่งหลิว · 楊柳觀音 · ๐๑'} />
     </div>
     <slot name="filters" />
     <div class="results" data-results hidden>
       <span role="status" aria-live="polite" aria-atomic="true" data-count></span>
-      <button type="button" data-reset>{zh ? '清除篩選' : 'ล้างตัวกรอง'}</button>
+      <button type="button" data-reset>{zh ? '看全部' : 'ล้างตัวกรอง'}</button>
     </div>
   </div>
   <div class="pang-grid" data-grid><slot /></div>
   <p class="empty" data-empty hidden>
-    {zh ? '請換個關鍵字，或清除篩選再試。' : 'ลองค้นด้วยชื่อสั้น ๆ หรือกดล้างตัวกรองเพื่อดูทุกปาง'}
+    {zh ? '請用其他名號或選擇全部。' : 'ลองค้นด้วยชื่อสั้น ๆ หรือกดล้างตัวกรองเพื่อดูทุกปาง'}
   </p>
 </div>
 

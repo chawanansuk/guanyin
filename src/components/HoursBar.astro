@@ -35,8 +35,8 @@ const labels = JSON.stringify({
     </p>
     {guide ? (
       <a class="btn btn--ghost hours-bar__btn" href={withLang('/visit', lang) + '#map-guide'}>
-        <span class="hours-bar__btn-full">{lang === 'zh' ? '路線短片 · 37 秒' : 'ดูคลิปทางเข้า · 37 วินาที'}</span>
-        <span class="hours-bar__btn-short">{lang === 'zh' ? '路線短片' : 'คลิปทางเข้า'}</span>
+        <span class="hours-bar__btn-full">{lang === 'zh' ? '交通短片 · 37 s' : 'ดูคลิปทางเข้า · 37 วินาที'}</span>
+        <span class="hours-bar__btn-short">{lang === 'zh' ? '交通短片' : 'คลิปทางเข้า'}</span>
       </a>
     ) : (
       <a class="btn btn--ghost hours-bar__btn" href={site.maps_url} target="_blank" rel="noopener">
