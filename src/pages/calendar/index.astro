@@ -11,7 +11,7 @@ const upcoming = all.filter((e) => daysFromToday(e.data.end_date ?? e.data.date)
 const past = all.filter((e) => daysFromToday(e.data.end_date ?? e.data.date) < 0).reverse();
 const hasApprox = all.some((e) => e.data.approx);
 
-const schema = upcoming.map((e) => ({
+const schema = upcoming.filter(e => e.data.kind === 'shrine').map((e) => ({
   '@context': 'https://schema.org',
   '@type': 'Event',
   name: e.data.title,
@@ -25,7 +25,7 @@ const schema = upcoming.map((e) => ({
 ---
 <BaseLayout
   title="ปฏิทินวันสำคัญ"
-  description="วันสำคัญของเจ้าแม่กวนอิม วันประสูติ วันตรัสรู้ วันออกบวช เทศกาลกินเจ และกำหนดการพิธีที่ตำหนักผู่โถว พุทธมณฑลสาย ๒"
+  description="วันสำคัญของเจ้าแม่กวนอิม วันประสูติ วันตรัสรู้ วันออกบวช เทศกาลกินเจ และเวลาเปิดของตำหนักผู่โถว พุทธมณฑลสาย ๒"
   schema={schema}
   breadcrumbs={[{ label: 'หน้าแรก', href: '/' }, { label: 'ปฏิทิน', href: '/calendar' }]}
 >
@@ -38,6 +38,7 @@ const schema = upcoming.map((e) => ({
   <section class="band">
     <div class="wrap">
       <h2>กำลังจะถึง</h2>
+      <p class="calendar-guide">เวลาที่แสดงเป็นเวลาเปิดตำหนักในแต่ละวันสำคัญ หากมีพิธีที่ยืนยันแล้วจะระบุว่า “งานที่ตำหนักจัด” พร้อมรายละเอียด</p>
       {upcoming.length > 0
         ? <EventList events={upcoming} pastInto="#past-list" />
         : <p class="muted">ยังไม่มีวันสำคัญที่บันทึกไว้สำหรับช่วงถัดไป</p>}
@@ -71,6 +72,7 @@ const schema = upcoming.map((e) => ({
 </BaseLayout>
 
 <style>
+  .calendar-guide { max-width: 62ch; margin-bottom: 1.25rem; color: var(--ink-2); }
   h2 { font-size: var(--fs-h3); margin-bottom: 14px; }
   .mt { margin-top: 48px; }
   .past { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 14px; }

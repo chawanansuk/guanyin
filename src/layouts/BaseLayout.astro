@@ -155,6 +155,12 @@ const graphs = [place, ...crumbs, ...schema];
       <script defer src="/_vercel/insights/script.js"></script>
     )}
     <slot name="head" />
+    <script is:inline>
+      // Apply the saved reading size before first paint, including on QR links.
+      try {
+        if (localStorage.getItem('putuo:large-text') === '1') document.documentElement.dataset.largeText = '';
+      } catch {}
+    </script>
   </head>
   <body class={bodyClass}>
     <a class="skip" href="#main">{t('skip')}</a>
@@ -199,7 +205,11 @@ const graphs = [place, ...crumbs, ...schema];
           var rows = list.querySelectorAll('[data-days-row]');
           for (var b = 0; b < rows.length; b++) {
             if (days(rows[b].getAttribute('data-days-row')) >= 0) continue;
-            if (dest) { rows[b].classList.add(dest.getAttribute('data-days-past-class') || 'evt__row--past'); dest.insertBefore(rows[b], dest.firstChild); }
+            if (dest) {
+              var hours = rows[b].querySelector('.schedule');
+              if (hours) hours.remove();
+              rows[b].classList.add(dest.getAttribute('data-days-past-class') || 'evt__row--past'); dest.insertBefore(rows[b], dest.firstChild);
+            }
             else rows[b].hidden = true;
           }
           var lim = +list.getAttribute('data-days-limit');

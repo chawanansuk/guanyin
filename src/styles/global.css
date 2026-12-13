@@ -352,151 +352,6 @@ section.band + section.band { border-top: 1px solid var(--line); }
 .zone-plaque .btn--ghost { color: var(--ink); border-color: var(--line-strong); }
 .zone-plaque .btn--ghost:hover { border-color: var(--gold-bright); color: var(--gold); background: rgba(246, 227, 176, .1); }
 
-/* ============================================================ hero หน้าแรก
-   ใช้ร่วมกันทั้งหน้าไทยและหน้าจีน โครงเดียวกัน ต่างแค่ข้อความ
-   ขอบเขตอยู่ใต้ .hero--home จะได้ไม่ไปชนกับฮีโร่ของหน้าอื่นที่ใช้ชื่อคลาสเดียวกัน */
-.hero--home { position: relative; overflow: hidden; }
-
-/* เวทีของฮีโร่: ภาพเป็นฉากหลังเต็มพื้นที่ ตัวหนังสือวางทับอยู่ข้างใน
-   สูงตามจอ ไม่ใช่ตามสัดส่วนไฟล์ภาพ จอแรกจึงเป็นตัวอาคารเสมอ */
-.hero--home .hero__stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.hero--home.hero--photo .hero__stage {
-  min-height: min(472px, 78vh);
-  min-height: min(472px, 78svh);
-}
-.hero--home .hero__photo {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
-.hero--home .hero__photo .shrine-photo {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto !important;
-  object-fit: cover;
-  /* ยอดอาคารกับป้ายจริงอยู่ครึ่งบน จึงถ่วงจุดครอปขึ้นเล็กน้อย */
-  object-position: 50% 38%;
-}
-
-/* ม่านเงา — มือถือ: ตัวหนังสืออยู่กลางภาพ จึงคลุมทั้งผืนแล้วเข้มขึ้นด้านล่าง
-   ไม่ใช้ดำล้วน ใช้น้ำตาลไม้เข้ม สีของอาคารจึงไม่หม่น */
-.hero--home .hero__scrim {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, rgba(38, 22, 12, .34) 0%, rgba(38, 22, 12, .5) 46%, rgba(38, 22, 12, .72) 100%);
-  pointer-events: none;
-}
-
-.hero--home .hero__inner {
-  position: relative;
-  z-index: 1;
-  padding-block: clamp(var(--space-8), 9vw, 56px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-/* ยังไม่มีภาพอาคาร: ตัวหนังสือกลับไปอยู่บนพื้นครีมตามเดิม */
-.hero--home:not(.hero--photo) .hero__inner { padding-block: clamp(44px, 8vw, 80px); }
-
-.hero--home .hero__plaque { max-width: 100%; }
-/* ชื่อจีนห้ามตกบรรทัด — ป้ายจริงบนอาคารเป็นบรรทัดเดียว */
-.hero--home .hero__plaque .plaque-board__zh { white-space: nowrap; }
-.hero--home.hero--photo .hero__plaque {
-  box-shadow:
-    0 1px 1px rgba(60, 8, 6, .3),
-    0 8px 18px rgba(60, 8, 6, .26),
-    0 28px 56px -18px rgba(60, 8, 6, .5),
-    inset 0 1px 0 rgba(246, 227, 176, .22);
-}
-
-/* ประโยคเดียว ตัวไม่มีเชิง ตัดบรรทัดให้สมดุล
-   เซอริฟบางที่ 17px บนจอ Android จะสั่นและอ่านยาก */
-.hero--home .hero__lede {
-  margin: var(--space-4) 0 0;
-  max-width: 30ch;
-  font-family: var(--sans);
-  font-weight: 400;
-  font-size: clamp(17px, 2.1vw, 19px);
-  line-height: 1.7;
-  color: var(--ink-2);
-  text-wrap: balance;
-}
-.hero--home.hero--photo .hero__lede {
-  color: #F7EBD4;
-  text-shadow: 0 1px 2px rgba(30, 14, 6, .5);
-}
-
-/* ปุ่มหลักหนึ่งปุ่ม ปุ่มรองหนึ่งปุ่ม */
-.hero--home .hero__cta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
-  margin-top: var(--space-6);
-}
-.hero--home .hero__btn { padding-inline: var(--space-6); line-height: 1.25; }
-.hero--home .hero__btn-caret { opacity: .7; }
-/* ปุ่มรองบนภาพ: ขอบครีมโปร่ง ขอบชาดบนภาพเข้มจะจมหายไป */
-.hero--home .hero__btn--outline {
-  /* พื้นต้องเข้ม ไม่ใช่ขาวโปร่ง — บนจอกว้างปุ่มนี้ตกบนเสาทองของอาคาร
-     พื้นขาวโปร่งเดิมทำให้ตัวหนังสือครีมเหลือคอนทราสต์ 1.8:1 ตรงนั้น */
-  background: rgba(38, 22, 12, .58);
-  color: #FBF3E2;
-  border-color: rgba(251, 243, 226, .6);
-  backdrop-filter: blur(3px);
-}
-.hero--home .hero__btn--outline:hover {
-  background: rgba(38, 22, 12, .72);
-  background: rgba(255, 252, 244, .2);
-  border-color: #FBF3E2;
-}
-.hero--home:not(.hero--photo) .hero__btn--outline {
-  background: transparent;
-  color: var(--lacquer-deep);
-  border-color: rgba(160, 32, 28, .4);
-}
-/* มือถือตามแบบ V2 เหลือปุ่มเดียว — ๓๓ ปางอยู่ทั้งในเมนูและหัวข้อถัดลงไปแล้ว
-   สองปุ่มบนจอแคบทำให้ปุ่มหลักเล็กลงโดยไม่ได้อะไรกลับมา */
-@media (max-width: 559px) {
-  .hero--home.hero--photo .hero__btn--outline { display: none; }
-  .hero--home .hero__btn { width: min(100%, 260px); }
-}
-
-
-@media (min-width: 560px) {
-  .hero--home .hero__lede { font-size: 19px; }
-}
-
-/* จอกว้าง: เนื้อหาชิดซ้ายตามแบบ
-   ภาพกว้าง 1440 ที่ครอปเหลือ 600 จะตัดฐานอาคารทิ้ง จึงถ่วงจุดครอปลงมา */
-@media (min-width: 760px) {
-  .hero--home.hero--photo .hero__stage {
-    min-height: min(600px, 82vh);
-    min-height: min(600px, 82svh);
-  }
-  .hero--home .hero__photo .shrine-photo { object-position: 50% 46%; }
-  .hero--home.hero--photo .hero__scrim {
-    background:
-      linear-gradient(90deg, rgba(38, 22, 12, .82) 0%, rgba(38, 22, 12, .7) 28%, rgba(38, 22, 12, .26) 62%, rgba(38, 22, 12, .06) 100%),
-      linear-gradient(0deg, rgba(38, 22, 12, .34) 0%, rgba(38, 22, 12, 0) 42%);
-  }
-  .hero--home.hero--photo .hero__inner {
-    align-items: flex-start;
-    text-align: start;
-  }
-  .hero--home .hero__plaque .plaque-board__zh { font-size: clamp(34px, 4.6vw, 50px); }
-  .hero--home .hero__lede { margin-top: var(--space-6); max-width: 36ch; }
-  .hero--home .hero__cta { justify-content: flex-start; margin-top: var(--space-6); }
-
-}
-
 /* ============================================================ แถบ ๘ ปางหน้าแรก
    ลิงก์ "ดูครบทั้ง ๓๓ ปาง" อยู่ที่เดียวในหน้า แต่ย้ายตำแหน่งตามความกว้าง
    จอกว้างอยู่ท้ายหัวข้อ มือถืออยู่ใต้ตารางเป็นปุ่มเต็มความกว้าง ตามแบบ V2
@@ -1166,30 +1021,6 @@ section.band > .rule-fret:first-child {
 section.band:has(> .rule-fret:first-child) { border-top: 0; }
 
 /* ============================================================
-   ฮีโร่หน้าแรก จอกว้าง: ภาพอาคารอยู่ครึ่งขวาเต็มองค์ ป้ายจริงบนอาคารไม่ถูกบัง
-   เดิมภาพกว้างเต็มจอ ป้ายชาดวางทับป้ายจริงจนเหลือ "陀觀音堂"
-   ฝั่งซ้ายเป็นพื้นไม้เข้มที่ภาพค่อย ๆ จางเข้าไป ป้ายชาดกับปุ่มอยู่บนพื้นนี้
-   มือถือคงแบบเดิม (ภาพเต็มจอ ป้ายกลางภาพ)
-   ============================================================ */
-@media (min-width: 1100px) {
-  .hero--home.hero--photo .hero__stage {
-    background:
-      radial-gradient(120% 90% at 0% 100%, rgba(122, 22, 16, .38) 0%, rgba(122, 22, 16, 0) 60%),
-      linear-gradient(90deg, #22140C 0%, #2C1A10 46%, #3A2214 100%);
-  }
-  /* กว้างไม่เกิน 900px — จอ 1920 ภาพกว้าง 62% จะสูงเกินฮีโร่จนยอดหลังคาถูกตัด */
-  .hero--home.hero--photo .hero__photo { inset: 0 0 0 auto; width: min(62%, 900px); }
-  .hero--home .hero__photo .shrine-photo { object-position: 50% 50%; }
-  /* ม่านเงาอยู่ข้างในกรอบภาพ จึงคลุมเต็มกรอบภาพ ไม่ใช่เต็มฮีโร่ */
-  .hero--home.hero--photo .hero__scrim {
-    inset: 0;
-    background:
-      linear-gradient(90deg, #2E1B10 0%, rgba(46, 27, 16, .72) 14%, rgba(46, 27, 16, .18) 34%, rgba(46, 27, 16, 0) 52%),
-      linear-gradient(0deg, rgba(38, 22, 12, .3) 0%, rgba(38, 22, 12, 0) 30%);
-  }
-}
-
-/* ============================================================
    พิมพ์ — คนในตำหนักพิมพ์หน้าปางหรือวิธีไหว้ติดไว้ได้ เอาส่วนที่ใช้บนจอเท่านั้นออก
    ============================================================ */
 @media print {
@@ -1204,4 +1035,29 @@ section.band:has(> .rule-fret:first-child) { border-top: 0; }
   img { max-width: 60mm; height: auto; page-break-inside: avoid; }
   h1, h2, h3 { page-break-after: avoid; }
   p, li, blockquote { page-break-inside: avoid; orphans: 3; widows: 3; }
+}
+
+
+/* Reading mode follows the visitor across pages and languages. Keep the masthead compact. */
+@media screen {
+  html[data-large-text] :is(main, .site-foot) {
+    --fs-md: 22px; --fs-sm: 19px; --fs-label: 17px; --fs-caption: 16px;
+    --fs-lg: 24px; --fs-h4: 24px; --fs-h3: 27px;
+    font-size: var(--fs-md);
+    overflow-wrap: anywhere;
+  }
+  html[data-large-text] main :is(.lede, .prose p, .prose li, .pang__story p, .pang__sec p, .pang__facts dd) {
+    font-size: var(--fs-md); line-height: 1.75;
+  }
+  html[data-large-text] main :is(.chip, .share__btn, .btn) { font-size: var(--fs-sm); white-space: normal; }
+  html[data-large-text] main .pang-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); }
+  html[data-large-text] .pang__facts div { grid-template-columns: 1fr; gap: 2px; }
+  html[data-large-text] main .evt .evt__row { grid-template-columns: minmax(0,1fr); }
+  html[data-large-text] main .evt .evt__date { white-space: normal; }
+  html[data-large-text] main .visit__hours :is(th,td) { white-space: normal; padding-inline: 4px; }
+  @media (max-width: 760px) {
+    html[data-large-text] main .pang .pang__layout,
+    html[data-large-text] main .visit,
+    html[data-large-text] main .intro { grid-template-columns: minmax(0, 1fr); }
+  }
 }

@@ -1,6 +1,6 @@
 ---
 // บทสวดและเพลงประจำปาง — ข้อมูลอยู่ที่ src/data/pang-chant.json
-// แสดงบนหน้าปางทุกปาง ยกเว้น status: hidden — ยังไม่กรอก reviewed_by จะติดป้ายรอตำหนักยืนยัน
+// แสดงบนหน้าปางทุกปาง ยกเว้น status: hidden — ยังไม่กรอก reviewed_by จะระบุว่าสำหรับศึกษาเบื้องต้น
 // หน้า /review/chant รวมทุกปางไว้ให้ตำหนักตรวจในหน้าเดียว
 // กติกา: ไม่พิมพ์ตัวบทมนต์ ให้ชื่อบทกับที่มาเท่านั้น และบทที่แต่งใหม่ต้องบอกว่าตำหนักเรียบเรียง
 import { createHash } from 'node:crypto';
@@ -42,7 +42,7 @@ const tradHref = t?.href ? (zh ? `/zh${t.href}` : t.href) : '';
   <section class="chant" aria-labelledby={id}>
     <h2 id={id}>
       {zh ? '讚誦與樂曲' : 'บทสวดและเพลงประจำปาง'}
-      {!confirmed && <span class="pang__tag">{zh ? '尚待本堂確認' : 'รอตำหนักยืนยัน'}</span>}
+      {!confirmed && <span class="pang__tag">{zh ? '參考' : 'สำหรับศึกษาเบื้องต้น'}</span>}
     </h2>
 
     {t && (

@@ -26,15 +26,17 @@ import site from '../lib/site';
 
       <div class="cols">
         <section>
-          <h2>เดินทางด้วยรถยนต์</h2>
-          <p>
-            ตำหนักอยู่ริมถนนพุทธมณฑลสาย ๒ <strong>ระหว่างซอย ๑๑ กับซอย ๑๒</strong> ฝั่งเดียวกับซอย ๑๑
-            ขับมาเลนฝั่งเดียวกับตำหนักจะผ่าน <strong>ร้านยางสายสอง</strong> ก่อน
-            ทางเข้าอยู่เลยร้านยางไปเล็กน้อย เลี้ยวซ้ายเข้าแล้วตรงเข้าไป
-            ถ้ามาจาก<strong>ถนนบรมราชชนนี</strong> (ฝั่งร้านแห้วซีฟู้ด) จะอยู่อีกเลน เลี้ยวเข้าไม่ได้
-            ให้ผ่านซอย ๑๒ ตรงไป <strong>ข้ามสะพานแล้วกลับรถ</strong> จะได้มาเลนฝั่งตำหนัก
-            ตัวตำหนักอยู่ด้านในสุดของลานจอดรถ สังเกตป้ายอักษรจีน <span class="han">普陀觀音堂</span> เหนือประตู
-          </p>
+          <h2>ทางเข้าระหว่างซอย ๑๑ กับ ๑๒</h2>
+          <p>ทางเข้าอยู่ฝั่งเดียวกับซอย ๑๑ เลือกดูเส้นทางตามฝั่งที่ขับมา</p>
+          <details open>
+            <summary>มาฝั่งร้านยางสายสอง</summary>
+            <p>ขับเลยร้านยางไปเล็กน้อย เลี้ยวซ้ายเข้าลานจอดรถแล้วตรงเข้าไป</p>
+          </details>
+          <details>
+            <summary>มาจากถนนบรมราชชนนี</summary>
+            <p>เมื่ออยู่ฝั่งร้านแห้วซีฟู้ด ให้ขับผ่านซอย ๑๒ <strong>ข้ามสะพานแล้วกลับรถ</strong> เมื่อผ่านร้านยางสายสองให้เลี้ยวซ้ายเข้าลานจอดรถ</p>
+          </details>
+          <p>ตำหนักอยู่ด้านในสุดของลานจอดรถ สังเกตป้าย <span class="han">普陀觀音堂</span> เหนือประตู</p>
         </section>
 
         <section>
@@ -43,7 +45,6 @@ import site from '../lib/site';
             มีลานจอดรถภายในบริเวณตำหนัก ในวันงานพิธีหรือวันสำคัญ
             ลานจอดอาจเต็ม แนะนำให้มาก่อนเวลาหรือใช้บริการรถสาธารณะ
           </p>
-          <p class="muted small">จำนวนช่องจอด รอยืนยันจากทางตำหนัก</p>
         </section>
 
         <section>
@@ -63,14 +64,6 @@ import site from '../lib/site';
           </p>
         </section>
 
-        <section>
-          <h2>สิ่งอำนวยความสะดวก</h2>
-          <ul>
-            <li>ห้องน้ำ</li>
-            <li>ที่นั่งพักในร่ม</li>
-          </ul>
-          <p class="muted small">รายการนี้รอยืนยันจากทางตำหนัก</p>
-        </section>
 
         <section>
           <h2>การถ่ายภาพ</h2>
@@ -95,6 +88,10 @@ import site from '../lib/site';
 </BaseLayout>
 
 <style>
+  details { margin-block: .75rem; border-block-start: 1px solid var(--line); }
+  summary { cursor: pointer; color: var(--lacquer-deep); font-weight: 600; padding-block: .65rem; min-height: 48px; }
+  summary + p { padding-inline-start: 1rem; }
+
   .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 34px 48px; margin-top: 44px; }
   .cols h2 { font-size: var(--fs-h4); padding-bottom: 7px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
   .cols p { color: var(--ink-2); }

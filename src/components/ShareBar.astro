@@ -1,47 +1,70 @@
 ---
 import site from '../lib/site';
-interface Props { title: string; path: string; lang?: 'th' | 'zh' }
-const { title, path, lang = 'th' } = Astro.props;
-const L = lang === 'zh'
-  ? { label: '分享此頁', line: 'LINE', fb: 'Facebook', copy: '複製連結', copied: '已複製', failed: '複製失敗' }
-  : { label: 'ส่งต่อหน้านี้', line: 'ไลน์', fb: 'เฟซบุ๊ก', copy: 'คัดลอกลิงก์', copied: 'คัดลอกแล้ว', failed: 'คัดลอกไม่สำเร็จ' };
+interface Props { title: string; path: string; lang?: 'th' | 'zh'; label?: string }
+const { title, path, lang = 'th', label } = Astro.props;
+const zh = lang === 'zh';
 const url = new URL(path, site.url).href;
 const line = `https://social-plugins.line.me/lineit/share?url=${encodeURIComponent(url)}`;
 const fb = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
 ---
-<div class="share" data-share-url={url} data-copied={L.copied} data-failed={L.failed}>
-  <span class="share__label">{L.label}</span>
-  <a class="share__btn" href={line} target="_blank" rel="noopener">{L.line}</a>
-  <a class="share__btn" href={fb} target="_blank" rel="noopener">{L.fb}</a>
-  <button class="share__btn" type="button" data-copy>{L.copy}</button>
-</div>
-
-<script is:inline>
-  for (const box of document.querySelectorAll('[data-share-url]')) {
-    const btn = box.querySelector('[data-copy]');
-    if (!btn || !navigator.clipboard) continue;
-    btn.addEventListener('click', async () => {
+<details class="share" data-share-url={url} data-title={title} data-copied={zh ? '已複製' : 'คัดลอกแล้ว'} data-copy-label={zh ? '複製連結' : 'คัดลอกลิงก์'}>
+  <summary>
+    <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+      <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/>
+    </svg>
+    {label || (zh ? '分享此頁' : 'แชร์หน้านี้')}
+  </summary>
+  <div class="share__links">
+    <a href={line} target="_blank" rel="noopener noreferrer">LINE</a>
+    <a href={fb} target="_blank" rel="noopener noreferrer">Facebook</a>
+    <button type="button" data-copy hidden aria-live="polite"></button>
+    <input type="text" readonly value={url} aria-label={zh ? '連結' : 'ลิงก์สำหรับคัดลอก'} hidden />
+  </div>
+</details>
+<script>
+  for (const box of document.querySelectorAll<HTMLDetailsElement>('details[data-share-url]')) {
+    const url = box.dataset.shareUrl!;
+    const copy = box.querySelector<HTMLButtonElement>('[data-copy]')!;
+    const field = box.querySelector<HTMLInputElement>('input')!;
+    const toggle = box.querySelector('summary')!;
+    let timer: number;
+    copy.hidden = false;
+    copy.textContent = box.dataset.copyLabel!;
+    toggle.addEventListener('click', async (event) => {
+      if (box.open || !navigator.share) return;
+      event.preventDefault();
+      try { await navigator.share({ title: box.dataset.title, url }); }
+      catch (error) {
+        if (!(error instanceof Error && error.name === 'AbortError')) box.open = true;
+      }
+    });
+    copy.addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(box.dataset.shareUrl);
-        const was = btn.textContent;
-        btn.textContent = box.dataset.copied;
-        setTimeout(() => { btn.textContent = was; }, 1800);
-      } catch (e) {
-        btn.textContent = box.dataset.failed;
+        await navigator.clipboard.writeText(url);
+        field.hidden = true;
+        copy.textContent = box.dataset.copied!;
+        clearTimeout(timer);
+        timer = window.setTimeout(() => { copy.textContent = box.dataset.copyLabel!; }, 2000);
+      } catch {
+        field.hidden = false;
+        field.focus();
+        field.select();
       }
     });
   }
 </script>
-
 <style>
-  .share { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
-  .share__label { font-size: var(--fs-sm); color: var(--ink-3); }
-  .share__btn {
-    display: inline-flex; align-items: center;
-    min-height: 44px; padding: var(--space-1) var(--space-4);
-    border: 1px solid var(--line-strong); border-radius: var(--radius-pill);
-    background: transparent; color: var(--ink);
-    font: 400 15.5px var(--sans); text-decoration: none; cursor: pointer;
+  .share { max-width: 100%; min-width: 0; font-size: var(--fs-md); }
+  summary, .share__links a, .share__links button {
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px;
+    font: 500 var(--fs-md)/1.5 var(--sans); color: var(--lacquer-deep); cursor: pointer;
+    padding: 5px 13px; border: 1px solid var(--line-strong); border-radius: var(--radius);
+    background: var(--surface); text-decoration: none;
   }
-  .share__btn:hover { border-color: var(--lacquer); color: var(--lacquer); }
+  summary { list-style: none; }
+  summary::-webkit-details-marker { display:none; }
+  summary:hover,.share__links a:hover, .share__links button:hover { border-color: var(--lacquer); }
+  .share__links { display:flex; flex-wrap:wrap; gap: 8px; margin-block: 10px; }
+  .share__links input { width:100%; min-width:0; font:inherit; padding:.4rem; }
+  @media print { .share { display:none; } }
 </style>

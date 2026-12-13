@@ -1,4 +1,5 @@
 ---
+import photoMeta from '../data/photo-meta.json';
 import PangArt from './PangArt.astro';
 import { pangNo } from '../lib/format';
 import { altNames, displayName, type Pang } from '../lib/pang';
@@ -9,6 +10,7 @@ interface Props { pang: Pang; priority?: boolean; searchable?: boolean; lang?: L
 const { pang, priority = false, searchable = false, lang = 'th' } = Astro.props;
 const d = pang.data;
 const t = useT(lang);
+const illustration = (photoMeta.illustrations as string[]).includes(d.photo);
 // ฝั่งจีนให้ชื่อจีนเป็นบรรทัดหลัก เพราะเป็นชื่อที่ผู้อ่านจีนใช้จริง
 const primary = lang === 'zh' ? d.name_zh : displayName(pang);
 const secondary = lang === 'zh' ? '' : d.name_zh;
@@ -35,6 +37,7 @@ const tagline = lang === 'zh'
     {/* วลีสั้นบอกแก่นของปาง — ตาราง ๓๓ ใบที่มีแต่ชื่อ กวาดสายตาหาไม่เจอว่า
         ปางไหนตรงกับเรื่องที่กำลังจะขอ */}
     {tagline && <span class:list={['pang-card__tag-line', lang === 'zh' && 'han']}>{tagline}</span>}
+    {illustration && <span class="pang-card__tag">{lang === 'zh' ? '示意圖' : 'ภาพประกอบ'}</span>}
     {!d.enshrined && <span class="pang-card__tag">{t('pang.pending')}</span>}
   </span>
 </a>

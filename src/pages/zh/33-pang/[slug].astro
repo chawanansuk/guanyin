@@ -73,6 +73,9 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
   <PangVisit entry={entry} lang={lang} prayer={z?.short_prayer} />
 
   <article class="pang">
+    {!shrineConfirmed && (
+      <div class="wrap"><p class="pang-reference">本頁內容與祈願方式作為參考，請依堂內說明。</p></div>
+    )}
     <div class="wrap pang__grid">
       <div class="pang__art zone-hall">
         <PangArt
@@ -80,7 +83,7 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
           enshrined={d.enshrined} priority sizes="(max-width: 820px) 92vw, 420px" lang={lang}
         />
         {illustrated && (
-          <p class="pang__artnote">此為示意圖，非本堂實際供奉之聖像，僅供辨識法相之用，正式照片尚待拍攝。</p>
+          <p class="pang__artnote">此為示意圖，非本堂實際供奉之聖像，僅供辨識法相之用。</p>
         )}
         {!d.enshrined && <p class="pang__pending">本尊尚待迎請安奉</p>}
       </div>
@@ -119,7 +122,6 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
           <section class="pang__sec">
             <h2>
               本堂這一尊
-              {!shrineConfirmed && <span class="pang__tag">尚待本堂確認</span>}
             </h2>
             {paras(z.shrine_statue).map((p) => <p>{p}</p>)}
           </section>
@@ -138,7 +140,6 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
           <section class="pang__sec">
             <h2>
               如何向這尊祈願
-              {!shrineConfirmed && <span class="pang__tag">尚待本堂確認</span>}
             </h2>
             {paras(z.how_to_ask).map((p) => <p>{p}</p>)}
             {z.short_prayer && <blockquote class="pang__prayer">「{z.short_prayer}」</blockquote>}
@@ -243,6 +244,7 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
 </BaseLayout>
 
 <style>
+  .pang-reference { margin: 1rem auto 0; color:var(--ink-2); text-align:center; font-size:var(--fs-sm); }
   #pang-detail { scroll-margin-block-start: 4rem; }
 
   .pang__grid { display: grid; grid-template-columns: minmax(280px, 420px) minmax(0, 1fr); gap: 36px 48px; align-items: start; padding-block: clamp(28px, 5vw, 48px); }

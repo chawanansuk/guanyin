@@ -28,6 +28,7 @@ const NAV = lang === 'zh'
       { href: '/visit', label: t('nav.visit'), short: 'เดินทาง' },
     ];
 
+const zoomLabel = lang === 'zh' ? '放大內文' : 'ตัวอักษรใหญ่';
 const path = cleanPath(Astro.url.pathname);
 const isOn = (href: string) => path === href || path.startsWith(href + '/');
 ---
@@ -42,6 +43,10 @@ const isOn = (href: string) => path === href || path.startsWith(href + '/');
         </span>
       </a>
       <div class="site-head__right">
+        <button type="button" class="reader" data-reader hidden aria-pressed="false" aria-label={zoomLabel} title={zoomLabel}>
+          <span aria-hidden="true" class="reader__mark">{lang === 'zh' ? 'A' : 'ก'}</span>
+          <span class="reader__text">{zoomLabel}</span>
+        </button>
         <LangSwitch lang={lang} path={path} />
         {path === withLang('/', lang) ? (
           <a class="btn btn--plaque site-head__nav-btn" href={withLang('/33-pang', lang)}>
@@ -74,6 +79,29 @@ const isOn = (href: string) => path === href || path.startsWith(href + '/');
     </div>
   </nav>
 </header>
+<script is:inline>
+  (function () {
+    var button = document.querySelector('[data-reader]');
+    if (!button) return;
+    var key = 'putuo:large-text';
+    function setSize(large) {
+      document.documentElement.toggleAttribute('data-large-text', large);
+      button.setAttribute('aria-pressed', String(large));
+    }
+    function restore() {
+      try { setSize(localStorage.getItem(key) === '1'); } catch {}
+    }
+    restore();
+    button.hidden = false;
+    button.addEventListener('click', function () {
+      var large = button.getAttribute('aria-pressed') !== 'true';
+      setSize(large);
+      try { localStorage.setItem(key, large ? '1' : '0'); } catch {}
+    });
+    window.addEventListener('pageshow', restore);
+    window.addEventListener('storage', function (event) { if (!event.key || event.key === key) restore(); });
+  })();
+</script>
 
 <style>
   /* หัวเว็บเป็นผนังปูนขาวเหมือนตัวอาคาร มีเส้นทองคาดบนล่างอย่างคิ้วกรอบ
@@ -172,4 +200,28 @@ const isOn = (href: string) => path === href || path.startsWith(href + '/');
   }
   .nav-short { display: none; }
   @media (max-width: 559px) { .nav-short { display: inline; } }
+  .reader {
+    display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
+    padding: .25rem .65rem; min-width: 44px; min-height: 44px;
+    border-radius: 6px; color: var(--lacquer-deep); background: transparent;
+    border: 1px solid var(--line-strong); cursor: pointer; font: 500 16px/1.35 var(--sans);
+  }
+  .reader__mark { font-size: 20px; }
+  .reader__mark::after { content: '+'; }
+  .reader[aria-pressed="true"] { color: white; background: var(--lacquer-deep); }
+  .reader[aria-pressed="true"] .reader__mark::after { content: '−'; }
+  @media(max-width: 680px) {
+    .site-head__bar-inner, .site-head__right, .brand { gap: 6px; }
+    .reader { padding-inline: 4px; }
+    .reader__text { display: none; }
+    .brand__zh { font-size: clamp(15px, 4.7vw, 20px); letter-spacing: .08em; white-space: nowrap; }
+    .site-head__bar-inner { padding-inline: 12px; flex-wrap: wrap; }
+    .brand :global(.brand__mark) { width: 34px; }
+    .site-nav__list { padding-inline: 9px; justify-content: space-between; }
+    .site-nav__list a { padding-inline: .2rem; font-size: clamp(14px, 3.95vw, 16px); letter-spacing: 0; }
+    .site-nav__inner::after { display: none; }
+  }
+  @media(max-width: 430px) { .brand__th { display: none; } }
+  @media(max-width: 349px) { .brand :global(.brand__mark) { width: 28px; } }
+  @media print { .reader { display: none; } }
 </style>

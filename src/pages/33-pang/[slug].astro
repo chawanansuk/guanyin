@@ -108,6 +108,9 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
   <PangVisit entry={entry} prayer={verified ? d.short_prayer : undefined} />
 
   <article class="pang">
+    {!shrineConfirmed && (
+      <div class="wrap"><p class="pang-reference">คำอธิษฐานและวิธีกราบเป็นแนวทางเบื้องต้น เมื่ออยู่ที่ตำหนักโปรดดูป้ายหรือสอบถามเจ้าหน้าที่</p></div>
+    )}
     <div class="wrap pang__grid">
       <div class="pang__art zone-hall">
         <PangArt
@@ -117,7 +120,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
         {(photoMeta.illustrations as string[]).includes(d.photo) && (
           <p class="pang__artnote">
             ภาพประกอบ ไม่ใช่ภาพถ่ายองค์จริงที่ประดิษฐานในตำหนัก
-            ใช้แสดงลักษณะของปางไว้ก่อนระหว่างรอภาพถ่ายจริง
+            ใช้แสดงลักษณะของปางนี้ โปรดสอบถามเจ้าหน้าที่เรื่องตำแหน่งที่ประดิษฐาน
           </p>
         )}
         {!d.enshrined && (
@@ -168,7 +171,6 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
           <section class="pang__sec">
             <h2>
               องค์ที่ตำหนักผู่โถว
-              {!shrineConfirmed && <span class="pang__tag">รอตำหนักยืนยัน</span>}
             </h2>
             {paras(d.shrine_statue).map((t) => <p>{t}</p>)}
             {facts.length > 0 && (
@@ -198,7 +200,6 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
           <section class="pang__sec">
             <h2>
               ขอพรปางนี้อย่างไร
-              {!shrineConfirmed && <span class="pang__tag">รอตำหนักยืนยัน</span>}
             </h2>
             {paras(d.how_to_ask).map((t) => <p>{t}</p>)}
             <blockquote class="pang__prayer">“{d.short_prayer}”</blockquote>
@@ -284,7 +285,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
         {d.shrine_point !== null && d.enshrined && !illustrated && (
           <section class="pang__sec">
             <h2>ตำแหน่งในตำหนัก</h2>
-            <p>จุดที่ {thaiNum(d.shrine_point)} ตามลำดับการเดินไหว้ — ดู <a href="/about/sacred-objects">ผังจุดไหว้ในตำหนัก</a></p>
+            <p>จุดที่ {thaiNum(d.shrine_point)} ตามลำดับการเดินไหว้ — ดู <a href="/about/sacred-objects">ลำดับจุดไหว้ในตำหนัก</a></p>
           </section>
         )}
 
@@ -331,6 +332,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
 </BaseLayout>
 
 <style>
+  .pang-reference { margin: 1rem auto 0; color:var(--ink-2); text-align:center; font-size:var(--fs-sm); }
   #pang-detail { scroll-margin-block-start: 4rem; }
 
   /* ---------- เนื้อหา ---------- */

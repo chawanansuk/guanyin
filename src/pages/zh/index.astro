@@ -1,4 +1,5 @@
 ---
+import EventHours from '../../components/EventHours.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HomeHero from '../../components/HomeHero.astro';
 import PangCard from '../../components/PangCard.astro';
@@ -52,7 +53,7 @@ const zhDate = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${
           </p>
           <p class="intro__status mono">
             本堂實拍 {count.enshrined} 尊
-            {count.pending > 0 && <> · 待確認 {count.pending} 尊</>}
+            {count.pending > 0 && <> · 示意圖 {count.pending} 尊</>}
           </p>
           <p><a class="btn btn--ghost" href="/zh/33-pang">瀏覽三十三觀音</a></p>
         </div>
@@ -104,10 +105,10 @@ const zhDate = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${
             return (
               <li class="evt__row" data-days-row={isoDate(e.data.end_date ?? e.data.date)} hidden={i >= 3}>
                 <time class="evt__date mono" datetime={isoDate(e.data.date)}>
-                  {zhDate(e.data.date)}
+                  {zhDate(e.data.date)}{e.data.end_date && ' – ' + zhDate(e.data.end_date)}
                   {e.data.approx && <abbr class="evt__approx" title="依農曆推算，尚待堂方核對">≈</abbr>}
                 </time>
-                <span class="evt__title han">{e.data.title_zh || e.data.title}</span>
+                <div><span class="evt__title han">{e.data.title_zh || e.data.title}</span><EventHours start={e.data.date} end={e.data.end_date} zh ceremony={e.data.kind === 'shrine'} /></div>
                 <span class="evt__rel mono" data-days={isoDate(e.data.date)} data-days-end={e.data.end_date && isoDate(e.data.end_date)}>{relDays(n, 'zh', e.data.end_date ? daysFromToday(e.data.end_date) : n)}</span>
               </li>
             );
@@ -150,9 +151,9 @@ const zhDate = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${
 
   .evt { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
   .evt__row { display: grid; grid-template-columns: 190px 1fr auto; gap: 6px 20px; align-items: baseline; padding: 15px 0; border-top: 1px solid var(--line); }
-  .evt__date { font-size: var(--fs-sm); white-space: nowrap; }
+  .evt__date { font-size: var(--fs-sm); white-space: normal; }
   .evt__approx { color: var(--gold); text-decoration: none; margin-left: 4px; cursor: help; }
   .evt__title { font-size: var(--fs-md); }
-  .evt__rel { font-size: var(--fs-label); color: var(--ink-3); white-space: nowrap; }
+  .evt__rel { font-size: var(--fs-label); color: var(--ink-3); white-space: normal; }
   @media (max-width: 759px) { .evt__row { grid-template-columns: 1fr auto; } .evt__date { grid-column: 1 / -1; } }
 </style>

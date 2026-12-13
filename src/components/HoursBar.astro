@@ -9,36 +9,32 @@
  */
 import site from '../lib/site';
 import { hoursSummary } from '../lib/hours';
-import { useT, withLang, type Lang } from '../i18n';
+import { useT, type Lang } from '../i18n';
 
-interface Props { compact?: boolean; guide?: boolean; lang?: Lang }
-const { compact = false, guide = false, lang = 'th' } = Astro.props;
+interface Props { compact?: boolean; embedded?: boolean; lang?: Lang }
+const { compact = false, embedded = false, lang = 'th' } = Astro.props;
 const t = useT(lang);
-const weekly = JSON.stringify(site.hours.weekly);
-// ข้อความสถานะส่งไปกับ DOM เพราะสคริปต์เป็น inline ธรรมดา ไม่ได้ผ่าน bundler
+const calendar = JSON.stringify(site.hours);
+// Keep localized labels with the schedule for this instance of the bar.
 const labels = JSON.stringify({
   open: t('hours.openNow'),
   soon: t('hours.opensToday'),
   shut: t('hours.closedNow'),
-  closed: t('hours.closedToday'),
+  closed: lang === 'zh' ? '今日休堂 · 下次開放' : 'วันนี้ปิด · เปิดอีกครั้ง',
+  onlyClosed: t('hours.closedToday'),
   days: lang === 'zh'
     ? ['週日', '週一', '週二', '週三', '週四', '週五', '週六']
     : ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
 });
 ---
-<div class:list={['hours-bar', compact && 'hours-bar--compact']} data-hours={weekly} data-hours-labels={labels}>
+<div class:list={['hours-bar', compact && 'hours-bar--compact', embedded && 'hours-bar--embedded']} data-hours={calendar} data-hours-labels={labels}>
   <div class="wrap hours-bar__inner">
     <p class="hours-bar__text">
       <span class="hours-bar__dot" data-dot aria-hidden="true"></span>
       <span data-hours-label>{t('hours.label')}</span>
       <span class="hours-bar__time mono" data-hours-time>{hoursSummary(lang)}</span>
     </p>
-    {guide ? (
-      <a class="btn btn--ghost hours-bar__btn" href={withLang('/visit', lang) + '#map-guide'}>
-        <span class="hours-bar__btn-full">{lang === 'zh' ? '交通短片 · 37 s' : 'ดูคลิปทางเข้า · 37 วินาที'}</span>
-        <span class="hours-bar__btn-short">{lang === 'zh' ? '交通短片' : 'คลิปทางเข้า'}</span>
-      </a>
-    ) : (
+    {!embedded && (
       <a class="btn btn--ghost hours-bar__btn" href={site.maps_url} target="_blank" rel="noopener">
         <span class="hours-bar__btn-full">{t('cta.directions')}</span>
         <span class="hours-bar__btn-short">{t('cta.directionsShort')}</span>
@@ -48,63 +44,29 @@ const labels = JSON.stringify({
   </div>
 </div>
 
-<script is:inline>
-  (function () {
-    for (const el of document.querySelectorAll('[data-hours]')) {
-      var weekly, now, L;
-      try {
-        weekly = JSON.parse(el.dataset.hours);
-        L = JSON.parse(el.dataset.hoursLabels);
-        // เวลาไทยเสมอ ไม่ว่าเครื่องผู้ใช้ตั้งเขตเวลาอะไรไว้
-        now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
-      } catch (e) { continue; }
-
-      var slot = weekly.find(function (s) { return s.day === now.getDay(); });
-      var label = el.querySelector('[data-hours-label]');
-      var time = el.querySelector('[data-hours-time]');
-      var dot = el.querySelector('[data-dot]');
-      if (!label || !time) continue;
-
-      // หาวันเปิดถัดไปจริง ๆ — ตำหนักปิดวันจันทร์ ถ้าเขียนว่า "พรุ่งนี้เปิด"
-      // ในเย็นวันอาทิตย์ คนจะขับรถมาเจอประตูปิด
-      var nextOpen = function (from) {
-        for (var i = 1; i <= 7; i++) {
-          var d = (from + i) % 7;
-          var s2 = weekly.find(function (s) { return s.day === d; });
-          if (s2) return { day: d, slot: s2 };
-        }
-        return null;
-      };
-
-      if (!slot) {
-        var nx = nextOpen(now.getDay());
-        label.textContent = L.closed;
-        time.textContent = nx ? (L.days[nx.day] + ' ' + nx.slot.open + '–' + nx.slot.close) : '';
-        el.dataset.state = 'closed';
-        if (dot) dot.dataset.on = 'false';
-        continue;
-      }
-
-      var mins = now.getHours() * 60 + now.getMinutes();
-      var toMin = function (t) { var p = t.split(':'); return +p[0] * 60 + +p[1]; };
-      var open = mins >= toMin(slot.open) && mins < toMin(slot.close);
-
-      if (open) {
-        label.textContent = L.open;
-        time.textContent = slot.open + '–' + slot.close;
-      } else if (mins < toMin(slot.open)) {
-        label.textContent = L.soon;
-        time.textContent = slot.open + '–' + slot.close;
-      } else {
-        // ปิดแล้ว — เวลาที่แสดงต้องเป็นของวันเปิดถัดไป ไม่ใช่ของวันนี้ที่ผ่านไปแล้ว
-        var nx2 = nextOpen(now.getDay());
-        label.textContent = L.shut;
-        time.textContent = nx2 ? (L.days[nx2.day] + ' ' + nx2.slot.open + '–' + nx2.slot.close) : '';
-      }
-      el.dataset.state = open ? 'open' : 'shut';
-      if (dot) dot.dataset.on = open ? 'true' : 'false';
+<script>
+  import { statusAt } from '../lib/schedule.mjs';
+  const bars = Array.from(document.querySelectorAll<HTMLElement>('[data-hours]'));
+  function refreshHours() {
+    for (const el of bars) {
+      const calendar = JSON.parse(el.dataset.hours!);
+      const labels = JSON.parse(el.dataset.hoursLabels!);
+      const { label, slot, day, date } = statusAt(calendar, new Date());
+      const text = el.querySelector<HTMLElement>('[data-hours-label]')!;
+      const time = el.querySelector<HTMLElement>('[data-hours-time]')!;
+      const dot = el.querySelector<HTMLElement>('[data-dot]')!;
+      const prefix = day === null ? '' : labels.days[day] + ' ' + date.slice(8) + '/' + date.slice(5, 7) + ' ';
+      const value = slot ? prefix + slot.open + '–' + slot.close : '';
+      if (text.textContent !== labels[slot ? label : 'onlyClosed']) text.textContent = labels[slot ? label : 'onlyClosed'];
+      if (time.textContent !== value) time.textContent = value;
+      el.dataset.state = label;
+      dot.dataset.on = String(label === 'open');
     }
-  })();
+  }
+  refreshHours();
+  window.addEventListener('pageshow', refreshHours);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshHours(); });
+  setInterval(refreshHours, 30000);
 </script>
 
 <style>
@@ -171,5 +133,15 @@ const labels = JSON.stringify({
   }
   @media (max-width: 359px) {
     .hours-bar__inner { flex-wrap: wrap; }
+  }
+  .hours-bar--embedded { background: none; color: #fff6dd; box-shadow: none; border: none; }
+  .hours-bar--embedded .hours-bar__inner { min-height: 0; justify-content: center; padding: 0; }
+  .hours-bar--embedded .hours-bar__text { justify-content: center; gap: 2px .5rem; line-height: 1.55; }
+  .hours-bar--embedded .hours-bar__time { font-family: var(--sans); font-variant-numeric: tabular-nums; opacity: 1; font-size: inherit; }
+  .hours-bar--embedded .hours-bar__dot { background: #ffd58b; opacity: 1; }
+  .hours-bar--embedded .hours-bar__dot[data-on="true"] { background: #a6edb7; box-shadow: 0 0 0 4px #a6edb72b; }
+  @media(max-width: 559px) {
+    .hours-bar:not(.hours-bar--embedded) .hours-bar__inner { flex-wrap: wrap; }
+    .hours-bar__text { gap: 0 .5rem; }
   }
 </style>

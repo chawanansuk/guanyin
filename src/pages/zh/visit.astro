@@ -28,12 +28,20 @@ const lang = 'zh' as const;
       <div class="cols">
         <section>
           <h2>自行開車</h2>
-          <p>本堂位於佛城二段路 <strong>11 巷與 12 巷之間</strong>，與 11 巷同側。沿本堂這一側車道行駛，會先經過 <strong>Sai Song 輪胎行</strong>，入口就在輪胎行稍過一點，左轉駛入後直行。若從 <strong>Borommaratchachonnani 路</strong>（Haew Seafood 海鮮餐廳那一側）過來，則位於對向車道，無法直接轉入：請經過 12 巷後繼續直行，<strong>過橋後迴轉</strong>，即可進入本堂這一側車道。本堂在停車場最裡側，門前懸有「普陀觀音堂」匾額。</p>
+          <p>本堂位於佛城二段路 <strong>11 巷與 12 巷之間</strong>，與 11 巷同側。</p>
+          <details open>
+            <summary>從 Sai Song 輪胎行前往</summary>
+            <p>經過輪胎行稍往前，左轉駛入後直行。</p>
+          </details>
+          <details>
+            <summary>從 Borommaratchachonnani 路前往</summary>
+            <p>從 Haew Seafood 海鮮餐廳那一側過來，請經過 12 巷，<strong>過橋後迴轉</strong>。經過 Sai Song 輪胎行後左轉駛入。</p>
+          </details>
+          <p>本堂在停車場最裡側，門前懸有「普陀觀音堂」匾額。</p>
         </section>
         <section>
           <h2>停車</h2>
           <p>堂內設有停車場。法會或重要日子車位可能不足，建議提早前往。</p>
-          <p class="muted small">車位數量待堂方確認。</p>
         </section>
         <section>
           <h2>不燃香燭</h2>
@@ -46,11 +54,6 @@ const lang = 'zh' as const;
         <section>
           <h2>服裝</h2>
           <p>請著端莊服裝，遮蓋肩膀與膝蓋，勿穿細肩帶上衣或短褲。入殿禮拜前請脫帽與墨鏡。</p>
-        </section>
-        <section>
-          <h2>設施</h2>
-          <ul><li>洗手間</li><li>室內休息座位</li></ul>
-          <p class="muted small">此清單待堂方確認。</p>
         </section>
         <section>
           <h2>攝影</h2>
@@ -66,6 +69,10 @@ const lang = 'zh' as const;
 </BaseLayout>
 
 <style>
+  details { margin-block: .75rem; border-block-start: 1px solid var(--line); }
+  summary { cursor: pointer; color: var(--lacquer-deep); font-weight: 600; padding-block: .65rem; min-height: 48px; }
+  summary + p { padding-inline-start: 1rem; }
+
   .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 34px 48px; margin-top: 44px; }
   .cols h2 { font-size: var(--fs-h4); padding-bottom: 7px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
   .cols p { color: var(--ink-2); line-height: 1.85; }

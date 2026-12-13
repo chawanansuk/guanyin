@@ -6,11 +6,11 @@ const { lang = 'th' } = Astro.props;
 const zh = lang === 'zh';
 ---
 <div data-directory data-lang={lang}>
-  <div class="controls">
+  <div class="controls" id="pang-search">
     <div class="lookup" data-lookup hidden>
       <label for="pang-query">{zh ? '觀音名號或 01–33' : 'ค้นหาจากชื่อปางหรือหมายเลข'}</label>
       <input type="search" id="pang-query" autocomplete="off" enterkeyhint="search" maxlength="100"
-        placeholder={zh ? '例如 楊柳觀音、01' : 'เช่น กิ่งหลิว · 楊柳觀音 · ๐๑'} />
+        placeholder={zh ? '例如 楊柳觀音、yangliu、01' : 'เช่น ปางที่ ๑ · กิ่งหลิว · yangliu'} />
     </div>
     <slot name="filters" />
     <div class="results" data-results hidden>
@@ -37,19 +37,25 @@ const zh = lang === 'zh';
     var zh = root.dataset.lang === 'zh';
     var wish = 'all';
 
+    // Fold only Latin marks. Removing every Unicode mark also removes Thai vowels.
+    var variants = Array.from('楊龍頭觀經圓遊戲蓮臥瀧見藥魚籃葉頸眾衆寶戶靜羅時馬婦灑巖淨壽');
+    var simplified = Array.from('杨龙头观经圆游戏莲卧泷见药鱼篮叶颈众众宝户静罗时马妇洒岩净寿');
+    var fold = new Map(variants.map(function (c, i) { return [c, simplified[i]]; }));
     function normalize(value) {
-      return value.toLowerCase().replace(/[๐-๙]/g, function (d) {
-        return String(d.charCodeAt(0) - 0x0e50);
-      }).replace(/\s+/g, '');
+      return value.normalize('NFKC').toLowerCase().normalize('NFD')
+        .replace(/([a-z])[\u0300-\u036f]+/g, '$1')
+        .replace(/[๐-๙]/g, function (d) { return String(d.charCodeAt(0) - 0x0e50); })
+        .replace(/[\u3400-\u9fff]/g, function (c) { return fold.get(c) || c; })
+        .replace(/[\s\u200b'’·]/g, '').replace(/([a-z])-(?=[a-z])/g, '$1');
     }
     var names = cards.map(function (card) { return normalize(card.dataset.names || ''); });
     function render() {
       var query = normalize(field.value);
-      var numeric = /^[0-9]+$/.test(query);
+      var numeric = /^(?:(?:องค์)?ปาง(?:ที่)?|จุด(?:ที่)?|ลำดับ(?:ที่)?|หมายเลข|เลข|องค์(?:ที่)?|ที่|#|第)?([0-9]+)(?:尊|位|号)?$/.exec(query);
       var shown = 0;
       cards.forEach(function (card, i) {
         var included = wish === 'all' || card.dataset.wishes.split(' ').indexOf(wish) !== -1;
-        var match = numeric ? Number(card.dataset.order) === Number(query) : names[i].indexOf(query) !== -1;
+        var match = numeric ? Number(card.dataset.order) === Number(numeric[1]) : names[i].indexOf(query) !== -1;
         card.hidden = !(included && match);
         if (!card.hidden) shown++;
       });
@@ -96,12 +102,12 @@ const zh = lang === 'zh';
 </script>
 
 <style>
-  .controls { display: grid; gap: 1rem; margin-block-end: 1.5rem; }
+  .controls { scroll-margin-top: 1rem; display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; margin-block-end: 1.5rem; }
   .lookup { display: grid; gap: .5rem; max-width: 36rem; font-weight: 600; }
   .lookup input {
     appearance: none; width: 100%; min-width: 0; padding: .7rem 1rem;
     border: 1px solid var(--gold); border-radius: var(--radius);
-    font: 400 1.0625rem/1.5 var(--sans); background: var(--surface); color: var(--ink);
+    font: 400 var(--fs-md)/1.5 var(--sans); background: var(--surface); color: var(--ink);
   }
   .lookup input::placeholder { opacity: 1; color: var(--ink-2); }
   .lookup input:focus-visible { outline: 2px solid var(--lacquer); outline-offset: 3px; }

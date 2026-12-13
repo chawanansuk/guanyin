@@ -10,106 +10,124 @@ const { lang = 'th' } = Astro.props;
 const zh = lang === 'zh';
 const t = useT(lang);
 const hasFacade = 'shrine-exterior' in photos.images;
+const links = [
+  { route: '/visit', hash: '#map-guide', name: zh ? '交通短片' : 'คลิปทางเข้า', hint: zh ? '37 s' : '37 วินาที',
+    icon: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20ZM10 8l6 4-6 4Z' },
+  { route: '/33-pang', name: zh ? '三十三觀音' : 'ค้นหา ๓๓ ปาง',
+    icon: 'M12 3Q5 10 12 18Q19 10 12 3ZM8.7 9Q6 7 3 7Q3 16 12 18Q21 16 21 7Q18 7 15.3 9M2 13Q2 21 12 20Q22 21 22 13' },
+  { route: '/calendar', name: zh ? '節日曆' : 'วันสำคัญ',
+    icon: 'M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5ZM7 3V7M17 3V7M3 10H21M8 14H9M12 14H13M16 14H17M8 17H9M12 17H13' },
+  { route: '/gallery', name: zh ? '圖集' : 'ภาพตำหนัก',
+    icon: 'M5 4H19Q21 4 21 6V18Q21 20 19 20H5Q3 20 3 18V6Q3 4 5 4ZM3 17L9 11L14 16L17 13L21 17M15 8.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0Z' },
+];
 ---
-<section class:list={['hero hero--home welcome zone-gilt', hasFacade && 'hero--photo']}>
-  <div class="hero__stage">
-    {hasFacade && (
-      <div class="hero__photo">
-        <ShrinePhoto
-          name="shrine-exterior"
-          alt={zh ? site.name_zh + ' 正面' : 'หน้าอาคาร' + site.name_th}
-          ratio="1086 / 772" sizes="(max-width: 759px) 100vw, (max-width: 1440px) 70vw, 900px" priority
-        />
-        <span class="hero__scrim" aria-hidden="true"></span>
-      </div>
-    )}
-    <div class="wrap hero__inner">
+<section class="welcome" aria-labelledby="shrine-title">
+  <div class:list={['welcome__scene', hasFacade && 'welcome__split']}>
+    {hasFacade && <div class="welcome__photo">
+      <ShrinePhoto name="shrine-exterior" alt={zh ? site.name_zh + ' 正面' : 'หน้าอาคาร' + site.name_th}
+        ratio="1086 / 772" sizes="(max-width: 759px) 100vw, (max-width: 1520px) 56vw, 860px" priority />
+    </div>}
+    <div class="welcome__intro">
       <p class="welcome__seal han" lang="zh-Hant">{zh ? site.plaque_prefix_zh : site.name_zh}</p>
-      <h1 class:list={['welcome__name', zh && 'han']}>
-        {zh ? site.name_zh : site.name_th}
+      <h1 id="shrine-title" class:list={['welcome__name', zh && 'han']}>
+        {zh ? site.name_zh : <>ตำหนักผู่โถว<wbr />เจ้าแม่กวนอิม</>}
       </h1>
-      <p class="welcome__place">
-        {zh ? '曼谷佛城二段路 · 11 巷與 12 巷之間' : 'พุทธมณฑลสาย ๒ · ระหว่างซอย ๑๑ กับ ๑๒'}
-      </p>
-      <div class="hero__cta">
-        <a class="btn btn--gold hero__btn" href={site.maps_url} target="_blank" rel="noopener">
+      <p class="welcome__place">{zh ? '曼谷佛城二段路 · 11 巷與 12 巷之間' : 'พุทธมณฑลสาย ๒ · ระหว่างซอย ๑๑ กับ ๑๒'}</p>
+      <div class="welcome__time"><HoursBar lang={lang} embedded /></div>
+      <div class="welcome__actions">
+        <a class="btn btn--gold" href={site.maps_url} target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/>
+          </svg>
           {t('cta.directions')}
         </a>
-        <a class="btn hero__btn hero__btn--outline" href={withLang('/worship/how-to', lang)}>
-          {zh ? '初來參拜' : 'มาครั้งแรก'}
-        </a>
+        <a class="btn welcome__first" href={withLang('/worship/how-to', lang)}>{zh ? '初來參拜' : 'มาครั้งแรก'}</a>
       </div>
     </div>
   </div>
 </section>
-<HoursBar lang={lang} guide />
-
+<nav class="shortcuts" aria-label={zh ? '參拜' : 'วางแผนมาไหว้'}>
+  <div class="wrap shortcuts__row">
+    {links.map(link => (
+      <a href={withLang(link.route,lang) + (link.hash || '')}>
+        <svg width="30" height="30" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={link.icon} /></svg>
+        <span>{link.name}{link.hint && <small> · {link.hint}</small>}</span>
+      </a>
+    ))}
+  </div>
+</nav>
 <style>
-  .welcome__seal {
-    display: flex;
-    align-items: center;
-    gap: .75rem;
-    color: var(--gold);
-    font-size: 1.25rem;
-    font-weight: 600;
-    letter-spacing: .15em;
-    margin: 0;
+  .welcome { background: #671514; border-block: 1px solid #b78131; }
+  .welcome__scene { display: grid; max-width: 1520px; margin-inline: auto; }
+  .welcome__photo { position: relative; min-width: 0; }
+  .welcome__photo :global(img) { width: 100%; display: block; object-fit: cover; object-position: center top; }
+  .welcome__intro {
+    display: flex; align-items: center; flex-direction: column; justify-content: center;
+    position: relative; text-align: center; padding: clamp(32px, 4vw, 72px) clamp(24px, 2.3vw, 36px);
+    background: radial-gradient(ellipse farthest-corner at 50% 38%, #982923, #741714 67%, #58100e);
+    color: #fff8e8;
   }
-  .welcome__seal::before, .welcome__seal::after {
-    content: '';
-    width: 2rem;
-    height: 1px;
-    background: currentColor;
+  .welcome__intro::before {
+    position: absolute; inset: 13px; content: ''; pointer-events: none;
+    border: 1px solid #e9bc686e; outline: 1px solid #e9bc6829; outline-offset: 4px;
   }
-  .welcome__name {
-    color: var(--lacquer-deep);
-    font-size: clamp(1.5rem, 6.7vw, 2.25rem);
-    line-height: 1.4;
-    margin: .45rem 0;
-    text-wrap: balance;
+  .welcome__seal { display: flex; gap: 1rem; align-items: center; font-size: 22px; color: #f8d88c; letter-spacing: .2em; margin: 0; }
+  .welcome__seal::before,.welcome__seal::after { content: ''; width: 38px; height: 1px; background: #e5b65d; }
+  .welcome__name { color: #fff8e8; font: 500 clamp(30px, 3.45vw, 54px)/1.35 var(--display); margin: .85rem 0 .5rem; text-wrap: balance; }
+  .welcome__name.han { font: 600 clamp(38px,4.5vw,64px)/1.4 var(--han); letter-spacing: .13em; }
+  .welcome__place { margin: 0; font-size: var(--fs-md); color: #ffedcf; text-wrap: balance; }
+  .welcome__time { margin: 1.5rem 0 1.25rem; border-top: 1px solid #f4ca8055; padding-top: 1.25rem; }
+  .welcome__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .7rem; }
+  .welcome__actions .btn { padding-inline: clamp(14px,1.7vw,28px); min-height: 50px; gap: .45rem; }
+  .welcome__first { color: #fff8e8; border: 1px solid #efcc93; background: transparent; }
+  .welcome__first:hover { background: #fff1ce; color: var(--lacquer-deep); }
+  .welcome__actions a:focus-visible { outline-color: white; }
+  .shortcuts { background: #fff9ed; border-bottom: 1px solid #ddc699; }
+  .shortcuts__row { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); padding-block: 15px; }
+  .shortcuts a {
+    min-height: 58px; display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px;
+    color: var(--lacquer-deep); text-decoration: none; font-weight: 500; line-height: 1.5; padding: 5px;
   }
-  .welcome__name.han { letter-spacing: .12em; }
-  .welcome__place { font-size: 1rem; color: var(--ink-2); margin: 0; text-wrap: balance; }
-  .welcome .hero__btn { padding-inline: 1.1rem; }
-  /* Keep the actual entrance visible even on narrow screens. */
-  @media (max-width: 759px) {
-    .welcome.hero--photo .hero__stage { min-height: auto; }
-    .welcome .hero__photo { position: relative; }
-    .welcome .hero__photo :global(.shrine-photo) {
-      height: auto;
-      aspect-ratio: 1086 / 772 !important;
-      max-height: 42svh;
-      object-position: 50% 20%;
-    }
-    .welcome .hero__scrim, .welcome .welcome__seal { display: none; }
-    .welcome .hero__inner { padding-block: 1rem 1.25rem; }
-    .welcome__name { margin-top: 0; }
-    .welcome .hero__cta { width: 100%; margin-top: 1rem; gap: .65rem; }
-    .welcome .hero__cta .hero__btn { width: auto; padding-inline: .85rem; font-size: 1rem; }
-    .welcome .hero__cta .hero__btn--outline {
-      display: inline-flex;
-      background: var(--surface);
-      border-color: var(--lacquer-deep);
-      color: var(--lacquer-deep);
-    }
+  .shortcuts svg { flex-shrink: 0; color: var(--gold); }
+  .shortcuts a + a { border-inline-start: 1px solid #e4d3b5; }
+  .shortcuts a:hover { background: #f7ebd3; }
+  .shortcuts small { font-size: var(--fs-sm); color: var(--ink-2); }
+  @media(min-width:760px) {
+    .welcome__split { grid-template-columns: 45fr 55fr; min-height: min(39vw, 593px); }
+    .welcome__photo { grid-area: 1 / 2; }
+    .welcome__photo :global(img) { position: absolute; inset: 0; height: 100%; }
+    .welcome__intro { grid-area: 1 / 1; min-width: 0; }
   }
-  @media (min-width: 760px) {
-    .welcome .hero__inner { align-items: flex-start; }
-    .welcome.hero--photo .hero__stage { min-height: clamp(410px, 43vw, 600px); }
-    .welcome__name { font-size: clamp(1.9rem, 3.45vw, 2.7rem); max-width: 42%; }
-    .welcome__name.han { font-size: clamp(2.3rem, 4.5vw, 3.5rem); }
-    .welcome__place { font-size: 1.125rem; max-width: 43%; }
-    .welcome.hero--photo .welcome__seal { color: #efd390; }
-    .welcome.hero--photo .welcome__name, .welcome.hero--photo .welcome__place {
-      color: #fff9ed;
-      text-shadow: 0 2px 8px #271509;
-    }
-    .welcome.hero--photo .hero__btn--outline:hover { background: #461b12; }
-    .welcome.hero--photo a:focus-visible { outline-color: #fff; }
-    .welcome .hero__cta { max-width: 45%; }
-    .welcome.hero--photo .hero__stage::before {
-      content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-      background: linear-gradient(90deg, rgb(33 14 7 / 45%) 0%, rgb(33 14 7 / 32%) 38%, transparent 58%);
-    }
+  @media(max-width:980px) {
+    .shortcuts a { flex-direction: column; gap: 6px; }
+    .shortcuts small { display: none; }
+    .welcome__actions .btn { padding-inline: 12px; font-size: 16px; }
+  }
+  @media(max-width:759px) {
+    .welcome__photo :global(img) { max-height: max(215px, 36svh); }
+    .welcome__intro { padding: 20px 15px 23px; }
+    .welcome__intro::before { inset: 7px; outline: none; }
+    .welcome__seal { display: none; }
+    .welcome__name { margin: 0; font-size: clamp(23px,6.5vw,32px); }
+    .welcome__name.han { font-size: 32px; }
+    .welcome__place { font-size: 15px; margin-top: .2rem; }
+    .welcome__time { margin: .65rem 0 .75rem; padding-top: .6rem; width: 95%; }
+    .welcome__time :global(.hours-bar__text) { font-size: 16px; }
+    .welcome__actions { gap: 8px; }
+    .welcome__actions .btn { min-height: 48px; padding-inline: clamp(10px,4vw,22px); }
+    .shortcuts__row { padding: 10px 4px; }
+    .shortcuts a { font-size: clamp(14px,3.7vw,16px); padding: 4px 2px; }
+    .shortcuts svg { width: 26px; height: 26px; }
+    :global(html[data-large-text]) .shortcuts__row { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    :global(html[data-large-text]) .shortcuts a { font-size: 19px; }
+    :global(html[data-large-text]) .shortcuts a:nth-child(3) { border: 0; }
+    :global(html[data-large-text]) .welcome__place, :global(html[data-large-text]) .welcome__time :global(.hours-bar__text) { font-size: 20px; }
+  }
+  @media(min-width: 480px) and (max-width: 759px) {
+    .welcome__photo :global(img) { max-height: none; width: 100%; }
+  }
+  @media(max-width: 349px) {
+    .welcome__actions .btn { padding-inline: 10px; }
+    .welcome__actions svg { display: none; }
   }
 </style>

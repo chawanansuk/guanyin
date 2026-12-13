@@ -1,4 +1,5 @@
 ---
+import EventHours from './EventHours.astro';
 import { thaiDateRange, daysFromToday, isoDate, relDays } from '../lib/format';
 import type { CollectionEntry } from 'astro:content';
 
@@ -29,7 +30,8 @@ const { events, compact = false, limit, pastInto, id } = Astro.props;
           <span class="evt__title">{d.title}</span>
           {d.title_zh && <span class="evt__zh han">{d.title_zh}</span>}
           {d.lunar && <span class="evt__lunar">{d.lunar}</span>}
-          {!compact && d.note && <span class="evt__note">{d.note}</span>}
+          {daysFromToday(d.end_date ?? d.date) >= 0 && <EventHours start={d.date} end={d.end_date} ceremony={d.kind === 'shrine'} />}
+          {!compact && d.kind === 'shrine' && d.note && <span class="evt__note">{d.note}</span>}
         </div>
         <span class="evt__rel mono" data-days={isoDate(d.date)} data-days-end={d.end_date && isoDate(d.end_date)}>
           {relDays(n, 'th', d.end_date ? daysFromToday(d.end_date) : n)}
@@ -43,7 +45,7 @@ const { events, compact = false, limit, pastInto, id } = Astro.props;
   .evt { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
   .evt__row {
     display: grid;
-    grid-template-columns: 190px 1fr auto;
+    grid-template-columns: minmax(145px, 22%) 1fr auto;
     gap: var(--space-2) 20px;
     align-items: baseline;
     padding: var(--space-4) 0;
@@ -54,7 +56,7 @@ const { events, compact = false, limit, pastInto, id } = Astro.props;
   .evt__row--past { color: var(--ink-3); }
   .evt__row--past .evt__title { color: var(--ink-3); }
 
-  .evt__date { font-size: var(--fs-sm); color: var(--ink); white-space: nowrap; }
+  .evt__date { font-size: var(--fs-sm); color: var(--ink); white-space: normal; }
   .evt__row--past .evt__date { color: var(--ink-3); }
   .evt__approx { color: var(--gold); text-decoration: none; margin-left: var(--space-1); cursor: help; }
 
@@ -68,6 +70,6 @@ const { events, compact = false, limit, pastInto, id } = Astro.props;
 
   @media (max-width: 759px) {
     .evt__row { grid-template-columns: 1fr auto; }
-    .evt__date { grid-column: 1 / -1; }
+    .evt__date { grid-column: 1 / -1; white-space: normal; }
   }
 </style>

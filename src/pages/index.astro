@@ -56,13 +56,13 @@ const freshNews = news.filter((n) => Date.now() - +n.data.date < staleMs).slice(
           </p>
           <p class="intro__status mono">
             ภาพถ่ายองค์จริง {thaiNum(count.enshrined)} ปาง
-            {count.pending > 0 && <> · รอยืนยันอีก {thaiNum(count.pending)} ปาง</>}
+            {count.pending > 0 && <> · ภาพประกอบ {thaiNum(count.pending)} ปาง</>}
           </p>
           <p><a class="btn btn--ghost" href="/33-pang">ดูครบทั้ง ๓๓ ปาง</a></p>
         </div>
         <aside class="intro__aside panel">
           <h3>ขอพรเรื่องไหน ไหว้ปางใด</h3>
-          <p class="small">เลือกจากสิ่งที่กำลังขอ แล้วดูว่าปางใดที่คนนิยมมากราบ</p>
+          <p class="small">เลือกเรื่องที่ตั้งใจมาขอพร เพื่อดูปางที่เกี่ยวข้อง</p>
           <ul class="chips">
             <li><a class="chip" href="/wish/health">สุขภาพ</a></li>
             <li><a class="chip" href="/wish/children">ขอบุตร</a></li>

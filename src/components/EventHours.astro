@@ -1,0 +1,31 @@
+---
+import { hoursOn } from '../lib/schedule.mjs';
+import site from '../lib/site';
+import { dayNameFull, isoDate } from '../lib/format';
+interface Props { start: Date; end?: Date; zh?: boolean; ceremony?: boolean }
+const { start, end = start, zh = false, ceremony = false } = Astro.props;
+const days: string[] = [];
+const week = ['日','一','二','三','四','五','六'];
+const single = isoDate(start) === isoDate(end);
+for (let ms = +start; ms <= +end; ms += 86400000) {
+  const date = new Date(ms);
+  const key = isoDate(date);
+  const slot = hoursOn(site.hours, key);
+  const weekday = date.getUTCDay();
+  const prefix = zh ? '週' + week[weekday] : 'วัน' + dayNameFull(weekday);
+  const day = single ? prefix : prefix + ' ' + date.getUTCDate() + '/' + (date.getUTCMonth() + 1);
+  if (!slot) {
+    days.push(day + (zh ? '休堂' : ' ตำหนักปิดตามตาราง'));
+  } else if (single || site.hours.special_hours.some((s: {date: string}) => s.date === key)) {
+    days.push(day + (zh ? ' 開放 ' : ' เปิด ') + slot.open + '–' + slot.close);
+  }
+}
+---
+<span class="schedule">
+  {ceremony && <strong>{zh ? '本堂法會' : 'งานที่ตำหนักจัด'}</strong>}
+  {days.join(' · ') || (zh ? '平日開放時間' : 'เปิดตามเวลาปกติ')}
+</span>
+<style>
+  .schedule { flex-basis: 100%; display: block; color: var(--lacquer-deep); font: 500 var(--fs-sm)/1.65 var(--sans); }
+  strong { margin-inline-end: .6em; }
+</style>

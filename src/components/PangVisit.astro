@@ -1,4 +1,5 @@
 ---
+import ShareBar from './ShareBar.astro';
 import { displayName, isEnshrined, type Pang } from '../lib/pang';
 import { thaiNum } from '../lib/format';
 import { withLang, type Lang } from '../i18n';
@@ -21,33 +22,19 @@ const name = zh ? entry.data.name_zh : displayName(entry);
           {point != null && <span>{zh ? '第 ' + point + ' 位' : 'จุดที่ ' + thaiNum(point)} · </span>}
           <strong>{name}</strong>
         </p>
-        <button type="button" data-zoom hidden aria-pressed="false">
-          {zh ? '放大內文' : 'ตัวอักษรใหญ่'}
-        </button>
+        <ShareBar title={name} lang={lang} path={withLang('/33-pang/' + entry.data.slug, lang)}
+          label={zh ? '分享此頁' : 'แชร์ปางนี้'} />
       </div>
       <p>{zh ? '合掌為禮，本堂不燃香燭。' : 'พนมมือกราบได้เลย ตำหนักงดจุดธูปและเทียน'}</p>
       {prayer && <p class="visit__prayer">{zh ? '「' + prayer + '」' : '“' + prayer + '”'}</p>}
       <nav aria-label={zh ? '快速連結' : 'ทางลัดเมื่ออยู่ที่ตำหนัก'}>
         <a href="#pang-detail">{zh ? '認識這尊觀音' : 'อ่านเรื่องปางนี้'}</a>
-        <a href={withLang('/about/sacred-objects', lang)}>{zh ? '參拜位置' : 'ดูจุดไหว้'}</a>
+        <a href={withLang('/about/sacred-objects', lang) + '#point-' + entry.data.order}>{zh ? '參拜位置' : 'ดูจุดไหว้'}</a>
         <a href={withLang('/33-pang', lang)}>{zh ? '選擇法相' : 'ค้นหาปางอื่น'}</a>
       </nav>
     </div>
   </aside>
 )}
-
-<script is:inline>
-  (function () {
-    var panel = document.querySelector('[data-pang-visit]');
-    if (!panel) return;
-    var button = panel.querySelector('[data-zoom]');
-    button.addEventListener('click', function () {
-      var large = panel.classList.toggle('visit--large');
-      button.setAttribute('aria-pressed', large ? 'true' : 'false');
-    });
-    button.hidden = false;
-  })();
-</script>
 
 <style>
   .visit { border-block: 1px solid var(--gold-line); padding-block: 1rem .5rem; }
@@ -56,10 +43,14 @@ const name = zh ? entry.data.name_zh : displayName(entry);
   .visit p { margin: 0; font-size: 1.0625rem; line-height: 1.65; }
   .visit .visit__name { color: var(--lacquer-deep); font-size: 1.25rem; }
   .visit .visit__prayer { margin-block-start: .4rem; font: 500 1.25rem/1.7 var(--serif); }
-  .visit--large p { font-size: 1.5rem; }
-  .visit--large .visit__name, .visit--large .visit__prayer { font-size: 1.75rem; }
-  button, nav a { min-height: 44px; display: inline-flex; align-items: center; font-size: 1rem; }
-  button { padding: .4rem .8rem; color: var(--lacquer-deep); border: 1px solid currentColor; border-radius: var(--radius); background: transparent; font-family: inherit; cursor: pointer; }
-  button[aria-pressed="true"] { color: white; background: var(--lacquer-deep); border-color: var(--lacquer-deep); }
-  @media print { button, nav { display: none; } }
+  .visit nav a { min-height: 44px; display: inline-flex; align-items:center; font-size:var(--fs-md); }
+  :global(html[data-large-text]) .visit p { font-size: 1.5rem; }
+  :global(html[data-large-text]) .visit .visit__name,
+  :global(html[data-large-text]) .visit .visit__prayer { font-size: 1.75rem; }
+  @media(max-width:559px) {
+    .visit__line { gap: 4px 8px; }
+    .visit__line .visit__name { font-size: 1.125rem; }
+    .visit nav { border-top: 1px solid var(--line); margin-top: .8rem; gap: .2rem .9rem; }
+    .visit nav a { font-size:var(--fs-sm); }
+  }
 </style>

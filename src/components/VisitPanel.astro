@@ -1,4 +1,5 @@
 ---
+import ShareBar from './ShareBar.astro';
 import site from '../lib/site';
 import { groupedHours, closedDays } from '../lib/hours';
 import { dayNameShort } from '../lib/format';
@@ -8,6 +9,7 @@ import { useT, withLang, type Lang } from '../i18n';
  *  level = ระดับหัวข้อชื่อตำหนัก: หน้าที่วางกล่องนี้ใต้ h1 ตรง ๆ ใช้ 2 ไม่ให้ลำดับหัวข้อข้ามขั้น */
 interface Props { lang?: Lang; lazy?: boolean; level?: 2 | 3 }
 const { lang = 'th', lazy = true, level = 3 } = Astro.props;
+const onVisit = Astro.url.pathname.replace(/\/$/, '') === withLang('/visit', lang);
 const Heading = `h${level}` as 'h2' | 'h3';
 const t = useT(lang);
 const groups = groupedHours();
@@ -100,7 +102,9 @@ const mapAlt = lang === 'zh'
 
     <div class="visit__cta">
       <a class="btn btn--gold" href={site.maps_url} target="_blank" rel="noopener">{t('cta.maps')}</a>
-      <a class="btn btn--ghost" href={withLang('/visit', lang)}>{t('cta.visitDetail')}</a>
+      {!onVisit && <a class="btn btn--ghost" href={withLang('/visit', lang)}>{t('cta.visitDetail')}</a>}
+      <ShareBar title={lang === 'zh' ? site.name_zh : site.name_th} path={withLang('/visit', lang)} lang={lang}
+        label={lang === 'zh' ? '分享交通方式' : 'แชร์เส้นทาง'} />
     </div>
   </div>
 </div>
@@ -154,7 +158,10 @@ const mapAlt = lang === 'zh'
   .visit__shut th, .visit__shut td { color: var(--lacquer); }
   .visit__shut td { font-weight: 600; }
   .visit__note { margin: 0; }
-  .visit__cta { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); }
+  .visit__cta { align-items: start; display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); }
   /* มือถือ: ปุ่มเต็มความกว้าง กดง่ายด้วยนิ้วโป้ง ปุ่มนำทางอยู่บน */
   @media (max-width: 559px) { .visit__cta { flex-direction: column; } .visit__cta :global(.btn) { width: 100%; justify-content: center; } }
+  @media (max-width:559px) {
+    .visit__cta :global(.share), .visit__cta :global(.share summary) { width:100%; }
+  }
 </style>
