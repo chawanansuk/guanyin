@@ -1,0 +1,114 @@
+---
+import type { Lang } from '../i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'th' } = Astro.props;
+const zh = lang === 'zh';
+---
+<div data-directory data-lang={lang}>
+  <div class="controls">
+    <div class="lookup" data-lookup hidden>
+      <label for="pang-query">{zh ? '搜尋名號或編號' : 'ค้นหาจากชื่อปางหรือหมายเลข'}</label>
+      <input type="search" id="pang-query" autocomplete="off" enterkeyhint="search" maxlength="100"
+        placeholder={zh ? '例如 楊柳觀音、01' : 'เช่น กิ่งหลิว · 楊柳觀音 · ๐๑'} />
+    </div>
+    <slot name="filters" />
+    <div class="results" data-results hidden>
+      <span role="status" aria-live="polite" aria-atomic="true" data-count></span>
+      <button type="button" data-reset>{zh ? '清除篩選' : 'ล้างตัวกรอง'}</button>
+    </div>
+  </div>
+  <div class="pang-grid" data-grid><slot /></div>
+  <p class="empty" data-empty hidden>
+    {zh ? '請換個關鍵字，或清除篩選再試。' : 'ลองค้นด้วยชื่อสั้น ๆ หรือกดล้างตัวกรองเพื่อดูทุกปาง'}
+  </p>
+</div>
+
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-directory]');
+    if (!root) return;
+    var field = root.querySelector('input');
+    var chips = Array.from(root.querySelectorAll('[data-wish]'));
+    var cards = Array.from(root.querySelectorAll('[data-grid] [data-wishes]'));
+    var results = root.querySelector('[data-results]');
+    var count = root.querySelector('[data-count]');
+    var reset = root.querySelector('[data-reset]');
+    var zh = root.dataset.lang === 'zh';
+    var wish = 'all';
+
+    function normalize(value) {
+      return value.toLowerCase().replace(/[๐-๙]/g, function (d) {
+        return String(d.charCodeAt(0) - 0x0e50);
+      }).replace(/\s+/g, '');
+    }
+    var names = cards.map(function (card) { return normalize(card.dataset.names || ''); });
+    function render() {
+      var query = normalize(field.value);
+      var numeric = /^[0-9]+$/.test(query);
+      var shown = 0;
+      cards.forEach(function (card, i) {
+        var included = wish === 'all' || card.dataset.wishes.split(' ').indexOf(wish) !== -1;
+        var match = numeric ? Number(card.dataset.order) === Number(query) : names[i].indexOf(query) !== -1;
+        card.hidden = !(included && match);
+        if (!card.hidden) shown++;
+      });
+      chips.forEach(function (chip) {
+        var active = chip.dataset.wish === wish;
+        chip.classList.toggle('chip--on', active);
+        if (active) chip.setAttribute('aria-current', 'true');
+        else chip.removeAttribute('aria-current');
+      });
+      results.hidden = !query && wish === 'all';
+      count.textContent = zh ? '顯示 ' + shown + ' / ' + cards.length + ' 尊' :
+        'พบ ' + shown + ' จาก ' + cards.length + ' ปาง';
+      root.querySelector('[data-empty]').hidden = shown !== 0;
+    }
+    function choose(key) {
+      wish = key;
+      var url = location.pathname + location.search + (wish === 'all' ? '' : '#' + wish);
+      history.replaceState(history.state, '', url);
+      render();
+    }
+    function syncHash() {
+      var hash = location.hash.slice(1);
+      wish = chips.some(function (chip) { return chip.dataset.wish === hash; }) ? hash : 'all';
+      render();
+    }
+    chips.forEach(function (chip) {
+      chip.addEventListener('click', function (event) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        choose(chip.dataset.wish);
+      });
+    });
+    field.addEventListener('input', render);
+    reset.addEventListener('click', function () {
+      field.value = '';
+      choose('all');
+      field.focus();
+    });
+    window.addEventListener('hashchange', syncHash);
+    window.addEventListener('pageshow', syncHash);
+    root.querySelector('[data-lookup]').hidden = false;
+    syncHash();
+  })();
+</script>
+
+<style>
+  .controls { display: grid; gap: 1rem; margin-block-end: 1.5rem; }
+  .lookup { display: grid; gap: .5rem; max-width: 36rem; font-weight: 600; }
+  .lookup input {
+    appearance: none; width: 100%; min-width: 0; padding: .7rem 1rem;
+    border: 1px solid var(--gold); border-radius: var(--radius);
+    font: 400 1.0625rem/1.5 var(--sans); background: var(--surface); color: var(--ink);
+  }
+  .lookup input::placeholder { opacity: 1; color: var(--ink-2); }
+  .lookup input:focus-visible { outline: 2px solid var(--lacquer); outline-offset: 3px; }
+  .results { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem 1rem; color: var(--ink-2); }
+  .results button {
+    min-height: 44px; border: 0; background: transparent; padding-inline: 0;
+    color: var(--lacquer-deep); font: inherit; text-decoration: underline; cursor: pointer;
+  }
+  .empty { margin-block: 1rem; color: var(--ink-2); }
+</style>

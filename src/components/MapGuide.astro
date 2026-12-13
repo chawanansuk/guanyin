@@ -26,7 +26,7 @@ const BYTES = 2_636_886;
 const SECONDS = 37;
 const mb = (BYTES / 1_048_576).toFixed(1);
 ---
-<section class="mapvid" aria-labelledby="mapvid-h">
+<section id="map-guide" class="mapvid" aria-labelledby="mapvid-h">
   <figure class="mapvid__fig">
     <div class="mapvid__frame">
       <video
@@ -128,6 +128,7 @@ const mb = (BYTES / 1_048_576).toFixed(1);
 
 <style>
   .mapvid {
+    scroll-margin-block-start: 4rem;
     display: grid;
     grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
     gap: var(--space-8) var(--space-12);

@@ -43,9 +43,11 @@ const isOn = (href: string) => path === href || path.startsWith(href + '/');
       </a>
       <div class="site-head__right">
         <LangSwitch lang={lang} path={path} />
-        <a class="btn btn--plaque site-head__nav-btn" href={site.maps_url} target="_blank" rel="noopener">
-          {t('cta.directions')}
-        </a>
+        {path !== withLang('/', lang) && (
+          <a class="btn btn--plaque site-head__nav-btn" href={site.maps_url} target="_blank" rel="noopener">
+            {t('cta.directions')}
+          </a>
+        )}
       </div>
     </div>
   </div>

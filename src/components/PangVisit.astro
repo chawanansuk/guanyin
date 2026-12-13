@@ -1,0 +1,65 @@
+---
+import { displayName, isEnshrined, type Pang } from '../lib/pang';
+import { thaiNum } from '../lib/format';
+import { withLang, type Lang } from '../i18n';
+
+interface Props {
+  entry: Pang;
+  lang?: Lang;
+  prayer?: string;
+}
+const { entry, lang = 'th', prayer } = Astro.props;
+const zh = lang === 'zh';
+const point = entry.data.shrine_point;
+const name = zh ? entry.data.name_zh : displayName(entry);
+---
+{isEnshrined(entry) && (
+  <aside class="visit zone-gilt" aria-label={zh ? '參拜提示' : 'คำแนะนำเมื่ออยู่ที่ตำหนัก'} data-pang-visit>
+    <div class="wrap">
+      <div class="visit__line">
+        <p class="visit__name">
+          {point != null && <span>{zh ? '第 ' + point + ' 位' : 'จุดที่ ' + thaiNum(point)} · </span>}
+          <strong>{name}</strong>
+        </p>
+        <button type="button" data-zoom hidden aria-pressed="false">
+          {zh ? '大字閱讀' : 'ตัวอักษรใหญ่'}
+        </button>
+      </div>
+      <p>{zh ? '合掌為禮，本堂不燃香燭。' : 'พนมมือกราบได้เลย ตำหนักงดจุดธูปและเทียน'}</p>
+      {prayer && <p class="visit__prayer">{zh ? '「' + prayer + '」' : '“' + prayer + '”'}</p>}
+      <nav aria-label={zh ? '快速連結' : 'ทางลัดเมื่ออยู่ที่ตำหนัก'}>
+        <a href="#pang-detail">{zh ? '認識這尊觀音' : 'อ่านเรื่องปางนี้'}</a>
+        <a href={withLang('/about/sacred-objects', lang)}>{zh ? '參拜位置' : 'ดูจุดไหว้'}</a>
+        <a href={withLang('/33-pang', lang)}>{zh ? '搜尋法相' : 'ค้นหาปางอื่น'}</a>
+      </nav>
+    </div>
+  </aside>
+)}
+
+<script is:inline>
+  (function () {
+    var panel = document.querySelector('[data-pang-visit]');
+    if (!panel) return;
+    var button = panel.querySelector('[data-zoom]');
+    button.addEventListener('click', function () {
+      var large = panel.classList.toggle('visit--large');
+      button.setAttribute('aria-pressed', large ? 'true' : 'false');
+    });
+    button.hidden = false;
+  })();
+</script>
+
+<style>
+  .visit { border-block: 1px solid var(--gold-line); padding-block: 1rem .5rem; }
+  .visit__line, nav { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem 1rem; }
+  .visit__line { justify-content: space-between; }
+  .visit p { margin: 0; font-size: 1.0625rem; line-height: 1.65; }
+  .visit .visit__name { color: var(--lacquer-deep); font-size: 1.25rem; }
+  .visit .visit__prayer { margin-block-start: .4rem; font: 500 1.25rem/1.7 var(--serif); }
+  .visit--large p { font-size: 1.5rem; }
+  .visit--large .visit__name, .visit--large .visit__prayer { font-size: 1.75rem; }
+  button, nav a { min-height: 44px; display: inline-flex; align-items: center; font-size: 1rem; }
+  button { padding: .4rem .8rem; color: var(--lacquer-deep); border: 1px solid currentColor; border-radius: var(--radius); background: transparent; font-family: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { color: white; background: var(--lacquer-deep); border-color: var(--lacquer-deep); }
+  @media print { button, nav { display: none; } }
+</style>

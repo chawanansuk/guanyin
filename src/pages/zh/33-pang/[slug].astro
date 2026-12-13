@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PangArt from '../../../components/PangArt.astro';
+import PangVisit from '../../../components/PangVisit.astro';
 import photoMeta from '../../../data/photo-meta.json';
 import ShareBar from '../../../components/ShareBar.astro';
 import PangChant from '../../../components/PangChant.astro';
@@ -69,20 +70,7 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
     { label: d.name_zh, href: path },
   ]}
 >
-  {!illustrated && (
-  <aside class="qr zone-gilt">
-    <div class="wrap qr__inner">
-      <p class="qr__head">您正站在這尊前嗎</p>
-      <p class="qr__where">
-        {d.shrine_point !== null
-          ? <span>堂內第 <strong>{cn(d.shrine_point)}</strong> 位</span>
-          : <span>本尊列於堂中三十三觀音之中</span>}
-        <span class="qr__nosmoke"> · 本堂<strong>不燃香燭</strong>，合掌為禮</span>
-      </p>
-      {(z?.short_prayer || essence) && <p class="qr__pray">「{z?.short_prayer || essence}」</p>}
-    </div>
-  </aside>
-  )}
+  <PangVisit entry={entry} lang={lang} prayer={z?.short_prayer} />
 
   <article class="pang">
     <div class="wrap pang__grid">
@@ -97,7 +85,7 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
         {!d.enshrined && <p class="pang__pending">本尊尚待迎請安奉</p>}
       </div>
 
-      <div class="pang__main">
+      <div class="pang__main" id="pang-detail" tabindex="-1">
         <p class="pang__no mono">{String(d.order).padStart(2, '0')} / 33</p>
         <h1 class="han">{d.name_zh}</h1>
         <p class="pang__names">
@@ -209,7 +197,7 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
           </dl>
         </section>
 
-        {d.shrine_point !== null && !illustrated && (
+        {d.shrine_point !== null && d.enshrined && !illustrated && (
           <section class="pang__sec">
             <h2>堂內位置</h2>
             <p>依參拜動線為第 {cn(d.shrine_point)} 位</p>
@@ -255,16 +243,7 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
 </BaseLayout>
 
 <style>
-  /* แถบสำหรับคนที่สแกน QR ยืนอยู่หน้าองค์ — รักเข้มตัวทอง
-     ของเดิมเป็นเขียวมิ้นต์ซึ่งหลุดจากระบบสองสีของเว็บ */
-  /* แถบ "ยืนอยู่หน้าองค์นี้ใช่ไหม" — คนสแกน QR หน้าองค์จะเห็นแถบนี้ก่อน
-     ขลิบทองบนล่างให้อ่านเป็นป้ายติดผนัง ไม่ใช่กล่องแจ้งเตือน */
-  .qr { border-top: 1px solid var(--gold-bright); border-bottom: 1px solid var(--gold-bright); }
-  .qr__inner { padding-block: 16px; display: flex; flex-direction: column; gap: 3px; }
-  .qr__head { font: 600 var(--fs-caption)/1.4 var(--mono); letter-spacing: .12em; color: var(--gold); margin: 0; }
-  .qr__where { margin: 4px 0 0; font-size: var(--fs-md); color: var(--ink); }
-  .qr__nosmoke { color: var(--ink-2); }
-  .qr__pray { margin: 5px 0 0; font-size: var(--fs-md); color: var(--ink-2); line-height: 1.8; }
+  #pang-detail { scroll-margin-block-start: 4rem; }
 
   .pang__grid { display: grid; grid-template-columns: minmax(280px, 420px) minmax(0, 1fr); gap: 36px 48px; align-items: start; padding-block: clamp(28px, 5vw, 48px); }
   @media (max-width: 899px) { .pang__grid { grid-template-columns: 1fr; gap: 26px; padding-top: 0; } }

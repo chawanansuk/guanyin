@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PangArt from '../../components/PangArt.astro';
+import PangVisit from '../../components/PangVisit.astro';
 import ShrinePhoto from '../../components/ShrinePhoto.astro';
 import photoMeta from '../../data/photo-meta.json';
 import ShareBar from '../../components/ShareBar.astro';
@@ -9,7 +10,7 @@ import PangClip from '../../components/PangClip.astro';
 import pangClips from '../../data/pang-clips.json';
 import site from '../../lib/site';
 import { getCollection, render } from 'astro:content';
-import { allPang, displayName, altNames, isVerified, prevPang, nextPang } from '../../lib/pang';
+import { allPang, displayName, altNames, isVerified, isEnshrined, prevPang, nextPang } from '../../lib/pang';
 import { pangNo, thaiNum, clampText } from '../../lib/format';
 import photos from '../../data/photos.json';
 
@@ -104,20 +105,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
   ]}
 >
   <!-- บล็อกสำหรับคนที่สแกน QR จากในตำหนัก: ตอบคำถามที่ถามตอนยืนอยู่หน้าองค์ -->
-  {!illustrated && (
-  <aside class="qr zone-gilt">
-    <div class="wrap qr__inner">
-      <p class="qr__head">ยืนอยู่หน้าองค์นี้ใช่ไหม</p>
-      <p class="qr__where">
-        {d.shrine_point !== null
-          ? <span>จุดที่ <strong>{thaiNum(d.shrine_point)}</strong> ในตำหนัก</span>
-          : <span>องค์นี้อยู่ในหมู่ ๓๓ ปางของตำหนัก</span>}
-        <span class="qr__nosmoke"> · ตำหนักนี้<strong>ไม่จุดธูปเทียน</strong> กราบด้วยการพนมมือ</span>
-      </p>
-      <p class="qr__pray">“{d.short_prayer}”</p>
-    </div>
-  </aside>
-  )}
+  <PangVisit entry={entry} prayer={verified ? d.short_prayer : undefined} />
 
   <article class="pang">
     <div class="wrap pang__grid">
@@ -137,7 +125,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
         )}
       </div>
 
-      <div class="pang__main">
+      <div class="pang__main" id="pang-detail" tabindex="-1">
         <p class="pang__no mono">{pangNo(d.order)} / ๓๓</p>
         <h1>{name}</h1>
         <p class="pang__names">
@@ -276,7 +264,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
                     <span class="mono pang__rel-no">{pangNo(p.data.order)}</span>
                     <span class="pang__rel-name">{displayName(p)}</span>
                     <span class="han pang__rel-zh">{p.data.name_zh}</span>
-                    {p.data.shrine_point !== null && <span class="pang__rel-pt">จุดที่ {thaiNum(p.data.shrine_point)}</span>}
+                    {p.data.shrine_point !== null && isEnshrined(p) && <span class="pang__rel-pt">จุดที่ {thaiNum(p.data.shrine_point)}</span>}
                   </a>
                 </li>
               ))}
@@ -293,7 +281,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
           </section>
         )}
 
-        {d.shrine_point !== null && !illustrated && (
+        {d.shrine_point !== null && d.enshrined && !illustrated && (
           <section class="pang__sec">
             <h2>ตำแหน่งในตำหนัก</h2>
             <p>จุดที่ {thaiNum(d.shrine_point)} ตามลำดับการเดินไหว้ — ดู <a href="/about/sacred-objects">ผังจุดไหว้ในตำหนัก</a></p>
@@ -343,22 +331,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
 </BaseLayout>
 
 <style>
-  /* ---------- แถบ QR ---------- */
-  /* แถบสำหรับคนที่สแกน QR ยืนอยู่หน้าองค์ — รักเข้มตัวทอง
-     ของเดิมเป็นเขียวมิ้นต์ซึ่งหลุดจากระบบสองสีของเว็บ */
-  /* แถบ "ยืนอยู่หน้าองค์นี้ใช่ไหม" — คนสแกน QR หน้าองค์จะเห็นแถบนี้ก่อน
-     ขลิบทองบนล่างให้อ่านเป็นป้ายติดผนัง ไม่ใช่กล่องแจ้งเตือน */
-  .qr { border-top: 1px solid var(--gold-bright); border-bottom: 1px solid var(--gold-bright); }
-  .qr__inner { padding-block: 16px; display: flex; flex-direction: column; gap: 3px; }
-  .qr__head {
-    font: 600 var(--fs-caption)/1.4 var(--mono);
-    letter-spacing: .12em; text-transform: uppercase;
-    color: var(--gold); margin: 0;
-  }
-  .qr__where { margin: 4px 0 0; font-size: var(--fs-md); color: var(--ink); }
-  .qr__where strong { font-weight: 600; }
-  .qr__nosmoke { color: var(--ink-2); }
-  .qr__pray { margin: 5px 0 0; font-family: var(--display); font-weight: 300; font-size: var(--fs-md); color: var(--ink-2); line-height: 1.7; }
+  #pang-detail { scroll-margin-block-start: 4rem; }
 
   /* ---------- เนื้อหา ---------- */
   .pang__grid {

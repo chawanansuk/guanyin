@@ -1,12 +1,12 @@
 ---
 import PangArt from './PangArt.astro';
 import { pangNo } from '../lib/format';
-import { displayName, type Pang } from '../lib/pang';
+import { altNames, displayName, type Pang } from '../lib/pang';
 import { useT, withLang, type Lang } from '../i18n';
 import { getCollection } from 'astro:content';
 
-interface Props { pang: Pang; priority?: boolean; lang?: Lang }
-const { pang, priority = false, lang = 'th' } = Astro.props;
+interface Props { pang: Pang; priority?: boolean; searchable?: boolean; lang?: Lang }
+const { pang, priority = false, searchable = false, lang = 'th' } = Astro.props;
 const d = pang.data;
 const t = useT(lang);
 // ฝั่งจีนให้ชื่อจีนเป็นบรรทัดหลัก เพราะเป็นชื่อที่ผู้อ่านจีนใช้จริง
@@ -22,6 +22,7 @@ const tagline = lang === 'zh'
   href={withLang(`/33-pang/${d.slug}`, lang)}
   data-wishes={d.wishes.join(' ')}
   data-order={d.order}
+  data-names={searchable ? [displayName(pang), d.name_zh, d.name_pinyin, ...altNames(pang)].join('|') : undefined}
 >
   <PangArt
     photo={d.photo} order={d.order} nameTh={displayName(pang)} nameZh={d.name_zh}

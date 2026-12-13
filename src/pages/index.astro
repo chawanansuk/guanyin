@@ -1,12 +1,10 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import HoursBar from '../components/HoursBar.astro';
+import HomeHero from '../components/HomeHero.astro';
 import PangCard from '../components/PangCard.astro';
 import EventList from '../components/EventList.astro';
 import VisitPanel from '../components/VisitPanel.astro';
-import ShrinePhoto from '../components/ShrinePhoto.astro';
 import VideoBand from '../components/VideoBand.astro';
-import photos from '../data/photos.json';
 import site from '../lib/site';
 import { allPang, enshrinedCount } from '../lib/pang';
 import { getCollection } from 'astro:content';
@@ -32,57 +30,13 @@ const news = (await getCollection('news')).sort((a, b) => +b.data.date - +a.data
 const staleMs = site.content.news_stale_months * 30 * 86_400_000;
 // ถ้าไม่มีใครลงข่าวนาน ๆ ให้ซ่อนส่วนข่าวไปเลย ดีกว่าโชว์ข่าวเก่าค้างปี
 const freshNews = news.filter((n) => Date.now() - +n.data.date < staleMs).slice(0, 3);
-
-
-// มีภาพหน้าอาคารแล้วหรือยัง — ถ้ามี ฮีโร่จะเป็นภาพจริง ถ้ายังไม่มีก็เป็นป้ายแดงทองแทน
-const hasFacade = 'shrine-exterior' in (photos.images as Record<string, unknown>);
-
 ---
 <BaseLayout
   title={`${site.name_th} ๓๓ ปาง พุทธมณฑลสาย ๒`}
   suffix={false}
   description={`${site.tagline} — ดูครบทั้ง ๓๓ ปาง พร้อมความหมาย วิธีไหว้ เวลาเปิด–ปิด และการเดินทาง`}
 >
-  <!-- ฮีโร่ V2 ตามแบบที่อนุมัติ: ภาพหน้าอาคารเต็มจอเป็นฉากหลังของทั้งจอแรก
-       ป้ายชาด ประโยคนำ และปุ่มวางทับอยู่บนภาพ ไม่ได้ไหลลงมาอยู่บนพื้นครีม
-       ปุ่มหลักมีปุ่มเดียวคือ "นำทางไปตำหนัก" — คนที่เปิดหน้านี้จากมือถือ
-       ส่วนใหญ่อยากรู้ว่าไปยังไง ไม่ใช่อยากอ่านต่อ -->
-  <section class:list={['hero hero--home zone-gilt', hasFacade && 'hero--photo']}>
-    <div class="hero__stage">
-      {hasFacade && (
-        <div class="hero__photo">
-          <ShrinePhoto
-            name="shrine-exterior"
-            alt={`หน้าอาคาร${site.name_th} ${site.name_zh}`}
-            ratio="1086 / 772" sizes="100vw" priority
-          />
-          {/* ม่านเงา: จำเป็นเพราะตัวหนังสือครีมวางอยู่บนภาพที่มีทั้งฟ้าสว่าง
-              และผนังขาว เข้มเฉพาะฝั่งที่มีตัวหนังสือ ตัวอาคารจึงยังเห็นสี */}
-          <span class="hero__scrim" aria-hidden="true"></span>
-        </div>
-      )}
-      <div class="wrap hero__inner">
-        <div class="plaque-board fret hero__plaque">
-          <span class="plaque-board__prefix han">{site.plaque_prefix_zh}</span>
-          <h1 class="plaque-board__zh han foil foil--live">{site.name_zh}</h1>
-          <span class="plaque-board__th">{site.name_th}</span>
-        </div>
-
-        <p class="hero__lede">{site.tagline}</p>
-
-        <div class="hero__cta">
-          <a class="btn btn--gold hero__btn" href={site.maps_url} target="_blank" rel="noopener">
-            นำทางไปตำหนัก <span class="hero__btn-caret" aria-hidden="true">›</span>
-          </a>
-          <a class="btn hero__btn hero__btn--outline" href="/33-pang">ดู ๓๓ ปาง</a>
-        </div>
-      </div>
-    </div>
-
-  </section>
-
-
-  <HoursBar />
+  <HomeHero />
 
   <!-- ๓๓ ปางคืออะไร -->
   <section class="band">
@@ -101,8 +55,8 @@ const hasFacade = 'shrine-exterior' in (photos.images as Record<string, unknown>
             และตั้งใจประดิษฐานให้ครบทั้ง ๓๓ ปาง
           </p>
           <p class="intro__status mono">
-            ประดิษฐานแล้ว {thaiNum(count.enshrined)} องค์
-            {count.pending > 0 && <> · กำลังอัญเชิญอีก {thaiNum(count.pending)} องค์</>}
+            ภาพถ่ายองค์จริง {thaiNum(count.enshrined)} ปาง
+            {count.pending > 0 && <> · รอยืนยันอีก {thaiNum(count.pending)} ปาง</>}
           </p>
           <p><a class="btn btn--ghost" href="/33-pang">ดูครบทั้ง ๓๓ ปาง</a></p>
         </div>
@@ -221,7 +175,7 @@ const hasFacade = 'shrine-exterior' in (photos.images as Record<string, unknown>
   .featured { padding-block: clamp(52px, 8vw, 92px); }
   .featured__lede { margin: 0; color: var(--ink-3); font-size: var(--fs-sm); }
 
-  .news-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 44px 56px; }
+  .news-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 44px 56px; }
   .section-head--row {
     flex-direction: row;
     align-items: flex-end;

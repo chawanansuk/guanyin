@@ -1,0 +1,115 @@
+---
+import HoursBar from './HoursBar.astro';
+import ShrinePhoto from './ShrinePhoto.astro';
+import photos from '../data/photos.json';
+import site from '../lib/site';
+import { useT, withLang, type Lang } from '../i18n';
+
+interface Props { lang?: Lang }
+const { lang = 'th' } = Astro.props;
+const zh = lang === 'zh';
+const t = useT(lang);
+const hasFacade = 'shrine-exterior' in photos.images;
+---
+<section class:list={['hero hero--home welcome zone-gilt', hasFacade && 'hero--photo']}>
+  <div class="hero__stage">
+    {hasFacade && (
+      <div class="hero__photo">
+        <ShrinePhoto
+          name="shrine-exterior"
+          alt={zh ? site.name_zh + ' 正面' : 'หน้าอาคาร' + site.name_th}
+          ratio="1086 / 772" sizes="(max-width: 759px) 100vw, (max-width: 1440px) 70vw, 900px" priority
+        />
+        <span class="hero__scrim" aria-hidden="true"></span>
+      </div>
+    )}
+    <div class="wrap hero__inner">
+      <p class="welcome__seal han" lang="zh-Hant">{zh ? site.plaque_prefix_zh : site.name_zh}</p>
+      <h1 class:list={['welcome__name', zh && 'han']}>
+        {zh ? site.name_zh : site.name_th}
+      </h1>
+      <p class="welcome__place">
+        {zh ? '曼谷佛城二段路 · 11 巷與 12 巷之間' : 'พุทธมณฑลสาย ๒ · ระหว่างซอย ๑๑ กับ ๑๒'}
+      </p>
+      <div class="hero__cta">
+        <a class="btn btn--gold hero__btn" href={site.maps_url} target="_blank" rel="noopener">
+          {t('cta.directions')}
+        </a>
+        <a class="btn hero__btn hero__btn--outline" href={withLang('/worship/how-to', lang)}>
+          {zh ? '初次參拜' : 'มาครั้งแรก'}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+<HoursBar lang={lang} guide />
+
+<style>
+  .welcome__seal {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: var(--gold);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: .15em;
+    margin: 0;
+  }
+  .welcome__seal::before, .welcome__seal::after {
+    content: '';
+    width: 2rem;
+    height: 1px;
+    background: currentColor;
+  }
+  .welcome__name {
+    color: var(--lacquer-deep);
+    font-size: clamp(1.5rem, 6.7vw, 2.25rem);
+    line-height: 1.4;
+    margin: .45rem 0;
+    text-wrap: balance;
+  }
+  .welcome__name.han { letter-spacing: .12em; }
+  .welcome__place { font-size: 1rem; color: var(--ink-2); margin: 0; text-wrap: balance; }
+  .welcome .hero__btn { padding-inline: 1.1rem; }
+  /* Keep the actual entrance visible even on narrow screens. */
+  @media (max-width: 759px) {
+    .welcome.hero--photo .hero__stage { min-height: auto; }
+    .welcome .hero__photo { position: relative; }
+    .welcome .hero__photo :global(.shrine-photo) {
+      height: auto;
+      aspect-ratio: 1086 / 772 !important;
+      max-height: 42svh;
+      object-position: 50% 20%;
+    }
+    .welcome .hero__scrim, .welcome .welcome__seal { display: none; }
+    .welcome .hero__inner { padding-block: 1rem 1.25rem; }
+    .welcome__name { margin-top: 0; }
+    .welcome .hero__cta { width: 100%; margin-top: 1rem; gap: .65rem; }
+    .welcome .hero__cta .hero__btn { width: auto; padding-inline: .85rem; font-size: 1rem; }
+    .welcome .hero__cta .hero__btn--outline {
+      display: inline-flex;
+      background: var(--surface);
+      border-color: var(--lacquer-deep);
+      color: var(--lacquer-deep);
+    }
+  }
+  @media (min-width: 760px) {
+    .welcome .hero__inner { align-items: flex-start; }
+    .welcome.hero--photo .hero__stage { min-height: clamp(410px, 43vw, 600px); }
+    .welcome__name { font-size: clamp(1.9rem, 3.45vw, 2.7rem); max-width: 42%; }
+    .welcome__name.han { font-size: clamp(2.3rem, 4.5vw, 3.5rem); }
+    .welcome__place { font-size: 1.125rem; max-width: 43%; }
+    .welcome.hero--photo .welcome__seal { color: #efd390; }
+    .welcome.hero--photo .welcome__name, .welcome.hero--photo .welcome__place {
+      color: #fff9ed;
+      text-shadow: 0 2px 8px #271509;
+    }
+    .welcome.hero--photo .hero__btn--outline:hover { background: #461b12; }
+    .welcome.hero--photo a:focus-visible { outline-color: #fff; }
+    .welcome .hero__cta { max-width: 45%; }
+    .welcome.hero--photo .hero__stage::before {
+      content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+      background: linear-gradient(90deg, rgb(33 14 7 / 45%) 0%, rgb(33 14 7 / 32%) 38%, transparent 58%);
+    }
+  }
+</style>

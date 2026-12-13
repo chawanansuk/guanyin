@@ -9,10 +9,10 @@
  */
 import site from '../lib/site';
 import { hoursSummary } from '../lib/hours';
-import { useT, type Lang } from '../i18n';
+import { useT, withLang, type Lang } from '../i18n';
 
-interface Props { compact?: boolean; lang?: Lang }
-const { compact = false, lang = 'th' } = Astro.props;
+interface Props { compact?: boolean; guide?: boolean; lang?: Lang }
+const { compact = false, guide = false, lang = 'th' } = Astro.props;
 const t = useT(lang);
 const weekly = JSON.stringify(site.hours.weekly);
 // ข้อความสถานะส่งไปกับ DOM เพราะสคริปต์เป็น inline ธรรมดา ไม่ได้ผ่าน bundler
@@ -33,11 +33,18 @@ const labels = JSON.stringify({
       <span data-hours-label>{t('hours.label')}</span>
       <span class="hours-bar__time mono" data-hours-time>{hoursSummary(lang)}</span>
     </p>
-    <a class="btn btn--ghost hours-bar__btn" href={site.maps_url} target="_blank" rel="noopener">
-      <span class="hours-bar__btn-full">{t('cta.directions')}</span>
-      <span class="hours-bar__btn-short" aria-hidden="true">{t('cta.directionsShort')}</span>
-      <span aria-hidden="true">›</span>
-    </a>
+    {guide ? (
+      <a class="btn btn--ghost hours-bar__btn" href={withLang('/visit', lang) + '#map-guide'}>
+        <span class="hours-bar__btn-full">{lang === 'zh' ? '路線短片 · 37 秒' : 'ดูคลิปทางเข้า · 37 วินาที'}</span>
+        <span class="hours-bar__btn-short">{lang === 'zh' ? '路線短片' : 'คลิปทางเข้า'}</span>
+      </a>
+    ) : (
+      <a class="btn btn--ghost hours-bar__btn" href={site.maps_url} target="_blank" rel="noopener">
+        <span class="hours-bar__btn-full">{t('cta.directions')}</span>
+        <span class="hours-bar__btn-short">{t('cta.directionsShort')}</span>
+        <span aria-hidden="true">›</span>
+      </a>
+    )}
   </div>
 </div>
 
@@ -114,7 +121,6 @@ const labels = JSON.stringify({
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex-wrap: wrap;
     gap: var(--space-2) var(--space-4);
     padding-block: var(--space-2);
     min-height: 52px;
@@ -162,5 +168,8 @@ const labels = JSON.stringify({
     .hours-bar__btn-full { display: none; }
     .hours-bar__btn-short { display: inline; }
     .hours-bar__btn { padding-inline: var(--space-3); min-height: 44px; }
+  }
+  @media (max-width: 359px) {
+    .hours-bar__inner { flex-wrap: wrap; }
   }
 </style>
