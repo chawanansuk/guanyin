@@ -80,14 +80,15 @@ const freshNews = news.filter((n) => Date.now() - +n.data.date < staleMs).slice(
 
   <!-- ๘ องค์เด่น: ตู้จัดแสดงบนพื้นรักเข้ม ไม่ใช่กำแพงซุ้ม ๓๓ ช่อง
        ๓๓ ช่องที่หน้าตาเหมือนกันหมดทำให้หน้าแรกอ่านเป็นตารางที่ยังไม่ได้ใส่ของ -->
-  <section class="band zone-hall featured">
+  <section class="band featured">
     <div class="wrap featured__inner">
       <div class="section-head featured__head">
-        <p class="eyebrow eyebrow--marked">๐๑ — ๓๓</p>
+        <p class="eyebrow eyebrow--marked">01 — 33</p>
         <h2>องค์เจ้าแม่กวนอิมในตำหนัก</h2>
         <p class="featured__lede">
           เลือกมาหมวดพรละหนึ่งปาง จากทั้งหมด {thaiNum(count.total)} ปาง
         </p>
+        <p><a href="/gallery">ดูภาพตำหนัก</a></p>
       </div>
       <a class="btn btn--ghost featured__more" href="/33-pang">
         ดูครบทั้ง ๓๓ ปาง <span aria-hidden="true">›</span>

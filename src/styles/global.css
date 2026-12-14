@@ -12,7 +12,11 @@
 
 :root {
   /* --- ผนังปูนขาวกลางแดด: พื้นที่ส่วนใหญ่ของอาคารจริง --- */
-  --ground: #FAF7F0;
+  --ground: #fbf9f3;
+  --frame-gold: #966c32;
+  --frame-width: 2px;
+  --museum-width: 1220px;
+  --reading: "Trirong", "Noto Serif Thai", Georgia, serif;
   --surface: #FFFFFF;
   --surface-2: #F5ECDC;
   --surface-sunk: #EFE4CE;
@@ -29,16 +33,16 @@
   --line-strong: #D0B88F;
 
   /* --- ชาดของป้าย: ลึกกว่าแดงสด ไม่แสบตาเมื่อเป็นพื้นที่กว้าง --- */
-  --lacquer: #871C25;
-  --lacquer-deep: #65121D;
+  --lacquer: #801d26;
+  --lacquer-deep: #681b24;
   --lacquer-ink: #FFF5E2;
   --lacquer-soft: #FAE8E1;
 
   /* --- ทองสี่บทบาท ---
      ทองที่อ่านได้บนพื้นสว่างกับบนพื้นมืดคนละสีกัน ใช้โทเคนเดียวไม่พอ
      เส้นขลิบ (gold-line) ห้ามใช้เป็นสีตัวอักษร คอนทราสต์ไม่ผ่าน */
-  --gold: #825D24;         /* ตัวอักษรบนพื้นสว่าง — 5.2:1 บนผนังขาว, 4.5:1 บนครีมเข้มสุดที่ใช้ */
-  --gold-bright: #BC9251;  /* ทองคำเปลวทึบ — ไอคอน เส้นหนา ปุ่ม */
+  --gold: #805822;         /* ตัวอักษรบนพื้นสว่าง — 5.2:1 บนผนังขาว, 4.5:1 บนครีมเข้มสุดที่ใช้ */
+  --gold-bright: #a77a3b;  /* ทองคำเปลวทึบ — ไอคอน เส้นหนา ปุ่ม */
   --gold-pale: #F2DCA6;    /* ตัวอักษรบนพื้นแดง — 11.4:1 บนชาด */
   --gold-soft: #F8EED6;    /* พื้นอ่อน */
   --gold-line: rgba(216, 169, 63, .30);
@@ -46,12 +50,12 @@
   /* ทองโลหะ: ห้าจุดสีขึ้นไป ตาถึงจะอ่านเป็นผิวโค้งสะท้อนแสง
      สองจุดสีจะได้แค่ "สีเหลืองแบน" */
   --gold-metal: linear-gradient(100deg,
-    #8A6A1E 0%, #BC9251 22%, #FBF3C4 38%,
-    #C99B34 52%, #F2DCA6 68%, #A87F22 85%, #BC9251 100%);
+    #8A6A1E 0%, #a77a3b 22%, #FBF3C4 38%,
+    #C99B34 52%, #F2DCA6 68%, #A87F22 85%, #a77a3b 100%);
   /* ทองโลหะสำหรับพื้นชาด — ทุกจุดสีต้องสว่าง เพราะแถบไล่เฉดเลื่อนไปมา
      ถ้ามีจุดสีเข้มปนอยู่ ตัวอักษรจะหรี่ลงเป็นช่วง ๆ ตามจังหวะแสงกวาด */
   --gold-metal-lit: linear-gradient(100deg,
-    #BC9251 0%, #F2DCA6 18%, #FFF8DE 34%,
+    #a77a3b 0%, #F2DCA6 18%, #FFF8DE 34%,
     #E4C070 50%, #FBF3C4 66%, #D2A340 84%, #F2DCA6 100%);
 
   /* --- เขียวคิ้วหลังคา --- */
@@ -64,8 +68,8 @@
   --bar-line: rgba(242, 220, 166, .34);
 
   /* --- ป้ายรักแดงอักษรทอง 匾額 --- */
-  --plaque: #871C25;
-  --plaque-2: #65121D;
+  --plaque: #801d26;
+  --plaque-2: #681b24;
   --plaque-ink: #F6E3B0;
   --plaque-ink-2: #DCBA76;
   --plaque-line: rgba(246, 227, 176, .38);
@@ -93,7 +97,7 @@
 
   /* Trirong เป็นเซอริฟไทยคอนทราสต์สูง เส้นบาง-หนาต่างกันชัด
      ให้ความรู้สึกประณีตกว่า Noto Serif Thai ที่น้ำหนักสม่ำเสมอทั้งตัว */
-  --display: "Trirong", "Noto Serif Thai", Georgia, serif;
+  --display: "Noto Serif Thai", "Trirong", Georgia, serif;
   --serif: "Noto Serif Thai", "Noto Serif", Georgia, serif;
   --sans: "IBM Plex Sans Thai", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   /* IBM Plex Mono ไม่มีอักษรไทย — ใส่ Plex Sans Thai ต่อท้าย ตัวเลขไทยและคำไทยในบรรทัด mono จึงเป็นตระกูลเดียวกัน
@@ -176,15 +180,15 @@ img, svg, video { max-width: 100%; height: auto; display: block; }
 h1, h2, h3, h4 {
   font-family: var(--display);
   font-weight: 500;
-  line-height: 1.28;
+  line-height: 1.42;
   letter-spacing: 0;
   text-wrap: balance;
   margin: 0;
 }
 h1 {
-  font-size: clamp(30px, 5.4vw, 50px);
-  font-weight: 500;
-  line-height: 1.22;
+  font-size: clamp(31px, 4.1vw, 54px);
+  font-weight: 400;
+  line-height: 1.38;
 }
 h2 { font-size: clamp(24px, 3.8vw, 33px); }
 h3 { font-size: clamp(19px, 2.6vw, 23px); }
@@ -369,18 +373,15 @@ section.band + section.band { border-top: 1px solid var(--line); }
    จนระยะห่างระหว่างใบฝั่งจีนเหลือ 1px ส่วนฝั่งไทยเป็น 18px */
 .pang-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(178px, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: clamp(32px, 4vw, 60px) clamp(24px, 4vw, 62px);
 }
-@media (max-width: 559px) {
-  .pang-grid { grid-template-columns: repeat(2, 1fr); gap: var(--space-3); }
+@media (max-width: 939px) {
+  .pang-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
 }
-/* หน้าแรกโชว์ ๘ ใบ จำนวนคอลัมน์จึงตรึงไว้ ไม่ปล่อยให้ auto-fill จัดเอง
-   ไม่งั้นจอบางขนาดจะได้แถวสุดท้ายเหลือใบเดียว */
-.pang-grid--eight { grid-template-columns: repeat(4, 1fr); }
-@media (max-width: 899px) { .pang-grid--eight { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 559px) { .pang-grid--eight { grid-template-columns: repeat(2, 1fr); } }
-
+@media (max-width: 639px) {
+  .pang-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 28px 18px; }
+}
 /* ชื่อเฉพาะที่ห้ามตัดบรรทัด เช่น ชื่อตำหนัก */
 .nowrap { white-space: nowrap; }
 /* hidden ต้องชนะ display:flex ของคลาสอื่น ไม่งั้นกล่องที่สคริปต์ซ่อนจะยังโผล่ */
@@ -588,9 +589,10 @@ section.band + section.band { border-top: 1px solid var(--line); }
 }
 .eyebrow--marked::before {
   content: "";
-  width: 18px;
-  height: 2px;
+  width: 36px;
+  height: 8px;
   background: var(--gold-bright);
+  clip-path: polygon(0 38%,80% 38%,90% 0,100% 50%,90% 100%,80% 62%,0 62%);
   flex: none;
 }
 
@@ -639,9 +641,9 @@ section.band + section.band { border-top: 1px solid var(--line); }
 /* โซนชาด — ป้ายแดงอักษรทอง ใช้กับท้ายเว็บและแถบที่ต้องหนักแน่น
    ใช้ให้น้อยเท่าที่อาคารจริงใช้ ถ้าใช้กว้างเกินจะกลายเป็นเว็บร้านอาหาร */
 .zone-plaque {
-  --ground: #6F1720;
-  --surface: #871C25;
-  --surface-2: #65121D;
+  --ground: #58121c;
+  --surface: #801d26;
+  --surface-2: #681b24;
   --surface-sunk: #4D0C15;
 
   --ink: #FDF2DA;      /* ครีมทอง — 8.9:1 บนชาด */
@@ -653,17 +655,17 @@ section.band + section.band { border-top: 1px solid var(--line); }
 
   --lacquer: #FDF2DA;  /* ลิงก์บนพื้นแดงต้องเป็นครีม ไม่ใช่แดงบนแดง */
   --lacquer-deep: #F0D9A8;
-  --lacquer-ink: #65121D;
-  --lacquer-soft: #65121D;
+  --lacquer-ink: #681b24;
+  --lacquer-soft: #681b24;
 
   --gold: #F6E3B0;         /* ทองที่อ่านได้บนชาด — 7.6:1 */
   --gold-bright: #F2DCA6;
-  --gold-soft: #65121D;
+  --gold-soft: #681b24;
   --gold-line: rgba(246, 227, 176, .34);
   --gold-glow: rgba(246, 227, 176, .14);
 
   --celadon: #A8D8BF;
-  --celadon-soft: #65121D;
+  --celadon-soft: #681b24;
 
   --shadow: 0 1px 1px rgba(60, 8, 6, .3), 0 2px 4px rgba(60, 8, 6, .22), 0 8px 18px rgba(60, 8, 6, .22);
   --shadow-lift: 0 2px 3px rgba(60, 8, 6, .34), 0 8px 16px rgba(60, 8, 6, .28), 0 22px 44px rgba(60, 8, 6, .3);
@@ -749,7 +751,7 @@ body::after {
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  opacity: .028;
+  opacity: .016;
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -862,10 +864,10 @@ body::after {
     .reveal {
       animation: reveal-rise linear both;
       animation-timeline: view();
-      animation-range: entry 6% cover 30%;
+      animation-range: entry 0% entry 48%;
     }
     @keyframes reveal-rise {
-      from { opacity: 0; transform: translateY(24px) scale(.988); }
+      from { opacity: .5; transform: translateY(10px); }
       to { opacity: 1; transform: none; }
     }
   }
@@ -998,7 +1000,7 @@ html:lang(th) :is(
   padding-left: 0;
   padding-right: 0;
 }
-html:lang(th) .eyebrow:not(.han) { font-size: 14px; }
+html:lang(th) .eyebrow:not(.han) { font-size: var(--fs-sm); }
 
 /* เส้นลาย 回紋 คั่นแถบ: วางชิดขอบบนของแถบ แทนที่จะลอยอยู่ใต้ระยะ padding
    แล้วเว้นที่ให้หัวข้อหายใจ — เดิมหัวข้อเล็กสีทองเกือบชนลาย */
@@ -1049,3 +1051,33 @@ section.band:has(> .rule-fret:first-child) { border-top: 0; }
     html[data-large-text] main .intro { grid-template-columns: minmax(0, 1fr); }
   }
 }
+
+
+/* Shared type and controls for the two editions. */
+html:lang(zh) { --display: var(--han); --reading: var(--han); }
+:where(.wrap) { min-width: 0; }
+.btn--wine {
+  background: var(--lacquer-deep); color: #fffaf0;
+  border-radius: 2px; min-height: 54px; padding-inline: 24px;
+  font-weight: 500; gap: 12px;
+}
+.btn--wine:hover { background: var(--lacquer); }
+.btn--wine svg { flex: none; }
+a.quiet-action {
+  display: inline-flex; align-items: center; gap: .6em; min-height: 48px;
+  text-decoration: none; font: 500 var(--fs-md)/1.55 var(--sans); color: var(--lacquer-deep);
+}
+a.quiet-action svg { flex: none; }
+a.quiet-action:hover { text-decoration: underline; text-underline-offset: .3em; }
+.featured .featured__inner { max-width: var(--museum-width); }
+main .intro .intro__aside { background: transparent; border: 0; border-top: 2px solid var(--frame-gold); box-shadow: none; padding-inline: 0; }
+main .intro__aside .chip { border-radius: 2px; padding-inline: .8em; }
+.prayer-text {
+  background: #fffdf8;
+  padding: clamp(18px, 4vw, 44px);
+  border-block: var(--frame-width) solid var(--frame-gold);
+  font: 400 var(--fs-lg)/1.95 var(--reading);
+  color: var(--ink);
+}
+.prayer-text :is(h2,h3) { color: var(--lacquer-deep); }
+.prayer-text hr { border-color: var(--line-strong); }

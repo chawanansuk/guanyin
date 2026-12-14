@@ -1,21 +1,28 @@
 ---
+import HoursBar from './HoursBar.astro';
+import RouteLink from './RouteLink.astro';
 import ShareBar from './ShareBar.astro';
 import site from '../lib/site';
 import { groupedHours, closedDays } from '../lib/hours';
-import { dayNameShort } from '../lib/format';
-import { useT, withLang, type Lang } from '../i18n';
+import { dayNameFull } from '../lib/format';
+import { cleanPath, useT, withLang, type Lang } from '../i18n';
 
 /** lazy=false เฉพาะหน้าการเดินทางที่แผนที่อยู่บนสุด หน้าอื่นแผนที่อยู่ล่าง ให้โหลดเมื่อเลื่อนถึง
  *  level = ระดับหัวข้อชื่อตำหนัก: หน้าที่วางกล่องนี้ใต้ h1 ตรง ๆ ใช้ 2 ไม่ให้ลำดับหัวข้อข้ามขั้น */
 interface Props { lang?: Lang; lazy?: boolean; level?: 2 | 3 }
 const { lang = 'th', lazy = true, level = 3 } = Astro.props;
-const onVisit = Astro.url.pathname.replace(/\/$/, '') === withLang('/visit', lang);
+const onVisit = cleanPath(Astro.url.pathname) === withLang('/visit', lang);
 const Heading = `h${level}` as 'h2' | 'h3';
 const t = useT(lang);
 const groups = groupedHours();
 const shut = closedDays();
 const ZH_DAYS = ['日', '一', '二', '三', '四', '五', '六'];
-const dayName = (d: number) => (lang === 'zh' ? ZH_DAYS[d] : dayNameShort(d));
+const dayName = (d: number) => (lang === 'zh' ? ZH_DAYS[d] : dayNameFull(d));
+const dayRange = (days: number[]) => {
+  const contiguous = days.every((d, i) => !i || d === (days[i - 1]! + 1) % 7);
+  if (!contiguous || days.length < 2) return days.map(dayName).join(' · ');
+  return dayName(days[0]!) + ' – ' + dayName(days[days.length-1]!);
+};
 
 // แผนที่ภาพจากตำหนัก — วางไฟล์ visit-map.jpg ใน photos-src/ แล้ว npm run images
 // ถ้ายังไม่มี ใช้ผังลายเส้นด้านล่างแทน
@@ -26,14 +33,57 @@ const mapAlt = lang === 'zh'
   ? '本堂交通示意圖：佛城二段路 11 巷與 12 巷之間，入口在 Haew Seafood 與 Sai Song 輪胎行之間'
   : 'แผนที่การเดินทางไปตำหนัก: ถนนพุทธมณฑลสาย ๒ ระหว่างซอย ๑๑ กับซอย ๑๒ ทางเข้าอยู่ระหว่างร้านแห้วซีฟู้ดกับร้านยางสายสอง';
 ---
-<div class="visit">
+<div class:list={['visit', onVisit && 'is-destination']}>
+  <div class="visit__info">
+    {onVisit ? (
+      <>
+        <p class="eyebrow eyebrow--marked">{lang === 'zh' ? '佛城二段路' : 'พุทธมณฑลสาย 2'}</p>
+        <h1>{lang === 'zh' ? '交通與開放時間' : 'เดินทางมาตำหนัก'}</h1>
+        <h2 class="visit__name">{lang === 'zh' ? '11 巷與 12 巷之間' : 'ทางเข้าอยู่ระหว่างซอย 11 กับ 12'}</h2>
+      </>
+    ) : <Heading class="visit__name">{lang === 'zh' ? site.name_zh : site.name_th}</Heading>}
+    <p class="visit__addr">{lang === 'zh' ? site.address.full_zh : site.address.full_th}</p>
+    {onVisit && <HoursBar lang={lang} embedded />}
+    <div class="visit__cta">
+      {onVisit ? <RouteLink lang={lang} /> : <>
+        <a class="btn btn--wine" href={site.maps_url} target="_blank" rel="noopener">{t('cta.maps')}</a>
+        <a class="quiet-action" href={withLang('/visit', lang)}>{t('cta.visitDetail')} →</a>
+      </>}
+    </div>
+    <table class="visit__hours">
+      <caption class="visit__caption">{t('hours.caption')}</caption>
+      <tbody>
+        {groups.map((g) => (
+          <tr>
+            <th scope="row">{dayRange(g.days)}</th>
+            <td>{g.open}–{g.close}</td>
+          </tr>
+        ))}
+        {/* วันปิดต้องมีแถวของตัวเอง ไม่ใช่หายไปเฉย ๆ จากตาราง
+            คนอ่านตารางแล้วไม่เห็นวันจันทร์ จะคิดว่าลืมใส่ ไม่ใช่ว่าปิด */}
+        {shut.length > 0 && (
+          <tr class="visit__shut">
+            <th scope="row">{dayRange(shut)}</th>
+            <td>{t('hours.closed')}</td>
+          </tr>
+        )}
+      </tbody>
+    </table>
+    <p class="visit__note small muted">{lang === 'zh' ? site.hours.note_zh : site.hours.note}</p>
+
+    <div class="visit__more">
+      <a href={withLang('/calendar',lang)}>{lang === 'zh' ? '節日曆' : 'ดูวันสำคัญในปฏิทิน'} →</a>
+      <ShareBar title={lang === 'zh' ? site.name_zh : site.name_th} path={withLang('/visit', lang)} lang={lang}
+        label={lang === 'zh' ? '分享交通方式' : 'แชร์เส้นทาง'} />
+    </div>
+  </div>
   <div class="visit__map">
     {/* ไม่ฝัง iframe แผนที่ เพราะ iframe ตัวเดียวหนักกว่าทั้งหน้ารวมกัน
         มีภาพแผนที่จากตำหนักก็ใช้ภาพ ไม่มีก็วาดเป็นผังลายเส้นทอง แล้วให้ปุ่มพาไป Google Maps ของจริง */}
     {map ? (
-      <a class="visit__map-link" href={site.maps_url} target="_blank" rel="noopener">
+      <a class="visit__map-link" href={`/images/pang/visit-map-${map.widths.at(-1)}.webp`} target="_blank" rel="noopener">
         <img src={`/images/pang/visit-map-${map.widths[0]}.webp`} srcset={mapSrcset}
-             sizes="(max-width: 760px) 100vw, 60vw" width={map.w} height={map.h}
+             sizes="(max-width: 760px) 96vw, 490px" width={map.w} height={map.h}
              alt={mapAlt} decoding="async" loading={lazy ? 'lazy' : 'eager'} />
         <span class="visit__map-tag">{lang === 'zh' ? '示意圖，非實際比例' : 'แผนผังประกอบ ไม่ใช่มาตราส่วนจริง'}</span>
       </a>
@@ -75,93 +125,43 @@ const mapAlt = lang === 'zh'
     )}
   </div>
 
-  <div class="visit__info panel">
-    <Heading class="visit__name">{lang === 'zh' ? site.name_zh : site.name_th}</Heading>
-    <p class="visit__addr">{lang === 'zh' ? site.address.full_zh : site.address.full_th}</p>
-
-    <table class="visit__hours">
-      <caption class="visit__caption">{t('hours.caption')}</caption>
-      <tbody>
-        {groups.map((g) => (
-          <tr>
-            <th scope="row">{g.days.map((d) => dayName(d)).join(' · ')}</th>
-            <td class="mono">{g.open}–{g.close}</td>
-          </tr>
-        ))}
-        {/* วันปิดต้องมีแถวของตัวเอง ไม่ใช่หายไปเฉย ๆ จากตาราง
-            คนอ่านตารางแล้วไม่เห็นวันจันทร์ จะคิดว่าลืมใส่ ไม่ใช่ว่าปิด */}
-        {shut.length > 0 && (
-          <tr class="visit__shut">
-            <th scope="row">{shut.map((d) => dayName(d)).join(' · ')}</th>
-            <td>{t('hours.closed')}</td>
-          </tr>
-        )}
-      </tbody>
-    </table>
-    <p class="visit__note small muted">{lang === 'zh' ? site.hours.note_zh : site.hours.note}</p>
-
-    <div class="visit__cta">
-      <a class="btn btn--gold" href={site.maps_url} target="_blank" rel="noopener">{t('cta.maps')}</a>
-      {!onVisit && <a class="btn btn--ghost" href={withLang('/visit', lang)}>{t('cta.visitDetail')}</a>}
-      <ShareBar title={lang === 'zh' ? site.name_zh : site.name_th} path={withLang('/visit', lang)} lang={lang}
-        label={lang === 'zh' ? '分享交通方式' : 'แชร์เส้นทาง'} />
-    </div>
-  </div>
 </div>
 
 <style>
   .visit {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 420px);
-    gap: 0;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    overflow: hidden;
-    box-shadow: var(--shadow);
+    display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+    gap:clamp(30px,6.2vw,90px); align-items:center;
   }
-  @media (max-width: 759px) { .visit { grid-template-columns: 1fr; } }
-
-  .visit__map { background: #F2E6CE; position: relative; }
-  .visit__map svg { width: 100%; height: 100%; min-height: 250px; display: block; object-fit: cover; }
-  /* ภาพแผนที่: บนมือถือวางตามปกติ สูงตามสัดส่วนภาพ — ไม่พึ่ง height:100%
-     เพราะเบราว์เซอร์ในแอป (LINE/Facebook) บางตัวคำนวณเป็น 0 แล้วภาพหายทั้งก้อน */
-  .visit__map-link { display: block; }
-  .visit__map img { width: 100%; height: auto; display: block; }
-  /* จอกว้าง: ให้ภาพเต็มช่องเท่าความสูงของคอลัมน์ข้อมูล ด้วย absolute ซึ่งได้ขนาดแน่นอนจากกล่องแม่ */
-  @media (min-width: 760px) {
-    .visit__map { min-height: 380px; }
-    .visit__map-link { position: absolute; inset: 0; }
-    .visit__map img { height: 100%; object-fit: cover; object-position: center 40%; }
+  .visit__info { min-width:0; }
+  .visit__info h1 { color:var(--lacquer-deep); margin:.42em 0 .66em; font-weight:400; }
+  .visit__name { font-size:clamp(21px,2vw,28px); font-weight:500; }
+  .visit__addr { margin-top:.8em; font-size: var(--fs-lg); color:var(--ink-2); text-wrap:pretty; }
+  .visit__info :global(.hours-bar) { margin-top:1.15em; }
+  .visit__info :global(.hours-bar__inner), .visit__info :global(.hours-bar__text) { justify-content:flex-start; }
+  .visit__cta,.visit__more { display:flex; align-items:center; flex-wrap:wrap; gap: .75rem 1.5rem; }
+  .visit__cta { margin-block:clamp(18px,2vw,28px) clamp(24px,2.7vw,40px); }
+  .visit__more { margin-top:1rem; justify-content:space-between; }
+  .visit__more a { min-height:44px; display:inline-flex; align-items:center; }
+  .visit__more :global(.share summary) { background:none; border-color:transparent; padding-inline:0; }
+  .visit__hours { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+  .visit .visit__caption { text-align:start; border-top:1px solid var(--line-strong); padding-block:clamp(20px,2.65vw,34px) .4em; font:400 clamp(23px,2vw,30px)/1.5 var(--display); }
+  th,td { font-size:var(--fs-md); padding-block:.54em; }
+  th { text-align:start; font-weight:400; color:var(--ink-2); }
+  td { text-align:end; font-weight:500; }
+  tr + tr { border-top:1px solid var(--line); }
+  .visit__shut td { color:var(--lacquer); }
+  .visit__note { margin-top:.7em; }
+  .visit__map { min-width:0; width:100%; max-width:490px; justify-self:center; }
+  .visit__map-link { display:block; color:var(--ink-2); text-decoration:none; cursor:zoom-in; }
+  .visit__map img { width:100%; height:auto; padding:clamp(5px,.55vw,8px); border:var(--frame-width) solid var(--frame-gold); background:var(--ground); }
+  .visit__map-tag { display:block; text-align:center; margin-top:12px; font-size:var(--fs-sm); }
+  @media (max-width: 759px) {
+    .visit { grid-template-columns:minmax(0,1fr); }
+    .visit__addr { font-size:var(--fs-md); }
   }
-  .visit__map-tag {
-    position: absolute; left: 10px; bottom: 10px; padding: var(--space-1) var(--space-2);   /* เดิมมุมขวาบน ทับชื่อในภาพแผนที่ */
-    font: 600 var(--fs-caption)/1.5 var(--sans); letter-spacing: .06em;
-    color: var(--gold-pale); background: rgba(11, 7, 8, .72); pointer-events: none;
-  }
-
-  .visit__info { border: 0; border-radius: 0; padding: var(--space-6); display: flex; flex-direction: column; gap: var(--space-4); border-left: 1px solid var(--line); }
-  @media (max-width: 759px) { .visit__info { border-left: 0; border-top: 1px solid var(--line); } }
-  .visit__info .visit__name { font-size: var(--fs-h4); }
-  .visit__addr { font-size: var(--fs-md); color: var(--ink-2); margin: 0; }
-
-  .visit__hours { border-collapse: collapse; width: 100%; }
-  .visit__caption {
-    text-align: left;
-    font: 600 var(--fs-caption)/1.4 var(--sans);
-    letter-spacing: .28em; padding-right: .28em; text-transform: uppercase;
-    color: var(--gold); padding-bottom: var(--space-2);
-  }
-  .visit__hours th { text-align: left; font-weight: 400; color: var(--ink-2); padding: var(--space-2) 0; font-size: var(--fs-md); border-top: 1px solid var(--line); }
-  .visit__hours td { text-align: right; padding: var(--space-2) 0; font-size: var(--fs-md); font-variant-numeric: tabular-nums; border-top: 1px solid var(--line); }
-
-  /* แถววันปิดต้องอ่านออกทันทีว่าเป็นวันหยุด ไม่ใช่เวลาที่ลืมกรอก */
-  .visit__shut th, .visit__shut td { color: var(--lacquer); }
-  .visit__shut td { font-weight: 600; }
-  .visit__note { margin: 0; }
-  .visit__cta { align-items: start; display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-1); }
-  /* มือถือ: ปุ่มเต็มความกว้าง กดง่ายด้วยนิ้วโป้ง ปุ่มนำทางอยู่บน */
-  @media (max-width: 559px) { .visit__cta { flex-direction: column; } .visit__cta :global(.btn) { width: 100%; justify-content: center; } }
-  @media (max-width:559px) {
-    .visit__cta :global(.share), .visit__cta :global(.share summary) { width:100%; }
+  @media (max-width: 520px) {
+    .visit__cta { gap:4px; justify-content:center; }
+    .visit__cta :global(.btn) { width:100%; }
+    .visit__more { gap:.4rem 1rem; }
   }
 </style>

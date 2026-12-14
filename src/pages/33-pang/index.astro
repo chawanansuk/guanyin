@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHero from '../../components/PageHero.astro';
 import PangCard from '../../components/PangCard.astro';
 import PangDirectory from '../../components/PangDirectory.astro';
 import confusable from '../../data/pang-confusable.json';
@@ -15,7 +14,7 @@ const wishes = (await getCollection('wishes')).sort((a, b) => a.data.order - b.d
 const schema = [{
   '@context': 'https://schema.org',
   '@type': 'ItemList',
-  name: 'เจ้าแม่กวนอิม ๓๓ ปาง',
+  name: 'เจ้าแม่กวนอิม 33 ปาง',
   numberOfItems: pang.length,
   itemListElement: pang.map((p) => ({
     '@type': 'ListItem',
@@ -26,26 +25,23 @@ const schema = [{
 }];
 ---
 <BaseLayout
-  title="เจ้าแม่กวนอิม ๓๓ ปาง — ครบทุกปาง พร้อมความหมาย"
+  title="เจ้าแม่กวนอิม 33 ปาง — ครบทุกปาง พร้อมความหมาย"
   suffix={false}
-  description="ค้นหาเจ้าแม่กวนอิม ๓๓ ปางด้วยชื่อไทย ชื่อจีน หรือหมายเลข พร้อมภาพ ความหมาย และลักษณะเด่นของแต่ละปาง"
+  description="ค้นหาเจ้าแม่กวนอิม 33 ปางด้วยชื่อไทย ชื่อจีน หรือหมายเลข พร้อมภาพ ความหมาย และลักษณะเด่นของแต่ละปาง"
   schema={schema}
-  breadcrumbs={[{ label: 'หน้าแรก', href: '/' }, { label: '๓๓ ปาง', href: '/33-pang' }]}
+  breadcrumbs={[{ label: 'หน้าแรก', href: '/' }, { label: '33 ปาง', href: '/33-pang' }]}
 >
-  <PageHero
-    eyebrow="๐๑ — ๓๓"
-    title="เจ้าแม่กวนอิม ๓๓ ปาง"
-    lede="เลือกดูภาพและความหมายของแต่ละปาง หรือเลือกหมวดที่อยากขอพร"
-  >
-    <p class="hero-status mono">
-      ภาพถ่ายองค์จริง {count.enshrined} จาก {count.total} ปาง
-      {count.pending > 0 && <> · ภาพประกอบ {count.pending} ปาง</>}
-    </p>
-  </PageHero>
-
-  <section class="band zone-gilt directory">
+  <section class="band directory">
     <div class="wrap">
       <PangDirectory>
+        <div slot="heading">
+          <p class="eyebrow eyebrow--marked">ภาพและความหมาย</p>
+          <h1>เจ้าแม่กวนอิม 33 ปาง</h1>
+          <p class="hero-status">
+            ภาพถ่ายองค์จริง {count.enshrined} ปาง
+            {count.pending > 0 && <> · ภาพประกอบ {count.pending} ปาง</>}
+          </p>
+        </div>
         <div class="filter" slot="filters">
           <p class="filter__label eyebrow">ขอพรเรื่อง</p>
           <ul class="chips">
@@ -55,7 +51,7 @@ const schema = [{
             ))}
           </ul>
         </div>
-        {pang.map((p, i) => <PangCard pang={p} searchable priority={i < 6} />)}
+        {pang.map((p, i) => <PangCard pang={p} searchable priority={i < 4} />)}
       </PangDirectory>
 
       <div class="after note">
@@ -82,7 +78,7 @@ const schema = [{
   <section class="band">
     <div class="wrap wrap--narrow">
       <div class="prose">
-        <h2>ที่มาของ ๓๓ ปาง</h2>
+        <h2>ที่มาของ 33 ปาง</h2>
         <p>
           ในพระสัทธรรมปุณฑรีกสูตร บทที่ ๒๕ ที่คนจีนเรียกว่า <strong>“ผู่เหมินผิ่น” (普門品)</strong>{' '}
           หรือ “บทประตูแห่งความกรุณาอันเปิดกว้าง” พระพุทธเจ้าตรัสว่า พระอวโลกิเตศวรทรงปรากฏ
@@ -94,8 +90,8 @@ const schema = [{
           <strong>ความกรุณาไม่ได้บังคับให้ทุกคนต้องเข้ามาหาในรูปแบบเดียว แต่ยอมเปลี่ยนรูปเพื่อเดินเข้าไปหาทุกคน</strong>
         </p>
         <p>
-          ส่วน<strong>รายชื่อทั้ง ๓๓ ปาง</strong>เป็นชุดภาพศิลปะที่เกิดขึ้นภายหลังในจีนและญี่ปุ่น
-          พระสูตรไม่ได้ระบุชื่อทั้ง ๓๓ ปางไว้ตรง ๆ ผู้รวบรวมชุดภาพยืมเลข ๓๓ และแนวคิดเรื่องการแสดงพระกาย
+          ส่วน<strong>รายชื่อทั้ง 33 ปาง</strong>เป็นชุดภาพศิลปะที่เกิดขึ้นภายหลังในจีนและญี่ปุ่น
+          พระสูตรไม่ได้ระบุชื่อทั้ง 33 ปางไว้ตรง ๆ ผู้รวบรวมชุดภาพยืมเลข ๓๓ และแนวคิดเรื่องการแสดงพระกาย
           มาเรียงร้อยภาพกวนอิมที่มีที่มาหลากหลายเข้าไว้ด้วยกัน จึงไม่แปลกที่ตำราแต่ละสำนัก
           จะจับคู่ปางกับรูปกายต่างกันบ้าง
         </p>
@@ -103,7 +99,7 @@ const schema = [{
       <div class="note note--lacquer">
         <p>
           <strong>อย่าสับสน</strong> เส้นทางไหว้พระ ๓๓ วัดในญี่ปุ่น (เช่น ไซโกกุ) เป็นอีกระบบหนึ่ง
-          วัดทั้ง ๓๓ แห่งไม่ได้ประดิษฐานกวนอิม ๓๓ ปางเรียงตามรายชื่อนี้
+          วัดทั้ง ๓๓ แห่งไม่ได้ประดิษฐานกวนอิม 33 ปางเรียงตามรายชื่อนี้
         </p>
       </div>
     </div>
@@ -144,9 +140,10 @@ const schema = [{
 </BaseLayout>
 
 <style>
-  section.directory { padding-block-start: 1.5rem; }
+  section.directory { padding-block-start: clamp(28px,4.3vw,60px); }
+  .directory > .wrap { max-width: var(--museum-width); }
   .confuse__rule { margin-top: 20px; }
-  .hero-status { margin-top: 16px; font-size: var(--fs-sm); color: var(--celadon); }
+
 
   .filter { display: flex; flex-direction: column; gap: 10px; }
   .filter__label { margin: 0; }

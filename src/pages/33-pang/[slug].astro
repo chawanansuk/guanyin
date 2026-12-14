@@ -1,4 +1,5 @@
 ---
+import '../../styles/pang.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PangArt from '../../components/PangArt.astro';
 import PangVisit from '../../components/PangVisit.astro';
@@ -26,6 +27,8 @@ export async function getStaticPaths() {
 
 const { entry, index, list, wishes, chapter } = Astro.props;
 const d = entry.data;
+const widest = (photos.images as Record<string,{ widths: number[] }>)[d.photo]?.widths.at(-1);
+const fullPhoto = widest ? `/images/pang/${d.photo}-${widest}.webp` : undefined;
 const name = displayName(entry);
 const verified = isVerified(entry);
 // บทเต็มเคยอยู่แยกที่ /full — ยุบมาไว้หน้านี้หน้าเดียว (หน้าเดิม redirect มาที่นี่ใน vercel.json)
@@ -105,18 +108,25 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
   ]}
 >
   <!-- บล็อกสำหรับคนที่สแกน QR จากในตำหนัก: ตอบคำถามที่ถามตอนยืนอยู่หน้าองค์ -->
-  <PangVisit entry={entry} prayer={verified ? d.short_prayer : undefined} />
-
   <article class="pang">
-    {!shrineConfirmed && (
-      <div class="wrap"><p class="pang-reference">คำอธิษฐานและวิธีกราบเป็นแนวทางเบื้องต้น เมื่ออยู่ที่ตำหนักโปรดดูป้ายหรือสอบถามเจ้าหน้าที่</p></div>
-    )}
     <div class="wrap pang__grid">
-      <div class="pang__art zone-hall">
+      <div class="pang__art">
+        <a class="full-art" href={fullPhoto} target="_blank" rel="noopener" aria-label={'ดูภาพขนาดใหญ่ ' + name}>
         <PangArt
           photo={d.photo} order={d.order} nameTh={name} nameZh={d.name_zh}
-          enshrined={d.enshrined} priority sizes="(max-width: 820px) 92vw, 420px"
+          enshrined={d.enshrined} priority sizes="(max-width: 759px) 32vw, 430px"
         />
+        </a>
+        <p class="pang__no">{String(d.order).padStart(2,'0')} / 33</p>
+      </div>
+      <header class="pang__heading">
+        <p class="eyebrow eyebrow--marked">
+          {isEnshrined(entry) && d.shrine_point != null ? 'จุดไหว้ที่ ' + d.shrine_point : 'ปางที่ ' + d.order}
+        </p>
+        <h1>{name}</h1>
+        <p class="subname han" lang="zh-Hant">{d.name_zh}</p>
+      </header>
+      <div class="pang__main">
         {(photoMeta.illustrations as string[]).includes(d.photo) && (
           <p class="pang__artnote">
             ภาพประกอบ ไม่ใช่ภาพถ่ายองค์จริงที่ประดิษฐานในตำหนัก
@@ -126,13 +136,9 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
         {!d.enshrined && (
           <p class="pang__pending">องค์นี้ยังอยู่ระหว่างการอัญเชิญมาประดิษฐาน</p>
         )}
-      </div>
-
-      <div class="pang__main" id="pang-detail" tabindex="-1">
-        <p class="pang__no mono">{pangNo(d.order)} / ๓๓</p>
-        <h1>{name}</h1>
+        <PangVisit confirmed={shrineConfirmed} entry={entry} prayer={verified ? d.short_prayer : undefined} />
+        <div id="pang-detail" tabindex="-1"></div>
         <p class="pang__names">
-          <span class="han pang__zh">{d.name_zh}</span>
           <span class="pang__py">{d.name_pinyin}</span>
           {d.name_thai_reading && <span class="pang__read">{d.name_thai_reading}</span>}
           {d.name_japanese && <span class="pang__read">ญี่ปุ่น: {d.name_japanese}</span>}
@@ -332,42 +338,6 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
 </BaseLayout>
 
 <style>
-  .pang-reference { margin: 1rem auto 0; color:var(--ink-2); text-align:center; font-size:var(--fs-sm); }
-  #pang-detail { scroll-margin-block-start: 4rem; }
-
-  /* ---------- เนื้อหา ---------- */
-  .pang__grid {
-    display: grid;
-    grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
-    gap: 36px 48px;
-    align-items: start;
-    padding-block: clamp(28px, 5vw, 48px);
-  }
-  @media (max-width: 899px) { .pang__grid { grid-template-columns: 1fr; gap: 26px; padding-top: 0; } }
-
-  .pang__art { position: sticky; top: 68px; }
-  /* ภาพองค์บนหน้าปางคือภาพเดียวที่คนจ้องดูนาน จึงใส่กรอบทองลาย 回紋
-     ในหน้ารวมไม่ใส่ เพราะการ์ด ๓๓ ใบที่มีกรอบทุกใบจะกลายเป็นลายพร่า */
-  .pang__art :global(.pang-figure) {
-    border: clamp(11px, 2.6vw, 15px) solid transparent;
-    border-image: var(--fret-light) 26 round;
-    box-shadow: var(--shadow-lift);
-  }
-  .pang__art :global(.pang-art) { box-shadow: 0 0 0 1px rgba(134, 99, 18, .3); }
-  @media (max-width: 899px) { .pang__art { position: relative; top: auto; } }
-
-  /* องค์พระตั้งอยู่ในหอ — พื้นเข้มชุดเดียวกับแถบ ๘ ปางหน้าแรก
-     มีแค่ภาพกับป้ายสั้นอยู่บนพื้นมืด เนื้อหาให้อ่านยังอยู่บนพื้นครีมทั้งหมด */
-  .pang__art.zone-hall { padding: var(--space-6); border: 1px solid var(--gold-line); overflow: hidden; }
-  @media (max-width: 899px) {
-    .pang__art.zone-hall {
-      margin-inline: calc(-1 * var(--gutter));
-      padding: var(--space-8) var(--gutter);
-      border-inline: 0;
-    }
-  }
-  /* หน้าปางคือหน้าที่คนดูภาพนานที่สุด ป้ายเล็กมุมภาพอย่างเดียวไม่พอ
-     ต้องบอกเป็นประโยคเต็มใต้ภาพด้วยว่าไม่ใช่องค์จริง */
   .pang__artnote {
     margin: 10px 0 0; padding: 9px 12px;
     background: var(--surface-2); border-left: 3px solid var(--gold-line);
@@ -379,9 +349,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
     font-size: var(--fs-sm); color: var(--ink-2);
   }
 
-  .pang__no { font-size: var(--fs-label); color: var(--gold); letter-spacing: .12em; margin: 0 0 8px; }
   .pang__names { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 10px 0 0; }
-  .pang__zh { font-size: var(--fs-h3); font-weight: 700; color: var(--lacquer); }
   .pang__py { font-size: var(--fs-md); color: var(--ink-3); font-style: italic; }
   .pang__read { font-size: var(--fs-sm); color: var(--ink-3); }
 

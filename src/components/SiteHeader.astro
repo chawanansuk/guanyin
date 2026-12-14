@@ -8,29 +8,19 @@ interface Props { lang?: Lang }
 const { lang = 'th' } = Astro.props;
 const t = useT(lang);
 
-/** เมนู ๕ ช่อง — ตัดเหลือเท่าที่คนใช้จริง เมนูยาวทำให้เลือกไม่ถูก
- *  สองภาษามีหน้าครบเท่ากัน เมนูจึงชี้หน้าเดียวกัน */
-// short = คำสั้นสำหรับจอแคบ — จอ 390px ใส่คำเต็มแล้ว "การเดินทาง" หลุดขอบ
-// โดยไม่มีสัญญาณว่าเลื่อนได้ หน้าที่คนมาใหม่ต้องการที่สุดจึงหาไม่เจอ
-const NAV = lang === 'zh'
-  ? [
-      { href: '/zh/about', label: t('nav.about'), short: '本堂' },
-      { href: '/zh/33-pang', label: t('nav.pang'), short: '三十三觀音' },
-      { href: '/zh/worship', label: t('nav.worship'), short: '參拜' },
-      { href: '/zh/calendar', label: t('nav.calendar'), short: '節日' },
-      { href: '/zh/visit', label: t('nav.visit'), short: '交通' },
-    ]
-  : [
-      { href: '/about', label: t('nav.about'), short: 'ตำหนัก' },
-      { href: '/33-pang', label: t('nav.pang'), short: '๓๓ ปาง' },
-      { href: '/worship', label: t('nav.worship'), short: 'บูชา' },
-      { href: '/calendar', label: t('nav.calendar'), short: 'ปฏิทิน' },
-      { href: '/visit', label: t('nav.visit'), short: 'เดินทาง' },
-    ];
-
+const zh = lang === 'zh';
+const NAV = [
+  { href: '/', label: zh ? '主頁' : 'หน้าหลัก', short: '' },
+  { href: '/33-pang', label: t('nav.pang'), short: t('nav.pang') },
+  { href: '/worship', label: zh ? '參拜' : 'วิธีไหว้', short: zh ? '參拜' : 'วิธีไหว้' },
+  { href: '/calendar', label: t('nav.calendar'), short: zh ? '節日' : 'ปฏิทิน' },
+  { href: '/visit', label: zh ? '交通' : t('nav.visit'), short: zh ? '交通' : 'เดินทาง' },
+  { href: '/about', label: zh ? t('nav.about') : 'รู้จักตำหนัก', short: zh ? '本堂' : 'ตำหนัก' },
+].map(item => ({ ...item, href: withLang(item.href,lang) }));
+const searchLabel = zh ? '看 33 觀音' : 'ค้นหา 33 ปาง';
 const zoomLabel = lang === 'zh' ? '放大內文' : 'ตัวอักษรใหญ่';
 const path = cleanPath(Astro.url.pathname);
-const isOn = (href: string) => path === href || path.startsWith(href + '/');
+const isOn = (href: string) => path === href || (href !== withLang('/',lang) && path.startsWith(href + '/'));
 ---
 <header class="site-head">
   <div class="site-head__inner">
@@ -47,19 +37,12 @@ const isOn = (href: string) => path === href || path.startsWith(href + '/');
         <span class="reader__text">{zoomLabel}</span>
       </button>
       <LangSwitch lang={lang} path={path} />
-      {path === withLang('/', lang) ? (
-        <a class="btn site-head__nav-btn" href={withLang('/33-pang', lang)}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="7" />
-            <path d="M16 16l5 5" stroke-linecap="round" />
-          </svg>
-          {lang === 'zh' ? '查看三十三觀音' : 'ค้นหา ๓๓ ปาง'}
-        </a>
-      ) : (
-        <a class="btn site-head__nav-btn" href={site.maps_url} target="_blank" rel="noopener">
-          {t('cta.directions')}
-        </a>
-      )}
+      <a class="search" href={withLang('/33-pang', lang) + '#pang-search'} aria-label={searchLabel} title={searchLabel}>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="7.5" />
+          <path d="M16 16l5 5" stroke-linecap="round" />
+        </svg>
+      </a>
     </div>
     <nav class="site-nav" aria-label={t('nav.menu')}>
       <div class="site-nav__inner">
@@ -102,8 +85,7 @@ const isOn = (href: string) => path === href || path.startsWith(href + '/');
 
 <style>
   .site-head {
-    background: #fffdf7;
-    border-top: 2px solid var(--gold-bright);
+    background: var(--ground);
     border-bottom: 1px solid var(--line);
   }
   .site-head__inner {
@@ -113,7 +95,7 @@ const isOn = (href: string) => path === href || path.startsWith(href + '/');
     max-width: 1380px;
     margin-inline: auto;
     padding: 0 clamp(20px, 3.5vw, 56px);
-    min-height: 86px;
+    min-height: 90px;
   }
   .brand, .site-head__right { display: flex; align-items: center; gap: 12px; }
   .brand { text-decoration: none; color: var(--lacquer); }
@@ -123,14 +105,11 @@ const isOn = (href: string) => path === href || path.startsWith(href + '/');
   .brand__zh { font-size: 23px; font-weight: 600; letter-spacing: .18em; padding-left: .18em; line-height: 1.3; white-space: nowrap; }
   .brand__th { font-family: var(--display); font-size: 13px; line-height: 1.35; color: var(--ink-2); }
   .site-head__right { grid-area: 1 / 3; justify-self: end; gap: clamp(6px, .8vw, 14px); }
-  .site-head__nav-btn {
-    color: var(--lacquer-deep); font-size: 15px; min-height: 44px;
-    border: 1px solid var(--line-strong); padding-inline: clamp(10px, 1.25vw, 22px);
-  }
-  .site-head__nav-btn:hover { color: var(--lacquer-ink); background: var(--lacquer-deep); border-color: var(--lacquer-deep); }
+  .search { display:grid; place-items:center; color:var(--lacquer-deep); width:44px; height:44px; }
+  .search:hover { color:var(--gold); }
   .site-nav { grid-area: 1 / 2; }
   .site-nav__list {
-    display: flex; justify-content: center; gap: clamp(14px, 2.2vw, 36px);
+    display: flex; justify-content: center; gap: clamp(16px, 2.65vw, 44px);
     padding: 0; list-style: none; margin: 0;
   }
   .site-nav__list a {
@@ -150,18 +129,18 @@ const isOn = (href: string) => path === href || path.startsWith(href + '/');
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 44px; min-height: 44px; padding: 4px;
     border-radius: 50%; color: var(--lacquer-deep); background: transparent;
-    border: 1px solid var(--line); cursor: pointer; font: 500 20px/1 var(--sans);
+    border: 1px solid transparent; cursor: pointer; font: 500 20px/1 var(--sans);
   }
   .reader__mark::after { content: '+'; }
   .reader:hover { border-color: var(--gold); }
   .reader[aria-pressed="true"] { color: white; background: var(--lacquer-deep); }
   .reader[aria-pressed="true"] .reader__mark::after { content: '−'; }
   @media (max-width: 1099px) {
-    .site-head__nav-btn { display: none; }
+    .search { display: none; }
     .site-head__inner { padding-inline: 20px; }
     .site-nav__list { gap: 1.8vw; }
   }
-  @media (max-width: 899px) {
+  @media (max-width: 949px) {
     .site-head__inner { grid-template-columns: 1fr auto; padding-inline: 0; }
     .brand { margin-left: var(--gutter); min-height: 68px; }
     .brand :global(.brand__mark) { width: 40px; }
@@ -169,6 +148,8 @@ const isOn = (href: string) => path === href || path.startsWith(href + '/');
     .site-head__right { grid-area: 1 / 2; margin-right: var(--gutter); }
     .site-nav { grid-area: 2 / 1 / 3 / -1; border-top: 1px solid var(--line); }
     .site-nav__list { justify-content: space-evenly; gap: 0; }
+    .site-nav__list li:first-child { display: none; }
+    .site-nav__list li:last-child { order: -1; }
   }
   @media (max-width: 559px) {
     .nav-long { display: none; }

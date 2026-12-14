@@ -1,182 +1,135 @@
 ---
 import CloudScroll from './CloudScroll.astro';
-import Lotus from './Lotus.astro';
 import HoursBar from './HoursBar.astro';
+import RouteLink from './RouteLink.astro';
 import ShrinePhoto from './ShrinePhoto.astro';
 import photos from '../data/photos.json';
 import site from '../lib/site';
-import { useT, withLang, type Lang } from '../i18n';
+import { withLang, type Lang } from '../i18n';
 
 interface Props { lang?: Lang }
 const { lang = 'th' } = Astro.props;
 const zh = lang === 'zh';
-const t = useT(lang);
 const hasFacade = 'shrine-exterior' in photos.images;
 const links = [
-  { route: '/visit', hash: '#map-guide', name: zh ? '交通短片' : 'คลิปทางเข้า', hint: zh ? '37 s' : '37 วินาที',
-    icon: 'M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20ZM10 8l6 4-6 4Z' },
-  { route: '/33-pang', name: zh ? '三十三觀音' : 'ค้นหา ๓๓ ปาง',
-    icon: 'M12 3Q5 10 12 18Q19 10 12 3ZM8.7 9Q6 7 3 7Q3 16 12 18Q21 16 21 7Q18 7 15.3 9M2 13Q2 21 12 20Q22 21 22 13' },
-  { route: '/calendar', name: zh ? '節日曆' : 'วันสำคัญ',
-    icon: 'M5 5H19Q21 5 21 7V19Q21 21 19 21H5Q3 21 3 19V7Q3 5 5 5ZM7 3V7M17 3V7M3 10H21M8 14H9M12 14H13M16 14H17M8 17H9M12 17H13' },
-  { route: '/gallery', name: zh ? '圖集' : 'ภาพตำหนัก',
-    icon: 'M5 4H19Q21 4 21 6V18Q21 20 19 20H5Q3 20 3 18V6Q3 4 5 4ZM3 17L9 11L14 16L17 13L21 17M15 8.5a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0Z' },
+  { route: '/worship/how-to', label: zh ? '參拜方式' : 'วิธีกราบไหว้' },
+  { route: '/33-pang', label: zh ? '33 觀音' : 'เลือกดู 33 ปาง' },
+  { route: '/calendar', label: zh ? '節日曆' : 'วันสำคัญ' },
 ];
 ---
 <section class="welcome" aria-labelledby="shrine-title">
-  <div class:list={['welcome__scene', hasFacade && 'welcome__split']}>
-    {hasFacade && <div class="welcome__photo">
-      <ShrinePhoto name="shrine-exterior" alt={zh ? site.name_zh + ' 正面' : 'หน้าอาคาร' + site.name_th}
-        ratio="1086 / 772" sizes="(max-width: 759px) 100vw, (max-width: 1520px) 56vw, 860px" priority />
-    </div>}
-    <div class="welcome__intro">
-      <div class="welcome__trim" aria-hidden="true">
-        <span class="mist mist--top"><CloudScroll /></span>
-        <span class="mist mist--base"><CloudScroll /></span>
-        <div class="keyline">
-          {['nw','ne','sw','se'].map(pos => (
-            <svg class={pos} width="50" height="50" viewBox="0 0 50 50" fill="none" stroke="currentColor">
-              <path d="M0 48V20H12V12H20V0H48M5 39V25H17V17H25V5H39M5 5H16V9H9V16H5Z"/>
-            </svg>
-          ))}
+  <span class="cloud start" aria-hidden="true"><CloudScroll /></span>
+  <span class="cloud end" aria-hidden="true"><CloudScroll /></span>
+  <div class:list={['wrap scene', hasFacade && 'split']}>
+    {hasFacade && (
+      <div class="facade">
+        <div class="mount">
+          <ShrinePhoto name="shrine-exterior" alt={zh ? site.name_zh + ' 正面' : 'หน้าอาคาร' + site.name_th}
+            ratio="1086 / 772" sizes="(max-width: 799px) 94vw, (max-width: 1220px) 51vw, 680px" priority />
         </div>
       </div>
-      <div class="welcome__flower"><Lotus /></div>
-      <p class="welcome__seal han" lang="zh-Hant">{zh ? site.plaque_prefix_zh : site.name_zh}</p>
-      <h1 id="shrine-title" class:list={['welcome__name', zh && 'han']}>
-        {zh ? site.name_zh : <>ตำหนักผู่โถว<wbr />เจ้าแม่กวนอิม</>}
+    )}
+    <div class="intro">
+      <p class="seal han" lang="zh-Hant">{zh ? site.plaque_prefix_zh : site.name_zh}</p>
+      <h1 id="shrine-title" class:list={[zh && 'han']}>
+        {zh ? site.name_zh : <><span>ตำหนักผู่โถว</span><span>เจ้าแม่กวนอิม</span></>}
       </h1>
-      <p class="welcome__place">{zh ? '曼谷佛城二段路 · 11 巷與 12 巷之間' : 'พุทธมณฑลสาย ๒ · ระหว่างซอย ๑๑ กับ ๑๒'}</p>
-      <div class="welcome__divider" aria-hidden="true"><span></span></div>
-      <div class="welcome__time"><HoursBar lang={lang} embedded /></div>
-      <div class="welcome__actions">
-        <a class="btn btn--gold" href={site.maps_url} target="_blank" rel="noopener">
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/>
-          </svg>
-          {t('cta.directions')}
-        </a>
-        <a class="btn welcome__first" href={withLang('/worship/how-to', lang)}>{zh ? '初來參拜' : 'มาครั้งแรก'}</a>
-      </div>
+      <p class="place">{zh ? '曼谷佛城二段路 · 11 巷與 12 巷之間' : 'พุทธมณฑลสาย 2 · ระหว่างซอย 11 กับ 12'}</p>
+      <div class="time"><HoursBar lang={lang} embedded /></div>
+      <div class="actions"><RouteLink lang={lang} home /></div>
     </div>
   </div>
 </section>
-<nav class="shortcuts" aria-label={zh ? '參拜' : 'วางแผนมาไหว้'}>
-  <div class="wrap shortcuts__row">
-    {links.map(link => (
-      <a href={withLang(link.route,lang) + (link.hash || '')}>
-        <svg width="30" height="30" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={link.icon} /></svg>
-        <span>{link.name}{link.hint && <small> · {link.hint}</small>}</span>
+<nav class="wrap first" aria-label={zh ? '初來參拜' : 'สำหรับผู้มาไหว้ครั้งแรก'}>
+  <div>
+    <p class="eyebrow eyebrow--marked">{zh ? '初來參拜' : 'สำหรับผู้มาไหว้ครั้งแรก'}</p>
+    <h2>{zh ? '普陀觀音堂' : 'ไหว้เจ้าแม่กวนอิมที่ตำหนัก'}</h2>
+  </div>
+  <div class="links">
+    {links.map((link,i) => (
+      <a href={withLang(link.route,lang)}>
+        <span aria-hidden="true">0{i+1}</span>
+        <strong>{link.label}
+          <svg width="25" height="13" viewBox="0 0 25 13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 6.5h23M17 1l6 5.5-6 5.5"/></svg>
+        </strong>
       </a>
     ))}
   </div>
 </nav>
 <style>
-  .welcome { background: #510e18; border-block: 1px solid #c7a25c; }
-  .welcome__scene { display: grid; max-width: 1520px; margin-inline: auto; }
-  .welcome__photo { position: relative; min-width: 0; }
-  .welcome__photo :global(img) { width: 100%; object-fit: cover; object-position: center top; }
-  .welcome__photo::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(110deg, #52181712, #ffc67408 55%, #4220170a);
-    box-shadow: inset 0 0 0 1px #f3d29b88;
+  .welcome { position: relative; isolation: isolate; overflow: clip; }
+  .cloud { position: absolute; width: clamp(200px,23vw,380px); opacity: .17; color: var(--frame-gold); z-index: -1; }
+  .cloud :global(svg) { width: 100%; }
+  .start { bottom: 0; left: -11%; }
+  .end { top: 4%; right: -5%; transform: scaleX(-1); }
+  .welcome .scene,.first { max-width: var(--museum-width); }
+  .scene { display: grid; align-items: center; padding-block: clamp(38px,4.6vw,72px); }
+  .split { grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); gap: clamp(25px,4vw,64px); }
+  .facade {
+    grid-area: 1 / 2; width: 100%; padding: var(--frame-width);
+    --corners: polygon(9% 0,91% 0,100% 12.5%,100% 87.5%,91% 100%,9% 100%,0 87.5%,0 12.5%);
+    clip-path: var(--corners); background: var(--frame-gold);
   }
-  .welcome__intro {
-    --gilt: #ebca8e;
-    display: flex; align-items: center; flex-direction: column; justify-content: center;
-    position: relative; isolation: isolate; text-align: center; min-width: 0;
-    padding: clamp(34px, 3vw, 60px) clamp(23px, 2.8vw, 42px);
-    background: radial-gradient(ellipse at 52% 41%, #8c2426, #68101b 68%, #500e18);
-    color: #fff8e8;
+  .mount { padding: clamp(5px,.6vw,9px); clip-path: var(--corners); background: var(--ground); }
+  .mount :global(img) { clip-path: var(--corners); }
+  .intro { grid-area: 1 / 1; min-width: 0; }
+  .seal { display: flex; gap: 1em; align-items: center; color: var(--gold); font-size: clamp(19px,1.75vw,24px); letter-spacing: .37em; }
+  .seal::after { content: ""; width: 2.4em; height: 1.5px; background: var(--frame-gold); }
+  .intro h1 { color: var(--lacquer-deep); font-weight: 400; font-size: clamp(44px,5.05vw,70px); line-height: 1.32; margin: .27em 0 .45em; }
+  .intro h1.han { letter-spacing: .09em; margin-block: .48em; }
+  .intro h1 span { display: block; }
+  .intro h1 span:first-child { color: var(--ink); }
+  .place { color: var(--ink-2); font-size: var(--fs-lg); text-wrap: balance; }
+  .time { margin-block: clamp(18px,2vw,30px); padding-top: clamp(16px,1.65vw,24px); border-top: 1px solid var(--line-strong); }
+  .time :global(.hours-bar__inner), .time :global(.hours-bar__text) { justify-content: flex-start; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px clamp(15px,2vw,32px); align-items: center; }
+  .first { display: grid; align-items: center; grid-template-columns: 40fr 60fr; gap: 3vw; padding-block: clamp(32px,4.4vw,64px); position: relative; }
+  .first::before { content:""; position:absolute; top:0; inset-inline: var(--gutter); height: 1px; background: var(--line-strong); }
+  .first h2 { margin-top: .45em; font-weight: 400; }
+  .links { display: grid; grid-template-columns: 1fr 1.18fr .95fr; }
+  .links a { display: grid; justify-content:center; gap: .7em; min-height: 48px; padding-inline: 6px; text-decoration: none; }
+  .links a + a { border-left: 1px solid var(--line); }
+  .links strong { font-weight: 500; display:flex; align-items:center; gap:14px; font-size:var(--fs-lg); color:var(--lacquer-deep); }
+  .links span { color:var(--gold); font: 400 var(--fs-md)/1.4 var(--reading); }
+  .links a:hover strong { text-decoration: underline; text-underline-offset: .35em; }
+  @media(max-width: 1079px) {
+    .links strong { font-size:var(--fs-md); gap:7px; }
+    .links svg { width: 18px; }
+    .split { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); gap: 18px; }
+    .actions :global(.btn) { padding-inline: 14px; }
   }
-  .welcome__trim { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; color: var(--gilt); }
-  .mist { position: absolute; width: 43%; opacity: .145; }
-  .mist :global(svg) { width: 100%; }
-  .mist--top { top: 5%; right: -8%; transform: scaleX(-1); }
-  .mist--base { bottom: 3%; left: -8%; }
-  .keyline { position: absolute; inset: clamp(15px, 1.4vw, 24px); border: 1px solid #efcf8a61; }
-  .keyline svg { position: absolute; width: clamp(31px,3.65vw,56px); opacity: .9; }
-  .nw { top: -1px; left: -1px; }
-  .ne { top: -1px; right: -1px; transform: scaleX(-1); }
-  .sw { bottom: -1px; left: -1px; transform: scaleY(-1); }
-  .se { bottom: -1px; right: -1px; transform: scale(-1); }
-  .welcome__flower { color: var(--gilt); width: clamp(74px,7.1vw,108px); margin-bottom: clamp(6px,.9vw,16px); }
-  .welcome__seal { display: flex; gap: 1em; align-items: center; font-size: clamp(17px,1.62vw,25px); color: var(--gilt); letter-spacing: .32em; padding-left: .32em; line-height: 1.5; }
-  .welcome__seal::before,.welcome__seal::after { content: ''; width: 2.3em; height: 1px; background: linear-gradient(90deg, transparent, #e6c181); }
-  .welcome__seal::after { transform: scaleX(-1); }
-  .welcome__name { color: #fffaec; font: 500 clamp(26px, 3.39vw, 52px)/1.35 var(--display); margin: .75rem 0 .55rem; text-wrap: balance; }
-  .welcome__name.han { font: 600 clamp(38px,4.5vw,64px)/1.4 var(--han); letter-spacing: .13em; padding-left: .13em; }
-  .welcome__place { margin: 0; font-size: var(--fs-md); color: #ffebcf; text-wrap: balance; }
-  .welcome__divider { display: flex; align-items: center; gap: 9px; width: min(72%, 290px); margin: clamp(14px, 1.55vw, 25px) 0; }
-  .welcome__divider::before,.welcome__divider::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, #f0cf8f99); }
-  .welcome__divider::after { transform: scaleX(-1); }
-  .welcome__divider span { width: 7px; height: 7px; transform: rotate(45deg); border: 1px solid var(--gilt); }
-  .welcome__time { margin: 0 0 clamp(15px,1.5vw,23px); }
-  .welcome__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; }
-  .welcome__actions .btn { padding-inline: clamp(14px,1.7vw,28px); min-height: 51px; gap: .45rem; }
-  .welcome__first { color: #fff8e8; border: 1px solid #e9c788b3; background: transparent; }
-  .welcome__first:hover { background: #fff1ce; color: var(--lacquer-deep); }
-  .welcome__actions a:focus-visible { outline-color: white; }
-  .shortcuts { background: #fffcf5; border-bottom: 1px solid var(--line); }
-  .shortcuts__row { display: grid; max-width: 1180px; grid-template-columns: repeat(4, minmax(0,1fr)); padding-block: 19px; }
-  .shortcuts a {
-    min-height: 55px; display: flex; align-items: center; justify-content: center; text-align: center; gap: 12px;
-    color: var(--lacquer-deep); text-decoration: none; font-weight: 500; line-height: 1.5; padding: 5px;
+  @media(max-width: 949px) {
+    .links svg { display:none; }
   }
-  .shortcuts svg { flex-shrink: 0; color: var(--gold); }
-  .shortcuts a + a { border-inline-start: 1px solid var(--line); }
-  .shortcuts a:hover { background: #f7efdf; }
-  .shortcuts small { font-size: var(--fs-sm); color: var(--ink-2); }
-  @media(min-width:760px) {
-    .welcome__split { grid-template-columns: 45fr 55fr; min-height: min(39.1vw, 594px); }
-    .welcome__photo { grid-area: 1 / 2; }
-    .welcome__photo :global(img) { position: absolute; inset: 0; height: 100%; }
-    .welcome__intro { grid-area: 1 / 1; border-right: 1px solid var(--gilt); }
+  @media(max-width: 799px) {
+    .welcome .scene { grid-template-columns: 1fr; gap: clamp(15px,4vw,28px); padding-block: 21px 24px; padding-inline: clamp(14px,4.5vw,30px); }
+    .facade { grid-area: auto; max-width: 530px; justify-self:center; }
+    .intro { grid-area: auto; text-align: center; }
+    .seal { justify-content:center; padding-left:.37em; font-size:17px; }
+    .seal::after, .start { display:none; }
+    .intro h1 { font-size:clamp(24px,7.45vw,42px); margin: .35em 0 .3em; }
+    .intro h1.han { font-size: clamp(30px,8vw,42px); margin: .3em 0; }
+    .intro h1 span { display:inline; color:inherit!important; }
+    .place { font-size: var(--fs-md); }
+    .time { margin: 14px auto; padding-top: 14px; max-width: 440px; }
+    .time :global(.hours-bar__inner), .time :global(.hours-bar__text) { justify-content: center; }
+    .actions { justify-content:center; }
+    .actions :global(.btn) { flex-basis: 100%; max-width:410px; }
+    .first { grid-template-columns:1fr; gap:22px; text-align:center; padding-block:32px; }
+    .first p { margin:auto; }
+    .links { grid-template-columns: 1fr 1.35fr .85fr; }
+    .links a { gap: .25em; }
+    .links strong { font-size: max(16px,var(--fs-sm)); }
   }
-  @media(max-width:1040px) {
-    .shortcuts a { flex-direction: column; gap: 6px; }
-    .shortcuts small, .welcome__flower { display: none; }
-    .welcome__actions .btn { padding-inline: 12px; font-size: 16px; }
+  @media(max-width: 360px), (max-height: 690px) and (max-width: 520px) {
+    .welcome .scene { gap:12px; padding-block:14px; }
+    .seal { display:none; }
+    .place { font-size:max(15px,var(--fs-sm)); }
+    .time { margin-block:10px; padding-top:10px; }
+    .intro h1 { margin-top:0; }
   }
-  @media(min-width:760px) and (max-width:929px) {
-    .welcome__intro { padding: 29px 22px; }
-    .welcome__place, .welcome__time :global(.hours-bar__text) { font-size: 15px; }
-    .welcome__name { margin: 8px 0 4px; }
-    .welcome__actions { gap: 8px; }
-    .welcome__actions .btn { padding-inline: 10px; }
-    .welcome__divider { margin: 12px 0; }
-    :global(html[data-large-text]) .welcome__place, :global(html[data-large-text]) .welcome__time :global(.hours-bar__text) { font-size: 20px; }
-  }
-  @media(max-width:759px) {
-    .welcome__photo :global(img) { max-height: max(215px, 36svh); }
-    .welcome__intro { padding: 24px 15px 25px; border-top: 1px solid var(--gilt); }
-    .keyline { inset: 9px; }
-    .keyline svg { width: 26px; }
-    .mist { opacity: .13; width: 38%; }
-    .mist--top { top: 9%; right: -17%; }
-    .mist--base { bottom: 7%; left: -19%; }
-    .welcome__seal { display: none; }
-    .welcome__name { margin: 0; font-size: clamp(23px,6.5vw,32px); }
-    .welcome__name.han { font-size: 32px; }
-    .welcome__place { font-size: 15px; margin-top: .25rem; }
-    .welcome__divider { margin: .66rem 0; }
-    .welcome__time { margin: 0 0 .8rem; width: 97%; }
-    .welcome__time :global(.hours-bar__text) { font-size: 16px; }
-    .welcome__actions { gap: 8px; }
-    .welcome__actions .btn { min-height: 48px; padding-inline: clamp(10px,4vw,22px); }
-    .shortcuts__row { padding: 12px 4px; }
-    .shortcuts a { font-size: clamp(14px,3.7vw,16px); padding: 4px 2px; }
-    .shortcuts svg { width: 26px; height: 26px; }
-    :global(html[data-large-text]) .shortcuts__row { grid-template-columns: repeat(2, minmax(0,1fr)); }
-    :global(html[data-large-text]) .shortcuts a { font-size: 19px; }
-    :global(html[data-large-text]) .shortcuts a:nth-child(3) { border: 0; }
-    :global(html[data-large-text]) .welcome__place, :global(html[data-large-text]) .welcome__time :global(.hours-bar__text) { font-size: 20px; }
-  }
-  @media(min-width: 480px) and (max-width: 759px) {
-    .welcome__photo :global(img) { max-height: none; width: 100%; }
-  }
-  @media(max-width: 349px) {
-    .welcome__actions .btn { padding-inline: 10px; }
-    .welcome__actions svg { display: none; }
+  @media(max-width: 520px) {
+    :global(html[data-large-text]) .links { grid-template-columns: 1fr; }
+    :global(html[data-large-text]) .links a { display:flex; align-items:center; justify-content:flex-start; gap:1.25em; border:none; }
   }
 </style>

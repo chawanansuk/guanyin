@@ -8,14 +8,14 @@
  * ส่วนคำว่า "วันนี้" ใช้วันตามเวลาไทยเสมอ (ดู todayBangkok)
  */
 
-const THAI_DIGITS = ['๐', '๑', '๒', '๓', '๔', '๕', '๖', '๗', '๘', '๙'];
+import { decimalDigits } from './digits.mjs';
 
-/** แปลงเลขอารบิกเป็นเลขไทย — ใช้กับลำดับปางและจุดในตำหนัก ให้เข้ากับป้ายในตำหนัก */
+/** Localized dates and labels use 0–9, including numbers from older content. */
 export function thaiNum(n: number | string): string {
-  return String(n).replace(/\d/g, (d) => THAI_DIGITS[Number(d)]!);
+  return decimalDigits(n);
 }
 
-/** ลำดับปางแบบสองหลักเลขไทย: 1 → ๐๑ */
+/** Two-digit position in the collection. */
 export function pangNo(order: number): string {
   return thaiNum(String(order).padStart(2, '0'));
 }

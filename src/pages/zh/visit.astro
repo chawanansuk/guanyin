@@ -1,7 +1,5 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHero from '../../components/PageHero.astro';
-import HoursBar from '../../components/HoursBar.astro';
 import VisitPanel from '../../components/VisitPanel.astro';
 import MapGuide from '../../components/MapGuide.astro';
 import site from '../../lib/site';
@@ -13,15 +11,8 @@ const lang = 'zh' as const;
   description={`普陀觀音堂 ${site.address.full_zh}。開放時間、交通方式、停車、服裝與攝影規定。`}
   breadcrumbs={[{ label: '首頁', href: '/zh' }, { label: '交通與開放時間', href: '/zh/visit' }]}
 >
-  <PageHero
-    eyebrow="交通"
-    title="如何前來 · 開放時間"
-    lede="本堂位於曼谷挽磕區邦派里佛城二段路 255/5 號，自行開車最為方便。"
-  />
-  <HoursBar compact lang={lang} />
-
   <section class="band">
-    <div class="wrap">
+    <div class="wrap destination">
       <VisitPanel lang={lang} lazy={false} level={2} />
       <MapGuide lang="zh" />
 
@@ -61,7 +52,7 @@ const lang = 'zh' as const;
         </section>
         <section>
           <h2>人潮較多的日子</h2>
-          <p>農曆初一、十五、九皇齋期，以及觀音三大紀念日人潮最多。出發前請先參考<a href="/zh/calendar">節日曆</a>。</p>
+          <p>農曆每月1日、15日、九皇齋期，以及觀音3大紀念日人潮最多。出發前請先參考<a href="/zh/calendar">節日曆</a>。</p>
         </section>
       </div>
     </div>
@@ -69,6 +60,7 @@ const lang = 'zh' as const;
 </BaseLayout>
 
 <style>
+  .destination { max-width: 1170px; }
   details { margin-block: .75rem; border-block-start: 1px solid var(--line); }
   summary { cursor: pointer; color: var(--lacquer-deep); font-weight: 600; padding-block: .65rem; min-height: 48px; }
   summary + p { padding-inline-start: 1rem; }

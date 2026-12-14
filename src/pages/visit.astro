@@ -1,7 +1,5 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PageHero from '../components/PageHero.astro';
-import HoursBar from '../components/HoursBar.astro';
 import VisitPanel from '../components/VisitPanel.astro';
 import MapGuide from '../components/MapGuide.astro';
 import site from '../lib/site';
@@ -12,15 +10,8 @@ import site from '../lib/site';
   description={`ตำหนักผู่โถวเจ้าแม่กวนอิม ${site.address.full_th} — เปิดกี่โมง เดินทางอย่างไร ที่จอดรถ การแต่งกาย และกฎการถ่ายภาพ`}
   breadcrumbs={[{ label: 'หน้าแรก', href: '/' }, { label: 'การเดินทาง', href: '/visit' }]}
 >
-  <PageHero
-    eyebrow="การเดินทาง"
-    title="มาตำหนักอย่างไร เปิดกี่โมง"
-    lede="ตำหนักอยู่เลขที่ 255/5 ถนนพุทธมณฑลสาย ๒ แขวงบางไผ่ เขตบางแค กรุงเทพมหานคร เดินทางด้วยรถยนต์ส่วนตัวสะดวกที่สุด"
-  />
-  <HoursBar compact />
-
   <section class="band">
-    <div class="wrap">
+    <div class="wrap destination">
       <VisitPanel lazy={false} level={2} />
       <MapGuide />
 
@@ -88,6 +79,7 @@ import site from '../lib/site';
 </BaseLayout>
 
 <style>
+  .destination { max-width: 1170px; }
   details { margin-block: .75rem; border-block-start: 1px solid var(--line); }
   summary { cursor: pointer; color: var(--lacquer-deep); font-weight: 600; padding-block: .65rem; min-height: 48px; }
   summary + p { padding-inline-start: 1rem; }

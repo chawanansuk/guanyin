@@ -47,6 +47,10 @@ for (const f of pages) {
   const page = routeOf(f);
   const body = readFileSync(f, 'utf8').replace(/<script[\s\S]*?<\/script>/g, '');
 
+  if (/[\u0e50-\u0e59\uff10-\uff19]/.test(body.replace(/\b(?:href|src|id|srcset|poster)="[^"]*"/gi, ''))) {
+    add('numerals', page, 'expected 0–9');
+  }
+
   // ๑ + ๒ ลิงก์และไฟล์ที่หน้าเรียก
   const refs = [...body.matchAll(/\s(?:href|src|poster)="([^"]+)"/g)].map((m) => m[1])
     .concat([...body.matchAll(/\ssrcset="([^"]+)"/g)].flatMap((m) => m[1].split(',').map((s) => s.trim().split(/\s+/)[0])));

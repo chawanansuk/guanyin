@@ -35,7 +35,7 @@ export const TRANSLATED_ROUTES = [
   '/contact',
 ] as const;
 
-/** หน้าที่สร้างจากเนื้อหา ซึ่งมีคู่แปลทุกหน้า (๓๓ ปาง หมวดพร บทสวด บทความ) */
+/** หน้าที่สร้างจากเนื้อหา ซึ่งมีคู่แปลทุกหน้า (33 ปาง หมวดพร บทสวด บทความ) */
 const TRANSLATED_PATTERNS = [
   /^\/33-pang\/[a-z0-9-]+$/,
   /^\/wish\/[a-z]+$/,
@@ -85,14 +85,14 @@ export function withLang(path: string, lang: Lang): string {
 // ---------------------------------------------------------------- ข้อความ UI
 const TH = {
   'nav.about': 'เกี่ยวกับตำหนัก',
-  'nav.pang': '๓๓ ปาง',
+  'nav.pang': '33 ปาง',
   'nav.worship': 'การบูชา',
   'nav.calendar': 'ปฏิทิน',
   'nav.visit': 'การเดินทาง',
   'nav.menu': 'เมนูหลัก',
   'cta.directions': 'นำทางไปตำหนัก',
   'cta.directionsShort': 'นำทาง',
-  'cta.viewAll': 'ดูครบทั้ง ๓๓ ปาง',
+  'cta.viewAll': 'ดูครบทั้ง 33 ปาง',
   'cta.howTo': 'วิธีไหว้',
   'cta.maps': 'เปิดใน Google Maps',
   'cta.visitDetail': 'รายละเอียดการเดินทาง',
@@ -108,8 +108,8 @@ const TH = {
   'skip': 'ข้ามไปยังเนื้อหา',
   'foot.place': 'ที่ตั้งและเวลา',
   'foot.links': 'ทางลัด',
-  'foot.notice': 'เนื้อหาเรื่อง ๓๓ ปางบนเว็บนี้ ตรวจสอบโดยผู้รู้ของตำหนักก่อนเผยแพร่',
-  'foot.noticePending': 'เนื้อหาเรื่อง ๓๓ ปางบนเว็บนี้ เรียบเรียงจากเอกสารอ้างอิง และอยู่ระหว่างให้ผู้รู้ของตำหนักตรวจทาน',
+  'foot.notice': 'เนื้อหาเรื่อง 33 ปางบนเว็บนี้ ตรวจสอบโดยผู้รู้ของตำหนักก่อนเผยแพร่',
+  'foot.noticePending': 'เนื้อหาเรื่อง 33 ปางบนเว็บนี้ เรียบเรียงจากเอกสารอ้างอิง และอยู่ระหว่างให้ผู้รู้ของตำหนักตรวจทาน',
   'pang.essence': 'แก่นของปาง',
   'pang.marks': 'ลักษณะเด่น',
   'pang.meaning': 'ความหมายและเรื่องเล่า',
@@ -122,14 +122,14 @@ const TH = {
 
 const ZH: Record<keyof typeof TH, string> = {
   'nav.about': '關於本堂',
-  'nav.pang': '三十三觀音',
+  'nav.pang': '33 觀音',
   'nav.worship': '參拜',
   'nav.calendar': '節日曆',
   'nav.visit': '交通與開放時間',
   'nav.menu': '主選單',
   'cta.directions': '導航前往本堂',
   'cta.directionsShort': '導航',
-  'cta.viewAll': '瀏覽三十三觀音',
+  'cta.viewAll': '瀏覽33 觀音',
   'cta.howTo': '參拜方式',
   'cta.maps': '在 Google 地圖開啟',
   'cta.visitDetail': '交通詳情',
@@ -145,8 +145,8 @@ const ZH: Record<keyof typeof TH, string> = {
   'skip': '跳至內容',
   'foot.place': '地址與時間',
   'foot.links': '快速連結',
-  'foot.notice': '本站三十三觀音的內容，經本堂執事校訂後才公開。',
-  'foot.noticePending': '本站三十三觀音的內容依參考文獻整理，正由本堂執事校訂中。',
+  'foot.notice': '本站33 觀音的內容，經本堂執事校訂後才公開。',
+  'foot.noticePending': '本站33 觀音的內容依參考文獻整理，正由本堂執事校訂中。',
   'pang.essence': '本願要旨',
   'pang.marks': '辨識標記',
   'pang.meaning': '源流與釋義',

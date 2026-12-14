@@ -25,8 +25,8 @@ const C = {
   bg: '#FDFAF4', bg2: '#F3E7D0',
   line: 'rgba(134,99,18,.34)', rule: 'rgba(134,99,18,.22)',
   ink: '#241813', ink2: '#7A6650',
-  gold: '#866312', goldBright: '#D8A93F', pale: '#F6E3B0',
-  plaque: '#A0201C', plaque2: '#7C1512',
+  gold: '#866312', goldBright: '#AD813E', pale: '#F6E3B0',
+  plaque: '#821E28', plaque2: '#681B24',
 };
 // ระบุหลายตัวเพราะแต่ละเครื่อง/แต่ละ CI มีฟอนต์ไม่เหมือนกัน
 const TH = 'Noto Serif Thai, Noto Sans Thai, Loma, Garuda, TH Sarabun New, sans-serif';
@@ -45,7 +45,8 @@ try {
   if (!hasZh) console.warn('! ไม่พบฟอนต์จีนในเครื่องนี้ — ตัวหนังสือจีนจะขึ้นเป็นกล่อง');
 } catch { /* ไม่มี fc-list ก็ปล่อยผ่าน */ }
 
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+import { decimalDigits } from '../src/lib/digits.mjs';
+const esc = (s) => decimalDigits(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /** ลายก้นหอยสี่เหลี่ยม 回紋 หนึ่งหน่วย — ชุดเดียวกับกรอบทองบนเว็บ
  *  วาดเป็น pattern แล้วเทลงในแถบขอบทั้งสี่ด้าน ด้านตั้งหมุน 90 องศา */
@@ -66,9 +67,6 @@ const fretDefs = (gold, shade) => `
       <path d="${fretPath}" fill="none" stroke="${shade}" stroke-width="4" stroke-linecap="square" opacity=".5"/>
       <path d="${fretPath}" fill="none" stroke="${gold}" stroke-width="2.4" stroke-linecap="square"/>
     </pattern>`;
-const THAI_DIGITS = ['๐','๑','๒','๓','๔','๕','๖','๗','๘','๙'];
-const thaiNum = (n) => String(n).replace(/\d/g, (d) => THAI_DIGITS[+d]);
-
 /** ความกว้างโดยประมาณของข้อความต่อ ๑ หน่วย font-size
  *  ใช้กะขนาดให้พอดีช่อง ไม่ใช่ค่าที่แม่นยำ — แค่กันไม่ให้ชื่อยาวล้นไปทับภาพ
  *  (วัดจากการเรนเดอร์จริงด้วยฟอนต์ Noto Serif Thai / Noto Serif TC) */
@@ -130,7 +128,7 @@ function card({ no, th, zh, py, footer, accent = C.gold, photo = null, photoNote
     <!-- ทองโลหะเจ็ดจุดสี ชุดเดียวกับที่ใช้ในเว็บ -->
     <!-- ทองบนป้ายชาด ทุกจุดสีต้องสว่าง จุดสีเข้มจะจมหายไปกับพื้นแดง -->
     <linearGradient id="foil" x1="0" y1="0" x2="1" y2="0.25">
-      <stop offset="0%" stop-color="#D8A93F"/>
+      <stop offset="0%" stop-color="#AD813E"/>
       <stop offset="18%" stop-color="#F2DCA6"/>
       <stop offset="34%" stop-color="#FFF8DE"/>
       <stop offset="50%" stop-color="#E4C070"/>
@@ -208,7 +206,7 @@ await render(card({
   th: 'ตำหนักผู่โถวเจ้าแม่กวนอิม',
   zh: '普陀觀音堂',
   py: 'Putuo Guanyin Shrine',
-  footer: 'เจ้าแม่กวนอิม ๓๓ ปาง · ถนนพุทธมณฑลสาย ๒',
+  footer: 'เจ้าแม่กวนอิม 33 ปาง · ถนนพุทธมณฑลสาย 2',
   photo: facadeUri,
 }), 'default.jpg');
 
@@ -240,11 +238,11 @@ for (const f of files) {
     pangUri = `data:image/jpeg;base64,${jpg.toString('base64')}`;
   }
   await render(card({
-    no: `${thaiNum(String(order).padStart(2, '0'))} / ๓๓`,
+    no: `${String(order).padStart(2, '0')} / 33`,
     th: shrine || get('name_th'),
     zh: get('name_zh'),
     py: get('name_pinyin'),
-    footer: 'ตำหนักผู่โถวเจ้าแม่กวนอิม · พุทธมณฑลสาย ๒',
+    footer: 'ตำหนักผู่โถวเจ้าแม่กวนอิม · พุทธมณฑลสาย 2',
     accent: get('enshrined') === 'false' ? C.ink2 : C.gold,
     photo: pangUri,
     photoNote: pangUri && ART.includes(key) ? 'ภาพประกอบ ไม่ใช่องค์จริงในตำหนัก' : null,
@@ -268,7 +266,7 @@ if (existsSync(favicon)) {
 // หมวดพร หน้าหลัก และบทความ — ไลน์แสดงภาพพรีวิวใหญ่ ถ้าทุกหน้าใช้ภาพเดียวกัน คนรับไม่รู้ว่าลิงก์นี้เรื่องอะไร
 const yaml = (await import('js-yaml')).default;
 const og = { pages: {} };
-const FOOT = 'ตำหนักผู่โถวเจ้าแม่กวนอิม · พุทธมณฑลสาย ๒';
+const FOOT = 'ตำหนักผู่โถวเจ้าแม่กวนอิม · พุทธมณฑลสาย 2';
 const wishes = yaml.load(await readFile(join(root, 'src', 'content', 'wishes', 'wishes.yaml'), 'utf8'));
 for (const w of wishes) {
   await render(card({ no: 'ขอพรเรื่อง', th: w.title, zh: w.title_zh, py: '', footer: FOOT, photo: facadeUri }), `wish-${w.id}.jpg`);
@@ -276,7 +274,7 @@ for (const w of wishes) {
   made++;
 }
 const PAGES = {
-  '/33-pang': ['เจ้าแม่กวนอิม ๓๓ ปาง', '三十三觀音'],
+  '/33-pang': ['เจ้าแม่กวนอิม 33 ปาง', '33 觀音'],
   '/worship': ['วิธีไหว้เจ้าแม่กวนอิม', '參拜'],
   '/worship/how-to': ['ขั้นตอนการไหว้', '參拜方法'],
   '/worship/offerings': ['เครื่องบูชา', '供品'],

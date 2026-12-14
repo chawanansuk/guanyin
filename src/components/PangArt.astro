@@ -63,9 +63,25 @@ const widest = entry ? entry.widths[entry.widths.length - 1] : null;
 
 // ภาพประกอบต้องบอกให้ชัดว่าไม่ใช่องค์จริง คนที่ดูแล้วเดินทางมาจะได้ไม่คาดหวังผิด
 const isArt = (photoMeta.illustrations as string[]).includes(photo);
-const uid = `pa${order}`;
+// Leave a little more space for taller statues. These are positions in
+// the original 3:4 images, from the crown to the foot of the pedestal.
+const bounds: Record<string, number[]> = {
+  'pang-01':[2,124], 'pang-02':[4,116], 'pang-03':[2,122], 'pang-04':[2,125],
+  'pang-05':[5,128], 'pang-06':[5,127], 'pang-07':[2,123], 'pang-08':[1,122],
+  'pang-09':[2,125], 'pang-10':[1,117], 'pang-11':[1,122], 'pang-12':[4,130],
+  'pang-13':[2,133], 'pang-14':[7,133], 'pang-15':[5,127], 'pang-16':[2,117],
+  'pang-17':[7,133], 'pang-19':[5,127], 'pang-20':[2,124], 'pang-21':[3,116],
+  'pang-22':[5,127], 'pang-24':[2,125], 'pang-25':[2,123], 'pang-26':[1,122],
+  'pang-27':[1,133], 'pang-28':[2,119], 'pang-29':[1,128], 'pang-30':[7,125],
+  'pang-31':[4,124], 'pang-32':[3,126], 'pang-33':[2,117],
+};
+const [top, base] = bounds[photo] ?? [3,128];
+const scale = Math.min(.89, 101 / (base! - top!));
+const inset = .5 - (top! + base!) * scale / 268;
+const fit = isArt ? undefined : `--size:${(scale*100).toFixed(2)}%;--top:${(inset*100).toFixed(2)}%`;
 ---
-<span class:list={['pang-figure', srcset && !isArt && 'pang-figure--lit']}>
+<span class="mount">
+<span class:list={['pang-figure', srcset && !isArt && 'pang-figure--lit']} style={fit}>
   {srcset ? (
     <img
       class="pang-art"
@@ -89,33 +105,29 @@ const uid = `pa${order}`;
     <span class="pang-figure__tag" title={L.artNote} aria-hidden="true">{L.artTag}</span>
   )}
 </span>
+</span>
 
 <style>
-  .pang-figure { position: relative; display: block; isolation: isolate; }
-
-  /* ไฟส่ององค์พระ — ภาพถ่ายในสตูดิโอเป็นพื้นแดงเรียบ แสงเท่ากันทั้งผืน
-     อ่านเป็นภาพสินค้า ไม่ใช่องค์พระ จึงเติมแสงอุ่นจากด้านบนตกที่พระพักตร์
-     กับมุมห้องที่มืดลง เหมือนตู้พระที่มีไฟส่องลงมา
-     ใส่เฉพาะภาพถ่ายจริง ภาพประกอบกับตู้พระที่ยังไม่มีภาพไม่ต้องใส่ */
-  .pang-figure--lit::before,
+  .mount {
+    display: block; width: 100%; max-width: 100%;
+    padding: clamp(4px, .58vw, 9px); border: var(--frame-width) solid var(--frame-gold);
+    border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+  }
+  .pang-figure {
+    position: relative; display:block; isolation:isolate;
+    aspect-ratio: 3/4; overflow: hidden;
+    border-radius: 50% 50% 0 0 / 37.5% 37.5% 0 0;
+    background: #760503;
+  }
+  .pang-figure--lit { background:#920102; }
+  .pang-figure--lit .pang-art {
+    position: absolute; top: var(--top); left: 50%; transform: translateX(-50%);
+    width: var(--size); height: auto; background: transparent;
+  }
   .pang-figure--lit::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
+    content: ""; position: absolute; inset: 0; pointer-events:none;
+    background: radial-gradient(ellipse 78% 69% at 50% 39%, transparent 53%, #41050c35 82%, #3d030b80 100%);
   }
-  .pang-figure--lit::before {
-    background: radial-gradient(52% 40% at 50% 20%, rgba(255, 228, 184, .34) 0%, rgba(255, 228, 184, 0) 72%);
-    mix-blend-mode: soft-light;
-  }
-  .pang-figure--lit::after {
-    background:
-      radial-gradient(120% 88% at 50% 36%, rgba(20, 3, 3, 0) 50%, rgba(20, 3, 3, .46) 100%),
-      linear-gradient(180deg, rgba(20, 3, 3, 0) 74%, rgba(20, 3, 3, .22) 100%);
-  }
-
-  /* ป้ายบอกว่าเป็นภาพประกอบ — วางทับมุมล่างซ้ายของภาพ
-     ต้องอ่านได้บนพื้นแดงสดของภาพ จึงใช้พื้นรักเข้มทึบ ไม่ใช่แค่ตัวอักษรลอย */
   .pang-figure__tag {
     position: absolute;
     left: 8px;
