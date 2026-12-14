@@ -1,0 +1,19 @@
+---
+import site from '../lib/site';
+import { withLang, useT, type Lang } from '../i18n';
+interface Props { lang: Lang; home?: boolean }
+const {lang, home = false} = Astro.props;
+const t = useT(lang);
+---
+<a class="btn btn--wine" href={site.maps_url} target="_blank" rel="noopener">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+    <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/>
+  </svg>
+  {home ? t('cta.directions') : t('cta.maps')}
+</a>
+<a class="quiet-action" href={withLang('/visit',lang) + '#map-guide'}>
+  <svg viewBox="0 0 26 26" width="25" height="25" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+    <circle cx="13" cy="13" r="11.5"/><path d="M10.5 8.5L18 13l-7.5 4.5Z" fill="currentColor" stroke="none"/>
+  </svg>
+  {lang === 'zh' ? '交通短片 · 37 s' : 'ดูคลิปทางเข้า 37 วินาที'}
+</a>

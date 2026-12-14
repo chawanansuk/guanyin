@@ -1,0 +1,35 @@
+.pang .pang__grid {
+  display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 55fr);
+  gap: 0 clamp(40px, 7vw, 110px);
+  align-items: start; grid-template-rows: auto 1fr;
+  max-width: 1150px; padding-block: clamp(40px,5vw,72px);
+}
+.pang .pang__art { grid-column: 1; grid-row: 1/3; position: sticky; top: 24px; }
+.pang .full-art { display: block; cursor: zoom-in; }
+.pang .pang__no {
+  text-align:center; margin: 18px auto; color: var(--gold);
+  font: 400 var(--fs-md)/1.5 var(--reading); font-variant-numeric:tabular-nums; letter-spacing:.1em;
+}
+.pang .pang__heading { min-width: 0; align-self: end; }
+.pang .pang__heading h1 { margin: .28em 0 .22em; font-size:clamp(38px,4.7vw,62px); font-weight:400; color:var(--lacquer-deep); }
+.pang .subname { font-size:var(--fs-h3); color:var(--gold); letter-spacing:.12em; }
+.pang .subname:not(.han) { font: italic var(--fs-lg)/1.55 var(--reading); letter-spacing:normal; }
+.pang #pang-detail { scroll-margin-top: 24px; }
+.pang .pang__main { min-width:0; }
+.pang .pang__names:empty { display:none; }
+@media(max-width: 759px) {
+  .pang .pang__grid {
+    grid-template-columns: minmax(0, 1fr) min(30vw, 175px);
+    gap: 0 14px; padding-top: 26px;
+  }
+  .pang .pang__art { position: static; grid-area:1 / 2; align-self:center; }
+  .pang .pang__art .mount { padding: 4px; }
+  .pang .pang__no { font-size:14px; margin:.6rem 0 0; }
+  .pang .pang__heading { grid-area:1 / 1; align-self:center; }
+  .pang .pang__heading h1 { font-size: clamp(27px, 8.3vw, 44px); line-height:1.48; overflow-wrap:anywhere; }
+  .pang .subname { font-size: var(--fs-lg); }
+  .pang .pang__main { grid-column: 1 / -1; }
+}
+@media(max-height: 660px) {
+  .pang .pang__art { position: static; }
+}

@@ -31,72 +31,48 @@ const tagline = lang === 'zh'
     enshrined={d.enshrined} priority={priority} lang={lang} maxWidth={480}
   />
   <span class="pang-card__body">
-    <span class="pang-card__no mono">{lang === 'zh' ? String(d.order).padStart(2, '0') : pangNo(d.order)}</span>
+    <span class="label">
+      <span>{pangNo(d.order)}</span>
+      {secondary && <span class="han" lang="zh-Hant">{secondary}</span>}
+    </span>
     <span class:list={['pang-card__th', lang === 'zh' && 'han']}>{primary}</span>
-    {secondary && <span class="pang-card__zh han">{secondary}</span>}
-    {/* วลีสั้นบอกแก่นของปาง — ตาราง ๓๓ ใบที่มีแต่ชื่อ กวาดสายตาหาไม่เจอว่า
-        ปางไหนตรงกับเรื่องที่กำลังจะขอ */}
-    {tagline && <span class:list={['pang-card__tag-line', lang === 'zh' && 'han']}>{tagline}</span>}
-    {illustration && <span class="pang-card__tag">{lang === 'zh' ? '示意圖' : 'ภาพประกอบ'}</span>}
-    {!d.enshrined && <span class="pang-card__tag">{t('pang.pending')}</span>}
+    {tagline && <span class="line">{tagline}</span>}
+    {!d.enshrined && !illustration && <span class="line">{t('pang.pending')}</span>}
   </span>
 </a>
 
 <style>
   .pang-card {
-    display: flex;
-    flex-direction: column;
-    background: #fffdf9;
-    min-width: 0;
-    text-decoration: none;
-    color: inherit;
-    /* เส้นตารางมาจากตัวการ์ดเอง ไม่ใช่พื้นหลังของตาราง
-       เพราะ ๓๓ ปางไม่ลงตัวกับจำนวนคอลัมน์ ช่องที่เหลือจะได้ไม่มีสีพื้นค้างไว้ */
-    box-shadow: 0 0 0 1px var(--line);
-    transition: box-shadow .45s var(--ease-lux), transform .45s var(--ease-lux);
-    position: relative;
+    display: flex; flex-direction: column; align-items:center; min-width: 0;
+    text-decoration: none; color: var(--ink); text-align: center;
   }
-  .pang-card:hover {
-    box-shadow: 0 0 0 1px var(--gold-bright), 0 10px 26px #58271314;
-    transform: translateY(-2px);
-    z-index: 1;
+  .pang-card :global(.mount) { max-width: 305px; transition: border-color .25s; }
+  .pang-card:hover :global(.mount) { border-color: var(--lacquer); }
+  .pang-card__body {
+    display: flex; flex-direction: column; align-items: center; gap: .55rem;
+    width: 100%; margin-block-start: clamp(14px,1.6vw,23px);
+  }
+  .label {
+    display: flex; align-items:center; justify-content:center; flex-wrap:wrap;
+    color:var(--gold); gap:.55em; font: 400 var(--fs-sm)/1.5 var(--reading);
+    font-variant-numeric: tabular-nums;
+  }
+  .label .han { display:inline-flex; align-items:center; gap:.55em; letter-spacing:.09em; }
+  .label .han::before { content:''; width:1.65em; height:1px; background:var(--frame-gold); }
+  .pang-card__th {
+    color:var(--ink); font: 500 clamp(20px,1.85vw,26px)/1.48 var(--display);
+    text-wrap: balance; overflow-wrap:anywhere;
   }
   .pang-card:hover .pang-card__th { color: var(--lacquer); }
-
-  .pang-card__body {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-4) clamp(12px,1.5vw,20px) 20px;
-    border-top: 1px solid var(--line-strong);
+  .line { font-size: var(--fs-md); color: var(--ink-2); line-height:1.6; text-wrap:balance; }
+  @media(max-width: 559px) {
+    .pang-card__body { gap: .4rem; }
+    .label { font-size: 14px; gap:.4em; }
+    .label .han { letter-spacing:.03em; gap:.4em; }
+    .label .han::before { width: .85em; }
+    .line { font-size: var(--fs-sm); }
+    .pang-card__th { font-size: 18px; }
   }
-  .pang-card__no {
-    display: flex; gap: 10px; align-items: center;
-    font-size: var(--fs-label); color: var(--gold); letter-spacing: .12em;
-  }
-  .pang-card__no::after { content: ""; width: 30px; height: 1px; background: var(--line-strong); }
-  .pang-card__th { font-family: var(--display); font-size: var(--fs-h4); font-weight: 500; line-height: 1.45; transition: color .3s var(--ease-lux); }
-  .pang-card__th.han { font-family: var(--han); }
-  .pang-card__zh { font-size: var(--fs-sm); color: var(--ink-3); }
-  .pang-card__tag-line {
-    margin-top: var(--space-2);
-    font-size: var(--fs-sm);
-    line-height: 1.5;
-    color: var(--lacquer-deep);
-  }
-
-  .pang-card__tag {
-    align-self: flex-start;
-    margin-top: var(--space-2);
-    padding: 1px var(--space-2);
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-pill);
-    font-size: var(--fs-caption);
-    color: var(--ink-3);
-  }
-  .pang-card--pending :global(.pang-art) { opacity: .82; }
-  /* ในตาราง ๓๓ ใบ คำว่า "รอภาพถ่าย" ซ้ำกันทุกใบจะกลายเป็นเสียงรบกวน
-     เก็บไว้ให้เห็นเฉพาะภาพใหญ่ในหน้าปาง */
-  .pang-card :global(.pang-case__hint) { display: none; }
-  .pang-card--pending :global(.pang-case__hint) { display: block; }
+  :global(html[data-large-text]) .pang-card__th { font-size: 26px; }
+  :global(html[data-large-text]) .label { font-size: 19px; }
 </style>

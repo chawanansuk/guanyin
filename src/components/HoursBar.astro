@@ -134,12 +134,12 @@ const labels = JSON.stringify({
   @media (max-width: 359px) {
     .hours-bar__inner { flex-wrap: wrap; }
   }
-  .hours-bar--embedded { background: none; color: #fff6dd; box-shadow: none; border: none; }
+  .hours-bar--embedded { background: none; color: var(--lacquer-deep); box-shadow: none; border: none; }
   .hours-bar--embedded .hours-bar__inner { min-height: 0; justify-content: center; padding: 0; }
   .hours-bar--embedded .hours-bar__text { justify-content: center; gap: 2px .5rem; line-height: 1.55; }
-  .hours-bar--embedded .hours-bar__time { font-family: var(--sans); font-variant-numeric: tabular-nums; opacity: 1; font-size: inherit; }
-  .hours-bar--embedded .hours-bar__dot { background: #ffd58b; opacity: 1; }
-  .hours-bar--embedded .hours-bar__dot[data-on="true"] { background: #a6edb7; box-shadow: 0 0 0 4px #a6edb72b; }
+  .hours-bar--embedded .hours-bar__time { color: var(--ink); font-family: var(--sans); font-variant-numeric: tabular-nums; opacity: 1; font-size: inherit; }
+  .hours-bar--embedded .hours-bar__dot { background: var(--frame-gold); opacity: 1; }
+  .hours-bar--embedded .hours-bar__dot[data-on="true"] { background: #287452; box-shadow: 0 0 0 4px #28745219; }
   @media(max-width: 559px) {
     .hours-bar:not(.hours-bar--embedded) .hours-bar__inner { flex-wrap: wrap; }
     .hours-bar__text { gap: 0 .5rem; }

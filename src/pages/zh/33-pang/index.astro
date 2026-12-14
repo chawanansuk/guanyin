@@ -1,6 +1,5 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import PageHero from '../../../components/PageHero.astro';
 import PangCard from '../../../components/PangCard.astro';
 import PangDirectory from '../../../components/PangDirectory.astro';
 import { allPang, enshrinedCount } from '../../../lib/pang';
@@ -38,20 +37,17 @@ const schema = [{
   schema={schema}
   breadcrumbs={[{ label: '首頁', href: '/zh' }, { label: '三十三觀音', href: '/zh/33-pang' }]}
 >
-  <PageHero
-    eyebrow="一 — 三十三"
-    title="三十三觀音"
-    lede="《法華經・普門品》說觀世音菩薩應以何身得度者即現何身。後世畫像依此集成三十三種法相，各有所持之物、姿態與意涵。"
-  >
-    <p class="hero-status mono">
-      本堂實景圖 {count.enshrined} 尊，共 {count.total} 尊
-      {count.pending > 0 && <> · 示意圖 {count.pending} 尊</>}
-    </p>
-  </PageHero>
-
-  <section class="band zone-gilt directory">
+  <section class="band directory">
     <div class="wrap">
       <PangDirectory lang={lang}>
+        <div slot="heading">
+          <p class="eyebrow eyebrow--marked">名號與意涵</p>
+          <h1>33 觀音</h1>
+          <p class="hero-status">
+            本堂實景圖 {count.enshrined} 尊，共 {count.total} 尊
+            {count.pending > 0 && <> · 示意圖 {count.pending} 尊</>}
+          </p>
+        </div>
         <div class="filter" slot="filters">
           <p class="filter__label eyebrow">依祈求事項</p>
           <ul class="chips">
@@ -61,12 +57,13 @@ const schema = [{
             ))}
           </ul>
         </div>
-        {pang.map((p, i) => <PangCard pang={p} searchable priority={i < 6} lang={lang} />)}
+        {pang.map((p, i) => <PangCard pang={p} searchable priority={i < 4} lang={lang} />)}
       </PangDirectory>
 
       <div class="after note">
         <p>
-          <strong>名號以中文為準。</strong>泰文名在泰國有兩系——依形取名者（如「柳枝觀音」）多見於各堂匾額，
+          《法華經・普門品》說觀世音菩薩應以何身得度者即現何身。後世畫像依此集成三十三種法相，各有所持之物、姿態與意涵。</p>
+        <p><strong>名號以中文為準。</strong>泰文名在泰國有兩系——依形取名者（如「柳枝觀音」）多見於各堂匾額，
           依義譯經者（如「青頸自在」）則便於溯源經典。本站兩者並存，各尊頁面皆有列出。
         </p>
         <p>
@@ -108,8 +105,9 @@ const schema = [{
 </BaseLayout>
 
 <style>
-  section.directory { padding-block-start: 1.5rem; }
-  .hero-status { margin-top: 16px; font-size: var(--fs-sm); color: var(--celadon); }
+  section.directory { padding-block-start: clamp(28px,4.3vw,60px); }
+  .directory > .wrap { max-width: var(--museum-width); }
+
   .after { margin-top: 32px; }
   .after p { line-height: 1.85; }
   .filter { display: flex; flex-direction: column; gap: 10px; }

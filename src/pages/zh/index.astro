@@ -55,7 +55,7 @@ const zhDate = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${
             本堂實拍 {count.enshrined} 尊
             {count.pending > 0 && <> · 示意圖 {count.pending} 尊</>}
           </p>
-          <p><a class="btn btn--ghost" href="/zh/33-pang">瀏覽三十三觀音</a></p>
+          <p><a class="btn btn--ghost" href="/zh/33-pang">瀏覽 33 觀音</a></p>
         </div>
 
         <aside class="intro__aside panel">
@@ -74,14 +74,15 @@ const zhDate = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${
     </div>
   </section>
 
-  <section class="band zone-hall featured">
+  <section class="band featured">
     <div class="wrap featured__inner">
       <div class="section-head featured__head">
-        <p class="eyebrow eyebrow--marked">一 — 三十三</p>
+        <p class="eyebrow eyebrow--marked">01 — 33</p>
         <h2>堂內所奉觀音法相</h2>
+        <p><a href="/zh/gallery">圖集</a></p>
       </div>
       <a class="btn btn--ghost featured__more han" href="/zh/33-pang">
-        查看全部三十三尊 <span aria-hidden="true">›</span>
+        查看全部 33 尊 <span aria-hidden="true">›</span>
       </a>
       <div class="pang-grid pang-grid--eight">
         {featured.map((p, i) => <PangCard pang={p} priority={i < 4} lang={lang} />)}

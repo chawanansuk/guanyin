@@ -7,6 +7,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
+import { decimalDigits } from '../src/lib/digits.mjs';
 
 const DIST = 'dist', PUBLIC = 'public';
 const sizes = new Map();
@@ -24,6 +25,10 @@ let pages = 0, imgs = 0, notes = 0;
 for (const file of walk(DIST)) {
   const html = readFileSync(file, 'utf8');
   let out = html.replace(/<!--[\s\S]*?-->/g, () => { notes++; return ''; });
+  // Cover article bodies, meta descriptions, JSON-LD and accessible labels.
+  // Do not rewrite link destinations, source identifiers or executable scripts.
+  out = out.replace(/<script\b(?![^>]*application\/ld\+json)[\s\S]*?<\/script>|\b(?:href|src|id|srcset|poster)="[^"]*"|[\u0e50-\u0e59\uff10-\uff19]+/gi,
+    part => /^[\u0e50-\u0e59\uff10-\uff19]/.test(part) ? decimalDigits(part) : part);
   const tags = out.match(/<img\b[^>]*>/g)?.filter((t) => !/\sloading=/.test(t)) ?? [];
   for (const tag of new Set(tags)) {
     let add = ' loading="lazy" decoding="async"';
