@@ -12,7 +12,7 @@
 
 :root {
   /* --- ผนังปูนขาวกลางแดด: พื้นที่ส่วนใหญ่ของอาคารจริง --- */
-  --ground: #FBF7EF;
+  --ground: #FAF7F0;
   --surface: #FFFFFF;
   --surface-2: #F5ECDC;
   --surface-sunk: #EFE4CE;
@@ -22,23 +22,23 @@
   --ink-2: #61503F;
   /* หมึกจาง — เข้มพอผ่านคอนทราสต์ 4.5:1 บนพื้นครีมทุกเฉดที่ใช้ในเว็บ
      จางกว่านี้จะอ่านไม่ออกกลางแดด ซึ่งเป็นสภาพจริงของคนที่ยืนอยู่หน้าตำหนัก */
-  --ink-3: #7A6650;
+  --ink-3: #73624F;
 
   /* --- เส้น --- */
   --line: #E8DCC5;
   --line-strong: #D0B88F;
 
   /* --- ชาดของป้าย: ลึกกว่าแดงสด ไม่แสบตาเมื่อเป็นพื้นที่กว้าง --- */
-  --lacquer: #A0201C;
-  --lacquer-deep: #7C1512;
+  --lacquer: #871C25;
+  --lacquer-deep: #65121D;
   --lacquer-ink: #FFF5E2;
   --lacquer-soft: #FAE8E1;
 
   /* --- ทองสี่บทบาท ---
      ทองที่อ่านได้บนพื้นสว่างกับบนพื้นมืดคนละสีกัน ใช้โทเคนเดียวไม่พอ
      เส้นขลิบ (gold-line) ห้ามใช้เป็นสีตัวอักษร คอนทราสต์ไม่ผ่าน */
-  --gold: #866312;         /* ตัวอักษรบนพื้นสว่าง — 5.2:1 บนผนังขาว, 4.5:1 บนครีมเข้มสุดที่ใช้ */
-  --gold-bright: #D8A93F;  /* ทองคำเปลวทึบ — ไอคอน เส้นหนา ปุ่ม */
+  --gold: #825D24;         /* ตัวอักษรบนพื้นสว่าง — 5.2:1 บนผนังขาว, 4.5:1 บนครีมเข้มสุดที่ใช้ */
+  --gold-bright: #BC9251;  /* ทองคำเปลวทึบ — ไอคอน เส้นหนา ปุ่ม */
   --gold-pale: #F2DCA6;    /* ตัวอักษรบนพื้นแดง — 11.4:1 บนชาด */
   --gold-soft: #F8EED6;    /* พื้นอ่อน */
   --gold-line: rgba(216, 169, 63, .30);
@@ -46,12 +46,12 @@
   /* ทองโลหะ: ห้าจุดสีขึ้นไป ตาถึงจะอ่านเป็นผิวโค้งสะท้อนแสง
      สองจุดสีจะได้แค่ "สีเหลืองแบน" */
   --gold-metal: linear-gradient(100deg,
-    #8A6A1E 0%, #D8A93F 22%, #FBF3C4 38%,
-    #C99B34 52%, #F2DCA6 68%, #A87F22 85%, #D8A93F 100%);
+    #8A6A1E 0%, #BC9251 22%, #FBF3C4 38%,
+    #C99B34 52%, #F2DCA6 68%, #A87F22 85%, #BC9251 100%);
   /* ทองโลหะสำหรับพื้นชาด — ทุกจุดสีต้องสว่าง เพราะแถบไล่เฉดเลื่อนไปมา
      ถ้ามีจุดสีเข้มปนอยู่ ตัวอักษรจะหรี่ลงเป็นช่วง ๆ ตามจังหวะแสงกวาด */
   --gold-metal-lit: linear-gradient(100deg,
-    #D8A93F 0%, #F2DCA6 18%, #FFF8DE 34%,
+    #BC9251 0%, #F2DCA6 18%, #FFF8DE 34%,
     #E4C070 50%, #FBF3C4 66%, #D2A340 84%, #F2DCA6 100%);
 
   /* --- เขียวคิ้วหลังคา --- */
@@ -64,8 +64,8 @@
   --bar-line: rgba(242, 220, 166, .34);
 
   /* --- ป้ายรักแดงอักษรทอง 匾額 --- */
-  --plaque: #A0201C;
-  --plaque-2: #7C1512;
+  --plaque: #871C25;
+  --plaque-2: #65121D;
   --plaque-ink: #F6E3B0;
   --plaque-ink-2: #DCBA76;
   --plaque-line: rgba(246, 227, 176, .38);
@@ -298,28 +298,22 @@ section.band + section.band { border-top: 1px solid var(--line); }
 .btn--primary {
   background: linear-gradient(180deg, var(--lacquer) 0%, var(--lacquer-deep) 100%);
   color: #FFF5E2;
-  box-shadow:
-    inset 0 0 0 1px var(--gold-line),
-    inset 0 1px 0 rgba(242, 220, 166, .18),
-    0 1px 2px rgba(0, 0, 0, .2), 0 6px 16px rgba(0, 0, 0, .14);
+  box-shadow: inset 0 0 0 1px var(--gold-line), 0 3px 8px #49101a12;
 }
 .btn--primary:hover {
-  box-shadow:
-    inset 0 0 0 1px var(--gold-bright),
-    inset 0 1px 0 rgba(242, 220, 166, .3),
-    0 2px 4px rgba(0, 0, 0, .24), 0 12px 26px rgba(0, 0, 0, .2);
+  box-shadow: inset 0 0 0 1px var(--gold-bright), 0 4px 12px #49101a1a;
   transform: translateY(-1px);
 }
 /* ทองทึบ: ตัวอักษรต้องเกือบดำ ขาวบนทองคอนทราสต์ราว 1.9:1 ไม่ผ่านเลย */
 .btn--gold {
   /* ทองเรียบ ไล่เฉดแค่พอให้มีผิว ไล่เฉดแรง ๆ อ่านเป็นปุ่มเว็บยุคก่อน */
-  background: linear-gradient(180deg, #E0B84F 0%, #D2A339 100%);
-  color: #1A0F06;
-  border-color: rgba(120, 88, 20, .5);
+  background: linear-gradient(115deg, #edd19a, #f7e6bd 55%, #e8c88e);
+  color: #45191a;
+  border-color: #e4c28b;
   font-weight: 600;
-  box-shadow: inset 0 1px 0 rgba(255, 247, 220, .5), 0 1px 2px rgba(60, 40, 8, .18), 0 6px 16px rgba(60, 40, 8, .12);
+  box-shadow: inset 0 0 0 3px #fff6dc60, inset 0 0 0 4px #9262264f;
 }
-.btn--gold:hover { background: linear-gradient(180deg, #E8C25C 0%, #D8AA40 100%); transform: translateY(-1px); }
+.btn--gold:hover { background: #fff1ce; transform: translateY(-1px); }
 /* ปุ่มรอง: ขอบชาด ตัวหนังสือชาด เข้าชุดกับปุ่มหลักที่เป็นป้ายชาด */
 .btn--ghost { background: transparent; color: var(--lacquer-deep); border-color: rgba(160, 32, 28, .4); }
 .btn--ghost:hover { border-color: var(--lacquer); color: var(--lacquer-deep); background: rgba(160, 32, 28, .06); }
@@ -328,17 +322,11 @@ section.band + section.band { border-top: 1px solid var(--line); }
   background: linear-gradient(175deg, var(--plaque) 0%, var(--plaque-2) 100%);
   color: var(--plaque-ink);
   border-color: transparent;
-  box-shadow:
-    inset 0 0 0 1px var(--gold-line),
-    inset 0 1px 0 rgba(246, 227, 176, .22),
-    0 1px 2px rgba(60, 8, 6, .22), 0 6px 16px rgba(60, 8, 6, .16);
+  box-shadow: inset 0 0 0 1px var(--gold-line), 0 3px 8px #49101a12;
 }
 .btn--plaque:focus-visible { outline-color: var(--lacquer); }
 .btn--plaque:hover {
-  box-shadow:
-    inset 0 0 0 1px var(--gold-bright),
-    inset 0 1px 0 rgba(246, 227, 176, .34),
-    0 2px 4px rgba(60, 8, 6, .26), 0 12px 26px rgba(60, 8, 6, .22);
+  box-shadow: inset 0 0 0 1px var(--gold-bright), 0 4px 12px #49101a1a;
   transform: translateY(-1px);
 }
 /* ในโซนชาด ปุ่มป้ายจะจมหายไปกับพื้น จึงกลับเป็นปุ่มขอบทองโปร่ง */
@@ -418,9 +406,9 @@ section.band + section.band { border-top: 1px solid var(--line); }
 .chip:hover { border-color: var(--gold-bright); color: var(--gold); }
 /* ชิปที่เลือกอยู่เป็นทองทึบ ตัวอักษรเกือบดำ — ขาวบนทองคอนทราสต์ไม่ผ่าน */
 .chip[aria-current="true"], .chip--on {
-  background: linear-gradient(180deg, #E4BC58 0%, var(--gold-bright) 58%, #B98F2C 100%);
+  background: #f1dfb9;
   border-color: transparent;
-  color: #1A0F06;
+  color: #45191a;
   font-weight: 600;
   box-shadow: inset 0 1px 0 rgba(255, 247, 220, .5);
 }
@@ -619,14 +607,14 @@ section.band + section.band { border-top: 1px solid var(--line); }
 /* โซนปิดทอง — ครีมอุ่นกว่าพื้นหลัก ใช้คั่นแถบให้อ่านเป็นส่วน ๆ
    ไม่ใช่สีพื้นอีกสีหนึ่ง แต่เป็น "แสงอุ่นที่ตกลงบนผนังเดียวกัน" */
 .zone-gilt {
-  --ground: #F9F1E1;
+  --ground: #F8F2E7;
   --surface: #FFFFFF;
   --surface-2: #F3E8D2;
   --surface-sunk: #ECDFC4;
 
   --ink: #241813;
   --ink-2: #5E4D3C;
-  --ink-3: #7A6650;
+  --ink-3: #73624F;
 
   --line: #E6D9BF;
   --line-strong: #CBB187;
@@ -651,10 +639,10 @@ section.band + section.band { border-top: 1px solid var(--line); }
 /* โซนชาด — ป้ายแดงอักษรทอง ใช้กับท้ายเว็บและแถบที่ต้องหนักแน่น
    ใช้ให้น้อยเท่าที่อาคารจริงใช้ ถ้าใช้กว้างเกินจะกลายเป็นเว็บร้านอาหาร */
 .zone-plaque {
-  --ground: #8E1C18;
-  --surface: #A0201C;
-  --surface-2: #7C1512;
-  --surface-sunk: #6A1210;
+  --ground: #6F1720;
+  --surface: #871C25;
+  --surface-2: #65121D;
+  --surface-sunk: #4D0C15;
 
   --ink: #FDF2DA;      /* ครีมทอง — 8.9:1 บนชาด */
   --ink-2: #F0D9A8;    /* 6.9:1 */
@@ -665,17 +653,17 @@ section.band + section.band { border-top: 1px solid var(--line); }
 
   --lacquer: #FDF2DA;  /* ลิงก์บนพื้นแดงต้องเป็นครีม ไม่ใช่แดงบนแดง */
   --lacquer-deep: #F0D9A8;
-  --lacquer-ink: #7C1512;
-  --lacquer-soft: #7C1512;
+  --lacquer-ink: #65121D;
+  --lacquer-soft: #65121D;
 
   --gold: #F6E3B0;         /* ทองที่อ่านได้บนชาด — 7.6:1 */
   --gold-bright: #F2DCA6;
-  --gold-soft: #7C1512;
+  --gold-soft: #65121D;
   --gold-line: rgba(246, 227, 176, .34);
   --gold-glow: rgba(246, 227, 176, .14);
 
   --celadon: #A8D8BF;
-  --celadon-soft: #7C1512;
+  --celadon-soft: #65121D;
 
   --shadow: 0 1px 1px rgba(60, 8, 6, .3), 0 2px 4px rgba(60, 8, 6, .22), 0 8px 18px rgba(60, 8, 6, .22);
   --shadow-lift: 0 2px 3px rgba(60, 8, 6, .34), 0 8px 16px rgba(60, 8, 6, .28), 0 22px 44px rgba(60, 8, 6, .3);

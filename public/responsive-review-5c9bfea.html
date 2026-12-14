@@ -5,11 +5,11 @@ function loadPage(path, widths=[320,390,430]){
   box.replaceChildren();out.textContent='';
   for(const w of widths){
     const frame=document.createElement('iframe');frame.width=w;frame.height=w===320?650:845;frame.title=path+' '+w;
-    frame.onload=async()=>{let d=frame.contentDocument;await d.fonts.ready; const r=d.documentElement;out.textContent+=w+'px '+(r.clientWidth===w&&r.scrollWidth<=w?'OK':'overflow '+r.clientWidth+'/'+r.scrollWidth)+'  '};
+    frame.onload=async()=>{let d=frame.contentDocument;d.documentElement.style.scrollbarWidth="none";await d.fonts.ready; const r=d.documentElement;if(!frame.isConnected)return;out.textContent+=w+'px '+(r.clientWidth===w&&r.scrollWidth<=w?'OK':'overflow '+r.clientWidth+'/'+r.scrollWidth)+'  '};
     frame.src=path;box.append(frame);
   }
 }
 for(const path of paths){let b=document.createElement('button');b.textContent=path;b.onclick=()=>loadPage(path);document.querySelector('nav').append(b)}
-let tablet=document.createElement('button');tablet.textContent='tablet';tablet.onclick=()=>loadPage('/',[768,390]);document.querySelector('nav').append(tablet);
+let tablet=document.createElement('button');tablet.textContent='tablet';tablet.onclick=()=>loadPage('/',[768,540,900,1041,1100,1190]);document.querySelector('nav').append(tablet);
 loadPage('/');
 </script></html>

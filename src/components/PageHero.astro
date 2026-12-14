@@ -1,4 +1,6 @@
 ---
+import CloudScroll from './CloudScroll.astro';
+
 interface Props {
   eyebrow?: string;
   title: string;
@@ -8,6 +10,7 @@ interface Props {
 const { eyebrow, title, lede, narrow = false } = Astro.props;
 ---
 <div class="page-hero zone-gilt">
+  <div class="clouds" aria-hidden="true"><CloudScroll /></div>
   <div class:list={['wrap', narrow && 'wrap--narrow']}>
     {eyebrow && <p class="eyebrow eyebrow--marked">{eyebrow}</p>}
     <h1>{title}</h1>
@@ -17,14 +20,23 @@ const { eyebrow, title, lede, narrow = false } = Astro.props;
 </div>
 
 <style>
-  /* หัวเรื่องของหน้า ต่อจากแถบเมนูเป็นก้อนมืดก้อนเดียว
-     เนื้อหาด้านล่างยังเป็นพื้นสว่าง เพราะเป็นส่วนที่ต้องอ่านยาว */
+  .clouds {
+    position: absolute; inset: 0; overflow: hidden; z-index: -1;
+    pointer-events: none; color: var(--gold); opacity: .16;
+  }
+  .clouds :global(svg) {
+    position: absolute; right: -3%; bottom: 6%; width: min(32vw, 440px); transform: scaleX(-1);
+  }
+  @media (max-width: 899px) {
+    .clouds { opacity: .12; }
+    .clouds :global(svg) { width: 45vw; right: -14%; bottom: auto; top: 0; }
+  }
   .page-hero {
     padding-block: clamp(40px, 6.4vw, var(--space-16)) clamp(var(--space-8), 4.6vw, var(--space-12));
     border-bottom: 1px solid var(--gold-line);
   }
   .page-hero .eyebrow { margin-bottom: var(--space-4); }
-  .page-hero h1 { color: var(--ink); }
+  .page-hero h1 { color: var(--lacquer-deep); }
   .page-hero h1 + .lede { margin-top: var(--space-4); }
   .page-hero .lede { font-family: var(--display); font-weight: 300; color: var(--ink-2); }
   .page-hero :global(.mono) { color: var(--gold); }

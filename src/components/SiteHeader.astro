@@ -33,51 +33,48 @@ const path = cleanPath(Astro.url.pathname);
 const isOn = (href: string) => path === href || path.startsWith(href + '/');
 ---
 <header class="site-head">
-  <div class="site-head__bar">
-    <div class="wrap site-head__bar-inner">
-      <a href={withLang('/', lang)} class="brand">
-        <ShrineMark class="brand__mark" title={lang === 'zh' ? site.name_zh : site.name_th} />
-        <span class="brand__text">
-          <span class="brand__zh han foil">{site.name_zh}</span>
-          <span class="brand__th">{lang === 'zh' ? '佛城二段' : site.name_th}</span>
-        </span>
-      </a>
-      <div class="site-head__right">
-        <button type="button" class="reader" data-reader hidden aria-pressed="false" aria-label={zoomLabel} title={zoomLabel}>
-          <span aria-hidden="true" class="reader__mark">{lang === 'zh' ? 'A' : 'ก'}</span>
-          <span class="reader__text">{zoomLabel}</span>
-        </button>
-        <LangSwitch lang={lang} path={path} />
-        {path === withLang('/', lang) ? (
-          <a class="btn btn--plaque site-head__nav-btn" href={withLang('/33-pang', lang)}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <circle cx="10.5" cy="10.5" r="7" />
-              <path d="M16 16l5 5" stroke-linecap="round" />
-            </svg>
-            {lang === 'zh' ? '查看三十三觀音' : 'ค้นหา ๓๓ ปาง'}
-          </a>
-        ) : (
-          <a class="btn btn--plaque site-head__nav-btn" href={site.maps_url} target="_blank" rel="noopener">
-            {t('cta.directions')}
-          </a>
-        )}
+  <div class="site-head__inner">
+    <a href={withLang('/', lang)} class="brand">
+      <ShrineMark class="brand__mark" title={lang === 'zh' ? site.name_zh : site.name_th} />
+      <span class="brand__text">
+        <span class="brand__zh han">{site.name_zh}</span>
+        <span class="brand__th">{lang === 'zh' ? '佛城二段' : site.name_th}</span>
+      </span>
+    </a>
+    <div class="site-head__right">
+      <button type="button" class="reader" data-reader hidden aria-pressed="false" aria-label={zoomLabel} title={zoomLabel}>
+        <span aria-hidden="true" class="reader__mark">{lang === 'zh' ? 'A' : 'ก'}</span>
+        <span class="reader__text">{zoomLabel}</span>
+      </button>
+      <LangSwitch lang={lang} path={path} />
+      {path === withLang('/', lang) ? (
+        <a class="btn site-head__nav-btn" href={withLang('/33-pang', lang)}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="7" />
+            <path d="M16 16l5 5" stroke-linecap="round" />
+          </svg>
+          {lang === 'zh' ? '查看三十三觀音' : 'ค้นหา ๓๓ ปาง'}
+        </a>
+      ) : (
+        <a class="btn site-head__nav-btn" href={site.maps_url} target="_blank" rel="noopener">
+          {t('cta.directions')}
+        </a>
+      )}
+    </div>
+    <nav class="site-nav" aria-label={t('nav.menu')}>
+      <div class="site-nav__inner">
+        <ul class="site-nav__list">
+          {NAV.map((item) => (
+            <li>
+              <a href={item.href} aria-current={isOn(item.href) ? 'page' : undefined} aria-label={item.label}>
+                <span class="nav-long">{item.label}</span><span class="nav-short" aria-hidden="true">{item.short}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
-    </div>
+    </nav>
   </div>
-
-  <nav class="site-nav" aria-label={t('nav.menu')}>
-    <div class="wrap site-nav__inner">
-      <ul class="site-nav__list">
-        {NAV.map((item) => (
-          <li>
-            <a href={item.href} aria-current={isOn(item.href) ? 'page' : undefined} aria-label={item.label}>
-              <span class="nav-long">{item.label}</span><span class="nav-short" aria-hidden="true">{item.short}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </nav>
 </header>
 <script is:inline>
   (function () {
@@ -104,124 +101,91 @@ const isOn = (href: string) => path === href || path.startsWith(href + '/');
 </script>
 
 <style>
-  /* หัวเว็บเป็นผนังปูนขาวเหมือนตัวอาคาร มีเส้นทองคาดบนล่างอย่างคิ้วกรอบ
-     ชื่อตำหนักเป็นสีชาดตามป้ายจริง ไม่ใช่ทองบนพื้นมืด */
   .site-head {
-    background: linear-gradient(180deg, #FFFDF8 0%, #FBF5EA 100%);
-    border-bottom: 1px solid var(--gold-line);
-    box-shadow: inset 0 3px 0 -1px var(--gold-bright);
+    background: #fffdf7;
+    border-top: 2px solid var(--gold-bright);
+    border-bottom: 1px solid var(--line);
   }
-  .site-head__bar { border-bottom: 1px solid var(--line); }
-  .site-head__bar-inner {
-    display: flex;
+  .site-head__inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3) var(--space-4);
-    min-height: 60px;
-    padding-block: var(--space-2);
-    flex-wrap: nowrap;
+    max-width: 1380px;
+    margin-inline: auto;
+    padding: 0 clamp(20px, 3.5vw, 56px);
+    min-height: 86px;
   }
-  .site-head__right { display: flex; align-items: center; gap: var(--space-2) var(--space-3); flex: none; }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    text-decoration: none;
-    color: var(--lacquer);
-  }
-  .brand__text { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
-  /* ตราศาลา — ขนาดเท่าความสูงของชื่อสองบรรทัดรวมกัน จะได้อ่านเป็นชิ้นเดียว */
-  .brand :global(.brand__mark) { width: 42px; flex: none; color: var(--gold); transition: color .3s var(--ease-lux); }
+  .brand, .site-head__right { display: flex; align-items: center; gap: 12px; }
+  .brand { text-decoration: none; color: var(--lacquer); }
+  .brand__text { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .brand :global(.brand__mark) { width: 46px; flex: none; color: var(--gold); transition: color .3s var(--ease-lux); }
   .brand:hover :global(.brand__mark) { color: var(--lacquer); }
-  /* ชื่อจีนสีชาด ตรงกับป้ายบนอาคาร — ทองบนพื้นครีมอ่านไม่ขึ้นที่ขนาดนี้ */
-  .brand__zh { font-size: var(--fs-h3); font-weight: 700; letter-spacing: .16em; padding-left: .16em; line-height: 1.25; color: var(--lacquer); }
-  .brand__th { font-family: var(--display); font-size: var(--fs-label); letter-spacing: .02em; color: var(--ink-2); line-height: 1.35; }
-
-  .site-head__nav-btn { flex: none; font-size: var(--fs-sm); min-height: 44px; padding-inline: var(--space-4); }
-  /* มือถือ: ปุ่มนำทางอยู่ในแถบเวลาเปิด–ปิดใต้ฮีโร่แล้ว
-     ซ้ำในหัวเว็บอีกจะดันเนื้อหาลงไปอีกแถบทั้งแถบ */
-  @media (max-width: 899px) { .site-head__nav-btn { display: none; } }
-
-  .site-nav {
-    background: #FFFDF8;
-    border-bottom: 1px solid var(--line-strong);
-    position: sticky;
-    top: 0;
-    z-index: 20;
+  .brand__zh { font-size: 23px; font-weight: 600; letter-spacing: .18em; padding-left: .18em; line-height: 1.3; white-space: nowrap; }
+  .brand__th { font-family: var(--display); font-size: 13px; line-height: 1.35; color: var(--ink-2); }
+  .site-head__right { grid-area: 1 / 3; justify-self: end; gap: clamp(6px, .8vw, 14px); }
+  .site-head__nav-btn {
+    color: var(--lacquer-deep); font-size: 15px; min-height: 44px;
+    border: 1px solid var(--line-strong); padding-inline: clamp(10px, 1.25vw, 22px);
   }
-  .site-nav__inner { padding-inline: 0; position: relative; }
-  /* ขอบขวาจางลง บอกว่าเมนูเลื่อนต่อได้ — ไม่งั้นรายการที่ถูกตัดจะดูเหมือนไม่มีอยู่ */
-  .site-nav__inner::after {
-    content: "";
-    position: absolute; top: 0; right: 0; bottom: 0;
-    width: 44px;
-    background: linear-gradient(90deg, rgba(255, 253, 248, 0), #FFFDF8 78%);
-    pointer-events: none;
-  }
-  @media (min-width: 560px) { .site-nav__inner::after { display: none; } }
+  .site-head__nav-btn:hover { color: var(--lacquer-ink); background: var(--lacquer-deep); border-color: var(--lacquer-deep); }
+  .site-nav { grid-area: 1 / 2; }
   .site-nav__list {
-    display: flex;
-    gap: 0;
-    list-style: none;
-    margin: 0;
-    padding-inline: var(--gutter);
-    overflow-x: auto;
-    scrollbar-width: none;
+    display: flex; justify-content: center; gap: clamp(14px, 2.2vw, 36px);
+    padding: 0; list-style: none; margin: 0;
   }
-  .site-nav__list::-webkit-scrollbar { display: none; }
   .site-nav__list a {
-    display: flex;
-    align-items: center;
-    min-height: 50px;
-    padding-inline: var(--space-4);
-    color: var(--ink-2);
-    font-size: var(--fs-md);
-    letter-spacing: .02em;
-    text-decoration: none;
-    white-space: nowrap;
+    display: flex; align-items: center; justify-content: center;
+    min-height: 48px; min-width: 44px;
+    font-size: clamp(16px, 1.33vw, 18px);
+    text-decoration: none; color: var(--ink);
     border-bottom: 2px solid transparent;
-    transition: color .3s var(--ease-lux), border-color .3s var(--ease-lux);
+    transition: color .25s, border-color .25s;
   }
-  .site-nav__list li:first-child a { padding-left: 0; }
-  .site-nav__list a:hover { color: var(--lacquer); }
-  .site-nav__list a[aria-current="page"] {
-    color: var(--lacquer);
-    border-bottom-color: var(--lacquer);
-    font-weight: 600;
+  .site-nav__list a:hover, .site-nav__list a[aria-current="page"] {
+    color: var(--lacquer); border-color: var(--gold-bright);
   }
-
-  @media (max-width: 559px) {
-    .brand__zh { font-size: var(--fs-h4); }
-    .brand__th { font-size: var(--fs-caption); }
-    .brand :global(.brand__mark) { width: 36px; }
-    .site-nav__list a { min-height: 46px; padding-inline: var(--space-2); font-size: var(--fs-sm); }
-    .nav-long { display: none; }
-  }
-  .nav-short { display: none; }
-  @media (max-width: 559px) { .nav-short { display: inline; } }
+  .site-nav__list a[aria-current="page"] { font-weight: 600; }
+  .nav-short, .reader__text { display: none; }
   .reader {
-    display: inline-flex; align-items: center; justify-content: center; gap: .45rem;
-    padding: .25rem .65rem; min-width: 44px; min-height: 44px;
-    border-radius: 6px; color: var(--lacquer-deep); background: transparent;
-    border: 1px solid var(--line-strong); cursor: pointer; font: 500 16px/1.35 var(--sans);
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 44px; min-height: 44px; padding: 4px;
+    border-radius: 50%; color: var(--lacquer-deep); background: transparent;
+    border: 1px solid var(--line); cursor: pointer; font: 500 20px/1 var(--sans);
   }
-  .reader__mark { font-size: 20px; }
   .reader__mark::after { content: '+'; }
+  .reader:hover { border-color: var(--gold); }
   .reader[aria-pressed="true"] { color: white; background: var(--lacquer-deep); }
   .reader[aria-pressed="true"] .reader__mark::after { content: '−'; }
-  @media(max-width: 680px) {
-    .site-head__bar-inner, .site-head__right, .brand { gap: 6px; }
-    .reader { padding-inline: 4px; }
-    .reader__text { display: none; }
-    .brand__zh { font-size: clamp(15px, 4.7vw, 20px); letter-spacing: .08em; white-space: nowrap; }
-    .site-head__bar-inner { padding-inline: 12px; flex-wrap: wrap; }
-    .brand :global(.brand__mark) { width: 34px; }
-    .site-nav__list { padding-inline: 9px; justify-content: space-between; }
-    .site-nav__list a { padding-inline: .2rem; font-size: clamp(14px, 3.95vw, 16px); letter-spacing: 0; }
-    .site-nav__inner::after { display: none; }
+  @media (max-width: 1099px) {
+    .site-head__nav-btn { display: none; }
+    .site-head__inner { padding-inline: 20px; }
+    .site-nav__list { gap: 1.8vw; }
   }
-  @media(max-width: 430px) { .brand__th { display: none; } }
-  @media(max-width: 349px) { .brand :global(.brand__mark) { width: 28px; } }
+  @media (max-width: 899px) {
+    .site-head__inner { grid-template-columns: 1fr auto; padding-inline: 0; }
+    .brand { margin-left: var(--gutter); min-height: 68px; }
+    .brand :global(.brand__mark) { width: 40px; }
+    .brand__zh { font-size: 20px; }
+    .site-head__right { grid-area: 1 / 2; margin-right: var(--gutter); }
+    .site-nav { grid-area: 2 / 1 / 3 / -1; border-top: 1px solid var(--line); }
+    .site-nav__list { justify-content: space-evenly; gap: 0; }
+  }
+  @media (max-width: 559px) {
+    .nav-long { display: none; }
+    .nav-short { display: inline; }
+    .brand { margin-left: 12px; min-height: 59px; gap: 7px; }
+    .site-head__right { margin-right: 6px; gap: 6px; }
+    .brand__zh { font-size: clamp(15px, 4.7vw, 20px); letter-spacing: .09em; }
+    .brand :global(.brand__mark) { width: 35px; }
+    .site-nav__list { justify-content: space-between; padding-inline: clamp(9px, 3.8vw, 21px); }
+    .site-nav__list a { font-size: clamp(14px, 4vw, 16px); min-height: 45px; }
+  }
+  @media (max-width: 430px) { .brand__th { display: none; } }
+  @media (max-width: 349px) {
+    .brand :global(.brand__mark) { width: 29px; }
+    .site-head__right { gap: 3px; }
+    .site-nav__list { padding-inline: 8px; }
+    .site-nav__list a { font-size: 14px; }
+  }
   @media print { .reader { display: none; } }
 </style>
