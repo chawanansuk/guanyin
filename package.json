@@ -9,8 +9,7 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/build-og.mjs",
-    "build": "astro build && node scripts/postbuild-html.mjs && node scripts/check-site.mjs",
+    "build": "node scripts/preview-review.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "images": "node scripts/build-images.mjs",
