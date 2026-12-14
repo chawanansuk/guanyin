@@ -20,7 +20,7 @@ const tagline = lang === 'zh'
   : d.tagline;
 ---
 <a
-  class:list={['pang-card sheen reveal', !d.enshrined && 'pang-card--pending']}
+  class:list={['pang-card reveal', !d.enshrined && 'pang-card--pending']}
   href={withLang(`/33-pang/${d.slug}`, lang)}
   data-wishes={d.wishes.join(' ')}
   data-order={d.order}
@@ -46,7 +46,8 @@ const tagline = lang === 'zh'
   .pang-card {
     display: flex;
     flex-direction: column;
-    background: var(--surface);
+    background: #fffdf9;
+    min-width: 0;
     text-decoration: none;
     color: inherit;
     /* เส้นตารางมาจากตัวการ์ดเอง ไม่ใช่พื้นหลังของตาราง
@@ -56,12 +57,8 @@ const tagline = lang === 'zh'
     position: relative;
   }
   .pang-card:hover {
-    box-shadow:
-      0 0 0 1px var(--line-strong),
-      0 2px 3px rgba(0, 0, 0, .16),
-      0 8px 16px rgba(0, 0, 0, .12),
-      0 22px 44px rgba(0, 0, 0, .14);
-    transform: translateY(-4px);
+    box-shadow: 0 0 0 1px var(--gold-bright), 0 10px 26px #58271314;
+    transform: translateY(-2px);
     z-index: 1;
   }
   .pang-card:hover .pang-card__th { color: var(--lacquer); }
@@ -70,10 +67,16 @@ const tagline = lang === 'zh'
     display: flex;
     flex-direction: column;
     gap: var(--space-1);
-    padding: var(--space-3) var(--space-4) var(--space-4);
+    padding: var(--space-4) clamp(12px,1.5vw,20px) 20px;
+    border-top: 1px solid var(--line-strong);
   }
-  .pang-card__no { font-size: var(--fs-caption); color: var(--gold); letter-spacing: .24em; }
-  .pang-card__th { font-family: var(--display); font-size: var(--fs-md); font-weight: 500; line-height: 1.45; transition: color .3s var(--ease-lux); }
+  .pang-card__no {
+    display: flex; gap: 10px; align-items: center;
+    font-size: var(--fs-label); color: var(--gold); letter-spacing: .12em;
+  }
+  .pang-card__no::after { content: ""; width: 30px; height: 1px; background: var(--line-strong); }
+  .pang-card__th { font-family: var(--display); font-size: var(--fs-h4); font-weight: 500; line-height: 1.45; transition: color .3s var(--ease-lux); }
+  .pang-card__th.han { font-family: var(--han); }
   .pang-card__zh { font-size: var(--fs-sm); color: var(--ink-3); }
   .pang-card__tag-line {
     margin-top: var(--space-2);
