@@ -5,13 +5,13 @@ import ShareBar from './ShareBar.astro';
 import site from '../lib/site';
 import { groupedHours, closedDays } from '../lib/hours';
 import { dayNameFull } from '../lib/format';
-import { useT, withLang, type Lang } from '../i18n';
+import { cleanPath, useT, withLang, type Lang } from '../i18n';
 
 /** lazy=false เฉพาะหน้าการเดินทางที่แผนที่อยู่บนสุด หน้าอื่นแผนที่อยู่ล่าง ให้โหลดเมื่อเลื่อนถึง
  *  level = ระดับหัวข้อชื่อตำหนัก: หน้าที่วางกล่องนี้ใต้ h1 ตรง ๆ ใช้ 2 ไม่ให้ลำดับหัวข้อข้ามขั้น */
 interface Props { lang?: Lang; lazy?: boolean; level?: 2 | 3 }
 const { lang = 'th', lazy = true, level = 3 } = Astro.props;
-const onVisit = Astro.url.pathname.replace(/\/$/, '') === withLang('/visit', lang);
+const onVisit = cleanPath(Astro.url.pathname) === withLang('/visit', lang);
 const Heading = `h${level}` as 'h2' | 'h3';
 const t = useT(lang);
 const groups = groupedHours();

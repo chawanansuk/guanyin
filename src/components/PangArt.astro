@@ -122,7 +122,7 @@ const fit = isArt ? undefined : `--size:${(scale*100).toFixed(2)}%;--top:${(inse
   .pang-figure--lit { background:#920102; }
   .pang-figure--lit .pang-art {
     position: absolute; top: var(--top); left: 50%; transform: translateX(-50%);
-    width: var(--size); height: auto;
+    width: var(--size); height: auto; background: transparent;
   }
   .pang-figure--lit::after {
     content: ""; position: absolute; inset: 0; pointer-events:none;
