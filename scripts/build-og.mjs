@@ -1,181 +1,110 @@
 #!/usr/bin/env node
-/**
- * สร้างภาพพรีวิวตอนแชร์ (Open Graph) 1200×630 — หน้าปางละ ๑ ภาพ + ภาพรวมของเว็บ
- *
- * ไลน์คือช่องทางที่คนไทยส่งต่อกันมากที่สุด ถ้าไม่มีภาพพรีวิวเฉพาะหน้า
- * ลิงก์ที่ส่งไปจะขึ้นเป็นกล่องเปล่าหรือโลโก้ซ้ำ ๆ กันทุกหน้า
- *
- *   npm run og
- *
- * ต้องมีฟอนต์ไทยและฟอนต์จีนตัวเต็มติดตั้งในเครื่องที่รัน (ดู REQUIRED_FONTS)
- * ถ้าไม่มี ตัวอักษรจะกลายเป็นกล่องสี่เหลี่ยม — สคริปต์จะเตือนก่อน
- */
-import { mkdir, writeFile, readFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+// Open Graph cards, 1200 × 630. The site and renderer share the same fonts.
+import { mkdir, writeFile, readFile, mkdtemp, readdir } from 'node:fs/promises';
+import { existsSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execSync } from 'node:child_process';
+import wawoff2 from 'wawoff2';
+import { decimalDigits } from '../src/lib/digits.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const OUT = join(root, 'public', 'og');
-const W = 1200, H = 630;
+const xml = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+const esc = s => xml(decimalDigits(s));
 
-// ชุดเดียวกับเว็บ: ผนังปูนขาว ป้ายชาด ตัวอักษรทอง
-const C = {
-  bg: '#FDFAF4', bg2: '#F3E7D0',
-  line: 'rgba(134,99,18,.34)', rule: 'rgba(134,99,18,.22)',
-  ink: '#241813', ink2: '#7A6650',
-  gold: '#866312', goldBright: '#AD813E', pale: '#F6E3B0',
-  plaque: '#821E28', plaque2: '#681B24',
-};
-// ระบุหลายตัวเพราะแต่ละเครื่อง/แต่ละ CI มีฟอนต์ไม่เหมือนกัน
-const TH = 'Noto Serif Thai, Noto Sans Thai, Loma, Garuda, TH Sarabun New, sans-serif';
-const ZH = 'Noto Serif TC, Noto Sans CJK TC, WenQuanYi Zen Hei, Source Han Serif TC, serif';
+// libvips cannot rely on a deployment host to have Thai or CJK fonts.
+// Inflate the local webfonts only during prebuild, before importing Sharp.
+const temp = await mkdtemp(join(tmpdir(), 'putuo-og-'));
+process.once('exit', () => rmSync(temp, { recursive: true, force: true }));
+const fonts = join(root, 'public', 'fonts');
+for (const file of await readdir(fonts, { recursive: true })) {
+  if (!/^(p[\\/].*|noto-serif-tc-.*|noto-serif-thai-(400|600)\..*|trirong-400\..*)\.woff2$/.test(file)) continue;
+  const data = await wawoff2.decompress(await readFile(join(fonts, file)));
+  await writeFile(join(temp, basename(file, '.woff2') + '.ttf'), data);
+}
+process.env.FONTCONFIG_FILE = join(temp, 'fonts.conf');
+await writeFile(process.env.FONTCONFIG_FILE,
+  `<fontconfig><dir>${xml(temp)}</dir><cachedir>${xml(temp)}/cache</cachedir></fontconfig>`);
+const { default: sharp } = await import('sharp');
 
-let sharp;
-try { ({ default: sharp } = await import('sharp')); }
-catch { console.error('ไม่พบ sharp — รัน npm install ก่อน'); process.exit(1); }
+const TH = 'Noto Serif Thai', ZH = 'Noto Serif TC';
+const C = { ink: '#271c19', wine: '#691c25', gold: '#966c32', muted: '#694e37' };
 
-// เตือนล่วงหน้าถ้าเครื่องนี้ไม่มีฟอนต์ที่ต้องใช้
-try {
-  const fonts = execSync('fc-list : family', { encoding: 'utf8' });
-  const hasTh = /Thai|Loma|Garuda|Sarabun/i.test(fonts);
-  const hasZh = /CJK|WenQuanYi|Han|Hei|Ming/i.test(fonts);
-  if (!hasTh) console.warn('! ไม่พบฟอนต์ไทยในเครื่องนี้ — ตัวหนังสือไทยจะขึ้นเป็นกล่อง');
-  if (!hasZh) console.warn('! ไม่พบฟอนต์จีนในเครื่องนี้ — ตัวหนังสือจีนจะขึ้นเป็นกล่อง');
-} catch { /* ไม่มี fc-list ก็ปล่อยผ่าน */ }
-
-import { decimalDigits } from '../src/lib/digits.mjs';
-const esc = (s) => decimalDigits(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-/** ลายก้นหอยสี่เหลี่ยม 回紋 หนึ่งหน่วย — ชุดเดียวกับกรอบทองบนเว็บ
- *  วาดเป็น pattern แล้วเทลงในแถบขอบทั้งสี่ด้าน ด้านตั้งหมุน 90 องศา */
-const FRET_UNIT = 26;
-const fretPath = (() => {
-  const u = FRET_UNIT * 0.74, x = (FRET_UNIT - u) / 2, y = x;
-  return `M ${(x+u*0.08).toFixed(1)} ${(y+u*0.86).toFixed(1)} V ${(y+u*0.14).toFixed(1)} ` +
-         `H ${(x+u*0.92).toFixed(1)} V ${(y+u*0.86).toFixed(1)} H ${(x+u*0.44).toFixed(1)} ` +
-         `V ${(y+u*0.44).toFixed(1)} H ${(x+u*0.70).toFixed(1)} V ${(y+u*0.66).toFixed(1)}`;
-})();
-const fretDefs = (gold, shade) => `
-    <pattern id="fretH" width="${FRET_UNIT}" height="${FRET_UNIT}" patternUnits="userSpaceOnUse">
-      <path d="${fretPath}" fill="none" stroke="${shade}" stroke-width="4" stroke-linecap="square" opacity=".5"/>
-      <path d="${fretPath}" fill="none" stroke="${gold}" stroke-width="2.4" stroke-linecap="square"/>
-    </pattern>
-    <pattern id="fretV" width="${FRET_UNIT}" height="${FRET_UNIT}" patternUnits="userSpaceOnUse"
-             patternTransform="rotate(90 ${FRET_UNIT / 2} ${FRET_UNIT / 2})">
-      <path d="${fretPath}" fill="none" stroke="${shade}" stroke-width="4" stroke-linecap="square" opacity=".5"/>
-      <path d="${fretPath}" fill="none" stroke="${gold}" stroke-width="2.4" stroke-linecap="square"/>
-    </pattern>`;
-/** ความกว้างโดยประมาณของข้อความต่อ ๑ หน่วย font-size
- *  ใช้กะขนาดให้พอดีช่อง ไม่ใช่ค่าที่แม่นยำ — แค่กันไม่ให้ชื่อยาวล้นไปทับภาพ
- *  (วัดจากการเรนเดอร์จริงด้วยฟอนต์ Noto Serif Thai / Noto Serif TC) */
-const advance = (ch) => {
-  const c = ch.codePointAt(0);
-  if (c >= 0x0e30 && c <= 0x0e4e && ![0x0e30, 0x0e32, 0x0e33, 0x0e40, 0x0e41, 0x0e42, 0x0e43, 0x0e44].includes(c)) return 0; // สระบน–ล่าง วรรณยุกต์ ไม่กินความกว้าง
-  if (c >= 0x0e00 && c <= 0x0e7f) return 0.52;   // ไทย
-  if (c >= 0x3000) return 1.05;                   // จีน
-  return 0.5;                                     // ละติน
-};
-/** แบ่งข้อความเป็นสองบรรทัดที่ช่องว่าง เมื่อบรรทัดเดียวต้องย่อตัวอักษรเล็กกว่า ๕๐ */
-const wrap2 = (text, maxW, base) => {
-  const t = String(text);
-  if (fitSize(t, maxW, base) >= 50 || !t.includes(' ')) return [t];
-  const words = t.split(' ');
-  let best = null;
-  for (let i = 1; i < words.length; i++) {
-    const a = words.slice(0, i).join(' '), b = words.slice(i).join(' ');
-    const size = Math.min(fitSize(a, maxW, 58), fitSize(b, maxW, 58));
-    if (!best || size > best.size) best = { size, lines: [a, b] };
+// Measure shaped glyphs, including Thai marks, at a consistent reference size.
+const metrics = new Map();
+async function measure(value, font = TH, weight = 600) {
+  if (!value) return 0;
+  const key = [font, weight, value].join('|');
+  if (!metrics.has(key)) {
+    const text = `<span weight="${weight}">${esc(value)}</span>`;
+    const { width } = await sharp({ text: { text, font: font + ' 100', dpi: 72 } }).metadata();
+    metrics.set(key, width / 100);
   }
-  return best.lines;
-};
-const fitSize = (text, maxW, base) => {
-  const units = [...String(text)].reduce((a, ch) => a + advance(ch), 0) || 1;
-  return Math.min(base, Math.floor((maxW / units) * 10) / 10);
-};
+  return metrics.get(key);
+}
+async function heading(value, limit, home) {
+  if (home) return { lines: ['ตำหนักผู่โถว', 'เจ้าแม่กวนอิม'], size: 72 };
+  const width = await measure(value);
+  let result = { lines: [value], size: Math.min(74, limit / width) };
+  if (result.size >= 47) return result;
+  const words = new Intl.Segmenter('th', { granularity: 'word' });
+  for (const { index } of words.segment(value)) {
+    const a = value.slice(0, index).trim(), b = value.slice(index).trim();
+    if (!a || !b || /^[,.:?!ฯๆ)]/.test(b)) continue;
+    const size = Math.min(58, limit / Math.max(await measure(a), await measure(b)));
+    if (size > result.size) result = { lines: [a,b], size };
+    if (size === 58 || await measure(a) > width / result.size) break;
+  }
+  return result;
+}
 
-function card({ no, th, zh, py, footer, accent = C.gold, photo = null, photoNote = null }) {
-  // มีภาพจริงเมื่อไร ให้ภาพทำหน้าที่แทนตัวอักษรจีนจาง ๆ ที่เคยใช้เป็นลาย
-  const hasArt = Boolean(zh) && !photo;
-  // ช่องภาพต้องอยู่ "ข้างใน" กรอบลาย ไม่ใช่ทับกรอบ
-  const IN = 24 + 26;          // ระยะจากขอบการ์ดถึงด้านในของกรอบลาย
-  const PW = 400;              // ความกว้างช่องภาพด้านขวา
-  const PX = W - IN - PW;      // ขอบซ้ายของช่องภาพ
-  const textRight = photo ? PX - 40 : W - IN - 24;
-  const PADX = 74;
-  const textW = textRight - PADX;
-  // ชื่อยาว (บทความ) ตัดเป็นสองบรรทัดที่ช่องว่าง ดีกว่าย่อตัวอักษรจนอ่านไม่ออก
-  const thLines = wrap2(th, textW, 74);
-  const thSize = thLines.length > 1 ? Math.min(...thLines.map((l) => fitSize(l, textW, 58))) : fitSize(th, textW, 74);
-  const zhSize = fitSize(zh, textW, 58);
-  const pySize = fitSize(py, textW, 28);
-  // ข้อความท้ายการ์ดเริ่มหลังป้ายชาด จึงเหลือที่น้อยกว่าบรรทัดอื่น
-  // ถ้าวัดด้วยความกว้างเต็ม ข้อความจะยาวลอดใต้ช่องภาพออกไป
-  const FOOT_X = PADX + 268;
-  const ftSize = fitSize(footer, textRight - FOOT_X, 22);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
-      <stop offset="0%" stop-color="${C.bg}"/><stop offset="100%" stop-color="${C.bg2}"/>
-    </linearGradient>
-    <radialGradient id="glow" cx="22%" cy="8%" r="64%">
-      <stop offset="0%" stop-color="rgba(255,255,255,.85)"/><stop offset="100%" stop-color="rgba(255,255,255,0)"/>
-    </radialGradient>
-    <linearGradient id="plaque" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${C.plaque}"/><stop offset="100%" stop-color="${C.plaque2}"/>
-    </linearGradient>
-    <!-- ทองโลหะเจ็ดจุดสี ชุดเดียวกับที่ใช้ในเว็บ -->
-    <!-- ทองบนป้ายชาด ทุกจุดสีต้องสว่าง จุดสีเข้มจะจมหายไปกับพื้นแดง -->
-    <linearGradient id="foil" x1="0" y1="0" x2="1" y2="0.25">
-      <stop offset="0%" stop-color="#AD813E"/>
-      <stop offset="18%" stop-color="#F2DCA6"/>
-      <stop offset="34%" stop-color="#FFF8DE"/>
-      <stop offset="50%" stop-color="#E4C070"/>
-      <stop offset="66%" stop-color="#FBF3C4"/>
-      <stop offset="84%" stop-color="#D2A340"/>
-      <stop offset="100%" stop-color="#F2DCA6"/>
-    </linearGradient>
-    <!-- ขอบซ้ายของภาพต้องจมเข้าพื้นผนัง ไม่งั้นจะเห็นเป็นภาพแปะทับการ์ด -->
-    <linearGradient id="seam" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="${C.bg2}"/>
-      <stop offset="100%" stop-color="rgba(243,231,208,0)"/>
-    </linearGradient>${fretDefs(C.goldBright, '#8A6512')}
-  </defs>
-  <rect width="${W}" height="${H}" fill="url(#bg)"/>
-  <rect width="${W}" height="${H}" fill="url(#glow)"/>
-  ${hasArt ? `<g opacity=".07"><text x="${W - 76}" y="452" text-anchor="end" font-family="${ZH}" font-size="330" font-weight="700" fill="${C.plaque}">${esc(zh[0])}</text></g>` : ''}
-  ${photo ? `<clipPath id="pane"><rect x="${PX}" y="${IN}" width="${PW}" height="${H - IN * 2}"/></clipPath>
-  <image clip-path="url(#pane)" x="${PX}" y="${IN}" width="${PW}" height="${H - IN * 2}"
-         preserveAspectRatio="xMidYMid slice" href="${photo}"/>
-  <rect x="${PX}" y="${IN}" width="150" height="${H - IN * 2}" fill="url(#seam)"/>
-  <rect x="${PX}" y="${IN}" width="1.5" height="${H - IN * 2}" fill="${C.line}"/>
-  ${photoNote ? `<rect x="${PX}" y="${H - IN - 46}" width="${PW}" height="46" fill="rgba(11,7,8,.84)"/>
-  <text x="${PX + PW / 2}" y="${H - IN - 16}" text-anchor="middle" font-family="${TH}" font-size="19" fill="${C.pale}">${esc(photoNote)}</text>` : ''}` : ''}
-  <!-- กรอบทองลาย 回紋 รอบการ์ด — ลายเดียวกับกรอบป้ายบนเว็บ
-       เทเป็น pattern ลงในแถบขอบสี่ด้าน มุมทับกันพอดีเพราะหน่วยลายเป็นสี่เหลี่ยมจัตุรัส -->
-  <g opacity=".95">
-    <rect x="24" y="24" width="${W - 48}" height="${FRET_UNIT}" fill="url(#fretH)"/>
-    <rect x="24" y="${H - 24 - FRET_UNIT}" width="${W - 48}" height="${FRET_UNIT}" fill="url(#fretH)"/>
-    <rect x="24" y="24" width="${FRET_UNIT}" height="${H - 48}" fill="url(#fretV)"/>
-    <rect x="${W - 24 - FRET_UNIT}" y="24" width="${FRET_UNIT}" height="${H - 48}" fill="url(#fretV)"/>
-  </g>
-  <rect x="22" y="22" width="${W - 44}" height="${H - 44}" fill="none" stroke="${C.line}" stroke-width="1.2"/>
-  <rect x="${24 + FRET_UNIT}" y="${24 + FRET_UNIT}" width="${W - 48 - FRET_UNIT * 2}" height="${H - 48 - FRET_UNIT * 2}" fill="none" stroke="${C.rule}" stroke-width="1"/>
-  ${no ? `<text x="${PADX}" y="136" font-family="${TH}" font-size="26" letter-spacing="7" fill="${C.gold}">${esc(no)}</text>` : ''}
-  ${thLines.length > 1
-    ? `<text x="${PADX}" y="${(no ? 278 : 262) - thSize * 0.95}" font-family="${TH}" font-size="${thSize}" font-weight="600" fill="${C.ink}">${esc(thLines[0])}</text>
-  <text x="${PADX}" y="${(no ? 278 : 262) + thSize * 0.35}" font-family="${TH}" font-size="${thSize}" font-weight="600" fill="${C.ink}">${esc(thLines[1])}</text>`
-    : `<text x="${PADX}" y="${no ? 278 : 262}" font-family="${TH}" font-size="${thSize}" font-weight="600" fill="${C.ink}">${esc(th)}</text>`}
-  ${zh ? `<text x="${PADX}" y="${no ? 372 : 356}" font-family="${ZH}" font-size="${zhSize}" font-weight="700" fill="${C.plaque}">${esc(zh)}</text>` : ''}
-  ${py ? `<text x="${PADX}" y="${no ? 424 : 408}" font-family="${/[\u3000-\u9fff]/.test(py) ? ZH : 'serif'}" font-size="${pySize}" ${/[\u3000-\u9fff]/.test(py) ? '' : 'font-style="italic"'} fill="${C.ink2}">${esc(py)}</text>` : ''}
-  <!-- ชื่อตำหนักอยู่บนป้ายชาดเล็ก ๆ แทนตัวหนังสือลอย
-       เป็นที่เดียวในการ์ดที่ทองอ่านออก และซ้ำรูปป้ายจริงบนอาคาร -->
-  <rect x="${PADX}" y="${H - 132}" width="248" height="60" rx="2" fill="url(#plaque)" stroke="${C.goldBright}" stroke-width="1.5"/>
-  <rect x="89" y="${H - 127}" width="238" height="50" rx="1" fill="none" stroke="rgba(246,227,176,.38)" stroke-width="0.8"/>
-  <text x="208" y="${H - 92}" text-anchor="middle" font-family="${ZH}" font-size="27" font-weight="700" letter-spacing="6" fill="url(#foil)">普陀觀音堂</text>
-  <text x="${FOOT_X}" y="${H - 95}" font-family="${TH}" font-size="${Math.min(ftSize, 22)}" fill="${C.ink2}">${esc(footer)}</text>
-</svg>`;
+const octagon = (x,y,w,h,c) =>
+  `M${x+c} ${y} h${w-2*c} l${c} ${c} v${h-2*c} l-${c} ${c} h-${w-2*c} l-${c} -${c} v-${h-2*c} Z`;
+const arch = (x,y,r,bottom) => `M${x} ${bottom}V${y+r}a${r} ${r} 0 0 1 ${r*2} 0V${bottom}Z`;
+function artwork(photo, portrait, note) {
+  if (!photo) return '';
+  const outer = portrait ? arch(749,62,180,568) : octagon(640,131,496,368,38);
+  const inside = portrait ? arch(758,71,171,559) : octagon(649,140,478,350,33);
+  const placement = portrait
+    ? (note ? 'x="769" y="81" width="320" height="427"' : 'x="774" y="114" width="310" height="414"')
+    : 'x="649" y="140" width="478" height="350"';
+  return `<defs><clipPath id="scene"><path d="${inside}"/></clipPath></defs>
+    <path d="${outer}" fill="none" stroke="${C.gold}" stroke-width="3"/>
+    <g clip-path="url(#scene)">
+      <path d="${inside}" fill="#920102"/>
+      <image ${placement} xlink:href="${photo}" preserveAspectRatio="xMidYMid slice"/>
+      ${note ? `<rect x="758" y="508" width="342" height="51" fill="#441216" opacity=".94"/>
+        <text x="929" y="541" font-family="${TH}" font-size="18" text-anchor="middle" fill="white">${esc(note)}</text>` : ''}
+    </g>`;
+}
+
+async function card({ no, th, zh, py, footer, photo, photoNote, portrait = false, home = false }) {
+  const width = !photo ? 1030 : portrait ? 625 : 520;
+  const { lines, size } = await heading(th, width, home);
+  const subtitle = home ? py : zh || py;
+  const latin = home || !/[\u3400-\u9fff]/.test(subtitle);
+  const face = latin ? 'Trirong' : ZH;
+  const subSize = Math.min(latin ? 28 : 48, width / (await measure(subtitle, face, 400) || 1));
+  const footSize = Math.min(24, width / await measure(footer, TH, 400));
+  const y = lines.length === 2 ? (home ? 255 : portrait ? 223 : 260) : 295;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630">
+    <rect width="1200" height="630" fill="#FBF9F3"/>
+    <path d="${octagon(19,19,1162,592,26)}" fill="none" stroke="${C.gold}" stroke-width="3"/>
+    <path d="${octagon(27,27,1146,576,22)}" fill="none" stroke="${C.gold}" opacity=".42"/>
+    ${artwork(photo, portrait, photoNote)}
+    <rect x="75" y="78" width="222" height="61" rx="2" fill="${C.wine}"/>
+    <rect x="80" y="83" width="212" height="51" fill="none" stroke="#d0ac75"/>
+    <text x="189" y="119" text-anchor="middle" font-family="${ZH}" font-size="28" letter-spacing="6" fill="#fae7c2">普陀觀音堂</text>
+    ${no ? `<path d="M326 109h61" stroke="${C.gold}" stroke-width="2"/>
+      <text x="413" y="118" font-size="27" font-family="${TH}" fill="${C.muted}">${esc(no)}</text>` : ''}
+    ${lines.map((line,i) => `<text x="73" y="${y+i*size*1.35}" font-family="${TH}" font-size="${size}" font-weight="600" fill="${home && i ? C.wine : C.ink}">${esc(line)}</text>`).join('')}
+    ${subtitle ? `<text x="75" y="${lines.length === 2 && !portrait ? 429 : 379}" font-family="${face}" font-size="${subSize}" fill="${latin ? C.muted : C.wine}">${esc(subtitle)}</text>` : ''}
+    ${portrait && py ? `<text x="75" y="436" font-family="Trirong" font-size="28" fill="${C.muted}">${esc(py)}</text>` : ''}
+    <path d="M75 494h${width-10}" stroke="${C.gold}" stroke-width="1.6"/>
+    <path d="M${75+width-15} 494l6 -6 6 6 -6 6Z" fill="${C.gold}"/>
+    <text x="75" y="550" font-size="${footSize}" font-family="${TH}" fill="${C.muted}">${esc(footer)}</text>
+  </svg>`;
 }
 
 await mkdir(OUT, { recursive: true });
@@ -188,11 +117,11 @@ if (existsSync(FACADE)) {
   const jpg = await sharp(FACADE).jpeg({ quality: 86 }).toBuffer();
   facadeUri = `data:image/jpeg;base64,${jpg.toString('base64')}`;
 } else {
-  console.warn('! ยังไม่มีภาพหน้าอาคาร — การ์ดแชร์จะใช้ลายตัวอักษรจีนแทน (รัน npm run images ก่อน)');
+  console.warn('! ยังไม่มีภาพหน้าอาคาร — การ์ดแชร์จะแสดงเฉพาะข้อความ (รัน npm run images ก่อน)');
 }
 
-const render = async (svg, file) => {
-  const img = sharp(Buffer.from(svg));
+const render = async (cardSvg, file) => {
+  const img = sharp(Buffer.from(await cardSvg));
   // การ์ดที่มีภาพถ่ายอยู่ข้างในเก็บเป็น PNG แล้วจะโตเป็นเมกะไบต์
   // ไลน์กับเฟซบุ๊กข้ามภาพพรีวิวที่ใหญ่เกินไป — หน้านั้นจะกลายเป็นกล่องเปล่า
   await (file.endsWith('.jpg')
@@ -203,7 +132,7 @@ const render = async (svg, file) => {
 
 // ภาพรวมของเว็บ
 await render(card({
-  th: 'ตำหนักผู่โถวเจ้าแม่กวนอิม',
+  home: true, th: 'ตำหนักผู่โถวเจ้าแม่กวนอิม',
   zh: '普陀觀音堂',
   py: 'Putuo Guanyin Shrine',
   footer: 'เจ้าแม่กวนอิม 33 ปาง · ถนนพุทธมณฑลสาย 2',
@@ -212,7 +141,7 @@ await render(card({
 
 // หน้าปางละหนึ่งภาพ
 const pangDir = join(root, 'src', 'content', 'pang');
-const { readdir } = await import('node:fs/promises');
+
 const files = existsSync(pangDir)
   ? (await readdir(pangDir)).filter((f) => f.endsWith('.md')).sort()
   : [];
@@ -243,7 +172,7 @@ for (const f of files) {
     zh: get('name_zh'),
     py: get('name_pinyin'),
     footer: 'ตำหนักผู่โถวเจ้าแม่กวนอิม · พุทธมณฑลสาย 2',
-    accent: get('enshrined') === 'false' ? C.ink2 : C.gold,
+    portrait: true,
     photo: pangUri,
     photoNote: pangUri && ART.includes(key) ? 'ภาพประกอบ ไม่ใช่องค์จริงในตำหนัก' : null,
   }), `pang-${String(order).padStart(2, '0')}.jpg`);
