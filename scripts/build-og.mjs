@@ -48,13 +48,25 @@ async function heading(value, limit, home) {
   const width = await measure(value);
   let result = { lines: [value], size: Math.min(74, limit / width) };
   if (result.size >= 47) return result;
+  // Prefer a phrase boundary when it gives two lines of similar length.
   const words = new Intl.Segmenter('th', { granularity: 'word' });
+  const cuts = new Map();
   for (const { index } of words.segment(value)) {
     const a = value.slice(0, index).trim(), b = value.slice(index).trim();
     if (!a || !b || /^[,.:?!ฯๆ)]/.test(b)) continue;
-    const size = Math.min(58, limit / Math.max(await measure(a), await measure(b)));
-    if (size > result.size) result = { lines: [a,b], size };
-    if (size === 58 || await measure(a) > width / result.size) break;
+    const gap = a.length + b.length < value.length;
+    const score = Math.abs(a.length - b.length) / value.length - (gap ? .18 : 0);
+    cuts.set(a, { a, b, gap, score });
+  }
+  let best = Infinity;
+  for (const {a,b,gap} of [...cuts.values()].sort((a,b) => a.score-b.score).slice(0,5)) {
+    const left = await measure(a), right = await measure(b);
+    const longest = Math.max(left, right);
+    const cost = longest * (gap ? .88 : 1);
+    if (cost < best) {
+      result = { lines: [a,b], size: Math.min(58, limit / longest) };
+      best = cost;
+    }
   }
   return result;
 }
