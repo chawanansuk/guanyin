@@ -54,15 +54,17 @@ async function heading(value, limit, home) {
   for (const { index } of words.segment(value)) {
     const a = value.slice(0, index).trim(), b = value.slice(index).trim();
     if (!a || !b || /^[,.:?!ฯๆ)]/.test(b)) continue;
+    // Do not split the shrine's name, Guanyin's name or a numeric date.
+    if (/เจ้าแม่$|กวน$|สัทธรรม$|คน$/.test(a) || /^(?:กวนอิม|อิม|ปุณฑรีกสูตร|ค่ำ|ปาง$)/.test(b)) continue;
     const gap = a.length + b.length < value.length;
-    const score = Math.abs(a.length - b.length) / value.length - (gap ? .18 : 0);
+    const score = Math.abs(a.length - b.length) / value.length - (gap ? .45 : 0);
     cuts.set(a, { a, b, gap, score });
   }
   let best = Infinity;
   for (const {a,b,gap} of [...cuts.values()].sort((a,b) => a.score-b.score).slice(0,5)) {
     const left = await measure(a), right = await measure(b);
     const longest = Math.max(left, right);
-    const cost = longest * (gap ? .88 : 1);
+    const cost = longest * (gap ? .73 : 1);
     if (cost < best) {
       result = { lines: [a,b], size: Math.min(58, limit / longest) };
       best = cost;
