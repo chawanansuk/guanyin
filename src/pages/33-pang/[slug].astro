@@ -112,13 +112,14 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
   <article class="pang">
     <div class="wrap pang__grid">
       <div class="pang__art">
-        <a class="full-art" href={fullPhoto} target="_blank" rel="noopener" aria-label={'ดูภาพขนาดใหญ่ ' + name}>
+        <a class="full-art" href={'/museum#'+d.slug} aria-label={'ดูภาพขนาดใหญ่ ' + name}>
         <PangArt
           photo={d.photo} order={d.order} nameTh={name} nameZh={d.name_zh}
           enshrined={d.enshrined} priority sizes="(max-width: 759px) 32vw, 430px"
         />
         </a>
         <p class="pang__no">{String(d.order).padStart(2,'0')} / 33</p>
+        <a class="art-link" href={'/museum#'+d.slug}>ชมเต็มจอ ↗</a>
       </div>
       <header class="pang__heading">
         <p class="eyebrow eyebrow--marked">
@@ -139,6 +140,10 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
           <p class="pang__pending">องค์นี้ยังอยู่ระหว่างการอัญเชิญมาประดิษฐาน</p>
         )}
         <PangVisit confirmed={shrineConfirmed} entry={entry} prayer={verified ? d.short_prayer : undefined} />
+        <div class="art-actions">
+          <a href={'/museum#card/'+d.slug}>ทำการ์ดคำอธิษฐาน ↗</a>
+          {fullPhoto && <a href={fullPhoto} target="_blank" rel="noopener">ดูไฟล์ภาพ ↗</a>}
+        </div>
         <div id="pang-detail" tabindex="-1"></div>
         <p class="pang__names">
           <span class="pang__py">{d.name_pinyin}</span>

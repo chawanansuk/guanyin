@@ -76,13 +76,14 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
   <article class="pang">
     <div class="wrap pang__grid">
       <div class="pang__art">
-        <a class="full-art" href={fullPhoto} target="_blank" rel="noopener" aria-label={'查看' + d.name_zh}>
+        <a class="full-art" href={'/zh/museum#'+d.slug} aria-label={'查看' + d.name_zh}>
         <PangArt
           photo={d.photo} order={d.order} nameTh={d.name_zh} nameZh={d.name_zh}
           enshrined={d.enshrined} priority sizes="(max-width: 759px) 32vw, 430px" lang={lang}
         />
         </a>
         <p class="pang__no">{String(d.order).padStart(2,'0')} / 33</p>
+        <a class="art-link" href={'/zh/museum#'+d.slug}>造像展 ↗</a>
       </div>
       <header class="pang__heading">
         <p class="eyebrow eyebrow--marked">
@@ -98,6 +99,10 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
         )}
         {!d.enshrined && <p class="pang__pending">本尊尚待迎請安奉</p>}
         <PangVisit confirmed={shrineConfirmed} entry={entry} lang={lang} prayer={z?.short_prayer} />
+        <div class="art-actions">
+          <a href={'/zh/museum#card/'+d.slug}>祈願卡 ↗</a>
+          {fullPhoto && <a href={fullPhoto} target="_blank" rel="noopener">原圖 ↗</a>}
+        </div>
         <div id="pang-detail" tabindex="-1"></div>
         <p class="pang__names">
           {d.name_zh_variants.length > 0 && <span class="pang__var han">亦作 {d.name_zh_variants.join('、')}</span>}

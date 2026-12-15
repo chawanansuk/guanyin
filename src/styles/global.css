@@ -1091,3 +1091,21 @@ main .intro__aside .chip { border-radius: 2px; padding-inline: .8em; }
 }
 .prep .first-links { display:flex; flex-wrap:wrap; gap:0 24px; }
 .prep .first-links a { display:inline-flex; align-items:center; min-height:44px; font-weight:600; }
+
+.pang .art-link,.pang .art-actions a{
+  display:flex;align-items:center;justify-content:center;min-height:44px;
+  color:var(--lacquer-deep);font:500 var(--fs-sm)/1.4 var(--sans);text-underline-offset:5px;
+}
+.pang .art-link{margin-top:-12px}
+.pang .art-actions{display:flex;align-items:center;flex-wrap:wrap;gap:0 24px;margin-top:10px}
+.pang .art-actions a:first-child{font-weight:600}
+@media(max-width:759px){.pang .art-link{margin-top:0;font-size:15px}}
+html:lang(zh) body,html:lang(zh) .site-foot{--sans:"IBM Plex Sans Thai","Noto Serif TC",sans-serif}
+.section-head .eyebrow--marked::before,.page-hero .eyebrow--marked::before,.directory .eyebrow--marked::before{
+  width:56px;height:16px;background:linear-gradient(108deg,#926026,#c99b54,#815621);
+  clip-path:polygon(0 45%,59% 45%,71% 5%,83% 45%,95% 45%,100% 50%,95% 55%,83% 55%,71% 95%,59% 55%,0 55%,0 45%,62% 45%,71% 76%,79% 50%,71% 24%,62% 45%);
+}
+.section-head h2,.page-hero h1{font-weight:400;text-wrap:balance;color:var(--lacquer-deep)}
+
+.lang .lang__item[lang^="zh"]{font-family:var(--han);font-weight:400}
+html:lang(zh) :is(.visit-tools a,.art-actions a,.art-link){font-family:var(--han);font-weight:400}

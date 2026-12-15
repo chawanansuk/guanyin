@@ -23,11 +23,16 @@ const links = [
   <span class="cloud end" aria-hidden="true"><CloudScroll /></span>
   <div class:list={['wrap scene', hasFacade && 'split']}>
     {hasFacade && (
+      <div class="portrait">
+       {[0,1,2,3].map(i=><svg class={'corner pos'+i} viewBox="0 0 88 64" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+        <path d="M2 58V2h77M2 37h9V12h28V2M11 30h9V12M2 22h18M31 2v18H20M20 29l9-9 6 6-9 9Z M9 48 49 9h15" />
+       </svg>)}
       <div class="facade">
         <div class="mount">
           <ShrinePhoto name="shrine-exterior" alt={zh ? site.name_zh + ' 正面' : 'หน้าอาคาร' + site.name_th}
             ratio="1086 / 772" sizes="(max-width: 799px) 94vw, (max-width: 1220px) 51vw, 680px" priority />
         </div>
+      </div>
       </div>
     )}
     <div class="intro">
@@ -76,15 +81,20 @@ const links = [
   .cloud :global(svg) { width: 100%; }
   .start { bottom: 0; left: -11%; }
   .end { top: 4%; right: -5%; transform: scaleX(-1); }
-  .welcome .scene,.first { max-width: var(--museum-width); }
+  .welcome .scene,.first { max-width: 1300px; }
   .scene { display: grid; align-items: center; padding-block: clamp(38px,4.6vw,72px); }
   .split { grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); gap: clamp(25px,4vw,64px); }
+  .portrait { grid-area:1 / 2;position:relative;isolation:isolate;width:100%;filter:drop-shadow(0 10px 14px #5525041c) }
+  .portrait::before{content:"";position:absolute;inset:-3% -2%;border:1px solid #be955851;z-index:-1;border-radius:16% / 22%}
+  .corner{position:absolute;z-index:1;width:11%;color:#996827;pointer-events:none}
+  .pos0{top:0;left:0}.pos1{top:0;right:0;transform:scaleX(-1)}
+  .pos2{bottom:0;right:0;transform:scale(-1)}.pos3{bottom:0;left:0;transform:scaleY(-1)}
   .facade {
-    grid-area: 1 / 2; width: 100%; padding: var(--frame-width);
+    width: 100%; padding:clamp(2px,.24vw,4px);
     --corners: polygon(9% 0,91% 0,100% 12.5%,100% 87.5%,91% 100%,9% 100%,0 87.5%,0 12.5%);
     clip-path: var(--corners); background:linear-gradient(135deg,#805220 6%,#c79751 21%,#78501e 45%,#be8c43 70%,#784a1c);
   }
-  .mount { padding: clamp(5px,.6vw,9px); clip-path: var(--corners); background:linear-gradient(145deg,#ebd7b2,#fff8e8 33%,#e8cf9e 72%,#fff8ea); }
+  .mount { padding: clamp(6px,.75vw,11px); clip-path: var(--corners); background:linear-gradient(145deg,#ebd7b2,#fff8e8 33%,#e8cf9e 72%,#fff8ea); }
   .mount :global(img) { clip-path: var(--corners); }
   .intro { grid-area: 1 / 1; min-width: 0; }
   .seal { display: flex; gap: 1em; align-items: center; color: var(--gold); font-size: clamp(19px,1.75vw,24px); letter-spacing: .37em; }
@@ -125,7 +135,7 @@ const links = [
 
   @media(max-width: 799px) {
     .welcome .scene { grid-template-columns: 1fr; gap: clamp(15px,4vw,28px); padding-block: 21px 38px; padding-inline: clamp(14px,4.5vw,30px); }
-    .facade { grid-area: auto; max-width: 530px; justify-self:center; }
+    .portrait { grid-area: auto; max-width: 530px; justify-self:center; }
     .intro { grid-area: auto; text-align: center; }
     .seal { justify-content:center; padding-left:.37em; font-size:17px; }
     .seal::after, .start { display:none; }

@@ -1,0 +1,167 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { allPang, displayName, isVerified } from '../lib/pang';
+import { decimalDigits } from '../lib/digits.mjs';
+import { getCollection } from 'astro:content';
+import { withLang, type Lang } from '../i18n';
+import photos from '../data/photos.json';
+import meta from '../data/photo-meta.json';
+import Lotus from './Lotus.astro';
+import CloudScroll from './CloudScroll.astro';
+import site from '../lib/site';
+interface Props { lang:Lang }
+const {lang}=Astro.props;
+const zh=lang==='zh';
+const all=await allPang();
+const translated=zh?await getCollection('pangZh'):[];
+const works=all.map(p=>{
+  const d=p.data;
+  const w=(photos.images as Record<string,{widths:number[]}>)[d.photo]?.widths.at(-1);
+  const prayer=zh?translated.find(t=>t.data.slug===d.slug)?.data.short_prayer:isVerified(p)?d.short_prayer:'';
+  return {slug:d.slug,no:String(d.order).padStart(2,'0'),th:decimalDigits(displayName(p)),cn:d.name_zh,py:d.name_pinyin,
+    art:(meta.illustrations as string[]).includes(d.photo),image:w?'/images/pang/'+d.photo+'-'+w+'.webp':'',
+    prayer:decimalDigits(prayer||''),path:withLang('/33-pang/'+d.slug,lang)};
+});
+const title=zh?'33 觀音 · 造像展':'ห้องชมภาพ 33 ปาง';
+---
+<BaseLayout lang={lang} title={title} bodyClass="museum" description={zh?'普陀觀音堂 33 觀音，觀賞造像、名號與祈願。':'ชมเจ้าแม่กวนอิม 33 ปางของตำหนักผู่โถวแบบเต็มจอ ขยายดูรายละเอียด อ่านคำอธิษฐาน และบันทึกเป็นภาพ'}>
+ <section class="hall" data-museum data-lang={lang} data-site={site.url} data-works={JSON.stringify(works)}>
+  <div class="mist" aria-hidden="true"><CloudScroll/><CloudScroll/></div>
+  <header class="top">
+    <a href={withLang('/33-pang',lang)}><span aria-hidden="true">←</span> {zh?'33 觀音':'ดูทุกปาง'}</a>
+    <h1>{title}</h1>
+    <a data-language href={zh?'/museum':'/zh/museum'}>{zh?'ไทย':'中文'}</a>
+  </header>
+  <noscript><ol>{works.map(w=><li><a href={w.image}>{w.th} · {w.cn}</a></li>)}</ol></noscript>
+  <div class="exhibit">
+   <div class="visual">
+    <div class="window" data-window>
+      <img data-portrait alt="" draggable="false"/>
+      <span class="caption" data-art hidden>{zh?'示意圖':'ภาพประกอบ'}</span>
+      <span class="caption" data-error hidden>{zh?'無法開啟':'เปิดภาพไม่ได้ กรุณาลองอีกครั้ง'}</span>
+    </div>
+    <div class="zoom">
+     <button data-minus aria-label={zh?'縮小':'ย่อภาพ'}>−</button>
+     <button data-restore aria-label={zh?'原圖':'คืนขนาดเดิม'}>100%</button>
+     <button data-plus aria-label={zh?'放大':'ขยายภาพ'}>+</button>
+     <button data-screen hidden aria-label={zh?'全螢幕':'เต็มหน้าจอ'} aria-pressed="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+     </button>
+    </div>
+   </div>
+   <div class="copy">
+    <div class="orn"><Lotus/></div>
+    <div aria-live="polite" aria-atomic="true">
+      <h2 data-main></h2><p class="other" data-other lang={zh?'th':'zh-Hant'}></p>
+      <p class="py" data-py></p>
+    </div>
+    <blockquote data-verse></blockquote>
+    <div class="actions">
+     <button class="make" data-card>{zh?'祈願卡':'ทำการ์ดคำอธิษฐาน'}</button>
+     <a data-read href={works[0].path}>{zh?'認識這尊觀音':'อ่านเรื่องปางนี้'} →</a>
+    </div>
+   </div>
+  </div>
+  <nav class="pager" aria-label={title}>
+    <button data-prev aria-label={zh?'上一尊':'ปางก่อนหน้า'}>←</button>
+    <select data-pick aria-label={zh?'選擇觀音':'เลือกปาง'}>{works.map(w=><option value={w.slug}>{w.no} / 33 · {zh?w.cn:w.th}</option>)}</select>
+    <button data-next aria-label={zh?'下一尊':'ปางถัดไป'}>→</button>
+  </nav>
+  <dialog aria-labelledby="card-title">
+    <header><h2 id="card-title">{zh?'祈願卡':'การ์ดคำอธิษฐาน'}</h2><button data-close aria-label={zh?'關閉':'ปิด'}>×</button></header>
+    <p role="status" data-message></p>
+    <img data-preview alt={zh?'祈願卡':'ตัวอย่างการ์ดคำอธิษฐาน'} hidden />
+    <div class="actions">
+      <a class="make" data-download hidden>{zh?'下載圖片':'บันทึกภาพ'}</a>
+      <button data-share hidden>{zh?'分享圖片':'แชร์ภาพ'}</button>
+    </div>
+    <p class="help">{zh?'可下載圖片，再於 LINE 或 Facebook 分享。':'บันทึกภาพแล้วส่งใน LINE หรือโพสต์บน Facebook ได้เลย'}</p>
+    <div class="social">{zh?'分享連結':'แชร์ลิงก์การ์ด'} <a data-line target="_blank" rel="noopener noreferrer">LINE</a><a data-fb target="_blank" rel="noopener noreferrer">Facebook</a></div>
+  </dialog>
+  <template>返回 準備中 請再試一次 {works.map(w=><span>{w.cn} {w.prayer}</span>)}</template>
+ </section>
+</BaseLayout>
+<script>import '../lib/museum';</script>
+<style>
+ :global(body.museum) {background:#29070e;color:#fceacc;}
+ :global(.museum .site-head),:global(.museum .site-foot){display:none}
+ .hall{--sans:"IBM Plex Sans Thai","Noto Serif TC",sans-serif;font-family:var(--sans);position:relative;isolation:isolate;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:0 clamp(16px,4vw,76px) env(safe-area-inset-bottom);color:#fff3da;background:radial-gradient(ellipse at 32% 40%,#8b2626a1,transparent 55%),repeating-linear-gradient(95deg,#ffffff02 0,transparent 2px,transparent 6px),linear-gradient(110deg,#35080e,#53101b 47%,#22060d);--ink:#fff3da;--gold:#f1cf8d;--lacquer:#ffe6b2;--lacquer-deep:#ffe6b2;--edge:#cca46385;}
+ .mist{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;color:#ffdb94;opacity:.12}
+ .mist :global(svg){position:absolute;left:-7%;top:8%;width:26vw}
+ .mist :global(svg:last-child){left:auto;right:-5%;top:auto;bottom:10%;transform:scaleX(-1)}
+ .hall a,.hall button,.hall select{font:500 17px/1.5 var(--sans);color:inherit;display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;min-width:44px;text-decoration:none;background:transparent;border:0;cursor:pointer;padding:0 7px}
+ .hall :is(button,a,select):focus-visible{outline:2px solid #ffe2ab;outline-offset:2px}
+ .hall :is(a,button):hover{color:#ffdb92;text-decoration:underline;text-underline-offset:5px}
+ .hall button:disabled{opacity:.36;cursor:default}
+ .top,.pager,dialog header,.actions,.social,.zoom,.orn{display:flex;align-items:center;justify-content:center;gap:12px}
+ .top,.pager{width:100%;max-width:1440px;margin:0 auto;padding-block:clamp(7px,1.6vh,20px);border-bottom:1px solid var(--edge)}
+ .top{display:grid;grid-template-columns:1fr auto 1fr}
+ .top a:first-child{justify-self:start}.top a:last-child{justify-self:end}
+ .top h1{font:400 clamp(19px,2vw,28px)/1.6 var(--display);color:var(--gold);text-align:center}
+ .exhibit{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6%;width:min(100%,1140px);margin:auto;padding:22px 0}
+ .visual,.copy{min-width:0;text-align:center}
+ .window{position:relative;width:min(100%,47vh,480px);aspect-ratio:3/4;margin:auto;overflow:hidden;touch-action:none;user-select:none;cursor:zoom-in;background:#5d050a;border-radius:50% 50% 2px 2px/37.5% 37.5% 2px 2px;box-shadow:0 0 0 2px #efc879,0 0 0 7px #541621,0 0 0 8px #bb8548,0 20px 44px #1e010a99}
+ .window img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+ .window::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 36px #37020a81;pointer-events:none;border-radius:inherit}
+ .window.enlarged{cursor:grab;border-radius:3px}.window.enlarged:active{cursor:grabbing}
+ .caption{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);padding:3px 12px;background:#2d060ae0;color:#ffdfaa;white-space:nowrap;font-size:15px;z-index:1}
+ .zoom{margin-top:15px;gap:4px;color:var(--gold)}.zoom button,.pager button{font-size:26px}
+ .zoom [data-restore]{font:16px Georgia,serif;width:68px}
+ .zoom [data-screen]{border-left:1px solid var(--edge);padding-left:16px}
+ .orn :global(svg){width:86px;height:auto;color:var(--gold)}
+ .orn:before,.orn:after{content:"";height:1px;width:22%;background:linear-gradient(90deg,transparent,#dec07e)}
+ .orn:after{transform:scaleX(-1)}
+ .copy h2{font:400 clamp(35px,4vw,59px)/1.45 var(--display);color:#fff1cc;margin:18px 0 8px;text-wrap:balance}
+ .other{font:400 28px/1.5 "Noto Serif TC","Noto Serif Thai",serif;letter-spacing:.13em;color:var(--gold)}
+ .other:lang(th){letter-spacing:normal}
+ .py{font:italic 19px/1.6 Georgia,serif;color:#eccda2}
+ blockquote{margin:28px auto 32px;max-width:23em;color:#fff3dc;font:400 clamp(21px,1.85vw,28px)/1.75 var(--reading);text-wrap:balance}
+ .hall .make{background:linear-gradient(115deg,#d7aa60,#ffe7ae,#e4bb77);border:1px solid #f0cb87;color:#510f16;padding:9px 20px;border-radius:4px;font-weight:600}
+ .hall .make:hover{color:#510f16}
+ .actions{gap:6px 20px;flex-wrap:wrap}
+ .pager{border-top:1px solid var(--edge);border-bottom:0;color:#f2cf91;gap:18px}
+ .pager select{width:min(300px,60vw);text-align:center;text-overflow:ellipsis;display:block;color:#ffedcb}
+ option{background:#46101b;color:#fff3d6}
+ .pager button{border:1px solid var(--edge);border-radius:50%}
+ dialog{margin:auto;padding:12px 22px 18px;background:#420e19;border:1px solid #cda25d;color:#fff0cc;width:min(94vw,500px);max-height:95dvh;text-align:center;overscroll-behavior:contain}
+ dialog::backdrop{background:#170309df}
+ dialog header{justify-content:space-between;margin-bottom:10px}
+ dialog h2{font:400 23px/1.5 var(--display);color:#ffedc0}
+ dialog [data-close]{font-size:30px}
+ dialog img{width:auto;max-width:100%;max-height:54dvh;margin:0 auto 16px}
+ dialog p,.social{font-size:15px;line-height:1.6;margin-top:10px}
+ .social{margin:0;gap:6px}.social a{text-decoration:underline;color:#ffe1a4}
+ :global(html:has(.museum dialog[open])){overflow:hidden}
+ @media(max-width:740px) and (orientation:portrait), (max-width:540px){
+  .top{gap:2px}.top h1{font-size:clamp(15px,4.6vw,22px)}.top a{font-size:14px;padding:0;gap:3px}
+  .exhibit{grid-template-columns:1fr;gap:0;padding:20px 0 10px}
+  .window{width:min(65vw,30svh,345px)}
+  .orn{display:none}.copy h2{font-size:clamp(26px,7vw,38px);margin:0;color:#ffedc5}
+  .other{font-size:21px}.py{font-size:16px}
+  blockquote{font-size:19px;line-height:1.57;margin:9px auto 12px}
+  .actions{gap:4px}.actions a,.actions button,.hall .make{font-size:15px;padding:5px 8px}
+  .pager{gap:8px;padding-block:8px}.pager select{font-size:16px;padding:0}
+ }
+ @media(max-height:590px) and (min-width:541px){
+  .top,.pager{padding:2px 0}.exhibit{padding:10px 0;gap:2%}.orn{display:none}
+  .window{width:40vh}.copy h2{font-size:26px;margin:0}.py,.other{font-size:16px}
+  blockquote{margin:8px auto;font-size:17px}.actions{gap:2px}.actions a,.hall .make{font-size:15px;padding:4px}
+ }
+ .hall.immersive{position:fixed;inset:0;z-index:500;padding-top:env(safe-area-inset-top);height:100dvh;overflow:auto}
+ .immersive .copy,.immersive .top{display:none}
+ .immersive .exhibit{grid-template-columns:1fr;padding:10px 0}
+ .immersive .window{width:min(90vw,calc((100dvh - 165px - env(safe-area-inset-bottom) - env(safe-area-inset-top)) * .75));border-radius:0;box-shadow:0 0 0 1px #ce9f62}
+ .hall:not(.immersive) .window:not(.enlarged) img {width:88%;height:88%;margin:8% auto 0;mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent),linear-gradient(to bottom,transparent,#000 3%,#000 97%,transparent);mask-composite:intersect}
+ .window{background:#960204}
+ .hall .zoom button{touch-action:manipulation}
+ .hall:lang(zh) :is(button,a,select,h2){font-weight:400}
+ .hall .top a[data-language]{font-family:"IBM Plex Sans Thai","Noto Serif TC",sans-serif;font-weight:400}
+ .hall .top a[data-language]:lang(th){font-family:"Noto Serif TC",serif}
+ .hall .top a[data-language]:lang(zh){font-family:"IBM Plex Sans Thai",sans-serif}
+ .hall.immersive .pager{position:static}
+ .hall .zoom [data-screen][aria-pressed=true]{background:#ffffff18}
+ @media(max-width:540px) {
+  .pager{position:sticky;bottom:0;z-index:2;background:#350913;box-shadow:0 0 0 16px #350913;clip-path:inset(0 -16px -16px)}
+  .hall .pager select{width:calc(100% - 110px)}
+ }
+</style>

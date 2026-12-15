@@ -15,6 +15,10 @@ const stop=entry && isEnshrined(entry) && entry.data.shrine_point != null;
     <span data-resume={!stop ? '' : undefined}>{stop ? (zh?'從此尊開始':'เดินไหว้จากจุดนี้') : (zh?'依序參拜':'โหมดเดินไหว้')}</span>
   </a>
   {entry && <Bookmark slug={entry.data.slug} name={zh?entry.data.name_zh:displayName(entry)} />}
+  {directory && <a class="museum-link" href={withLang('/museum',lang)}>
+    <svg aria-hidden="true" width="21" height="24" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 22V11a9 9 0 0 1 18 0v11ZM5 19v-8a6 6 0 0 1 12 0v8Z"/><path d="m5 17 4-4 3 3 2-2 3 3"/><circle cx="12" cy="10" r="1"/></svg>
+    {zh?'造像展':'ห้องชมภาพ'}
+  </a>}
   {directory && <a class="saved" href={withLang('/33-pang',lang)+'#saved'} data-wish="saved" data-saved-link hidden>
     <svg width="18" height="20" viewBox="0 0 18 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 2h12v16l-6-4-6 4Z"/></svg>
     {zh?'收藏':'ที่บันทึก'} <span>0</span>
@@ -33,5 +37,13 @@ const stop=entry && isEnshrined(entry) && entry.data.shrine_point != null;
   .saved[aria-current] svg { fill:currentColor; }
   .next, .saved { margin-left:auto; }
   @media(max-width:559px){.visit-tools{gap:0 14px;justify-content:space-between}.visit-tools .next{margin:0}.visit-tools a{gap:5px}}
+  .museum-link svg{color:var(--frame-gold)}
+  @media(max-width:600px){
+    .directory.visit-tools{gap:0 6px}
+    .directory.visit-tools a{gap:4px;font-size:15px}
+    .directory.visit-tools .saved{margin-left:0}
+    .directory.visit-tools .walk-link{flex:1 1 100%;justify-content:center;background:#f4ebd9}
+    .directory.visit-tools a:not(.walk-link){flex:1;justify-content:center}
+  }
   @media print { .visit-tools { display:none; } }
 </style>

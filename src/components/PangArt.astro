@@ -81,6 +81,7 @@ const inset = .5 - (top! + base!) * scale / 268;
 const fit = isArt ? undefined : `--size:${(scale*100).toFixed(2)}%;--top:${(inset*100).toFixed(2)}%`;
 ---
 <span class="mount">
+  <span class="gilt" aria-hidden="true"></span>
 <span class:list={['pang-figure', srcset && !isArt && 'pang-figure--lit']} style={fit}>
   {srcset ? (
     <img
@@ -105,13 +106,26 @@ const fit = isArt ? undefined : `--size:${(scale*100).toFixed(2)}%;--top:${(inse
     <span class="pang-figure__tag" title={L.artNote} aria-hidden="true">{L.artTag}</span>
   )}
 </span>
+{[false,true].map(reverse=><svg class:list={['fret',{reverse}]} viewBox="0 0 58 58" stroke="currentColor" stroke-width="2.3" fill="none" aria-hidden="true">
+  <path d="M2 0v56h56M9 8v25h16v16h25M2 40h16v16M10 41v7h8M2 19h14v7H9M39 56V42h-7v7M19 33l10-10 8 8-8 8-4-4" />
+</svg>)}
 </span>
 
 <style>
   .mount {
-    display: block; width: 100%; max-width: 100%;
+    display: block; width: 100%; max-width: 100%;position:relative;isolation:isolate;
+    background:linear-gradient(122deg,#f0d8a1 3%,#fff9e8 21%,#ba8b48 44%,#f9e9cb 68%,#c79b60);
+    box-shadow:inset 0 0 0 1px #fff0c8,0 2px 0 #85541f,0 8px 16px #4e230e18;
     padding: clamp(4px, .58vw, 9px); border: var(--frame-width) solid var(--frame-gold);
     border-radius: 50% 50% 0 0 / 38% 38% 0 0;
+  }
+  .fret{position:absolute;width:12%;bottom:0;left:0;color:#f6d58e;filter:drop-shadow(0 1px 1px #5d270a);pointer-events:none}
+  .fret{height:auto;max-height:12%}
+  .fret.reverse{left:auto;right:0;transform:scaleX(-1)}
+  .gilt{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
+  @media(prefers-reduced-motion:no-preference){
+    .gilt::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 39%,#fffcdb 50%,transparent 61%);transform:translateX(-110%);transition:transform 1s var(--ease-lux)}
+    :global(a:is(:hover,:focus-visible)) .gilt::before{transform:translateX(110%)}
   }
   .pang-figure {
     position: relative; display:block; isolation:isolate;
@@ -127,7 +141,7 @@ const fit = isArt ? undefined : `--size:${(scale*100).toFixed(2)}%;--top:${(inse
   .pang-figure--lit::after {
     content: ""; position: absolute; inset: 0; pointer-events:none;
     box-shadow:inset 0 0 0 1px #f7d99a60, inset 0 0 18px #34080d42;
-    background: radial-gradient(ellipse 78% 69% at 50% 39%, transparent 53%, #41050c35 82%, #3d030b80 100%);
+    background: radial-gradient(ellipse 55% 47% at 50% 28%,transparent 26%,#ffbb5226 52%,#ffd37947 53%,transparent 54%,#ef9f3022 64%,transparent 83%),radial-gradient(ellipse 78% 69% at 50% 39%, transparent 53%, #41050c35 82%, #3d030b80 100%);
   }
   .pang-figure__tag {
     position: absolute;
