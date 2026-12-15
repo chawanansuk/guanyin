@@ -4,7 +4,7 @@
 // ๒. ภาพจากบทความ markdown ไม่มี loading และขนาดภาพ (ตัวประมวลผล markdown ของ Astro 7 ใส่ปลั๊กอินไม่ได้
 //    ถ้าไม่ลงแพ็กเกจเพิ่ม) — ใส่ให้โหลดเมื่อเลื่อนมาถึง และใส่ความกว้างสูงจริง หน้าจึงไม่กระโดดตอนภาพโหลดเสร็จ
 //    ภาพที่คอมโพเนนต์ใส่ loading ไว้แล้ว (เช่นภาพแรกของหน้า) ไม่แตะ
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { statSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { decimalDigits } from '../src/lib/digits.mjs';
@@ -20,6 +20,44 @@ const sizeOf = (src) => {
 };
 const walk = (dir) => readdirSync(dir, { withFileTypes: true })
   .flatMap((d) => d.isDirectory() ? walk(join(dir, d.name)) : d.name.endsWith('.html') ? [join(dir, d.name)] : []);
+
+// The original Chinese subsets are page-specific. Reuse their glyphs for
+// shared controls and for the guide, whose text comes from many pages.
+function glyphs(css) {
+  const result = new Set();
+  for (const [,hex,last] of css.matchAll(/U\+([0-9a-f]+)(?:-([0-9a-f]+))?/gi)) {
+    for(let n=parseInt(hex,16); n<=parseInt(last ?? hex,16); n++) result.add(String.fromCodePoint(n));
+  }
+  return result;
+}
+const shared = glyphs(readFileSync('src/styles/fonts.css','utf8'));
+const subsets = Object.values(JSON.parse(readFileSync('src/data/fonts.json','utf8')).pages)
+  .flat().filter(f=>f.w===400 && existsSync(join(PUBLIC,f.url)))
+  .map(f=>({url:f.url, glyphs:glyphs(f.range), cost:5000+statSync(join(PUBLIC,f.url)).size}));
+function supplement(html, file) {
+  if (file.startsWith(join(DIST,'admin'))) return html;
+  const local = glyphs([...html.matchAll(/unicode-range:([^};]+)/g)].map(m=>m[1]).join(','));
+  let text = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/gi,'').replace(/<[^>]+>/g,' ');
+  if (file.startsWith(join(DIST,'zh')) && /data-(?:bookmark|resume)/.test(html)) {
+    text += '收藏已取消記錄於此裝置無法只在本頁有效繼續參拜完成';
+    if (html.includes('data-walk')) text += '聆聽樂曲暫停下一尊上一尊完成未的位置';
+  }
+  const need = new Set((text.match(/[\u3400-\u9fff]/g) ?? []).filter(c=>!shared.has(c) && !local.has(c)));
+  let faces = '';
+  while (need.size) {
+    let match, best = 0;
+    for (const font of subsets) {
+      const available = [...need].filter(c=>font.glyphs.has(c));
+      const score = available.length/font.cost;
+      if(score>best) { best=score; match={url:font.url,available}; }
+    }
+    if (!match) break; // check-site still reports genuinely missing glyphs
+    for (const c of match.available) need.delete(c);
+    const range = match.available.map(c=>'U+'+c.codePointAt(0).toString(16).toUpperCase()).join(',');
+    faces += "@font-face{font-family:'Noto Serif TC';font-style:normal;font-weight:400;font-display:swap;src:url("+match.url+") format('woff2');unicode-range:"+range+"}";
+  }
+  return faces ? html.replace('</head>', '<style>'+faces+'</style></head>') : html;
+}
 
 let pages = 0, imgs = 0, notes = 0;
 for (const file of walk(DIST)) {
@@ -40,6 +78,7 @@ for (const file of walk(DIST)) {
     out = out.split(tag).join(tag.replace(/^<img\b/, '<img' + add));
     imgs++;
   }
+  out = supplement(out,file);
   if (out !== html) { writeFileSync(file, out); pages++; }
 }
 console.log(`แก้ HTML ${pages} หน้า: ลบคอมเมนต์ ${notes} จุด · ภาพในบทความใส่ lazy และขนาดภาพ ${imgs} ภาพ`);

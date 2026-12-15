@@ -1,4 +1,5 @@
 ---
+import Lotus from './Lotus.astro';
 import CloudScroll from './CloudScroll.astro';
 import HoursBar from './HoursBar.astro';
 import RouteLink from './RouteLink.astro';
@@ -12,9 +13,9 @@ const { lang = 'th' } = Astro.props;
 const zh = lang === 'zh';
 const hasFacade = 'shrine-exterior' in photos.images;
 const links = [
-  { route: '/worship/how-to', label: zh ? '參拜方式' : 'วิธีกราบไหว้' },
-  { route: '/33-pang', label: zh ? '33 觀音' : 'เลือกดู 33 ปาง' },
-  { route: '/calendar', label: zh ? '節日曆' : 'วันสำคัญ' },
+  { route: '/worship/how-to', label: zh ? '參拜方式' : 'วิธีไหว้' },
+  { route: '/33-pang', label: zh ? '33 觀音' : 'ดู 33 ปาง' },
+  { route: '/walk', label: zh ? '依序參拜' : 'เดินไหว้' },
 ];
 ---
 <section class="welcome" aria-labelledby="shrine-title">
@@ -41,6 +42,7 @@ const links = [
   </div>
 </section>
 <nav class="wrap first" aria-label={zh ? '初來參拜' : 'สำหรับผู้มาไหว้ครั้งแรก'}>
+  <span class="rule" aria-hidden="true"><Lotus /></span>
   <div>
     <p class="eyebrow eyebrow--marked">{zh ? '初來參拜' : 'สำหรับผู้มาไหว้ครั้งแรก'}</p>
     <h2>{zh ? '普陀觀音堂' : 'ไหว้เจ้าแม่กวนอิมที่ตำหนัก'}</h2>
@@ -48,16 +50,28 @@ const links = [
   <div class="links">
     {links.map((link,i) => (
       <a href={withLang(link.route,lang)}>
-        <span aria-hidden="true">0{i+1}</span>
-        <strong>{link.label}
-          <svg width="25" height="13" viewBox="0 0 25 13" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M0 6.5h23M17 1l6 5.5-6 5.5"/></svg>
-        </strong>
+        <svg class="emblem" aria-hidden="true" width="46" height="46" viewBox="0 0 48 48" stroke="currentColor" stroke-width="1.55" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          {i===0 && <>
+            <path d="M24 34C13 24 20 14 24 9c4 5 11 15 0 25ZM18.8 21Q15 16 8 15q0 14 16 19 16-5 16-19-7 1-10.8 6M10 25l-6-1q4 14 20 10 16 4 20-10l-6 1M14 39h20M19 42h10" />
+            <path d="m24 3 1.5 2L24 7l-1.5-2ZM14 9l2 3M34 9l-2 3"/>
+          </>}
+          {i===1 && <>
+            <path d="M8 36V22Q8 9 24 4q16 5 16 18v14M12 36V22q0-10 12-14 12 4 12 14v14M5 37h38M9 41h30" />
+            <circle cx="24" cy="18" r="3.4"/><path d="M20 23q-3 3-2 6-6 3 0 5h12q6-2 0-5 1-3-2-6M21 28l3 2 3-2" />
+          </>}
+          {i===2 && <>
+            <path d="M33 27s9-9 9-14a9 9 0 1 0-18 0c0 5 9 14 9 14ZM13 39h21a4 4 0 0 0 0-8H10a5 5 0 0 1 0-10h8M15 17l4 4-4 4" />
+            <circle cx="33" cy="13" r="3.4" /><circle cx="9" cy="39" r="3.3" />
+          </>}
+        </svg>
+        <strong data-resume={i===2?'short':undefined}>{link.label}</strong>
       </a>
     ))}
   </div>
 </nav>
+<script>import '../lib/visitor';</script>
 <style>
-  .welcome { position: relative; isolation: isolate; overflow: clip; }
+  .welcome { position: relative; isolation: isolate; overflow: clip; background:radial-gradient(ellipse at 76% 50%,#bc8a391f,transparent 60%); }
   .cloud { position: absolute; width: clamp(200px,23vw,380px); opacity: .17; color: var(--frame-gold); z-index: -1; }
   .cloud :global(svg) { width: 100%; }
   .start { bottom: 0; left: -11%; }
@@ -68,9 +82,9 @@ const links = [
   .facade {
     grid-area: 1 / 2; width: 100%; padding: var(--frame-width);
     --corners: polygon(9% 0,91% 0,100% 12.5%,100% 87.5%,91% 100%,9% 100%,0 87.5%,0 12.5%);
-    clip-path: var(--corners); background: var(--frame-gold);
+    clip-path: var(--corners); background:linear-gradient(135deg,#805220 6%,#c79751 21%,#78501e 45%,#be8c43 70%,#784a1c);
   }
-  .mount { padding: clamp(5px,.6vw,9px); clip-path: var(--corners); background: var(--ground); }
+  .mount { padding: clamp(5px,.6vw,9px); clip-path: var(--corners); background:linear-gradient(145deg,#ebd7b2,#fff8e8 33%,#e8cf9e 72%,#fff8ea); }
   .mount :global(img) { clip-path: var(--corners); }
   .intro { grid-area: 1 / 1; min-width: 0; }
   .seal { display: flex; gap: 1em; align-items: center; color: var(--gold); font-size: clamp(19px,1.75vw,24px); letter-spacing: .37em; }
@@ -84,25 +98,33 @@ const links = [
   .time :global(.hours-bar__inner), .time :global(.hours-bar__text) { justify-content: flex-start; }
   .actions { display: flex; flex-wrap: wrap; gap: 6px clamp(15px,2vw,32px); align-items: center; }
   .first { display: grid; align-items: center; grid-template-columns: 40fr 60fr; gap: 3vw; padding-block: clamp(32px,4.4vw,64px); position: relative; }
-  .first::before { content:""; position:absolute; top:0; inset-inline: var(--gutter); height: 1px; background: var(--line-strong); }
+  .rule { position:absolute; top:0; transform:translateY(-50%); inset-inline:var(--gutter); display:flex; align-items:center; gap:8px; color:var(--frame-gold); }
+  .rule::before,.rule::after { content:""; height:1px; flex:1; background:linear-gradient(90deg,transparent,var(--frame-gold)); }
+  .rule::after { transform:scaleX(-1); }
+  .rule :global(svg) { width:68px; height:auto; stroke-width:2; }
+  .emblem { color:var(--frame-gold); justify-self:center; }
+  @media(prefers-reduced-motion:no-preference) {
+    .intro { animation:welcome-in .65s var(--ease-lux); }
+    .links a .emblem { transition:transform .4s var(--ease-lux); }
+    .links a:is(:hover,:focus-visible) .emblem { transform:translateY(-3px); }
+    @keyframes welcome-in { from { opacity:.8;transform:translateY(6px); } }
+  }
   .first h2 { margin-top: .45em; font-weight: 400; }
-  .links { display: grid; grid-template-columns: 1fr 1.18fr .95fr; }
+  .links { display: grid; grid-template-columns: repeat(3,1fr); }
   .links a { display: grid; justify-content:center; gap: .7em; min-height: 48px; padding-inline: 6px; text-decoration: none; }
   .links a + a { border-left: 1px solid var(--line); }
   .links strong { font-weight: 500; display:flex; align-items:center; gap:14px; font-size:var(--fs-lg); color:var(--lacquer-deep); }
-  .links span { color:var(--gold); font: 400 var(--fs-md)/1.4 var(--reading); }
+
   .links a:hover strong { text-decoration: underline; text-underline-offset: .35em; }
   @media(max-width: 1079px) {
     .links strong { font-size:var(--fs-md); gap:7px; }
-    .links svg { width: 18px; }
+    .links .emblem { width:40px; height:40px; }
     .split { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); gap: 18px; }
     .actions :global(.btn) { padding-inline: 14px; }
   }
-  @media(max-width: 949px) {
-    .links svg { display:none; }
-  }
+
   @media(max-width: 799px) {
-    .welcome .scene { grid-template-columns: 1fr; gap: clamp(15px,4vw,28px); padding-block: 21px 24px; padding-inline: clamp(14px,4.5vw,30px); }
+    .welcome .scene { grid-template-columns: 1fr; gap: clamp(15px,4vw,28px); padding-block: 21px 38px; padding-inline: clamp(14px,4.5vw,30px); }
     .facade { grid-area: auto; max-width: 530px; justify-self:center; }
     .intro { grid-area: auto; text-align: center; }
     .seal { justify-content:center; padding-left:.37em; font-size:17px; }
@@ -115,14 +137,14 @@ const links = [
     .time :global(.hours-bar__inner), .time :global(.hours-bar__text) { justify-content: center; }
     .actions { justify-content:center; }
     .actions :global(.btn) { flex-basis: 100%; max-width:410px; }
-    .first { grid-template-columns:1fr; gap:22px; text-align:center; padding-block:32px; }
+    .first { grid-template-columns:1fr; gap:22px; text-align:center; padding-block:38px 32px; }
     .first p { margin:auto; }
-    .links { grid-template-columns: 1fr 1.35fr .85fr; }
+    .links { grid-template-columns: repeat(3,1fr); }
     .links a { gap: .25em; }
     .links strong { font-size: max(16px,var(--fs-sm)); }
   }
   @media(max-width: 360px), (max-height: 690px) and (max-width: 520px) {
-    .welcome .scene { gap:12px; padding-block:14px; }
+    .welcome .scene { gap:12px; padding-block:14px 32px; }
     .seal { display:none; }
     .place { font-size:max(15px,var(--fs-sm)); }
     .time { margin-block:10px; padding-top:10px; }

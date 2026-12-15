@@ -1,5 +1,6 @@
 ---
 import '../../styles/pang.css';
+import VisitTools from '../../components/VisitTools.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PangArt from '../../components/PangArt.astro';
 import PangVisit from '../../components/PangVisit.astro';
@@ -127,6 +128,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
         <p class="subname han" lang="zh-Hant">{d.name_zh}</p>
       </header>
       <div class="pang__main">
+        <VisitTools lang="th" entry={entry} adjacent={next} />
         {(photoMeta.illustrations as string[]).includes(d.photo) && (
           <p class="pang__artnote">
             ภาพประกอบ ไม่ใช่ภาพถ่ายองค์จริงที่ประดิษฐานในตำหนัก

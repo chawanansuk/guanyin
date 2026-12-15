@@ -1,4 +1,5 @@
 ---
+import AddDate from '../../components/AddDate.astro';
 import EventHours from '../../components/EventHours.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
@@ -67,7 +68,7 @@ const schema = upcoming.filter(e => e.data.kind === 'shrine').map((e) => ({
                 </time>
                 <div class="evt__main">
                   <span class="evt__title han">{e.data.title_zh || e.data.title}</span>
-                  <EventHours start={e.data.date} end={e.data.end_date} zh ceremony={e.data.kind === 'shrine'} />
+                  <EventHours start={e.data.date} end={e.data.end_date} zh ceremony={e.data.kind === 'shrine'} /><AddDate event={e} zh />
                   {e.data.lunar && <span class="evt__lunar">{lunarZh(e.data.lunar)}</span>}
                 </div>
                 <span class="evt__rel mono" data-days={isoDate(e.data.date)} data-days-end={e.data.end_date && isoDate(e.data.end_date)}>{relDays(n, 'zh', e.data.end_date ? daysFromToday(e.data.end_date) : n)}</span>

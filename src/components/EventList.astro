@@ -1,4 +1,5 @@
 ---
+import AddDate from './AddDate.astro';
 import EventHours from './EventHours.astro';
 import { thaiDateRange, daysFromToday, isoDate, relDays } from '../lib/format';
 import type { CollectionEntry } from 'astro:content';
@@ -32,6 +33,7 @@ const { events, compact = false, limit, pastInto, id } = Astro.props;
           {d.lunar && <span class="evt__lunar">{d.lunar}</span>}
           {daysFromToday(d.end_date ?? d.date) >= 0 && <EventHours start={d.date} end={d.end_date} ceremony={d.kind === 'shrine'} />}
           {!compact && d.kind === 'shrine' && d.note && <span class="evt__note">{d.note}</span>}
+          {daysFromToday(d.end_date ?? d.date) >= 0 && <AddDate event={e} />}
         </div>
         <span class="evt__rel mono" data-days={isoDate(d.date)} data-days-end={d.end_date && isoDate(d.end_date)}>
           {relDays(n, 'th', d.end_date ? daysFromToday(d.end_date) : n)}

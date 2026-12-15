@@ -1,5 +1,6 @@
 ---
 import '../../../styles/pang.css';
+import VisitTools from '../../../components/VisitTools.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PangArt from '../../../components/PangArt.astro';
 import PangVisit from '../../../components/PangVisit.astro';
@@ -91,6 +92,7 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
         <p class="subname">{d.name_pinyin}</p>
       </header>
       <div class="pang__main">
+        <VisitTools lang="zh" entry={entry} adjacent={next} />
         {illustrated && (
           <p class="pang__artnote">此為示意圖，非本堂實際供奉之聖像，僅供辨識法相之用。</p>
         )}

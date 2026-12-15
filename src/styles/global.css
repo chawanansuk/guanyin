@@ -751,7 +751,7 @@ body::after {
   inset: 0;
   z-index: 60;
   pointer-events: none;
-  opacity: .016;
+  opacity: .026;
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
@@ -861,7 +861,7 @@ body::after {
    ============================================================ */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .reveal {
+    .reveal, .section-head {
       animation: reveal-rise linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 48%;
@@ -1081,3 +1081,13 @@ main .intro__aside .chip { border-radius: 2px; padding-inline: .8em; }
 }
 .prayer-text :is(h2,h3) { color: var(--lacquer-deep); }
 .prayer-text hr { border-color: var(--line-strong); }
+
+[data-save-note] {
+  position:fixed; z-index:100; inset-inline:0; margin-inline:auto;
+  bottom:calc(88px + env(safe-area-inset-bottom)); max-width:90vw; width:fit-content;
+  border:1px solid #cdab68; border-radius:8px; padding:10px 19px;
+  background:#58121c; color:#fff3d6; box-shadow:var(--shadow-lift);
+  font:500 var(--fs-sm)/1.55 var(--sans); text-align:center; pointer-events:none;
+}
+.prep .first-links { display:flex; flex-wrap:wrap; gap:0 24px; }
+.prep .first-links a { display:inline-flex; align-items:center; min-height:44px; font-weight:600; }

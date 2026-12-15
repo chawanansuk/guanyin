@@ -1,0 +1,22 @@
+---
+interface Props { slug:string; name:string; compact?:boolean }
+const {slug, name, compact} = Astro.props;
+---
+<button type="button" class:list={['keep', {compact}]} data-bookmark={slug} data-name={name} aria-pressed="false" hidden>
+  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+    <path d="M6 3.5h12a1 1 0 011 1v17l-7-4.6-7 4.6v-17a1 1 0 011-1Z"/>
+  </svg>
+  <span></span>
+</button>
+<script>import '../lib/visitor';</script>
+<style>
+  .keep { cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; background:none; border:0; min-height:44px; min-width:44px; color:var(--lacquer-deep); font:500 var(--fs-sm)/1.4 var(--sans); padding:0; }
+  .keep svg { flex:none; }
+  .keep[aria-pressed=true] svg { fill:currentColor; }
+  .keep:hover { color:var(--gold); }
+  .compact { position:absolute; z-index:1; inset:-10px -7px auto auto; color:var(--gold); }
+  .compact span { display:none; }
+  .compact[aria-pressed=true] { color:var(--lacquer); }
+  @media(max-width:559px){.compact{top:-14px;right:-11px}.compact svg{width:20px}}
+  @media print { .keep {display:none;} }
+</style>

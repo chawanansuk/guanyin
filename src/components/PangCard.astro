@@ -1,4 +1,5 @@
 ---
+import Bookmark from './Bookmark.astro';
 import photoMeta from '../data/photo-meta.json';
 import PangArt from './PangArt.astro';
 import { pangNo } from '../lib/format';
@@ -19,11 +20,12 @@ const tagline = lang === 'zh'
   ? (await getCollection('pangZh')).find((z) => z.data.slug === d.slug)?.data.tagline ?? ''
   : d.tagline;
 ---
+<div class="piece">
 <a
   class:list={['pang-card reveal', !d.enshrined && 'pang-card--pending']}
   href={withLang(`/33-pang/${d.slug}`, lang)}
   data-wishes={d.wishes.join(' ')}
-  data-order={d.order}
+  data-order={d.order} data-slug={d.slug}
   data-names={searchable ? [displayName(pang), d.name_zh, d.name_pinyin, ...altNames(pang)].join('|') : undefined}
 >
   <PangArt
@@ -40,8 +42,12 @@ const tagline = lang === 'zh'
     {!d.enshrined && !illustration && <span class="line">{t('pang.pending')}</span>}
   </span>
 </a>
+  {searchable && <Bookmark slug={d.slug} name={primary} compact />}
+</div>
 
 <style>
+  .piece { position:relative; min-width:0; }
+  .piece:has(.pang-card[hidden]) { display:none; }
   .pang-card {
     display: flex; flex-direction: column; align-items:center; min-width: 0;
     text-decoration: none; color: var(--ink); text-align: center;
