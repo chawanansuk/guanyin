@@ -32,6 +32,13 @@
   ],
   "headers": [
     {
+      "source": "/dates/:name.ics",
+      "headers": [
+        { "key": "Content-Type", "value": "text/calendar; charset=utf-8" },
+        { "key": "Content-Disposition", "value": "attachment" }
+      ]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         {

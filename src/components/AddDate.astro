@@ -1,0 +1,29 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { asEvent } from '../lib/calendar';
+interface Props { event: CollectionEntry<'events'>; zh?:boolean }
+const { event,zh=false }=Astro.props;
+const data=asEvent(event,zh);
+---
+{!event.data.approx && <details class="add-date" data-add-date>
+  <summary>
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+      <rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/>
+    </svg>
+    {zh?'加入日曆':'เพิ่มลงปฏิทิน'}
+  </summary>
+  <div>
+    <a href={data.google} rel="noopener noreferrer" target="_blank">Google Calendar ↗</a>
+    <a href={'/dates/'+data.file} download={data.file}>{zh?'下載日曆 (.ics)':'ปฏิทินมือถือ (.ics)'} ↓</a>
+  </div>
+</details>}
+<style>
+  .add-date { flex-basis:100%; width:100%; margin:0; padding:0; border:0; color:var(--lacquer-deep); background:transparent; }
+  .add-date summary,.add-date a { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0; cursor:pointer; font:500 var(--fs-sm)/1.55 var(--sans); color:var(--lacquer-deep); }
+  .add-date summary { list-style:none; }
+  .add-date summary::after { content:'+'; font-size:18px; color:var(--gold); }
+  .add-date[open] summary::after { content:'−'; }
+  .add-date summary::-webkit-details-marker { display:none }
+  .add-date div { display:flex; flex-wrap:wrap; gap:0 20px; border-left:2px solid var(--frame-gold); padding-left:14px; }
+  @media print { .add-date { display:none; } }
+</style>

@@ -18,6 +18,7 @@ export const LANG_META: Record<Lang, { label: string; htmlLang: string; ogLocale
 export const TRANSLATED_ROUTES = [
   '/',
   '/33-pang',
+  '/walk',
   '/about',
   '/visit',
   '/calendar',

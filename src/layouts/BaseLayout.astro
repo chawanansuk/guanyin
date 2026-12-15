@@ -168,6 +168,7 @@ const graphs = [place, ...crumbs, ...schema];
     <main id="main">
       <slot />
     </main>
+    <div data-save-note role="status" hidden></div>
     <SiteFooter lang={lang} />
     {/* นับวันในเครื่องของคนดู ไม่พึ่งเวลาที่สร้างเว็บ
         เว็บเป็น HTML คงที่ ถ้าไม่ได้สร้างใหม่ทุกวัน "อีก N วัน" จะค้าง
@@ -208,6 +209,8 @@ const graphs = [place, ...crumbs, ...schema];
             if (dest) {
               var hours = rows[b].querySelector('.schedule');
               if (hours) hours.remove();
+              var save = rows[b].querySelector('[data-add-date]');
+              if (save) save.remove();
               rows[b].classList.add(dest.getAttribute('data-days-past-class') || 'evt__row--past'); dest.insertBefore(rows[b], dest.firstChild);
             }
             else rows[b].hidden = true;

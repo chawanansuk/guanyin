@@ -1,4 +1,5 @@
 ---
+import VisitTools from '../../../components/VisitTools.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHero from '../../../components/PageHero.astro';
 import { allPang } from '../../../lib/pang';
@@ -41,6 +42,7 @@ const pang = await allPang();
   <section class="band">
     <div class="wrap">
       <p>請依堂內台座名牌選擇法相。</p>
+      <VisitTools lang="zh" />
       <ol class="points">
         {pang.map((p) => (
           <li id={'point-' + p.data.order}>

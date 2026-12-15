@@ -1,0 +1,173 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PangArt from './PangArt.astro';
+import Bookmark from './Bookmark.astro';
+import Lotus from './Lotus.astro';
+import { allPang, isEnshrined, isVerified, displayName } from '../lib/pang';
+import { withLang, type Lang } from '../i18n';
+import { getCollection } from 'astro:content';
+import chants from '../data/pang-chant.json';
+interface Props { lang:Lang }
+const { lang } = Astro.props;
+const zh = lang === 'zh';
+const all = await allPang();
+const translations = zh ? await getCollection('pangZh') : [];
+const stops = all.filter(p => isEnshrined(p) && p.data.shrine_point != null)
+  .sort((a,b) => a.data.shrine_point! - b.data.shrine_point!);
+const skipped = all.filter(p => !stops.includes(p)).map(p=>p.data.order).join(zh?'、':' และ ');
+const title = zh ? '依序參拜' : 'โหมดเดินไหว้';
+const nameOf = (p:typeof all[number]) => zh ? p.data.name_zh : displayName(p);
+const numberOf = (n:number|null) => String(n).padStart(2,'0');
+---
+<BaseLayout lang={lang} title={title} bodyClass="walking"
+  description={zh ? '依台座名牌選擇參拜位置、閱讀祈願與聆聽樂曲。' : 'เทียบหมายเลขกับป้ายหน้าองค์ อ่านคำอธิษฐาน ฟังเพลงบรรเลง และเดินไหว้ต่อจากจุดล่าสุด'}>
+  <section class="walk wrap" data-walk data-lang={lang}>
+    <header class="head">
+      <h1>{title}</h1>
+      <a href={withLang('/33-pang',lang)}>{zh?'33 觀音':'ดู 33 ปาง'} ↗</a>
+    </header>
+    <div class="noscript" data-fallback>
+      <p>{zh?'請依堂內台座名牌選擇法相。':'เลือกปางตามป้ายที่ฐานองค์พระ'}</p>
+      <ol>{stops.map(p=><li value={p.data.shrine_point!}><a href={withLang('/33-pang/'+p.data.slug,lang)}>{nameOf(p)}</a></li>)}</ol>
+    </div>
+    <div data-app hidden>
+      <div class="meter">
+        <label><span>{zh?'選擇位置':'เลือกจุดไหว้'}</span>
+          <select data-select aria-label={zh?'選擇位置':'เลือกจุดไหว้'}>
+            <option value="" disabled hidden>{zh?'參拜完成':'ไหว้ครบทุกจุดแล้ว'}</option>
+            {stops.map(p=><option value={p.data.slug}>{numberOf(p.data.shrine_point)} · {nameOf(p)}</option>)}
+          </select>
+        </label>
+        <div>
+          <div class="counter">{zh?'已參拜':'ไหว้แล้ว'} <b data-count>0</b> / {stops.length}</div>
+          <progress max={stops.length} value="0" aria-label={zh?'已參拜':'ไหว้แล้ว'}></progress>
+        </div>
+      </div>
+      <div class="live" aria-live="polite" aria-atomic="true"></div>
+      <div data-content></div>
+      <section class="finished" data-finished hidden>
+        <Lotus />
+        <h2>{zh?'參拜完成':'ไหว้ครบทั้ง ' + stops.length + ' จุดแล้ว'}</h2>
+        <p>{zh?'請向主尊行禮。':'ก่อนกลับ แวะกราบลาองค์ประธานได้ตามสะดวก'}</p>
+        <a href={withLang('/33-pang',lang)+'#saved'}>{zh?'收藏':'ดูปางที่บันทึกไว้'}</a>
+      </section>
+      <div class="bar" data-bar>
+        <button type="button" class="step" data-back aria-label={zh?'上一尊':'จุดก่อนหน้า'}>←</button>
+        <button type="button" class="btn btn--wine" data-done></button>
+        <button type="button" class="step" data-forward aria-label={zh?'下一尊':'จุดถัดไป'}>→</button>
+      </div>
+      <div class="footnote">
+        <p class="muted">{zh?'請依堂內台座名牌參拜。':'กราบองค์ประธานก่อน แล้วเทียบเลขจุดไหว้กับป้ายที่ฐานองค์พระ'}
+          {skipped && (zh ? '第 '+skipped+' 尊為示意圖。' : ' โหมดนี้ข้ามปางที่ '+skipped+' ซึ่งยังใช้ภาพประกอบ')}
+        </p>
+        <p data-privacy>{zh?'僅在此裝置記錄。':'จำจุดล่าสุดและจุดที่ไหว้แล้วในเบราว์เซอร์นี้'}</p>
+        <button class="reset" type="button" data-reset-walk>{zh?'重新開始':'เริ่มเดินไหว้ใหม่'}</button>
+      </div>
+    </div>
+    <dialog aria-labelledby="reset-title">
+      <h2 id="reset-title">{zh?'重新開始？':'เริ่มเดินไหว้ใหม่ไหม'}</h2>
+      <p>{zh?'清除本次參拜記錄，保留收藏。':'ล้างเครื่องหมายไหว้แล้วและกลับไปจุดแรก ปางที่บันทึกไว้จะยังอยู่'}</p>
+      <form method="dialog"><button class="step" value="cancel" autofocus>{zh?'取消':'ยกเลิก'}</button>
+      <button class="btn btn--wine" value="restart">{zh?'重新開始':'เริ่มใหม่'}</button></form>
+    </dialog>
+    {stops.map((p,i)=>{
+      const d = p.data;
+      const gap = i>0 ? all.filter(q=>q.data.order>stops[i-1]!.data.order && q.data.order<d.order && !stops.includes(q)).map(q=>q.data.order).join(', ') : '';
+      const z = translations.find(t=>t.data.slug===d.slug)?.data;
+      const prayer = zh ? z?.short_prayer : isVerified(p) ? d.short_prayer : '';
+      const chant = (chants as Record<string,any>)[d.slug];
+      const track = chant?.status !== 'hidden' && chant?.music;
+      return (
+        <template data-stop={d.slug} data-point={d.shrine_point}>
+          <article class="stage">
+            <div class="art"><PangArt photo={d.photo} order={d.order} nameTh={displayName(p)} nameZh={d.name_zh} lang={lang} priority sizes="(max-width:759px) 34vw, 345px" /></div>
+            <div class="names">
+              <p class="eyebrow eyebrow--marked">{zh?'第 '+ d.shrine_point +' 位':'จุดไหว้ที่ '+d.shrine_point}</p>
+              <h2>{nameOf(p)}</h2>
+              <p class:list={['sub',!zh && 'han']}>{zh?d.name_pinyin:d.name_zh}</p>
+              <p class="meaning">{zh?z?.tagline:d.tagline}</p>
+              {gap && <p class="hint">{zh?'第 '+gap+' 尊為示意圖。':'ข้ามปางที่ '+gap+' ซึ่งยังใช้ภาพประกอบ'}</p>}
+            </div>
+            <div class="reading">
+              {prayer && <>
+                <p class="eyebrow">{zh?'祈願 · 供參考':'คำอธิษฐานแนะนำ'}</p>
+                <blockquote>{prayer}</blockquote>
+              </>}
+              <p class="hint">{zh?'合掌為禮，本堂不燃香燭。':'พนมมือกราบได้เลย ทางตำหนักงดจุดธูปและเทียน'}</p>
+              <div class="tools">
+                {track?.src && <>
+                  <audio preload="none" src={track.src}></audio>
+                  <button type="button" data-play aria-pressed="false"><span aria-hidden="true">▷</span> {zh?'聆聽樂曲':'ฟังเพลงบรรเลง'}</button>
+                </>}
+                <Bookmark slug={d.slug} name={nameOf(p)} />
+              </div>
+              <div class="more">
+                <a href={withLang('/33-pang/'+d.slug,lang)}>{zh?'認識這尊觀音':'อ่านเรื่องปางนี้'} →</a>
+                <button data-undo type="button" hidden>{zh?'取消參拜記錄':'ยกเลิกเครื่องหมายไหว้แล้ว'}</button>
+              </div>
+            </div>
+          </article>
+        </template>
+      );
+    })}
+  </section>
+</BaseLayout>
+<script>import '../lib/walk';</script>
+<style>
+  .walk { max-width:1060px; padding-block:26px 50px; }
+  .head,.meter,.tools,.more,.bar,dialog form { display:flex; align-items:center; flex-wrap:wrap; gap:4px 20px; justify-content:space-between; }
+  .head { border-bottom:2px solid var(--frame-gold); padding-bottom:14px; }
+  .head h1 { color:var(--lacquer-deep); font:500 clamp(27px,3vw,39px)/1.5 var(--display); }
+  .walk a,.walk button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; font:500 var(--fs-sm)/1.45 var(--sans); cursor:pointer; }
+  button:not(.btn) { padding:0; color:var(--lacquer-deep); background:none; border:0; }
+  .meter { margin-top:18px; }
+  .meter label { min-width:0; flex:1 1 150px; max-width:345px; }
+  .meter label span,.counter { display:block; color:var(--ink-2); font-size:var(--fs-sm); }
+  .counter { text-align:right; }
+  .counter b { color:var(--lacquer); font-weight:600; }
+  select { font:500 max(16px,var(--fs-md))/1.4 var(--sans); display:block; width:100%; color:var(--ink); border:0; border-bottom:1px solid var(--line-strong); border-radius:0; background:transparent; padding:6px 0; min-height:44px; text-overflow:ellipsis; }
+  progress { display:block; width:clamp(90px,24vw,260px); margin-top:10px; height:6px; border:0; background:#e6d9bf; accent-color:var(--lacquer); }
+  progress::-webkit-progress-bar { background:#e6d9bf; }
+  progress::-webkit-progress-value { background:var(--lacquer); }
+  .stage { display:grid; grid-template-columns:minmax(0,37fr) minmax(0,57fr); grid-template-rows:auto 1fr; gap:16px 7%; align-items:center; padding-block:clamp(20px,3vw,44px); }
+  .art { grid-row:1/3; width:100%; max-width:330px; margin:auto; }
+  .names h2 { color:var(--lacquer-deep); font:400 clamp(30px,3.7vw,50px)/1.45 var(--display); margin:.24em 0 0; text-wrap:balance; overflow-wrap:anywhere; }
+  .sub { font-size:var(--fs-lg); color:var(--gold); }
+  .meaning { color:var(--ink-2); margin-top:5px; }
+  .reading { align-self:start; padding-top:17px; border-top:1px solid var(--line-strong); }
+  .reading blockquote { text-wrap:balance; font:400 clamp(26px,2.4vw,34px)/1.68 var(--reading); color:var(--lacquer-deep); margin:.4em 0; }
+  :global(html[data-large-text]) blockquote { font-size:34px; }
+  .hint,.footnote { color:var(--ink-2); font-size:var(--fs-sm); }
+  .tools,.more { margin-top:8px; justify-content:flex-start; gap:3px 22px; }
+  .tools span { font-size:21px; margin-right:7px; }
+  .more { border-top:1px solid var(--line); justify-content:space-between; }
+  .bar { flex-wrap:nowrap; position:sticky; bottom:0; z-index:4; background:var(--ground); border-top:1px solid var(--line-strong); padding:12px 0 calc(12px + env(safe-area-inset-bottom)); gap:10px; }
+  .bar .btn { flex:1; min-height:54px; font-size:var(--fs-md); }
+  .walk .step { border:1px solid var(--frame-gold); min-width:54px; min-height:54px; font-size:25px; }
+  .walk button:disabled { opacity:.35; cursor:default; }
+  .footnote { padding-top:12px; }
+  .reset { text-decoration:underline; text-underline-offset:4px; }
+  .live { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+  .finished { text-align:center; padding:65px 0; }
+  .finished :global(svg) { margin:auto; color:var(--gold); }
+  .finished h2 { margin:24px 0 12px; }
+  dialog { border:2px solid var(--frame-gold); padding:24px; background:var(--ground); color:var(--ink); width:min(92%,460px); }
+  dialog::backdrop { background:#250d12a6; }
+  dialog p { margin-block:15px; }
+  dialog form .step { font-size:var(--fs-md); border:none; padding-inline:8px; }
+  @media(max-width:759px) {
+    .walk { padding-top:12px; }
+    .head { padding-bottom:6px; }
+    .meter { gap:5px 13px; margin-top:11px; }
+    .stage { grid-template-columns:minmax(0,1fr) min(32vw,180px); gap:18px 12px; padding-bottom:12px; }
+    .art { grid-area:1/2; }
+    .names { grid-area:1/1; }
+    .names h2 { font-size:clamp(24px,7.3vw,34px); }
+    .meaning,.sub { font-size:var(--fs-sm); }
+    .reading { grid-column:1/-1; padding-top:12px; }
+    .bar .step { min-width:46px; }
+    .bar .btn { padding-inline:6px; }
+    .bar { gap:7px; }
+    .tools { gap:2px 15px; }
+  }
+</style>

@@ -2,6 +2,7 @@
 import site from '../lib/site';
 import { hoursSummary } from '../lib/hours';
 import LangSwitch from './LangSwitch.astro';
+import CloudScroll from './CloudScroll.astro';
 import ShrineMark from './ShrineMark.astro';
 import { useT, withLang, type Lang } from '../i18n';
 import { getCollection } from 'astro:content';
@@ -17,6 +18,7 @@ const year = lang === 'zh' ? new Date().getFullYear() : new Date().getFullYear()
 
 const LINKS = lang === 'zh'
   ? [
+      { href: '/zh/walk', label: '依序參拜' },
       { href: '/zh/33-pang', label: '33 觀音' },
       { href: '/zh/worship/how-to', label: '參拜方式' },
       { href: '/zh/worship/by-wish', label: '依祈求選擇法相' },
@@ -26,9 +28,10 @@ const LINKS = lang === 'zh'
       { href: '/zh/contact', label: '聯絡本堂' },
     ]
   : [
+      { href: '/walk', label: 'โหมดเดินไหว้' },
       { href: '/33-pang', label: '33 ปางทั้งหมด' },
       { href: '/worship/how-to', label: 'วิธีไหว้' },
-      { href: '/worship/by-wish', label: 'ขอพรเรื่องไหน ไหว้ปางใด' },
+      { href: '/worship/by-wish', label: 'เลือกปางตามคำขอพร' },
       { href: '/articles', label: 'บทความ' },
       { href: '/calendar', label: 'ปฏิทินวันสำคัญ' },
       { href: '/faq', label: 'คำถามที่พบบ่อย' },
@@ -36,6 +39,7 @@ const LINKS = lang === 'zh'
     ];
 ---
 <footer class="site-foot zone-plaque">
+  <div class="footer-clouds" aria-hidden="true"><CloudScroll /><CloudScroll /></div>
   <div class="wrap site-foot__inner">
     <div class="site-foot__brand">
       <ShrineMark class="site-foot__mark" title={lang === 'zh' ? site.name_zh : site.name_th} />
@@ -77,6 +81,18 @@ const LINKS = lang === 'zh'
     border-top: 3px solid var(--frame-gold);
     box-shadow: inset 0 3px 0 -1px rgba(246, 227, 176, .34);
     margin-top: 0;
+    background:radial-gradient(ellipse at 35% 0%,#751f25 0%,#55111c 58%,#400f18 100%);
+  }
+  .footer-clouds { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:-1; color:var(--gold); }
+  .footer-clouds :global(svg) { position:absolute; width:clamp(230px,30vw,490px); opacity:.095; bottom:7%; right:-6%; transform:scaleX(-1); }
+  .footer-clouds :global(svg:first-child) { top:2%; left:-11%; transform:none; }
+  .site-foot__inner::before { content:""; height:1px; background:linear-gradient(90deg, transparent, #e0b874,transparent); position:absolute; top:7px; inset-inline:4%; }
+  .site-foot__brand { text-align:center; }
+  .site-foot__brand :global(svg) { margin-inline:auto; }
+  @media(min-width:1050px) {
+    .site-foot__cols ul { columns:2; column-gap:20px; }
+    .site-foot__cols li { break-inside:avoid; }
+    .site-foot .site-foot__cols { grid-template-columns: minmax(0,1fr) minmax(0,1.45fr); }
   }
 
   .site-foot__inner { padding-block: var(--space-12) 56px; display: flex; flex-direction: column; gap: 28px; }
