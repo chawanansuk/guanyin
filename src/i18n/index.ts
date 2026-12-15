@@ -66,7 +66,8 @@ export function cleanPath(pathname: string): string {
 
 export function basePath(pathname: string): string {
   const p = cleanPath(pathname);
-  if (p === '/zh') return '/';
+  if (p === '/en' || p === '/zh') return '/';
+  if (p.startsWith('/en/')) return p.slice(3);
   return p.startsWith('/zh/') ? p.slice(3) : p;
 }
 
@@ -164,4 +165,10 @@ const DICT: Record<Lang, Record<string, string>> = { th: TH, zh: ZH };
 
 export function useT(lang: Lang) {
   return (key: keyof typeof TH): string => DICT[lang][key] ?? DICT.th[key] ?? String(key);
+}
+
+export function englishPath(path: string) {
+  const base = basePath(path);
+  return ['/', '/visit', '/33-pang', '/worship'].includes(base)
+    ? (base === '/' ? '/en' : '/en'+base) : null;
 }

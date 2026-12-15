@@ -4,11 +4,14 @@
  * หน้าที่ยังไม่มีคู่แปล ปุ่มจะยังกดได้แต่พาไปหน้าแรกของอีกภาษา
  * พร้อมบอกตรง ๆ ว่าหน้านี้ยังไม่มีฉบับแปล ไม่ปล่อยให้ผู้อ่านกดแล้วงง
  */
-import { LANGS, LANG_META, altPath, useT, type Lang } from '../i18n';
+import { englishPath, basePath, LANGS, LANG_META, altPath, useT, type Lang } from '../i18n';
 
 interface Props { lang: Lang; path: string; variant?: 'plaque' | 'plain' }
 const { lang, path, variant = 'plaque' } = Astro.props;
 const t = useT(lang);
+const en = englishPath(path);
+const form = basePath(path).match(/^\/33-pang\/([a-z-]+)$/)?.[1];
+const guide = form ? '/en/33-pang#'+form : basePath(path).startsWith('/worship/') ? '/en/worship' : '/en';
 ---
 <nav class:list={['lang', `lang--${variant}`]} aria-label={t('lang.switch')}>
   {LANGS.map((l) => {
@@ -28,6 +31,7 @@ const t = useT(lang);
       </a>
     );
   })}
+  <a class="lang__item" href={en ?? guide} lang="en" hreflang="en" title={en?'English':'English visitor guide'} aria-label={en?'English':'English visitor guide'}>EN</a>
 </nav>
 
 <style>
@@ -68,4 +72,5 @@ const t = useT(lang);
   .lang--plain .lang__item { color: var(--ink-2); }
   .lang--plain .lang__item:hover { color: var(--ink); }
   .lang--plain .lang__item[aria-current="true"] { color: var(--lacquer); font-weight: 600; }
+  @media(max-width:365px){.lang--plaque .lang__item{padding-inline:5px}}
 </style>
