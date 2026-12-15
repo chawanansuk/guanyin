@@ -1,0 +1,32 @@
+---
+import {allPang,displayName} from '../lib/pang';
+import {todayBangkok} from '../lib/format';
+interface Props {zh:boolean}
+const {zh}=Astro.props;
+const list=(await allPang()).map(p=>zh?p.data.name_zh:displayName(p));
+const path=zh?'/zh/daily':'/daily';
+---
+<div class="ribbon">
+ <div class="wrap">
+  <a href={path}><span>{zh?'每日觀音':'ปางประจำวัน'}</span><b data-daily-name data-names={JSON.stringify(list)}>{list[Math.floor(+todayBangkok()/86400000)%list.length]}</b> →</a>
+  <a href={path+'#recite'}>{zh?'讚誦':'สวดมนต์'}</a>
+  <a href={path+'#lunar'}>{zh?'農曆':'วันพระจีน'}</a>
+  <a href={path+'#save'}>{zh?'加入主畫面':'เก็บไว้บนมือถือ'}</a>
+ </div>
+ <template>{list.join(' ')}</template>
+</div>
+<script>
+ import {todayBangkok} from '../lib/format';
+ const name=document.querySelector<HTMLElement>('[data-daily-name]')!;
+ const list=JSON.parse(name.dataset.names!);
+ function refresh(){name.textContent=list[Math.floor(+todayBangkok()/86400000)%list.length]}
+ refresh();setInterval(refresh,30000);window.addEventListener('pageshow',refresh);
+</script>
+<style>
+ .ribbon{background:linear-gradient(116deg,#460c17,#761e25 52%,#480e19);border-block:2px solid var(--frame-gold)}
+ .wrap{display:flex;align-items:center;gap:0 clamp(16px,3vw,48px);max-width:1240px;flex-wrap:wrap;justify-content:space-between;padding-block:14px}
+ a{display:inline-flex;align-items:center;justify-content:center;min-height:46px;text-decoration:none;color:#ffefcf;gap:12px;font-size:var(--fs-sm)}
+ a:first-child{margin-right:auto;flex-wrap:wrap;gap:0 14px}span{color:#f6d28d}b{font:400 clamp(21px,2vw,29px)/1.55 var(--display)}
+ a:hover{text-decoration:underline;text-underline-offset:5px}a:focus-visible{outline-color:#ffdf96}
+ @media(max-width:790px){.wrap{gap:0 8px;padding-block:8px}a:first-child{width:100%;border-bottom:1px solid #eacf884d;padding-block:5px}a{font-size:15px}b{font-size:20px}}
+</style>

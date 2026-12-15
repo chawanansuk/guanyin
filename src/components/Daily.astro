@@ -1,0 +1,132 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Observance from './Observance.astro';
+import Lotus from './Lotus.astro';
+import site from '../lib/site';
+import {hoursSummary} from '../lib/hours';
+import {allPang,displayName} from '../lib/pang';
+import {getCollection} from 'astro:content';
+import {withLang,type Lang} from '../i18n';
+import chants from '../data/pang-chant.json';
+import meta from '../data/photo-meta.json';
+interface Props {lang:Lang}
+const {lang}=Astro.props;
+const zh=lang==='zh';
+const title=zh?'每日觀音':'ปางประจำวัน';
+const forms=await allPang(),translations=await getCollection('pangZh');
+const items=forms.map(p=>{
+ const d=p.data,z=translations.find(t=>t.data.slug===d.slug)?.data;
+ const c=(chants as Record<string,any>)[d.slug];
+ const zan=c?.status==='hidden'?null:zh?c?.zan_zh:c?.zan_th;
+ return {d,name:zh?d.name_zh:displayName(p),idea:zh?z?.essence:d.essence,zan,art:(meta.illustrations as string[]).includes(d.photo)};
+});
+---
+<BaseLayout lang={lang} title={title} description={zh?'每日觀音、讚偈、農曆與開放時間。':'ข้อคิดประจำวัน โหมดสวดมนต์สำหรับบทสรรเสริญ 33 ปาง ปฏิทินวันพระจีน และแผนที่ตำหนัก'}>
+ <div class="wrap daily" data-daily data-lang={lang}>
+  <div class="offline" data-offline hidden>{zh?'目前使用已下載的內容，請上網確認開放時間。':'กำลังใช้ข้อมูลที่บันทึกไว้ โปรดตรวจเวลาเปิดอีกครั้งเมื่อเชื่อมต่ออินเทอร์เน็ต'}</div>
+  <header>
+   <h1>{title}</h1>
+   <nav><a href="#recite">{zh?'讚誦':'สวดมนต์'}</a><a href="#lunar">{zh?'農曆':'วันพระจีน'}</a><a href="#save">{zh?'下載':'ใช้ออฟไลน์'}</a></nav>
+  </header>
+  <section class="today">
+   <figure><img data-image width="300" height="400" alt=""/><figcaption data-art hidden>{zh?'示意圖':'ภาพประกอบ'}</figcaption></figure>
+   <div>
+    <p class="eyebrow eyebrow--marked" data-day></p>
+    <h2 data-name></h2>
+    <p class="idea" data-idea></p>
+    <div class="links"><a class="btn btn--wine" href="#recite" data-today>{zh?'今日讚偈':'สวดบทประจำปาง'}</a>
+    <a data-more href={withLang('/33-pang',lang)}>{zh?'閱讀全文':'อ่านเรื่องปางนี้'} →</a></div>
+    <p class="small">{zh?'每日依序介紹一尊觀音，依曼谷時間。':'หมุนเวียนตามลำดับ 33 ปาง เปลี่ยนทุกเที่ยงคืนตามเวลาไทย'}</p>
+   </div>
+  </section>
+  <section id="recite">
+   <div class="heading"><h2>{zh?'讚誦':'โหมดสวดมนต์'}</h2>
+    <select data-choice aria-label={zh?'選擇觀音':'เลือกบทสรรเสริญ'}>
+     {items.map(({d,name,zan})=><option disabled={!zan} value={d.slug}>{String(d.order).padStart(2,'0')} · {name}</option>)}
+    </select>
+   </div>
+   <p class="small">{zh?'本堂依本相意涵新撰，非經文。供參考。':'บทสรรเสริญที่ตำหนักเรียบเรียงจากความหมายของแต่ละปาง สำหรับศึกษาเบื้องต้น'}</p>
+   <div class="reader">
+    <div class="controls">
+     <button type="button" class="start" data-start>{zh?'開始':'เริ่มเลื่อน'}</button>
+     <select data-pace aria-label={zh?'速度':'ความเร็วในการเลื่อน'}>
+      <option value="12">{zh?'慢':'ช้า'}</option><option value="23" selected>{zh?'適中':'ปกติ'}</option><option value="40">{zh?'快':'เร็ว'}</option>
+     </select>
+     <button data-size aria-pressed="false" aria-label={zh?'大字':'ขยายตัวอักษร'}>{zh?'A+':'ก+'}</button>
+     <button data-back aria-label={zh?'重新開始':'กลับไปต้นบท'}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M3 5v6h6M3 11a9 9 0 1 1 2.5 7"/></svg></button>
+    </div>
+    <div data-text tabindex="0" role="region" aria-label={zh?'讚偈':'บทสรรเสริญ'}></div>
+    <p role="status" data-end hidden>{zh?'已完成':'จบบทสรรเสริญแล้ว'}</p>
+   </div>
+   {items.map(({d,name,idea,art,zan})=><template data-entry={d.slug} data-photo={d.photo} data-illustrated={art?'1':'0'}>
+    <h3>{name}</h3><p>{idea}</p>
+    <article><Lotus/><h3>{name}</h3>
+     {zan && <>
+      {zh?zan.couplets.map((s:string)=><p>{s}</p>):zan.stanzas.map((s:string[])=><p>{s.map(l=><span>{l}</span>)}</p>)}
+      <p>{zan.closing}</p><h4>{zh?'迴向':'อุทิศ'}</h4><p>{zan.dedication}</p>
+     </>}
+    </article>
+   </template>)}
+  </section>
+  <section id="lunar"><Observance zh={zh}/></section>
+  <section id="save">
+   <h2>{zh?'加入主畫面':'เก็บไว้บนหน้าจอมือถือ'}</h2>
+   <p>{zh?'本頁可下載每日觀音、讚偈、農曆與地圖。':'บันทึกหน้านี้เพื่อเปิดปางประจำวัน บทสรรเสริญทั้ง 33 ปาง ปฏิทิน และแผนที่ได้แม้ไม่มีอินเทอร์เน็ต'}</p>
+   <div class="links">
+    <button class="btn btn--wine" data-install hidden>{zh?'加入主畫面':'ติดตั้งบนเครื่อง'}</button>
+    <button class="btn btn--ghost" data-save>{zh?'下載本頁':'บันทึกไว้ออฟไลน์'}</button>
+   </div>
+   <p data-result role="status"></p>
+   <p class="small">{zh?'iPhone 請在 Safari 選擇分享，再加入主畫面。Android 請在 Chrome 選單中加入主畫面。':'iPhone เปิดใน Safari แตะแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม” ส่วน Android เปิดเมนู ⋮ ใน Chrome แล้วเลือก “เพิ่มลงในหน้าจอหลัก”'}</p>
+   <div class="map">
+    <div><h3>{zh?'交通與開放時間':'การเดินทางและเวลาเปิด'}</h3><p>{zh?site.address.full_zh:site.address.full_th}</p><p>{hoursSummary(lang)}</p>
+     <a href={site.maps_url} target="_blank" rel="noopener">Google Maps ↗</a></div>
+    <a href="/images/pang/visit-map-1086.webp"><img src="/images/pang/visit-map-480.webp" width="480" height="640" loading="lazy" alt={zh?'地圖':'แผนที่ตำหนัก กดดูภาพใหญ่'} /></a>
+   </div>
+  </section>
+  <noscript><a href={withLang('/33-pang',lang)}>{zh?'33 觀音':'อ่านบทสรรเสริญในหน้า 33 ปาง'}</a></noscript>
+ </div>
+</BaseLayout>
+<script>import '../lib/daily';</script>
+<style>
+ .daily{max-width:1030px;padding-block:24px 65px}
+ .daily header,.heading,.links,nav,.controls{display:flex;align-items:center;flex-wrap:wrap;gap:6px 22px;justify-content:space-between}
+ .daily header{border-bottom:2px solid var(--frame-gold);padding-bottom:14px}
+ h1,h2,h3{font:400 clamp(27px,3vw,40px)/1.55 var(--display);color:var(--lacquer-deep)}
+ .daily a,button,select{min-height:44px;display:inline-flex;align-items:center}
+ nav,.links{justify-content:flex-start}
+ nav a{font-size:var(--fs-sm);text-decoration:none}
+ .today,.map{display:grid;grid-template-columns:minmax(0,30fr) minmax(0,64fr);align-items:center;gap:6%;padding-block:42px}
+ figure{position:relative;margin:0}
+ figure img{width:100%;height:auto;aspect-ratio:3/4;object-fit:contain;background:#980304;padding:7% 3% 2%;border-radius:50% 50% 0 0 / 37.5% 37.5% 0 0;box-shadow:0 0 0 4px var(--ground),0 0 0 6px var(--frame-gold),0 14px 30px #4e120c2b}
+ figcaption{position:absolute;bottom:2px;left:0;width:100%;background:#430d18dc;color:#ffefce;text-align:center;font-size:14px}
+ .today h2{font-size:clamp(34px,4vw,55px);margin:6px 0}
+ .idea{font:400 clamp(21px,2vw,26px)/1.7 var(--reading);text-wrap:balance}
+ .links{margin:18px 0 12px}.small{font-size:var(--fs-sm);color:var(--ink-2)}
+ section[id]{border-top:1px solid var(--line-strong);padding-top:32px;scroll-margin-top:8px}
+ .heading{margin-bottom:8px}
+ select,button{font:500 max(16px,var(--fs-sm))/1.5 var(--sans);cursor:pointer;color:var(--lacquer-deep);background:transparent;border:1px solid var(--frame-gold);border-radius:4px;max-width:100%;padding:6px 12px}
+ .reader{background:radial-gradient(ellipse at 50% 28%,#781f29,#3b0a13);border:2px solid var(--frame-gold);color:#fff2d3;margin:20px auto 42px;padding:12px clamp(10px,2vw,24px)}
+ .controls{justify-content:center;gap:8px;padding-bottom:12px;border-bottom:1px solid #e1bb7066}
+ .controls>*{color:#fff2d3;border-color:#dbba7a;min-width:44px;justify-content:center}
+ .controls option{background:#50131b}.controls .start,.controls [aria-pressed=true]{background:#f9d99c;color:#52111b}
+ .controls :focus-visible,[data-text]:focus-visible{outline:2px solid #fff4db}
+ [data-text]{height:clamp(260px,54svh,575px);overflow-y:auto;text-align:center;font:400 clamp(26px,3vw,36px)/1.9 var(--reading);overflow-wrap:anywhere;touch-action:pan-y pinch-zoom}
+ [data-text].big{font-size:clamp(35px,4.5vw,52px)}
+ article{padding:26px 0 50px}article :global(svg){color:#efd193;margin:auto;width:75px;height:auto}
+ article h3,article h4{color:#f8d397;font-size:1.08em;font-weight:400;margin:12px 0}
+ article p{margin:0 auto 1em;max-width:24em;text-wrap:balance}
+ article span{display:block}
+ [data-end]{text-align:center;color:#f3d397}
+ #save h2{margin-bottom:10px}
+ .map{grid-template-columns:2fr 1fr;padding-bottom:0}.map img{width:100%;height:auto;border:2px solid var(--frame-gold)}.map h3{font-size:24px}.map p{margin:10px 0}
+ .offline{padding:10px;background:#f4e6c8;font-size:16px}
+ @media(max-width:650px){
+ .daily{padding-top:12px}.daily header{gap:0;padding-bottom:6px}
+ .today{grid-template-columns:30% 1fr;gap:6px 20px;padding:24px 0}
+ .today>div{display:contents}.today figure{grid-area:1/1/3/2}.today h2{font-size:27px;align-self:start;grid-area:2/2}.today .eyebrow{align-self:end;font-size:14px}
+ .idea,.links,.small{grid-column:1/-1}.idea{margin-top:16px}.links{margin:8px 0;gap:6px 14px}.links .btn{padding-inline:12px}
+ .map{grid-template-columns:1fr;gap:20px}.map img{max-width:330px}
+ .controls{gap:5px}.controls>*{padding:6px}.reader{margin-inline:-7px}.heading select{width:100%}
+ }
+</style>

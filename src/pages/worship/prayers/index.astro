@@ -21,6 +21,7 @@ const prayers = (await getCollection('prayers')).sort((a, b) => a.data.order - b
   />
   <section class="band">
     <div class="wrap wrap--narrow">
+      <a class="btn btn--wine" style="margin-bottom:24px" href="/daily#recite">โหมดสวดมนต์ · บทสรรเสริญ 33 ปาง →</a>
       <ul class="plist">
         {prayers.map((p) => (
           <li>

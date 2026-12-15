@@ -1,4 +1,5 @@
 ---
+import Observance from '../../components/Observance.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PageHero from '../../components/PageHero.astro';
 import EventList from '../../components/EventList.astro';
@@ -37,6 +38,7 @@ const schema = upcoming.filter(e => e.data.kind === 'shrine').map((e) => ({
 
   <section class="band">
     <div class="wrap">
+      <Observance zh={false} />
       <h2>กำลังจะถึง</h2>
       <p class="calendar-guide">เวลาที่แสดงเป็นเวลาเปิดตำหนักในแต่ละวันสำคัญ หากมีพิธีที่ยืนยันแล้วจะระบุว่า “งานที่ตำหนักจัด” พร้อมรายละเอียด</p>
       {upcoming.length > 0

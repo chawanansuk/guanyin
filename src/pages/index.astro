@@ -1,4 +1,5 @@
 ---
+import DailyLink from '../components/DailyLink.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeHero from '../components/HomeHero.astro';
 import PangCard from '../components/PangCard.astro';
@@ -37,6 +38,7 @@ const freshNews = news.filter((n) => Date.now() - +n.data.date < staleMs).slice(
   description={`${site.tagline} — ดูครบทั้ง ๓๓ ปาง พร้อมความหมาย วิธีไหว้ เวลาเปิด–ปิด และการเดินทาง`}
 >
   <HomeHero />
+  <DailyLink zh={false} />
 
   <!-- ๓๓ ปางคืออะไร -->
   <section class="band">

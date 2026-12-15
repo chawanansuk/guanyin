@@ -82,3 +82,6 @@ for (const file of walk(DIST)) {
   if (out !== html) { writeFileSync(file, out); pages++; }
 }
 console.log(`แก้ HTML ${pages} หน้า: ลบคอมเมนต์ ${notes} จุด · ภาพในบทความใส่ lazy และขนาดภาพ ${imgs} ภาพ`);
+
+// Assemble the offline reading bundle after HTML and font processing.
+await import("./mobile.mjs");

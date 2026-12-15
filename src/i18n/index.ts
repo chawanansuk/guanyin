@@ -19,6 +19,7 @@ export const TRANSLATED_ROUTES = [
   '/',
   '/33-pang',
   '/walk',
+  '/daily',
   '/museum',
   '/about',
   '/visit',

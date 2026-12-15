@@ -45,6 +45,7 @@ const tradHref = t?.href ? (zh ? `/zh${t.href}` : t.href) : '';
       {!confirmed && <span class="pang__tag">{zh ? '參考' : 'สำหรับศึกษาเบื้องต้น'}</span>}
     </h2>
 
+    {!preview && (zh?c.zan_zh:c.zan_th) && <a class="btn btn--ghost" style="margin-block:12px" href={(zh?'/zh':'')+'/daily?pang='+slug+'#recite'}>{zh?'讚誦':'เปิดโหมดสวดมนต์'} →</a>}
     {t && (
       <div class="chant__trad">
         <p class="chant__label">{tradLabel}</p>
