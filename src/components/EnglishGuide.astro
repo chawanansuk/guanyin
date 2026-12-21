@@ -1,4 +1,5 @@
 ---
+import Breeze from './Breeze.astro';
 import Reflection from './Reflection.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ShrineMark from '../components/ShrineMark.astro';
@@ -38,7 +39,7 @@ const steps=[
   </div>
   <nav class="menu" aria-label="Visitor guide">{[['','Home'],['33-pang','33 forms'],['worship','Worship'],['visit','Visit']].map(([k,n])=><a href={k?'/en/'+k:'/en'} aria-current={key===k?'page':undefined}>{n}</a>)}</nav>
  </header>
- <div class="guide content">
+ {key==='about/history'?<slot/>:<div class="guide content">
   <div class:list={['lead',{cover:!key}]}>
    <div>
     <p class="kicker">{key?'Putuo Guanyin Shrine':'Bang Khae · Bangkok'}</p>
@@ -50,6 +51,7 @@ const steps=[
     {key==='worship'&&<p>At this shrine, a bow with palms together is enough. There is no need to bring offerings or memorise a prayer.</p>}
     {key==='33-pang'&&<p>Match the number or Chinese name on the plaque to a form below. Each reflection is adapted from the shrine’s Thai guide. The links beneath it open the full story in Thai or Chinese.</p>}
    </div>
+   {!key&&<Breeze/>}
    {!key&&<img class="front" src="/images/pang/shrine-exterior-960.webp" srcset="/images/pang/shrine-exterior-480.webp 480w, /images/pang/shrine-exterior-960.webp 960w" sizes="(max-width:760px) 94vw, 440px" alt="Front of Putuo Guanyin Shrine in Bang Khae" loading="eager" fetchpriority="high"/>}
   </div>
   {!key&&<Reflection lang="en"/>}
@@ -94,7 +96,7 @@ const steps=[
      </div>
     </article>)}</div>
   </>}
- </div>
+ </div>}
  <footer slot="englishFooter" class="guide"><div class="row"><a href="/en">{site.name_en}</a><a href="#main">Back to top ↑</a></div></footer>
 </BaseLayout>
 
@@ -144,4 +146,5 @@ article h2{font-size:1.6rem;margin-top:.4em}
 article .kicker{letter-spacing:.05em}
 @media(max-width:820px){.cover,.pair,.grid{grid-template-columns:1fr}.front{max-width:440px;margin:auto}.grid{gap:0}}
 @media(max-width:500px){.seal{font-size:1rem;gap:5px;letter-spacing:.04em}.seal :global(svg){width:30px}.row,nav{gap:10px}.menu{justify-content:space-between;font-size:.88rem}footer.guide .row{flex-wrap:wrap;font-size:.85rem}article{gap:12px;align-items:start}article h2{font-size:1.36rem}article img{margin-top:6px}}
+.cover{position:relative;isolation:isolate}.cover>div:first-child,.front{position:relative;z-index:1}.front{box-shadow:0 0 0 5px #601924,0 0 0 7px #b48440}
 </style>

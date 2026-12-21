@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHero from '../../components/PageHero.astro';
+import Story from '../../components/Story.astro';
 import site from '../../lib/site';
 import { allPang, enshrinedCount } from '../../lib/pang';
 import { thaiNum } from '../../lib/format';
@@ -16,48 +16,30 @@ const count = enshrinedCount(await allPang());
     { label: 'ประวัติ', href: '/about/history' },
   ]}
 >
-  <PageHero
-    eyebrow="เกี่ยวกับตำหนัก"
-    title="ประวัติความเป็นมา"
-    lede="จากชื่อเกาะผู่โถวซาน สู่ความตั้งใจที่จะอัญเชิญเจ้าแม่กวนอิมทั้ง ๓๓ ปาง"
-    narrow
-  />
-  <section class="band">
-    <div class="wrap wrap--narrow prose">
-      <h2>ที่มาของชื่อ</h2>
+  <Story lang="th">
+    <Fragment slot="one"><h2>ที่มาของชื่อ</h2>
       <p>
-        "ผู่โถว" (普陀) มาจากเกาะ<strong>ผู่โถวซาน</strong> (普陀山) ในมณฑลเจ้อเจียง ประเทศจีน
+        "ผู่โถว" (<span class="han" lang="zh-Hant">普陀</span>) มาจากเกาะ<strong>ผู่โถวซาน</strong> (<span class="han" lang="zh-Hant">普陀山</span>) ในมณฑลเจ้อเจียง ประเทศจีน
         พุทธสถานที่ถือกันว่าเป็นที่พำนักของพระโพธิสัตว์กวนอิม และเป็นหนึ่งในสี่ภูเขาศักดิ์สิทธิ์
         ของพุทธศาสนามหายานจีน ชื่อนี้จึงบอกตั้งแต่แรกว่าตำหนักแห่งนี้อุทิศแด่พระกวนอิมโดยเฉพาะ
-      </p>
-
-      <h2>ความตั้งใจที่จะประดิษฐานให้ครบ ๓๓ ปาง</h2>
+      </p></Fragment>
+    <Fragment slot="two"><h2>ความตั้งใจที่จะประดิษฐานให้ครบ ๓๓ ปาง</h2>
       <p>
         ในสัทธรรมปุณฑรีกสูตร บท<a href="/worship/prayers/pu-men-pin">ผู่เหมินผิ่น</a> พระกวนอิมทรงแสดงพระองค์
         ใน ๓๓ รูปกายตามแต่ผู้ร้องขอจะรับได้ ตำหนักแห่งนี้ตั้งใจให้ผู้มากราบได้เห็นหลักธรรมข้อนี้
         ด้วยตาตนเอง จึงตั้งปณิธานที่จะอัญเชิญเจ้าแม่กวนอิมทั้ง ๓๓ ปางมาประดิษฐานในที่เดียว
-      </p>
-
-      <h2>องค์พระ</h2>
+      </p></Fragment>
+    <Fragment slot="three"><h2>องค์พระ</h2>
       <p>
-        องค์เจ้าแม่กวนอิมทั้งชุดเป็น<strong>พระขาวเนื้อกระเบื้อง</strong>ตามแบบเต๋อฮั่ว (德化)
+        องค์เจ้าแม่กวนอิมทั้งชุดเป็น<strong>พระขาวเนื้อกระเบื้อง</strong>ตามแบบเต๋อฮั่ว (<span class="han" lang="zh-Hant">德化</span>)
         เมืองที่มีชื่อเรื่องพระกวนอิมกระเบื้องขาวมาตั้งแต่ราชวงศ์หมิง แต่ละองค์มีท่าและฐานต่างกัน
         ตามลักษณะเฉพาะของปาง เว็บไซต์มีภาพถ่ายองค์จริง {thaiNum(count.enshrined)} ปาง{count.pending > 0 && ` และภาพประกอบ ${thaiNum(count.pending)} ปาง`}{' '}
         ดูองค์จริงได้ที่<a href="/gallery">ประมวลภาพ</a>
-      </p>
-
-      <h2>ที่ตั้ง</h2>
+      </p></Fragment>
+    <Fragment slot="four"><h2>ที่ตั้ง</h2>
       <p>
         ตำหนักตั้งอยู่ที่ {site.address.full_th} ริมถนนพุทธมณฑลสาย ๒
         เวลาเปิดและเส้นทางดูที่<a href="/visit">หน้าการเดินทาง</a>
-      </p>
-      {/* รอข้อมูลจากผู้ก่อตั้งเรื่องปีที่เริ่มก่อสร้าง ผู้ริเริ่มและผู้อุปถัมภ์ เหตุการณ์สำคัญ และที่มาของการอัญเชิญองค์พระ */}
-    </div>
-  </section>
+      </p></Fragment>
+  </Story>
 </BaseLayout>
-
-<style>
-  .prose h2 { font-size: var(--fs-h3); margin: 34px 0 10px; }
-  .prose h2:first-child { margin-top: 0; }
-  .prose p { color: var(--ink-2); }
-</style>

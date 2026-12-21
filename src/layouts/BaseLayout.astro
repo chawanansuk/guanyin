@@ -1,5 +1,7 @@
 ---
 import '../styles/global.css';
+import '../styles/night.css';
+import DisplayBar from '../components/DisplayBar.astro';
 import site, { isTemporaryHost } from '../lib/site';
 import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
@@ -111,7 +113,10 @@ const graphs = [place,web,page,...crumbs,...schema];
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try{for(const k of ['night','still'])if(localStorage.getItem('putuo:'+k)==='1')document.documentElement.setAttribute('data-'+k,'')}catch{}
+    </script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
@@ -179,6 +184,7 @@ const graphs = [place,web,page,...crumbs,...schema];
   </head>
   <body class={bodyClass}>
     <a class="skip" href="#main">{en?'Skip to content':t('skip')}</a>
+    <DisplayBar locale={meta.htmlLang}/>
     {en ? <slot name="englishHeader" /> : <SiteHeader lang={lang} />}
     <main id="main">
       <slot />

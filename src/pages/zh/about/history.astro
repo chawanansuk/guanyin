@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import PageHero from '../../../components/PageHero.astro';
+import Story from '../../../components/Story.astro';
 import site from '../../../lib/site';
 import { allPang, enshrinedCount } from '../../../lib/pang';
 const count = enshrinedCount(await allPang());
@@ -16,48 +16,30 @@ const lang = 'zh' as const;
     { label: '本堂沿革', href: '/zh/about/history' },
   ]}
 >
-  <PageHero
-    eyebrow="關於本堂"
-    title="本堂沿革"
-    lede="從普陀山的名稱，到本堂迎請 33 觀音的心願。"
-    narrow
-  />
-  <section class="band">
-    <div class="wrap wrap--narrow prose">
-      <h2>堂名由來</h2>
+  <Story lang="zh">
+    <Fragment slot="one"><h2>堂名由來</h2>
       <p>
         「普陀」取自浙江舟山的<strong class="han">普陀山</strong>。
         普陀山相傳為觀世音菩薩的道場，也是漢傳佛教四大名山之一。
         因此單看堂名，便知本堂專為禮敬觀音而設。
-      </p>
-
-      <h2>何以安奉 33 觀音</h2>
+      </p></Fragment>
+    <Fragment slot="two"><h2>何以安奉 33 觀音</h2>
       <p>
         《妙法蓮華經》<a href="/zh/worship/prayers/pu-men-pin">〈普門品〉</a>中，
         觀音依求度者所能領受，示現 33 種身形。本堂希望來堂禮拜的人能親眼看見這一道理，
         因此發願迎請 33 觀音，安奉於一處。
-      </p>
-
-      <h2>聖像</h2>
+      </p></Fragment>
+    <Fragment slot="three"><h2>聖像</h2>
       <p>
         全組觀音聖像皆為<strong>德化白瓷</strong>。德化自明代起便以白瓷觀音聞名。
         各尊的姿態與台座依其法相特徵而各不相同。
         圖集中有本堂聖像實景 {count.enshrined} 尊{count.pending > 0 && `，示意圖 ${count.pending} 尊`}。
         聖像實景請見<a href="/zh/gallery">圖集</a>。
-      </p>
-
-      <h2>位置</h2>
+      </p></Fragment>
+    <Fragment slot="four"><h2>位置</h2>
       <p>
         本堂位於{site.address.full_zh}，佛城二段路旁。
         開放時間與交通方式，請見<a href="/zh/visit">交通與開放時間</a>。
-      </p>
-      {/* 待補充創建年份、發起人、建堂歷程及迎請聖像的來歷。 */}
-    </div>
-  </section>
+      </p></Fragment>
+  </Story>
 </BaseLayout>
-
-<style>
-  .prose h2 { font-size: var(--fs-h3); margin: 34px 0 10px; }
-  .prose h2:first-child { margin-top: 0; }
-  .prose p { color: var(--ink-2); line-height: 1.9; }
-</style>

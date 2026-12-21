@@ -1,0 +1,63 @@
+---
+import ShrinePhoto from './ShrinePhoto.astro';
+import Breeze from './Breeze.astro';
+import Lotus from './Lotus.astro';
+interface Props {lang:'th'|'zh'|'en'}
+const {lang}=Astro.props;
+const t=(th:string,zh:string,en:string)=>lang==='zh'?zh:lang==='en'?en:th;
+const works=[
+ ['01','yang-liu',t('ปางกิ่งหลิว','楊柳觀音','Willow Branch')],
+ ['12','shui-yue',t('ปางจันทร์ในน้ำ','水月觀音','Water Moon')],
+ ['32','chi-lian',t('ปางถือดอกบัว','持蓮觀音','Holding a Lotus')]
+];
+const photoTitle=t('ซุ้มประตูตำหนักผู่โถวเจ้าแม่กวนอิม','普陀觀音堂正門','Entrance to Putuo Guanyin Shrine');
+---
+<div class="story">
+ <div class="story-hero">
+  <Breeze/>
+  <div class="heading">
+   <p class="han" lang="zh-Hant">普陀觀音堂</p>
+   <h1>{t('ประวัติความเป็นมา','本堂沿革','Our story')}</h1>
+   <p>{t('จากเกาะผู่โถวซาน สู่ตำหนักริมถนนพุทธมณฑลสาย 2','從普陀山到曼谷佛城二段路','From Mount Putuo to a shrine in Bangkok')}</p>
+  </div>
+  <div class="gate"><ShrinePhoto name="shrine-exterior" alt={photoTitle} ratio="1086 / 772" priority sizes="(max-width:730px) 90vw, 55vw"/></div>
+ </div>
+ <section class="chapter opening"><div class="num">01</div><slot name="one"/></section>
+ <div class="trio">
+  {works.map(([no,slug,name])=><a href={lang==='en'?'/en/33-pang#'+slug:(lang==='zh'?'/zh':'')+'/33-pang/'+slug}>
+   <ShrinePhoto name={'pang-'+no} alt={name} ratio="3 / 4" sizes="(max-width:700px) 30vw, 310px"/>
+   <span>{no}</span>{name}
+  </a>)}
+ </div>
+ <section class="chapter"><div class="num">02</div><slot name="two"/></section>
+ <div class="ceramic">
+  <div class="art"><ShrinePhoto name="pang-06" alt={t('ปางอาภรณ์ขาว','白衣觀音','White Robes')} ratio="3 / 4" sizes="(max-width:700px) 86vw, 480px"/></div>
+  <section class="chapter"><div class="num">03</div><slot name="three"/></section>
+ </div>
+ <section class="chapter last"><Lotus/><div class="num">04</div><slot name="four"/></section>
+</div>
+<style>
+.story{overflow:clip}
+.story-hero{isolation:isolate;position:relative;display:grid;align-items:center;gap:4vw;grid-template-columns:4fr 6fr;padding:clamp(32px,6vw,96px) max(5vw,(100vw - 1250px)/2);background:radial-gradient(ellipse at 70% 35%,#80212c,#370b16 83%);color:#fff1d7}
+.heading,.gate{position:relative}
+.heading .han{color:#f3c983;letter-spacing:.45em;font-size:1.24rem}
+h1{color:#fff1d7;font-size:clamp(32px,4vw,64px);line-height:1.4;margin:.32em 0}
+.heading p{font-size:clamp(17px,1.5vw,23px);text-wrap:balance}
+.gate{padding:9px;border:3px double #ebbf72;box-shadow:0 16px 38px #21020f55}
+.chapter{width:min(88%,720px);margin:auto;padding:clamp(42px,6vw,86px) 0}
+.chapter :global(h2){font-size:clamp(26px,2.9vw,40px);margin:10px 0 16px;text-wrap:balance;color:var(--lacquer-deep)}
+.chapter :global(p){font:400 clamp(var(--fs-lg),1.54vw,22px)/1.95 var(--reading);color:var(--ink)}
+.num{display:flex;align-items:center;gap:14px;color:var(--gold);font:500 19px var(--display);letter-spacing:.12em}
+.num:after,.num:before{content:"";height:1px;width:60px;background:var(--frame-gold)}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);width:min(92%,1060px);gap:clamp(10px,3vw,60px);margin:auto}
+.trio a{color:var(--lacquer-deep);text-decoration:none;text-align:center;font:400 clamp(14px,1.6vw,22px)/1.5 var(--display)}
+.trio a:hover{text-decoration:underline}
+.trio span{display:block;font:400 15px var(--sans);color:var(--gold);margin:12px 0 3px}
+.trio :global(img){padding:clamp(3px,.7vw,9px);border:2px solid var(--frame-gold);border-radius:50% 50% 0 0 / 37.5% 37.5% 0 0;object-fit:contain;background:#920404}
+.ceramic{background:var(--surface-2);display:grid;grid-template-columns:1fr 1.15fr;align-items:center;gap:7vw;padding:clamp(32px,5vw,72px) max(6vw,(100vw - 1040px)/2);border-block:1px solid var(--line-strong)}
+.art{padding:8px;border:4px double var(--frame-gold)}
+.art :global(img){object-fit:contain;background:#930404}
+.ceramic .chapter{width:100%;padding:0}
+.last{text-align:center}.last .num{justify-content:center}.last :global(svg){width:76px;color:var(--gold);margin:0 auto 1rem}
+@media(max-width:730px){.story-hero,.ceramic{grid-template-columns:1fr;gap:24px}.heading{text-align:center}.art{width:min(80%,320px);margin:auto}.ceramic{padding-bottom:48px}.gate{padding:5px}}
+</style>

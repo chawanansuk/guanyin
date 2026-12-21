@@ -1,0 +1,26 @@
+---
+import CloudScroll from './CloudScroll.astro';
+---
+<div class="breeze" aria-hidden="true">
+ <span><CloudScroll/></span>
+ {[7,17,34,49,64,81,94].map((left,i)=><i style={'left:'+left+'%;--wait:-'+[4,12,8,2,15,6,10][i]+'s;--speed:'+(17+i%3*3)+'s;--size:'+(12+i%4*3)+'px'}><b/></i>)}
+</div>
+<style>
+.breeze{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+span{position:absolute;right:-3%;top:2%;width:clamp(180px,28vw,480px);color:#e5b264;opacity:.32;transform:scaleX(-1)}
+span :global(svg){width:100%}
+.breeze:after{content:"";position:absolute;bottom:0;left:0;height:2px;width:100%;background:linear-gradient(100deg,#966023 30%,#edc775 44%,#fff2b8 49%,#a9702d 60%);background-size:280% 100%}
+i{display:none;position:absolute;top:-6%;width:var(--size);height:112%;transform-origin:top}
+b{display:block;width:100%;aspect-ratio:.65;border-radius:85% 10% 85% 15%;background:linear-gradient(130deg,#fff6dc 5%,#ef9d99 55%,#a4334d);box-shadow:inset 1px 0 #ffdeae}
+@media(prefers-reduced-motion:no-preference){
+ :global(html:not([data-still])) i{display:block;animation:drift var(--speed) ease-in-out var(--wait) infinite}
+ :global(html:not([data-still])) b{animation:sway 5.4s ease-in-out var(--wait) infinite alternate}
+ :global(html:not([data-still])) span{animation:clouds 20s ease-in-out infinite alternate}
+ :global(html:not([data-still])) .breeze:after{animation:glow 12s linear infinite alternate}
+}
+@keyframes drift{0%{transform:translate(0,0);opacity:0}18%{opacity:.64}40%{transform:translate(-20px,43%)}74%{opacity:.55;transform:translate(30px,69%)}100%{opacity:0;transform:translate(-12px,100%)}}
+@keyframes sway{from{transform:rotate(-38deg) rotateY(25deg)}to{transform:rotate(100deg) rotateY(65deg)}}
+@keyframes clouds{to{transform:translate(-16%,14%) scaleX(-1)}}
+@keyframes glow{to{background-position:100% 0}}
+@media(max-width:650px){i:nth-child(odd){visibility:hidden}}
+</style>

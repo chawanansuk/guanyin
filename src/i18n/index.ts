@@ -169,6 +169,6 @@ export function useT(lang: Lang) {
 
 export function englishPath(path: string) {
   const base = basePath(path);
-  return ['/', '/visit', '/33-pang', '/worship'].includes(base)
+  return ['/', '/visit', '/33-pang', '/worship', '/about/history'].includes(base)
     ? (base === '/' ? '/en' : '/en'+base) : null;
 }

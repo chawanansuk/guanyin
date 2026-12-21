@@ -1,0 +1,32 @@
+html{color-scheme:light}
+html[data-still] *,html[data-still] *::before,html[data-still] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media (prefers-reduced-motion:reduce){html *,html *::before,html *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media screen{
+ html[data-night]{color-scheme:dark}
+ html[data-night],html[data-night] .zone-gilt{
+ --ground:#210f16;--surface:#351922;--surface-2:#30151f;--surface-sunk:#431e28;
+ --ink:#fff4e0;--ink-2:#ecd8bf;--ink-3:#dbc19e;--line:#694334;--line-strong:#9e7449;
+ --lacquer:#f8cb85;--lacquer-deep:#ffdda0;--lacquer-soft:#48202a;--lacquer-ink:#411323;
+ --gold:#edc279;--gold-bright:#f4d994;--gold-soft:#46242b;--frame-gold:#c69755;
+ --celadon:#9fddbc;--celadon-soft:#18342b
+ }
+ html[data-night] .zone-gilt::before{opacity:.04}
+ html[data-night] .welcome{background:radial-gradient(ellipse at 68% 33%,#58202a,#251019 76%)}
+ html[data-night] .welcome::before{background:linear-gradient(135deg,#711926,#450e1a)}
+ html[data-night] .welcome .seal,html[data-night] .welcome .corner{color:#efc579}
+ html[data-night] .first .rule svg{background:var(--ground)}
+ html[data-night] :is(.btn--wine,.btn--primary,.site-head .reader[aria-pressed=true]){background:#761e2d;color:#fff4da;border:1px solid #d2a25b}
+ html[data-night] :is(.btn--wine,.btn--primary):hover{background:#902c39}
+ html[data-night] :is(.btn--ghost,.chip){border-color:#ad844f}
+ html[data-night] body main :is(.prayer-text,.directory.visit-tools .walk-link,.daily .offline,.hours-bar:not(.hours-bar--embedded),.dates [aria-current=date]){background:var(--surface)}
+ html[data-night] .reflect{background:linear-gradient(125deg,#36151e,#240f17);border-color:var(--line-strong)}
+ html[data-night] .reflect :is(.thought,h2,[data-shelf] button,.bar p,dialog p,dialog h3){color:var(--ink)}
+ html[data-night] .reflect :is(button,select,summary,dialog){background:#361723;color:#ffe1ab;border-color:#c69755}
+ html[data-night] .reflect :is(.tools .wine,[data-bookmark][aria-pressed=true]){color:#ffe6be;background:#751f2c}
+ html[data-night] .guide{--wine:#ffe0a6;--rule:#cb9b5b;color:var(--ink)}
+ html[data-night] .guide .kicker{color:#e8bb71}
+ html[data-night] .guide .button{color:#fff2cf;background:#751e2c}
+ html[data-night] :is(input,select,textarea,option){color-scheme:dark}
+ html[data-night] :focus-visible{outline-color:#f7c464}
+ html[data-night] ::selection{background:#ffdda0;color:#36101d}
+}
