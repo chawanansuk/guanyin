@@ -5,26 +5,13 @@ import AddDate from '../../components/AddDate.astro';
 import EventHours from '../../components/EventHours.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HomeHero from '../../components/HomeHero.astro';
-import PangCard from '../../components/PangCard.astro';
+import HomeExplore from '../../components/HomeExplore.astro';
 import VisitPanel from '../../components/VisitPanel.astro';
 import VideoBand from '../../components/VideoBand.astro';
-import { allPang, enshrinedCount } from '../../lib/pang';
 import { getCollection } from 'astro:content';
 import { daysFromToday, isoDate, relDays } from '../../lib/format';
 
 const lang = 'zh' as const;
-const pang = await allPang();
-const count = enshrinedCount(pang);
-
-// หน้าแรกโชว์ ๘ องค์ หนึ่งองค์ต่อหนึ่งหมวดพร เหมือนหน้าไทย — โชว์ครบ ๓๓ ทำให้
-// หน้าแรกยาวหมื่นพิกเซลและหนักเกินไป ตารางเต็มอยู่ที่ /zh/33-pang
-const wishes = (await getCollection('wishes')).sort((a, b) => a.data.order - b.data.order);
-const featured: typeof pang = [];
-for (const w of wishes) {
-  const pick = pang.find((p) => p.data.wishes.includes(w.data.id) && !featured.includes(p));
-  if (pick) featured.push(pick);
-}
-
 const events = (await getCollection('events')).sort((a, b) => +a.data.date - +b.data.date);
 // ส่งแถวเผื่อไว้ ๖ แถว แสดง ๓ — เบราว์เซอร์ข้ามแถวที่ผ่านไปแล้วหลังวันที่สร้างเว็บ
 const upcoming = events.filter((e) => daysFromToday(e.data.end_date ?? e.data.date) >= 0).slice(0, 6);
@@ -41,60 +28,7 @@ const zhDate = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${
   <DailyLink zh={true} />
   <Reflection lang="zh" />
 
-  <section class="band">
-    <div class="wrap">
-      <div class="intro">
-        <div class="intro__text">
-          <p class="eyebrow eyebrow--marked">本堂緣起</p>
-          <h2>何謂 33 觀音</h2>
-          <p>
-            《妙法蓮華經・觀世音菩薩普門品》說，觀世音菩薩應以何身得度者，即現何身而為說法。
-            此中要旨不在數目，而在<strong>慈悲隨眾生根機而調整接引之道</strong>。
-          </p>
-          <p>
-            後世畫像與造像依此數目與觀念，逐漸集成 33 種法相，各有所持之物、姿態與意涵。
-            「普陀」二字取自浙江普陀山——中國最大的觀音道場。本堂以此為名，
-            並發願迎請 33 法相俱全。
-          </p>
-          <p class="intro__status mono">
-            本堂實拍 {count.enshrined} 尊
-            {count.pending > 0 && <> · 示意圖 {count.pending} 尊</>}
-          </p>
-          <p><a class="btn btn--wine sheen" href="/zh/museum">33 觀音 · 造像展 →</a></p>
-        </div>
-
-        <aside class="intro__aside panel">
-          <h3>語言說明</h3>
-          <p class="small">
-            本站以泰文撰寫，中文版譯自泰文並涵蓋全站內容——本堂簡介、33 法相及各尊長篇考釋、
-            參拜方式、供品、經咒、依祈求選擇法相、專題文章、開放時間與交通、節日曆。
-          </p>
-          <p class="small">
-            唯堂內公告時效較短，僅以泰文發布，
-            公告頁會列出標題並連到泰文原文。
-          </p>
-          <p><a class="btn btn--ghost" href="/">切換至泰文版</a></p>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <section class="band featured">
-    <div class="wrap featured__inner">
-      <div class="section-head featured__head">
-        <p class="eyebrow eyebrow--marked">01 — 33</p>
-        <h2>堂內所奉觀音法相</h2>
-        <p><a href="/zh/gallery">圖集</a></p>
-      </div>
-      <a class="btn btn--ghost featured__more han" href="/zh/33-pang">
-        查看全部 33 尊 <span aria-hidden="true">›</span>
-      </a>
-      <div class="pang-grid pang-grid--eight">
-        {featured.map((p, i) => <PangCard pang={p} priority={i < 4} lang={lang} />)}
-      </div>
-    </div>
-  </section>
-
+  <HomeExplore zh={true} />
   {upcoming.length > 0 && (
     <section class="band">
       <div class="wrap">
@@ -124,7 +58,7 @@ const zhDate = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${
     </section>
   )}
 
-  <VideoBand lang={lang} />
+  <details class="films"><summary>觀賞本堂影片</summary><VideoBand lang={lang} /></details>
 
   <section class="band band--sunk">
     <div class="wrap">
@@ -142,19 +76,6 @@ const zhDate = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${
   .band--sunk + .band, .band + .band--sunk { border-top: 0; }
   .section-head--row { flex-direction: row; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
 
-  .intro { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); gap: 36px 48px; align-items: start; }
-  .intro__text > * + * { margin-top: 16px; }
-  .intro__text h2 { margin-top: 8px; }
-  .intro__text p { line-height: 1.9; }
-  .intro__status { font-size: var(--fs-sm); color: var(--celadon); }
-  .intro__aside { padding: 22px; border-top: 3px solid var(--gold-bright); }
-  .intro__aside h3 { font-size: var(--fs-h4); margin-bottom: 10px; }
-  .intro__aside .small { color: var(--ink-2); line-height: 1.85; }
-  .intro__aside .small + .small { margin-top: 10px; }
-  .intro__aside p:last-child { margin-top: 16px; }
-  @media (max-width: 759px) { .intro { grid-template-columns: 1fr; } }
-
-
   .evt { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
   .evt__row { display: grid; grid-template-columns: 190px 1fr auto; gap: 6px 20px; align-items: baseline; padding: 15px 0; border-top: 1px solid var(--line); }
   .evt__date { font-size: var(--fs-sm); white-space: normal; }
@@ -162,4 +83,5 @@ const zhDate = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${
   .evt__title { font-size: var(--fs-md); }
   .evt__rel { font-size: var(--fs-label); color: var(--ink-3); white-space: normal; }
   @media (max-width: 759px) { .evt__row { grid-template-columns: 1fr auto; } .evt__date { grid-column: 1 / -1; } }
+  .films summary{cursor:pointer;text-align:center;color:var(--lacquer-deep);padding:18px;background:var(--surface-2);border-block:1px solid var(--frame-gold);font-weight:600}
 </style>

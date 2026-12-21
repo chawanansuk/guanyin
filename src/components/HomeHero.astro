@@ -14,7 +14,7 @@ const { lang = 'th' } = Astro.props;
 const zh = lang === 'zh';
 const hasFacade = 'shrine-exterior' in photos.images;
 const links = [
-  { route: '/worship/how-to', label: zh ? '參拜方式' : 'วิธีไหว้' },
+  { route: '/first-visit', label: zh ? '初訪指南' : 'คู่มือครั้งแรก' },
   { route: '/33-pang', label: zh ? '33 觀音' : 'ดู 33 ปาง' },
   { route: '/walk', label: zh ? '依序參拜' : 'เดินไหว้' },
 ];
@@ -58,7 +58,7 @@ const links = [
   <span class="rule" aria-hidden="true"><Lotus /></span>
   <div>
     <p class="eyebrow eyebrow--marked">{zh ? '初來參拜' : 'สำหรับผู้มาไหว้ครั้งแรก'}</p>
-    <h2>{zh ? '普陀觀音堂' : 'ไหว้เจ้าแม่กวนอิมที่ตำหนัก'}</h2>
+    <h2><a href={withLang('/first-visit',lang)}>{zh ? '初次來訪' : 'มาครั้งแรก เริ่มที่นี่'} →</a></h2>
   </div>
   <div class="links">
     {links.map((link,i) => (
@@ -247,4 +247,13 @@ const links = [
  .display-art{background:radial-gradient(ellipse,#9b0303 35%,#7c0b14 72%,#480915)}
  .display-art :global(img){object-fit:contain;background:none;mask-image:radial-gradient(ellipse 27% 91% at center,black 72%,transparent 97%)}
  @media(max-width:480px){.caption{padding-top:0}.caption div{gap:2px 8px}.caption span{font-size:12px}}
+ .first h2 a{text-decoration:none}
+ @media(max-width:799px){
+  .welcome .scene{gap:16px;padding-block:18px 26px}
+  .welcome .portrait{max-width:390px}
+  .intro .seal{display:none}.welcome .time{margin:8px auto;padding-top:8px}
+  .intro .actions{gap:0 14px}.intro .actions :global(.btn){min-height:46px}
+  .first{padding-block:28px 20px;gap:12px}.first .eyebrow{display:none}
+  .first .links strong{font-size:15px}.first .links svg{width:34px}
+ }
 </style>

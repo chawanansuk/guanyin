@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import '../styles/night.css';
+import MobileNav from '../components/MobileNav.astro';
 import DisplayBar from '../components/DisplayBar.astro';
 import site, { isTemporaryHost } from '../lib/site';
 import SiteHeader from '../components/SiteHeader.astro';
@@ -189,6 +190,7 @@ const graphs = [place,web,page,...crumbs,...schema];
     <main id="main">
       <slot />
     </main>
+    {!['/walk','/museum','/review/chant'].includes(pageKey) && <MobileNav locale={meta.htmlLang} path={here}/>}
     <div data-save-note role="status" hidden></div>
     {en ? <slot name="englishFooter" /> : <SiteFooter lang={lang} />}
     {/* นับวันในเครื่องของคนดู ไม่พึ่งเวลาที่สร้างเว็บ

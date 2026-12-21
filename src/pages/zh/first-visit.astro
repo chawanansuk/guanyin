@@ -1,0 +1,7 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FirstVisit from '../../components/FirstVisit.astro';
+---
+<BaseLayout lang="zh" breadcrumbs={[{label:"首頁",href:"/zh"},{label:"初次參拜指南",href:"/zh/first-visit"}]} title="初次參拜指南" description="開放時間、服裝、供品及參拜順序">
+  <FirstVisit lang="zh" />
+</BaseLayout>

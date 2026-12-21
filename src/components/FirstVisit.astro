@@ -1,0 +1,49 @@
+---
+import {groupedHours,closedDays} from '../lib/hours';
+import Lotus from './Lotus.astro';
+interface Props{lang:'th'|'zh'|'en'}
+const {lang}=Astro.props;
+const en=lang==='en',zh=lang==='zh',base=en?'/en':zh?'/zh':'';
+const t=(th:string,cn:string,eng:string)=>en?eng:zh?cn:th;
+const days=(en?'Sunday Monday Tuesday Wednesday Thursday Friday Saturday':zh?'週日 週一 週二 週三 週四 週五 週六':'อาทิตย์ จันทร์ อังคาร พุธ พฤหัสบดี ศุกร์ เสาร์').split(' ');
+const steps=[
+ [t('ก่อนเข้าตำหนัก','入堂之前','Before you enter'),t('แต่งกายสุภาพ ปิดไหล่และเข่า ถอดหมวกและแว่นกันแดด ล้างมือ แล้วตั้งใจว่าจะมาขอพรเรื่องใด','穿著遮蓋肩膀和膝蓋的衣物，脫帽、取下太陽眼鏡，洗手後靜心。','Wear clothes that cover your shoulders and knees. Remove your hat and sunglasses, wash your hands and take a moment to settle.')],
+ [t('เริ่มที่องค์ประธาน','先禮主尊','Begin at the main altar'),t('พนมมือระดับอกแล้วน้อมกราบองค์ประธานกลางตำหนัก บอกชื่อและที่อยู่ในใจ แล้วกล่าวคำอธิษฐานด้วยภาษาของตนเอง','在正中主尊前合掌禮拜，心中默念姓名、住址，再以自己的語言祈願。','Join your palms at chest height and bow. Silently introduce yourself and where you live, then express your wish in your own words.')],
+ [t('เดินไหว้ตามป้ายหมายเลข','依序參拜','Follow the numbered signs'),t('เริ่มที่จุด 1 เดินตามลำดับ หรือเลือกเฉพาะปางที่ตั้งใจมา หากนำดอกไม้หรือผลไม้มาถวาย ให้วางบนโต๊ะหน้าองค์พระ','從第 1 號開始，亦可選擇想參拜的法相。鮮花或水果請放在供桌上。','Start at number 1 or visit the form you came to see. Place any flowers or fruit on the offering table.')],
+ [t('ก่อนกลับ','離堂之前','Before you leave'),t('กลับมากราบลาและขอบพระคุณองค์ประธานอีกครั้ง ผลไม้ที่ถวายเสร็จแล้วสามารถรับกลับได้','回到主尊前禮謝，供奉後的水果可以帶回家。','Return to the main altar to bow and give thanks. You may take the fruit home afterwards.')]
+];
+const faq=[
+ [t('ต้องเตรียมของไหว้ไหม','需要準備供品嗎？','Do I need offerings?'),t('มาไหว้มือเปล่าได้ หากต้องการถวายของ เลือกดอกไม้หรือผลไม้ งดเนื้อสัตว์และไข่','空手參拜即可。可供鮮花、水果，請勿供奉肉類或蛋。','You can come empty-handed. Flowers and fruit are welcome. Please avoid meat and eggs.')],
+ [t('มีเวลาน้อย ไหว้ไม่ครบได้ไหม','時間有限怎麼辦？','What if I have little time?'),t('ได้ครับ กราบองค์ประธานและปางที่ตั้งใจมาก็เพียงพอ','可先禮主尊，再參拜心中所選的法相。','Bow at the main altar and visit the form you chose.')],
+ [t('ถ่ายภาพได้ไหม','可以拍照嗎？','May I take photos?'),t('ถ่ายภาพส่วนตัวได้ กรุณาถามเจ้าหน้าที่ก่อนถ่ายระหว่างพิธีหรือเพื่อการค้า และไม่ปีนฐานองค์พระ','可拍攝個人紀念照。法會或商業拍攝前請詢問工作人員，請勿攀爬台座。','Personal photos are welcome. Ask staff before photographing ceremonies or taking commercial photos. Keep off the statue bases.')]
+];
+---
+<div class="arrival wrap">
+ <header><Lotus/><h1>{t('มาครั้งแรก เริ่มที่นี่','初次參拜指南','Your first visit')}</h1>
+ <p>{t('เผื่อเวลา 30–45 นาที หากต้องการเดินไหว้ครบทุกจุด','全程參拜約需 30–45 分鐘。','Allow 30–45 minutes to visit all the stations.')}</p>
+ <strong>{t('พนมมือไหว้ได้เลย ตำหนักไม่จุดธูปและเทียน','合掌禮拜即可，本堂不燃香、不點燭。','A bow with joined palms is enough. No incense or candles.')}</strong></header>
+ <section class="hours"><h2>{t('เวลาเปิดตามปกติ','平日開放時間','Regular hours in Bangkok')}</h2>
+ {groupedHours().map(h=><div><span>{days[h.days[0]]}{h.days.length>1?' – '+days[h.days.at(-1)!]:''}</span><b>{h.open}–{h.close}</b></div>)}
+ {closedDays().map(d=><div><span>{days[d]}</span><b>{t('ปิด','休堂','Closed')}</b></div>)}
+ <p>{t('วันพิธีอาจเปลี่ยนเวลา โปรดดูประกาศก่อนเดินทาง','法會時間可能調整，出發前請查看公告。','Hours may change on festival days.')}</p>
+ <a href={base+'/visit'}>{t('ที่อยู่และการเดินทาง','交通方式','Plan your journey')} →</a>
+ </section>
+ <ol>{steps.map(([head,text],i)=><li><span>0{i+1}</span><div><h2>{head}</h2><p>{text}</p>{i===2&&<a class="btn btn--wine" href={en?'/en/33-pang':base+'/walk'}>{t('เริ่มเดินไหว้','依序參拜','Explore the 33 forms')} →</a>}</div></li>)}</ol>
+ <h2>{t('คำถามก่อนมาไหว้','常見問題','Questions visitors ask')}</h2>
+ {faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}
+ <nav><a href={base+'/worship'}>{t('วิธีไหว้โดยละเอียด','參拜方式','Worship guide')}</a><a href={base+'/search'}>{t('ค้นหาทั้งเว็บไซต์','搜尋全站','Search the site')} →</a></nav>
+</div>
+<style>
+.arrival{max-width:780px;padding-block:clamp(32px,5vw,70px)}
+header{text-align:center}header :global(svg){width:84px;margin:auto;color:var(--gold)}
+h1{margin:.4em 0;font-size:clamp(30px,5vw,47px)}strong{display:block;margin-top:12px;color:var(--lacquer-deep)}
+.hours{margin:30px 0;background:var(--surface-2);border-block:3px double var(--frame-gold);padding:clamp(16px,4vw,32px)}
+.hours div,nav{display:flex;gap:5px 16px;justify-content:space-between;flex-wrap:wrap}
+.hours div{padding:8px 0;border-bottom:1px solid var(--line-strong)}
+.hours p{margin:12px 0;font-size:var(--fs-sm);color:var(--ink-2)}
+h2{font-size:clamp(22px,3vw,28px);margin-bottom:10px}
+ol{list-style:none;padding:0;margin:0 0 34px}li{display:flex;gap:20px;padding:24px 0;border-bottom:1px solid var(--line)}
+li>span{font:400 25px var(--display);color:var(--gold)}
+.btn{margin-top:16px}
+details{border-bottom:1px solid var(--line)}summary{padding-block:14px;cursor:pointer;color:var(--lacquer-deep);font-weight:600}details p{padding-bottom:18px}nav{margin-top:30px}
+</style>

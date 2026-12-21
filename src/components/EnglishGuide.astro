@@ -37,9 +37,9 @@ const steps=[
    <a class="seal" href="/en"><ShrineMark title="Putuo Guanyin Shrine"/><span class="han" lang="zh-Hant">{site.name_zh}</span></a>
    <nav aria-label="Language"><a href={th} lang="th">ไทย</a><a href={zh} lang="zh-Hant">中文</a><a href={here} aria-current="page">EN</a></nav>
   </div>
-  <nav class="menu" aria-label="Visitor guide">{[['','Home'],['33-pang','33 forms'],['worship','Worship'],['visit','Visit']].map(([k,n])=><a href={k?'/en/'+k:'/en'} aria-current={key===k?'page':undefined}>{n}</a>)}</nav>
+  <nav class="menu" aria-label="Visitor guide">{[['','Home'],['33-pang','33 forms'],['worship','Worship'],['visit','Visit'],['search','Search']].map(([k,n])=><a href={k?'/en/'+k:'/en'} aria-current={key===k?'page':undefined}>{n}</a>)}</nav>
  </header>
- {key==='about/history'?<slot/>:<div class="guide content">
+ {['about/history','first-visit','search'].includes(key)?<slot/>:<div class="guide content">
   <div class:list={['lead',{cover:!key}]}>
    <div>
     <p class="kicker">{key?'Putuo Guanyin Shrine':'Bang Khae · Bangkok'}</p>
@@ -83,7 +83,7 @@ const steps=[
    <h2>{key==='worship'?'Before entering':'Your first visit'}</h2>
    <p>Wear clothing that covers your shoulders and knees. Remove hats and sunglasses before paying your respects. The shrine does not use incense or candles.</p>
    {key&&<p>Personal photos are welcome. Ask staff before taking photos during a ceremony or for commercial use. Please keep off the statue bases.</p>}
-   {key!=='worship'&&<a href="/en/worship">How to pay your respects →</a>}
+   {key!=='worship'&&<a href="/en/first-visit">First visit guide →</a>}
   </section>}
   {key==='worship'&&<><ol>{steps.map(([name,text])=><li><h2>{name}</h2><p>{text}</p></li>)}</ol><a class="button" href="/en/33-pang">See the 33 forms</a></>}
   {forms.length>0&&<>
@@ -147,4 +147,5 @@ article .kicker{letter-spacing:.05em}
 @media(max-width:820px){.cover,.pair,.grid{grid-template-columns:1fr}.front{max-width:440px;margin:auto}.grid{gap:0}}
 @media(max-width:500px){.seal{font-size:1rem;gap:5px;letter-spacing:.04em}.seal :global(svg){width:30px}.row,nav{gap:10px}.menu{justify-content:space-between;font-size:.88rem}footer.guide .row{flex-wrap:wrap;font-size:.85rem}article{gap:12px;align-items:start}article h2{font-size:1.36rem}article img{margin-top:6px}}
 .cover{position:relative;isolation:isolate}.cover>div:first-child,.front{position:relative;z-index:1}.front{box-shadow:0 0 0 5px #601924,0 0 0 7px #b48440}
+@media(max-width:500px){.menu{gap:4px;font-size:clamp(12px,3.55vw,15px)}}
 </style>

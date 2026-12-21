@@ -10,14 +10,14 @@ const t = useT(lang);
 
 const zh = lang === 'zh';
 const NAV = [
-  { href: '/', label: zh ? '主頁' : 'หน้าหลัก', short: '' },
+  { href: '/', label: zh ? '主頁' : 'หน้าหลัก', short: zh?'主頁':'หน้าแรก' },
   { href: '/33-pang', label: t('nav.pang'), short: t('nav.pang') },
   { href: '/worship', label: zh ? '參拜' : 'วิธีไหว้', short: zh ? '參拜' : 'วิธีไหว้' },
   { href: '/calendar', label: t('nav.calendar'), short: zh ? '節日' : 'ปฏิทิน' },
   { href: '/visit', label: zh ? '交通' : t('nav.visit'), short: zh ? '交通' : 'เดินทาง' },
   { href: '/about', label: zh ? t('nav.about') : 'รู้จักตำหนัก', short: zh ? '本堂' : 'ตำหนัก' },
 ].map(item => ({ ...item, href: withLang(item.href,lang) }));
-const searchLabel = zh ? '看 33 觀音' : 'ค้นหา 33 ปาง';
+const searchLabel = zh ? '搜尋全站' : 'ค้นหาทั้งเว็บ';
 const zoomLabel = lang === 'zh' ? '放大內文' : 'ตัวอักษรใหญ่';
 const path = cleanPath(Astro.url.pathname);
 const isOn = (href: string) => path === href || (href !== withLang('/',lang) && path.startsWith(href + '/'));
@@ -37,7 +37,7 @@ const isOn = (href: string) => path === href || (href !== withLang('/',lang) && 
         <span class="reader__text">{zoomLabel}</span>
       </button>
       <LangSwitch lang={lang} path={path} />
-      <a class="search" href={withLang('/33-pang', lang) + '#pang-search'} aria-label={searchLabel} title={searchLabel}>
+      <a class="search" href={withLang('/search', lang)} aria-label={searchLabel} title={searchLabel}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
           <circle cx="10.5" cy="10.5" r="7.5" />
           <path d="M16 16l5 5" stroke-linecap="round" />
@@ -54,6 +54,10 @@ const isOn = (href: string) => path === href || (href !== withLang('/',lang) && 
               </a>
             </li>
           ))}
+          <li class="newcomer"><a href={withLang('/first-visit',lang)}>{zh?'初次參拜':'มาครั้งแรก'}</a></li>
+          <li class="search-nav"><a href={withLang('/search',lang)} aria-label={searchLabel}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="m16 16 6 6"/></svg>{zh?'搜尋':'ค้นหา'}
+          </a></li>
         </ul>
       </div>
     </nav>
@@ -169,4 +173,11 @@ const isOn = (href: string) => path === href || (href !== withLang('/',lang) && 
     .site-nav__list a { font-size: 14px; }
   }
   @media print { .reader { display: none; } }
+  .newcomer,.search-nav{display:none}
+  @media(max-width:1099px){.search-nav{display:list-item}.search-nav a{display:flex;gap:4px}}
+  @media(max-width:949px){
+    .site-nav__list li:nth-child(2),.site-nav__list li:nth-child(4),.site-nav__list li:nth-child(5){display:none}
+    .site-nav__list li:first-child{display:none}.newcomer{display:list-item}
+    .site-nav__list{justify-content:space-evenly}
+  }
 </style>

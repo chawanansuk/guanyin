@@ -1,0 +1,34 @@
+---
+interface Props{locale:string;path:string}
+const {locale,path}=Astro.props;
+const en=locale==='en',zh=locale.startsWith('zh'),base=en?'/en':zh?'/zh':'';
+const links=[
+ ['','หน้าแรก','主頁','Home','M3 11 12 3l9 8M5 10v11h14V10M10 21v-7h4v7'],
+ ['/33-pang','33 ปาง','33 觀音','33 forms','M3 21h18M5 18V10a7 7 0 1 1 14 0v8ZM9 18v-3a3 3 0 0 1 6 0v3M12 7a1.7 1.7 0 1 0 .01 0'],
+ en?['/first-visit','','','First visit','M3 5q5-2 9 1 4-3 9-1v14q-4-2-9 1-5-3-9-1ZM12 6v14']:
+ ['/daily#recite','สวดมนต์','讚誦','','M12 19Q2 18 2 8q8 1 10 11 10-1 10-11-8 1-10 11ZM9 11q0-5 3-9 3 4 3 9M6 22h12'],
+ en?['/search','','','Search','M10 3a7 7 0 1 0 .01 0M15 15l6 6']:['/calendar','ปฏิทิน','節日','','M4 5h16v16H4ZM8 3v5M16 3v5M4 11h16M8 15h2M14 15h2'],
+ ['/visit','เดินทาง','交通','Visit','M12 22S4 14 4 9a8 8 0 1 1 16 0q0 5-8 13ZM12 6a3 3 0 1 0 .01 0']
+];
+---
+<nav class="dock" aria-label={en?'Quick links':zh?'快速連結':'เมนูลัด'}>
+ {links.map(([route,th,cn,english,d])=>{
+ const href=base+route||'/';
+ const active=path===href.split('#')[0]||route==='/33-pang'&&path.startsWith(href+'/');
+ return <a href={href} aria-current={active?'location':undefined}><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d={d}/></svg>{en?english:zh?cn:th}</a>
+ })}
+</nav>
+<style>
+.dock{display:none}
+@media screen and (max-width:949px){
+ .dock{position:fixed;z-index:40;bottom:0;inset-inline:0;display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(100deg,#410c17,#681723,#400916);border-top:2px solid #b48642;box-shadow:0 -4px 20px #2e001121}
+ a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#ffefd4;text-decoration:none;min-height:64px;font:500 clamp(13px,3.6vw,16px)/1.3 var(--sans)}
+ a:lang(en){font-size:clamp(12px,3.4vw,15px)}
+ svg{color:#edc380}
+ [aria-current],a:hover{background:#ffdc981e;color:white;box-shadow:inset 0 3px #f4cf82}
+ a:focus-visible{outline:2px solid #ffdb94;outline-offset:-3px}
+ :global(body:has(.dock)){padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+ :global(html:has(.dock)){scroll-padding-bottom:calc(75px + env(safe-area-inset-bottom))}
+ :global(body:has(.dock) [data-save-note]){bottom:calc(80px + env(safe-area-inset-bottom))}
+}
+</style>

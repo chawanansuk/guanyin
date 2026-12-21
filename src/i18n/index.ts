@@ -20,6 +20,8 @@ export const TRANSLATED_ROUTES = [
   '/33-pang',
   '/walk',
   '/daily',
+  '/search',
+  '/first-visit',
   '/museum',
   '/about',
   '/visit',
@@ -169,6 +171,6 @@ export function useT(lang: Lang) {
 
 export function englishPath(path: string) {
   const base = basePath(path);
-  return ['/', '/visit', '/33-pang', '/worship', '/about/history'].includes(base)
+  return ['/', '/visit', '/33-pang', '/worship', '/about/history', '/first-visit', '/search'].includes(base)
     ? (base === '/' ? '/en' : '/en'+base) : null;
 }

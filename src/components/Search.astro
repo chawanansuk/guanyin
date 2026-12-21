@@ -1,0 +1,71 @@
+---
+interface Props{lang:'th'|'zh'|'en'}
+const {lang}=Astro.props;
+const zh=lang==='zh',en=lang==='en';
+const t=(a:string,b:string,c:string)=>en?c:zh?b:a;
+const base=en?'/en':zh?'/zh':'';
+const chips=en?['First visit','Hours','Willow','Health','Offerings']:zh?['健康','求子','事業','財運','經咒','初一','服裝']:['สุขภาพ','ขอบุตร','การงาน','การเงิน','บทสวดเจ้าแม่กวนอิม','วันพระจีน','การแต่งกาย'];
+---
+<section class="finder wrap" data-lang={lang}>
+ <h1>{t('ค้นหาทั้งเว็บ','搜尋全站','Search the site')}</h1>
+ <label for="find">{t('พิมพ์ชื่อปาง หมายเลข หรือเรื่องที่สนใจ','輸入法相名稱、編號或關鍵字','Enter a name, number or topic')}</label>
+ <input type="search" id="find" maxlength="90" autocomplete="off" enterkeyhint="search"/>
+ <div class="topics">{chips.map(c=><button type="button">{c}</button>)}</div>
+ <p role="status" aria-live="polite"></p>
+ <div id="hits"></div>
+ <button id="nextHits" hidden>{t('ดูเพิ่มเติม','更多結果','More results')}</button>
+ <p><a href={base+'/first-visit'}>{t('มาครั้งแรก','初次參拜','First visit')}</a> · <a href={base+'/33-pang'}>{t('ดูครบทั้ง 33 ปาง','全部 33 法相','All 33 forms')}</a></p>
+ <template>PUTUO_SEARCH_FONTS</template>
+ <script type="application/json" is:inline id="indexData">PUTUO_SEARCH_DATA</script>
+</section>
+<script is:inline>
+(()=>{
+ const box=document.querySelector('.finder'),input=box.querySelector('input'),hits=box.querySelector('#hits'),more=box.querySelector('#nextHits');
+ const t=(a,b,c)=>box.dataset.lang==='en'?c:box.dataset.lang==='zh'?b:a;
+ const norm=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\s·.,-]/g,'').replace(/[๐-๙]/g,c=>c.charCodeAt(0)-3664);
+ const docs=JSON.parse(box.querySelector('#indexData').textContent).map(d=>({...d,key:norm(d.title),other:norm(d.alias),body:norm(d.text)}));
+ let list=[],offset=0;
+ function append(){
+  for(const d of list.slice(offset,offset+12)){
+   const a=document.createElement('a');a.href=d.url;
+   if(d.image){const img=new Image();img.alt='';img.src=d.image;img.loading='lazy';a.append(img)}
+   const title=document.createElement('span'),label=document.createElement('small');
+   label.textContent=(d.n?t('ปางที่ ','第 ','Form ')+d.n:d.url.includes('/articles/')?t('บทความ','文章','Article'):d.url.includes('/wish/')?t('เรื่องที่ขอพร','祈願','Wish'):t('ข้อมูลตำหนัก','本堂資訊','Visitor guide'))+(d.pending?t(' · รอตรวจสอบ',' · 待查證',' · Under review'):'');
+   title.append(label,document.createTextNode(d.title));a.append(title);hits.append(a)
+  }
+  offset+=12;more.hidden=offset>=list.length
+ }
+ function update(){
+  let q=norm(input.value).replace(/^ขอพร(?:เรื่อง)?/,'').replace(/^ขอบุตร$/,'บุตร');
+  const num=q.match(/^(?:ปาง(?:ที่)?|form|第)?0*(\d{1,2})(?:尊)?$/);
+  function score(d){
+   if(num)return d.n===Number(num[1])?120:!d.n&&d.key.includes(q)?10:0;
+   if(d.key===q)return 110;
+   if(!d.n&&d.other.includes(q))return 100;
+   if(d.key.includes(q)||d.other.includes(q))return d.n?90:80;
+   return d.body.includes(q)?d.n?60:20:0
+  }
+  list=q?docs.filter(d=>score(d)).sort((a,b)=>score(b)-score(a)):[];
+  box.querySelector('[role=status]').textContent=!q?'':list.length?t('พบ ','結果 ','Results ')+list.length:t('ไม่พบผลลัพธ์ ลองใช้คำสั้นลงหรือเลือกหัวข้อด้านบน','找不到結果，請試試上方關鍵字','No results. Try a shorter term or a topic above.');
+  offset=0;hits.replaceChildren();append()
+ }
+ input.addEventListener('input',update);
+ input.addEventListener('keydown',e=>{if(e.key==='Enter')input.blur()});
+ box.querySelectorAll('.topics button').forEach(btn=>btn.onclick=()=>{input.value=btn.textContent;update()});
+ more.onclick=()=>{const index=offset;append();hits.children[index]?.focus()};
+ window.addEventListener('pageshow',update);update()
+})();
+</script>
+<style>
+.finder{max-width:780px;padding-block:40px 80px}
+label{display:block;margin:20px 0 8px}
+input,button{background:var(--surface);color:var(--ink);font:inherit;border:1.5px solid var(--frame-gold);border-radius:10px;padding:8px 14px}
+input{width:100%;min-height:54px;font-size:20px}
+button{cursor:pointer;min-height:44px}
+button:hover,#hits :global(a:hover){background:var(--surface-2)}
+.topics{display:flex;flex-wrap:wrap;gap:8px;margin:14px auto 22px}
+#hits :global(a){display:flex;align-items:center;gap:18px;padding:14px 6px;border-bottom:1px solid var(--line);text-decoration:none;font-size:1.1rem}
+#hits :global(img){width:60px;height:76px;object-fit:cover;border-radius:32px 32px 4px 4px;border:1.5px solid var(--frame-gold)}
+#hits :global(small){display:block;font-size:14px;color:var(--ink-2)}
+#nextHits,p:last-of-type{margin-top:22px}
+</style>

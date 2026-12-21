@@ -3,26 +3,13 @@ import DailyLink from '../components/DailyLink.astro';
 import Reflection from '../components/Reflection.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeHero from '../components/HomeHero.astro';
-import PangCard from '../components/PangCard.astro';
+import HomeExplore from '../components/HomeExplore.astro';
 import EventList from '../components/EventList.astro';
 import VisitPanel from '../components/VisitPanel.astro';
 import VideoBand from '../components/VideoBand.astro';
 import site from '../lib/site';
-import { allPang, enshrinedCount } from '../lib/pang';
 import { getCollection } from 'astro:content';
-import { thaiDate, daysFromToday, isoDate, thaiNum } from '../lib/format';
-
-const pang = await allPang();
-const count = enshrinedCount(pang);
-
-const wishes = (await getCollection('wishes')).sort((a, b) => a.data.order - b.data.order);
-// หน้าแรกโชว์ ๘ องค์ หนึ่งองค์ต่อหนึ่งหมวดพร ไม่ใช่เรียงเลข ๑–๘
-// เพราะต้องการให้เห็นความหลากหลายของชุด ไม่ใช่จุดเริ่มของลำดับ
-const featured: typeof pang = [];
-for (const w of wishes) {
-  const pick = pang.find((p) => p.data.wishes.includes(w.data.id) && !featured.includes(p));
-  if (pick) featured.push(pick);
-}
+import { thaiDate, daysFromToday, isoDate } from '../lib/format';
 
 const events = (await getCollection('events')).sort((a, b) => +a.data.date - +b.data.date);
 // ส่งแถวเผื่อไว้ ๖ แถว แสดง ๓ — เบราว์เซอร์ข้ามแถวที่ผ่านไปแล้วหลังวันที่สร้างเว็บ
@@ -42,69 +29,8 @@ const freshNews = news.filter((n) => Date.now() - +n.data.date < staleMs).slice(
   <DailyLink zh={false} />
   <Reflection lang="th" />
 
-  <!-- ๓๓ ปางคืออะไร -->
-  <section class="band">
-    <div class="wrap">
-      <div class="intro">
-        <div class="intro__text">
-          <p class="eyebrow eyebrow--marked">หัวใจของตำหนัก</p>
-          <h2>๓๓ ปาง คืออะไร</h2>
-          <p>
-            ในสัทธรรมปุณฑรีกสูตร บทสมันตมุขปริวรรต กล่าวว่าพระโพธิสัตว์กวนอิม
-            ทรงแสดงพระองค์ตามแต่ผู้ที่ร้องขอจะรับได้ — ผู้ใดควรโปรดด้วยรูปใด ก็ทรงปรากฏด้วยรูปนั้น
-          </p>
-          <p>
-            ภายหลังคติจีนจึงประมวลออกเป็น ๓๓ ปาง แต่ละปางมีลักษณะ สิ่งที่ทรงถือ และความหมายต่างกัน
-            ตำหนักแห่งนี้ตั้งชื่อตามเกาะผู่โถวซาน (普陀山) พุทธสถานของพระโพธิสัตว์กวนอิมที่ใหญ่ที่สุดในจีน
-            และตั้งใจประดิษฐานให้ครบทั้ง ๓๓ ปาง
-          </p>
-          <p class="intro__status mono">
-            ภาพถ่ายองค์จริง {thaiNum(count.enshrined)} ปาง
-            {count.pending > 0 && <> · ภาพประกอบ {thaiNum(count.pending)} ปาง</>}
-          </p>
-          <p><a class="btn btn--wine sheen" href="/museum">เข้าห้องชมภาพ 33 ปาง →</a></p>
-        </div>
-        <aside class="intro__aside panel">
-          <h3>ขอพรเรื่องไหน ไหว้ปางใด</h3>
-          <p class="small">เลือกเรื่องที่ตั้งใจมาขอพร เพื่อดูปางที่เกี่ยวข้อง</p>
-          <ul class="chips">
-            <li><a class="chip" href="/wish/health">สุขภาพ</a></li>
-            <li><a class="chip" href="/wish/children">ขอบุตร</a></li>
-            <li><a class="chip" href="/wish/career">การงาน</a></li>
-            <li><a class="chip" href="/wish/trade">ค้าขาย</a></li>
-            <li><a class="chip" href="/wish/love">ความรัก</a></li>
-            <li><a class="chip" href="/wish/travel">เดินทาง</a></li>
-            <li><a class="chip" href="/wish/protection">คุ้มครอง</a></li>
-            <li><a class="chip" href="/wish/peace">คลายทุกข์</a></li>
-          </ul>
-        </aside>
-      </div>
-    </div>
-  </section>
-
-  <!-- ๘ องค์เด่น: ตู้จัดแสดงบนพื้นรักเข้ม ไม่ใช่กำแพงซุ้ม ๓๓ ช่อง
-       ๓๓ ช่องที่หน้าตาเหมือนกันหมดทำให้หน้าแรกอ่านเป็นตารางที่ยังไม่ได้ใส่ของ -->
-  <section class="band featured">
-    <div class="wrap featured__inner">
-      <div class="section-head featured__head">
-        <p class="eyebrow eyebrow--marked">01 — 33</p>
-        <h2>องค์เจ้าแม่กวนอิมในตำหนัก</h2>
-        <p class="featured__lede">
-          เลือกมาหมวดพรละหนึ่งปาง จากทั้งหมด {thaiNum(count.total)} ปาง
-        </p>
-        <p><a href="/gallery">ดูภาพตำหนัก</a></p>
-      </div>
-      <a class="btn btn--ghost featured__more" href="/33-pang">
-        ดูครบทั้ง ๓๓ ปาง <span aria-hidden="true">›</span>
-      </a>
-
-      <div class="pang-grid pang-grid--eight">
-        {featured.map((p, i) => <PangCard pang={p} priority={i < 4} />)}
-      </div>
-    </div>
-  </section>
-
-  <VideoBand />
+  <HomeExplore zh={false} />
+  <details class="films"><summary>ชมวิดีโอตำหนัก</summary><VideoBand /></details>
 
   <!-- วันสำคัญ + ข่าว อยู่แถบเดียวกัน — ทั้งคู่คือ "มีอะไรใหม่" เหมือนกัน
        แยกเป็นสองแถบทำให้หน้าแรกยืดและจังหวะเท่ากันไปหมด -->
@@ -176,10 +102,6 @@ const freshNews = news.filter((n) => Date.now() - +n.data.date < staleMs).slice(
   .band.zone-hall, .band.zone-hall + .band { border-top: 0; }
   .band.zone-hall { border-top: 1px solid var(--gold-line); }
 
-  /* ๙ ส่วนเด่นสูงกว่าส่วนรอง เพื่อให้หน้ามีจังหวะ ไม่ใช่บล็อกระยะเท่ากันหมด */
-  .featured { padding-block: clamp(52px, 8vw, 92px); }
-  .featured__lede { margin: 0; color: var(--ink-3); font-size: var(--fs-sm); }
-
   .news-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 44px 56px; }
   .section-head--row {
     flex-direction: row;
@@ -188,16 +110,6 @@ const freshNews = news.filter((n) => Date.now() - +n.data.date < staleMs).slice(
     flex-wrap: wrap;
     gap: 16px;
   }
-
-  /* ---------- intro ---------- */
-  .intro { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(260px, 1fr); gap: 36px 48px; align-items: start; }
-  .intro__text > * + * { margin-top: 16px; }
-  .intro__text h2 { margin-top: 8px; }
-  .intro__status { font-size: var(--fs-sm); color: var(--celadon); }
-  .intro__aside { padding: 22px 22px 24px; border-top: 3px solid var(--gold-bright); }
-  .intro__aside h3 { font-size: var(--fs-h4); }
-  .intro__aside .small { margin: 8px 0 16px; color: var(--ink-2); }
-  @media (max-width: 759px) { .intro { grid-template-columns: 1fr; } }
 
   /* ---------- news ---------- */
   .news-list { list-style: none; margin: 0; padding: 0; }
@@ -219,4 +131,5 @@ const freshNews = news.filter((n) => Date.now() - +n.data.date < staleMs).slice(
     .news-list a { grid-template-columns: 1fr; }
     .news-list__sum { grid-column: 1; }
   }
+  .films summary{cursor:pointer;text-align:center;color:var(--lacquer-deep);padding:18px;background:var(--surface-2);border-block:1px solid var(--frame-gold);font-weight:600}
 </style>

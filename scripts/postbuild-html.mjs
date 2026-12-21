@@ -84,6 +84,8 @@ function supplement(html, file) {
   return faces ? html.replace('</head>', '<style>'+faces+'</style></head>') : html;
 }
 
+import {buildSearch} from './search.mjs';
+const search = buildSearch(walk(DIST));
 let pages = 0, imgs = 0, notes = 0;
 for (const file of walk(DIST)) {
   const html = readFileSync(file, 'utf8');
@@ -102,6 +104,12 @@ for (const file of walk(DIST)) {
     }
     out = out.split(tag).join(tag.replace(/^<img\b/, '<img' + add));
     imgs++;
+  }
+  if(out.includes('PUTUO_SEARCH_DATA')){
+    const lang=file.replaceAll('\\','/').split('/')[1];
+    const docs=search[lang]||search.th;
+    const chars=[...new Set(docs.map(d=>d.title).join('').match(/\p{Script=Han}/gu))].join('');
+    out=out.replace('PUTUO_SEARCH_DATA',()=>JSON.stringify(docs).replaceAll('<','\\u003c')).replace('PUTUO_SEARCH_FONTS',chars);
   }
   out = supplement(out,file);
   if (out !== html) { writeFileSync(file, out); pages++; }
