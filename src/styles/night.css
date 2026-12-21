@@ -18,7 +18,7 @@ html[data-still] *,html[data-still] *::before,html[data-still] *::after{animatio
  html[data-night] :is(.btn--wine,.btn--primary,.site-head .reader[aria-pressed=true]){background:#761e2d;color:#fff4da;border:1px solid #d2a25b}
  html[data-night] :is(.btn--wine,.btn--primary):hover{background:#902c39}
  html[data-night] :is(.btn--ghost,.chip){border-color:#ad844f}
- html[data-night] body main :is(.prayer-text,.directory.visit-tools .walk-link,.daily .offline,.hours-bar:not(.hours-bar--embedded),.dates [aria-current=date]){background:var(--surface)}
+ html[data-night] #main :is(.prayer-text,.directory.visit-tools .walk-link,.daily .offline,.hours-bar:not(.hours-bar--embedded),.dates [aria-current=date]){background:var(--surface)}
  html[data-night] .reflect{background:linear-gradient(125deg,#36151e,#240f17);border-color:var(--line-strong)}
  html[data-night] .reflect :is(.thought,h2,[data-shelf] button,.bar p,dialog p,dialog h3){color:var(--ink)}
  html[data-night] .reflect :is(button,select,summary,dialog){background:#361723;color:#ffe1ab;border-color:#c69755}
