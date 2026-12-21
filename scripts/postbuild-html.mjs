@@ -30,7 +30,30 @@ function glyphs(css) {
   }
   return result;
 }
-const shared = glyphs(readFileSync('src/styles/fonts.css','utf8'));
+const sharedCSS = readFileSync('src/styles/fonts.css','utf8');
+const shared = glyphs(sharedCSS);
+// A character may exist only in the regular or bold subset. Chromium chooses
+// the weight before checking unicode-range. Fill just those missing pairs.
+function coverWeights(css, text) {
+  const visible = new Set(text.match(/[\u3400-\u9fff]/g) ?? []);
+  const byWeight = {400:new Map(),700:new Map()};
+  for (const [face] of css.matchAll(/@font-face\{[^}]*Noto Serif TC[^}]*\}/g)) {
+    const weight = face.match(/font-weight:(400|700)/)?.[1];
+    if (!weight) continue;
+    for (const c of glyphs(face)) if (visible.has(c)) byWeight[weight].set(c,face);
+  }
+  let extra = '';
+  for (const [from,to] of [[400,700],[700,400]]) {
+    const ranges = new Map();
+    for(const [c,face] of byWeight[from]) {
+      if(byWeight[to].has(c))continue;
+      if(!ranges.has(face))ranges.set(face,[]);
+      ranges.get(face).push('U+'+c.codePointAt(0).toString(16).toUpperCase());
+    }
+    for(const [face,range] of ranges)extra+=face.replace('font-weight:'+from,'font-weight:'+to).replace(/unicode-range:[^;}]+/,'unicode-range:'+range.join(','));
+  }
+  return extra;
+}
 const subsets = Object.values(JSON.parse(readFileSync('src/data/fonts.json','utf8')).pages)
   .flat().filter(f=>f.w===400 && existsSync(join(PUBLIC,f.url)))
   .map(f=>({url:f.url, glyphs:glyphs(f.range), cost:5000+statSync(join(PUBLIC,f.url)).size}));
@@ -56,6 +79,8 @@ function supplement(html, file) {
     const range = match.available.map(c=>'U+'+c.codePointAt(0).toString(16).toUpperCase()).join(',');
     faces += "@font-face{font-family:'Noto Serif TC';font-style:normal;font-weight:400;font-display:swap;src:url("+match.url+") format('woff2');unicode-range:"+range+"}";
   }
+  const pageCSS = [...html.matchAll(/@font-face\{[^}]*\}/g)].map(m=>m[0]).join('');
+  faces += coverWeights(sharedCSS+pageCSS+faces,text);
   return faces ? html.replace('</head>', '<style>'+faces+'</style></head>') : html;
 }
 

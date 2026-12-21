@@ -1,9 +1,9 @@
 import type { Work } from './museum';
 
 // Render locally from the same portrait and approved reading as the viewer.
-export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean){
+export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en=false){
  const th='"Noto Serif Thai"',tc='"Noto Serif TC"',gold='#eaca88',white='#fff2d5';
- const brand=zh?'普陀觀音堂':'ตำหนักผู่โถวเจ้าแม่กวนอิม';
+ const brand=en?'Putuo Guanyin Shrine':zh?'普陀觀音堂':'ตำหนักผู่โถวเจ้าแม่กวนอิม';
  await Promise.all([document.fonts.load('400 60px '+th,w.th+brand+(zh?'':w.prayer+'ภาพประกอบ')),
   document.fonts.load('400 60px '+tc,w.cn+'普陀觀音堂'+(zh?w.prayer+'示意圖':''))]);
  const canvas=document.createElement('canvas');
@@ -43,12 +43,12 @@ export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean){
  c.fillStyle=light;c.fillRect(300,180,480,640);c.restore();
  if(w.art){
   c.fillStyle='#460a14';c.fillRect(415,724,250,44);
-  line(zh?'示意圖':'ภาพประกอบ',756,27,zh?tc:th,gold);
+  line(en?'Illustration':zh?'示意圖':'ภาพประกอบ',756,27,zh?tc:th,gold);
  }
  line(zh?w.cn:w.th,879,69,zh?tc:th);
  line(zh?w.th:w.cn,946,41,zh?th:tc,gold);
  c.lineWidth=2;c.stroke(new Path2D('M290 987H511M569 987H790M540 977L550 987 540 997 530 987Z'));
- const language=zh?'zh-Hant':'th';
+ const language=en?'en':zh?'zh-Hant':'th';
  const parts=typeof Intl.Segmenter==='function'?
   Array.from(new Intl.Segmenter(language,{granularity:'word'}).segment(w.prayer),i=>i.segment):Array.from(w.prayer);
  const family=zh?tc:th;

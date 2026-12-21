@@ -1,5 +1,6 @@
 ---
 import DailyLink from '../components/DailyLink.astro';
+import Reflection from '../components/Reflection.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeHero from '../components/HomeHero.astro';
 import PangCard from '../components/PangCard.astro';
@@ -39,6 +40,7 @@ const freshNews = news.filter((n) => Date.now() - +n.data.date < staleMs).slice(
 >
   <HomeHero />
   <DailyLink zh={false} />
+  <Reflection lang="th" />
 
   <!-- ๓๓ ปางคืออะไร -->
   <section class="band">

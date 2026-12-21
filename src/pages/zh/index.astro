@@ -1,5 +1,6 @@
 ---
 import DailyLink from '../../components/DailyLink.astro';
+import Reflection from '../../components/Reflection.astro';
 import AddDate from '../../components/AddDate.astro';
 import EventHours from '../../components/EventHours.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -38,6 +39,7 @@ const zhDate = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${
 >
   <HomeHero lang={lang} />
   <DailyLink zh={true} />
+  <Reflection lang="zh" />
 
   <section class="band">
     <div class="wrap">

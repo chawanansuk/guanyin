@@ -164,4 +164,26 @@ const links = [
     :global(html[data-large-text]) .links { grid-template-columns: 1fr; }
     :global(html[data-large-text]) .links a { display:flex; align-items:center; justify-content:flex-start; gap:1.25em; border:none; }
   }
+
+  .welcome {
+    background: radial-gradient(ellipse at 70% 56%,#cba56b36,transparent 53%),
+      linear-gradient(103deg,#fcf7eb 12%,#f7edd8 61%,#ead5ad);
+    border-top:2px solid #a27636;
+  }
+  @media(min-width:800px){.welcome .scene{padding-inline:clamp(36px,4vw,60px)}}
+  .welcome::before{content:"";position:absolute;inset:0 0 0 68%;z-index:-2;
+    background:radial-gradient(ellipse at 0 55%,#902833,#58121e 66%,#390d17);
+    border-left:5px double #e1bc79}
+  .portrait{filter:drop-shadow(0 16px 19px #3b100f40)}
+  .portrait::before{border:1px solid #be9657;border-radius:0;inset:-3% -2%;background:#4b101c}
+  .corner{color:#edc987}
+  .facade{padding:clamp(3px,.34vw,6px)}
+  .end{color:#fce0a3;opacity:.32}
+  .seal{color:#83571f}
+  .rule :global(svg){background:#fbf7ee;border-radius:50%;padding:3px}
+  @media(max-width:799px){
+    .welcome::before{inset:0 0 auto;height:min(36vw,207px);border-left:none;border-bottom:5px double #dcba7a}
+    .welcome .scene{padding-top:clamp(22px,5vw,36px)}
+    .welcome{background:linear-gradient(0deg,#fcf8ef,#f2e4c7)}
+  }
 </style>

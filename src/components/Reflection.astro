@@ -1,0 +1,104 @@
+---
+import {getCollection} from 'astro:content';
+import {allPang,displayName} from '../lib/pang';
+import {todayBangkok} from '../lib/format';
+import {decimalDigits} from '../lib/digits.mjs';
+import meta from '../data/photo-meta.json';
+import notes from '../data/english-forms.json';
+import Bookmark from './Bookmark.astro';
+interface Props {lang:'th'|'zh'|'en'}
+const {lang}=Astro.props;
+const en=lang==='en',zh=lang==='zh';
+const tr=(th:string,cn:string,eng:string)=>en?eng:zh?cn:th;
+const translations=zh?await getCollection('pangZh'):[];
+const works=(await allPang()).map(p=>{
+ const d=p.data;
+ const [name,reflection]=notes[d.slug as keyof typeof notes];
+ const th=decimalDigits(displayName(p));
+ return {slug:d.slug,no:String(d.order).padStart(2,'0'),th:en?name:th,cn:d.name_zh,py:d.name_pinyin,
+  name:tr(th,d.name_zh,name),art:(meta.illustrations as string[]).includes(d.photo),
+  prayer:'',idea:decimalDigits(tr(d.essence,translations.find(t=>t.data.slug===d.slug)?.data.essence??'',reflection)),
+  image:'/images/pang/'+d.photo+'-480.webp',path:en?'/en/33-pang#'+d.slug:(zh?'/zh':'')+'/33-pang/'+d.slug};
+});
+const index=Math.floor(+todayBangkok()/86400000)%works.length;
+const active=works[index]!;
+const greetings=[
+ tr('ขอให้วันนี้ใจคุณเบาสบาย และพบความสงบในทุกก้าวที่เดิน','願你今日身心輕安，步步安穩。','May your heart be light and each step bring you peace.'),
+ tr('ขอให้คุณและครอบครัวมีสุขภาพแข็งแรง อบอุ่นใจเมื่อได้อยู่พร้อมหน้า','願你與家人身體健康，團聚時滿心溫暖。','May you and your family enjoy good health and the warmth of time together.'),
+ tr('ขอให้คุณมีกำลังใจผ่านวันที่ยาก และมีคนใจดีอยู่เคียงข้างเสมอ','願你有勇氣走過難關，身邊常有善意相伴。','May you find courage on difficult days and kindness at your side.'),
+ tr('ขอให้ทุกการเดินทางราบรื่น กลับถึงบ้านโดยสวัสดิภาพ','願你一路平安，順利抵達，平安歸來。','May your travels be smooth and your journey home safe.')
+];
+const art=tr('ภาพประกอบ','示意圖','Illustration');
+---
+<section id="reflection" class:list={['reflect',{english:en}]} data-reflect data-items={JSON.stringify(works)} data-locale={lang} aria-labelledby="reflect-title">
+ <div class="inner">
+  <div class="piece">
+   <figure><img data-portrait src={active.image} alt={active.name} width="480" height="640" loading="lazy"/>
+    <figcaption hidden={!active.art}>{art}</figcaption>
+   </figure>
+   <div class="reading">
+    <h2 id="reflect-title">{tr('ข้อคิดจาก 33 ปาง','三十三觀音心語','Reflections on the 33 forms')}</h2>
+    <div aria-live="polite" aria-atomic="true"><p class="thought" data-idea>{active.idea}</p>
+     <a data-detail href={active.path}>{active.name}</a>
+    </div>
+    <div class="tools" hidden>
+     <button data-draw>{tr('สุ่มข้อคิด','隨機心語','Shuffle')}</button>
+     <button class="wine" data-create>{tr('ทำการ์ดอวยพร','製作祝福卡','Make a card')}</button>
+     <Bookmark slug={active.slug} name={active.name}/>
+    </div>
+   </div>
+  </div>
+  <div class="bar" hidden>
+   <select data-select aria-label={tr('เลือกปาง','選擇法相','Choose a form')}>{works.map((w,i)=><option value={w.slug} selected={i===index}>{w.no} · {w.name}</option>)}</select>
+   <details>
+    <summary>{tr('ปางที่บันทึกไว้','我的收藏','Saved forms')} (<span data-count>0</span>)</summary>
+    <p>{tr('บันทึกเฉพาะในเบราว์เซอร์นี้ แตะชื่อเพื่อเปิดดู แล้วแตะ “บันทึกแล้ว” หากต้องการเอาออก','僅存於此瀏覽器。點選名號查看，再按「已收藏」即可移除。','Saved in this browser. Choose a form to view it, then press Saved to remove it.')}</p>
+    <div data-shelf></div>
+   </details>
+  </div>
+ </div>
+ <dialog aria-labelledby="card-title">
+  <div class="dialog-top"><h3 id="card-title">{tr('การ์ดอวยพร','祝福卡','Greeting card')}</h3><button data-close>{tr('ปิด','關閉','Close')}</button></div>
+  <select data-greeting aria-label={tr('เลือกคำอวยพร','選擇祝福語','Choose a greeting')}>
+   {greetings.map((g,i)=><option value={g}>{[tr('ความสงบ','平安','Peace'),tr('ครอบครัว','家人','Family'),tr('กำลังใจ','鼓勵','Encouragement'),tr('เดินทางปลอดภัย','旅途平安','Safe travels')][i]}</option>)}
+  </select>
+  <p role="status" data-status></p>
+  <img data-proof hidden alt={tr('ตัวอย่างการ์ด','祝福卡預覽','Card preview')} width="1080" height="1350"/>
+  <div class="tools"><a data-download hidden class="wine">{tr('บันทึกภาพ','下載圖片','Download PNG')}</a><button data-share hidden>{tr('แชร์ภาพ','分享圖片','Share image')}</button></div>
+  <p>{tr('เลือก LINE จากเมนูแชร์ หรือบันทึกภาพแล้วแนบในแชต LINE','在分享選單選擇 LINE，或下載圖片後在 LINE 傳送。','Choose LINE from the share menu or download the image and attach it in LINE.')}</p>
+ </dialog>
+ <template>{works.map(w=>w.cn+' '+w.idea).join(' ')} {greetings.join(' ')} 普陀觀音堂 示意圖</template>
+</section>
+<script>import '../lib/reflection';</script>
+<style>
+.reflect{padding:clamp(32px,5vw,74px) 0;background:linear-gradient(128deg,#fffdf7,#f3e5c9);border-bottom:1px solid #bb9254}
+.inner{width:min(90%,1040px);margin:auto}
+.piece{display:grid;grid-template-columns:clamp(156px,20vw,244px) 1fr;align-items:center;gap:clamp(22px,6vw,84px)}
+figure{position:relative;margin:0;padding:7px;border:2px solid #946120;border-radius:50% 50% 0 0;box-shadow:0 8px 25px #53260b26;background:#fff6df}
+figure img{display:block;border-radius:50% 50% 0 0;width:100%;height:auto;aspect-ratio:3/4;object-fit:contain;background:#8b0303}
+figcaption{position:absolute;bottom:9px;left:9px;right:9px;background:#460917db;color:#fff3cf;text-align:center;font-size:14px}
+.reading{min-width:0}
+h2{font:600 1rem/1.5 var(--sans);color:#83531e;display:flex;align-items:center;gap:14px}
+h2::before{content:"";height:2px;width:34px;background:#a77432}
+.thought{font:400 clamp(23px,2.25vw,34px)/1.6 var(--display);color:#52131c;margin:.6em 0;text-wrap:balance}
+:lang(zh) .thought,:lang(zh) h2{font-family:var(--han)}
+.tools,.bar,.dialog-top,[data-shelf]{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+.tools{margin-top:20px}
+[hidden]{display:none!important}
+button:not(:global(.keep)),select,.wine,summary{font:500 1rem/1.45 var(--sans);color:#611824;background:#fffbf0;border:1px solid #97611e;min-height:46px;padding:10px 16px;cursor:pointer;max-width:100%}
+:lang(zh) :is(button,select,.wine,summary){font-family:var(--han)}
+.tools .wine{color:#fff4d9;background:#691722;border:2px solid #ad7b35;text-decoration:none}
+button:hover,.wine:hover{box-shadow:0 0 0 2px #ba853a66}
+.bar{border-top:1px solid #c6a777;margin-top:27px;padding-top:20px;align-items:flex-start}
+details{flex:1;min-width:min(100%,250px)}
+summary{background:none;border-color:transparent}
+details p,dialog p{font-size:15px;line-height:1.55;margin:8px 0;color:#654c31}
+[data-shelf] :global(button){cursor:pointer;font:inherit;color:#631222;background:transparent;border:0;border-bottom:1px solid #a27339;padding:8px 2px}
+dialog{margin:auto;background:#fff9ed;color:#4b1418;width:min(94vw,490px);border:3px double #926028;padding:16px;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#260712bf}
+.dialog-top{justify-content:space-between;margin-bottom:8px}
+dialog select{width:100%}
+dialog img{display:block;width:auto;height:auto;max-height:49dvh;max-width:100%;margin:auto}
+dialog .tools{justify-content:center;margin-top:10px}
+@media(max-width:670px){.piece{display:block;text-align:center}figure{width:132px;margin:0 auto 24px}h2,.tools{justify-content:center}.bar select,.bar details{width:100%}.tools{gap:8px}.bar{gap:5px}summary{text-align:center}.thought{font-size:22px}.tools button,.tools .wine{padding-inline:11px}}
+</style>

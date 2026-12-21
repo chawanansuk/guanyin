@@ -15,16 +15,17 @@ export function bookmarks(): Set<string> {
   const raw = read(SAVED);
   return new Set(Array.isArray(raw) ? raw.filter(s => typeof s === 'string') : []);
 }
+const en = document.documentElement.lang==='en';
 const zh = document.documentElement.lang.startsWith('zh');
 function update() {
   const ids = bookmarks();
   document.querySelectorAll<HTMLButtonElement>('[data-bookmark]').forEach(btn => {
     const on = ids.has(btn.dataset.bookmark!);
-    const label = zh ? (on ? '已收藏' : '收藏') : (on ? 'บันทึกแล้ว' : 'บันทึกปางนี้');
+    const label = en ? (on?'Saved':'Save this form') : zh ? (on ? '已收藏' : '收藏') : (on ? 'บันทึกแล้ว' : 'บันทึกปางนี้');
     btn.hidden = false;
     btn.setAttribute('aria-pressed', String(on));
     btn.setAttribute('aria-label', label + ' · ' + btn.dataset.name);
-    btn.title = on ? (zh ? '取消收藏' : 'เอาออกจากที่บันทึก') : label;
+    btn.title = on ? (en?'Remove from saved forms':zh ? '取消收藏' : 'เอาออกจากที่บันทึก') : label;
     btn.querySelector('span')!.textContent = label;
   });
   document.querySelectorAll<HTMLElement>('[data-saved-link]').forEach(a => {
@@ -58,8 +59,8 @@ document.addEventListener('click', e => {
   const note = document.querySelector<HTMLElement>('[data-save-note]');
   if (note) {
     note.textContent = !persistent
-      ? zh ? '無法記錄，只在本頁有效' : 'เบราว์เซอร์ปิดการบันทึก จึงจำได้เฉพาะหน้านี้'
-      : zh ? (remove ? '已取消收藏' : '已收藏於此裝置') : (remove ? 'เอาออกจากที่บันทึกแล้ว' : 'บันทึกไว้ในเบราว์เซอร์นี้แล้ว');
+      ? en?'Saved for this page only':zh ? '無法記錄，只在本頁有效' : 'เบราว์เซอร์ปิดการบันทึก จึงจำได้เฉพาะหน้านี้'
+      : en?(remove?'Removed from saved forms':'Saved in this browser'):zh ? (remove ? '已取消收藏' : '已收藏於此裝置') : (remove ? 'เอาออกจากที่บันทึกแล้ว' : 'บันทึกไว้ในเบราว์เซอร์นี้แล้ว');
     note.hidden = false;
     clearTimeout(noticeTimer);
     noticeTimer = window.setTimeout(() => { note.hidden = true; }, 2600);

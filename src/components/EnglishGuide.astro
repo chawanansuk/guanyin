@@ -1,4 +1,5 @@
 ---
+import Reflection from './Reflection.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ShrineMark from '../components/ShrineMark.astro';
 import site from '../lib/site';
@@ -51,6 +52,7 @@ const steps=[
    </div>
    {!key&&<img class="front" src="/images/pang/shrine-exterior-960.webp" srcset="/images/pang/shrine-exterior-480.webp 480w, /images/pang/shrine-exterior-960.webp 960w" sizes="(max-width:760px) 94vw, 440px" alt="Front of Putuo Guanyin Shrine in Bang Khae" loading="eager" fetchpriority="high"/>}
   </div>
+  {!key&&<Reflection lang="en"/>}
   {(!key||key==='visit')&&<>
    <div class="pair">
     <section>
