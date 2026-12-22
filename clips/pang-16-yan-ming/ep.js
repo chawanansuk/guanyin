@@ -44,6 +44,6 @@ window.EP = {
     0.2109,
     0.0308
   ],
-  "flip": true,
-  "mood": "night"
+  "mood": "night",
+  "flip": true
 };

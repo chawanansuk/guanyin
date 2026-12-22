@@ -47,6 +47,6 @@ window.EP = {
     -0.0099
   ],
   "nameSize": 86,
-  "flip": true,
-  "mood": "dawn"
+  "mood": "dawn",
+  "flip": true
 };
