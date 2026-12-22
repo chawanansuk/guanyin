@@ -208,7 +208,7 @@ let K;
 const PROPS = {
   willow: { low: 1, frames: 105, fps: 15, box: [.04, .40, .92, .74], ellipse: [.457, .611, .355, .087], views: { know: [1.22, 1.26, 0, -.013, .10, .09] } },
   sea: { side: 1, light: { k: 1.18, r: 1.7, rc: [1, .52, .22], kc: [1, .83, .62], amb: .15, wrap: [1, .52, .20, .85] }, sun: [.675, .385], full: 1, frames: 90, fps: 12, views: { open: [1.36, 1.28, .02, -.02, .17, .13], know: [1.20, 1.28, 0, -.02, .09, .12] } }, lake: { full: 1, frames: 72, fps: 9.7, scrim: .5, light: { kc: [1, .93, .86], rc: [.80, .84, 1], wrap: [.34, .33, .36, .6] }, views: { open: [1.36, 1.28, .02, -.02, .18, .14], know: [1.34, 1.26, 0, -.013, .17, .13] } }, moon: { full: 1, frames: 72, fps: 9.7 }, falls: { full: 1, frames: 60, fps: 8 }, silk: { full: 1, frames: 48, fps: 6.4 },
-  clouds: { full: 1, frames: 24, fps: 3.2 }, lotus: { full: 1, low: 1, frames: 60, fps: 8 }, leaves: { full: 1, low: 1, frames: 48, fps: 6.4 },
+  clouds: { side: 1, dim: .46, full: 1, frames: 24, fps: 3.2, light: { kc: [1, .93, .82], rc: [1, .82, .60], wrap: [.40, .33, .30, .6] } }, lotus: { full: 1, low: 1, frames: 60, fps: 8 }, leaves: { full: 1, low: 1, frames: 48, fps: 6.4 },
   rays: { side: 1, dust: 1, light: { r: 1.5, rc: [1, .80, .56], wrap: [.34, .25, .16, .7] } }, scroll: { b: 1, low: 1 }, clam: { low: 1, lowY: -170, views: { know: [1.14, 1.2, 0, 0, -.03, -.05] } }, basket: { b: 1, low: 1, lowZ: .62, lowX: 400, lowY: 60 },
 };
 const FLIP = (view) => Array.isArray(E.flip) ? E.flip[view === 'know' ? 1 : 0] : E.flip;
@@ -238,8 +238,8 @@ const heroShot = (g, t) => {
   }
   if (!SC.open.I.low) { // องค์อยู่หน้าฉากประกอบเรื่องตั้งแต่เฟรมแรก แสงมาจากด้านเดียวกับฉาก
     const d = side(), up = 1 - Math.pow(1 - seg(t, 0, 2.6), 2.2), L = SC.open.P.light || {};
-    hall(g, t, camAt(K.hook, t), { scene: (q) => prop(q, t, 0, 7.4, 'open'), bgBlur: SC.open.P.sun ? lerp(8, 13, ease(seg(t, .3, 2.2))) : lerp(2.5, 6, ease(seg(t, .3, 2.2))), bgDim: SC.open.P.sun ? 0 : .10,
-      light: { key: [d * lerp(1.3, .62, up), -.34, lerp(.16, .62, up)], k: lerp(1.05, 1.26, up), rim: [d * .75, -.3, -.12], r: 1.2, amb: .075, ...L } });
+    hall(g, t, camAt(K.hook, t), { scene: (q) => prop(q, t, 0, 7.4, 'open'), bgBlur: SC.open.P.sun ? lerp(8, 13, ease(seg(t, .3, 2.2))) : lerp(2.5, 6, ease(seg(t, .3, 2.2))), bgDim: SC.open.P.dim ?? (SC.open.P.sun ? 0 : .10),
+      light: { key: [d * lerp(1.3, .62, up), -.34, lerp(.36, .62, up)], k: lerp(1.05, 1.26, up), rim: [d * .75, -.3, -.12], r: 1.2, amb: .075, ...L } });
     scrim(g, 900, 0, .60); scrim(g, SC.open.P.sun ? 1180 : 1420, 1960, SC.open.P.sun ? .88 : .55, '10,3,2'); return;
   }
   const f = ease(seg(t, .5, 1.9)), up = 1 - Math.pow(1 - seg(t, 0, 2.8), 2); // ปรับโฟกัสจากวัตถุด้านหน้าไปที่องค์ พร้อมแสงค่อย ๆ สว่าง
