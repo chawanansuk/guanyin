@@ -10,11 +10,12 @@ const topics={
  peace:'สงบ สบายใจ 心安 peace',travel:'เดินทาง 旅途 travel',love:'ความรัก คู่ครอง 姻緣 love',protection:'คุ้มครอง ปลอดภัย 平安 protection'
 };
 const aliases={
+ '/walk':'เดินไหว้ 依序參拜 guided walk stations',
  '/first-visit':'มาครั้งแรก การแต่งกาย แต่งตัว เสื้อผ้า 初次參拜 穿著 服裝 first visit dress clothing',
  '/visit':'เวลาเปิด ปิด จอดรถ แผนที่ การเดินทาง 交通 開放時間 停車 hours parking directions map',
- '/calendar':'วันพระจีน วันสำคัญ ปฏิทิน วันเกิดเจ้าแม่กวนอิม 初一 十五 農曆 佛誕',
+ '/calendar':'วันพระจีน วันสำคัญ ปฏิทิน วันเกิดเจ้าแม่กวนอิม 初一 十五 農曆 佛誕 calendar festival lunar',
  '/worship/prayers':'บทสวดเจ้าแม่กวนอิม บทสวดมนต์ คาถา 經咒 觀音經',
- '/daily':'สวดมนต์ประจำวัน ฟังบทสวด 每日誦經',
+ '/daily':'สวดมนต์ประจำวัน ฟังบทสวด 每日誦經 prayers recitation chant',
  '/worship/offerings':'ของไหว้ ของถวาย ผลไม้ 供品',
  '/worship':'วิธีไหว้เจ้าแม่กวนอิม 參拜方式 worship offerings',
  '/33-pang':'33 ปาง เจ้าแม่กวนอิม 33 觀音 33 forms'
@@ -40,7 +41,7 @@ export function buildSearch(files){
   const [name,idea]=english[f.slug];
   const url=lang==='en'?'/en/33-pang#'+f.slug:(lang==='zh'?'/zh':'')+'/33-pang/'+f.slug;
   docs[lang].push({url,title:lang==='en'?name:lang==='zh'?f.name_zh:f.name_th,n:f.order,
-   image:'/images/pang/'+f.photo+'-480.webp',alias:[f.name_th,f.name_zh,f.name_pinyin,f.name_thai_reading,name,f.slug].join(' '),
+   image:'/images/pang/'+f.photo+'-480.webp',alias:[f.name_th,f.name_zh,...(f.name_zh_variants||[]),f.name_pinyin,f.name_thai_reading,name,f.slug].join(' '),
    text:f.wishes.map(w=>topics[w]).join(' ')+' '+(lang==='en'?idea:lang==='th'?f.short_prayer:'')});
  }
  return docs;

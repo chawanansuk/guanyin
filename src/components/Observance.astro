@@ -4,10 +4,11 @@ import {isoDate,thaiDate,todayBangkok} from '../lib/format';
 import {decimalDigits} from '../lib/digits.mjs';
 import {hoursOn} from '../lib/schedule.mjs';
 import site from '../lib/site';
-interface Props {zh:boolean}
-const {zh}=Astro.props;
+import {festivalNames} from '../lib/festivals';
+interface Props {zh:boolean;en?:boolean}
+const {zh,en=false}=Astro.props;
 const events=(await getCollection('events')).filter(e=>!e.data.approx).sort((a,b)=>+a.data.date-+b.data.date).map(({data:d})=>({
- start:isoDate(d.date),end:isoDate(d.end_date??d.date),label:decimalDigits((zh&&d.title_zh)||d.title),date:zh?isoDate(d.date):thaiDate(d.date)
+ start:isoDate(d.date),end:isoDate(d.end_date??d.date),label:en?festivalNames[d.title_zh||""]||d.title:decimalDigits((zh&&d.title_zh)||d.title),date:en||zh?isoDate(d.date):thaiDate(d.date)
 }));
 // First days from Hong Kong Observatory Gregorian–Lunar conversion tables.
 // December 2025 carries over. Negative months denote an intercalary month.
@@ -19,29 +20,30 @@ const starts=[
 const days=starts.flatMap(([ymd,m])=>[1,15].map(n=>{
  const dt=new Date(Date.UTC(Math.floor(ymd/10000),Math.floor(ymd/100)%100-1,ymd%100+n-1));
  const date=isoDate(dt),slot=hoursOn(site.hours,date);
- return {date,title:zh?((m<0?'閏':'')+Math.abs(m)+'月'+(n===1?'初一':'十五')):((n===1?'ชิวอิก · 1 ค่ำ':'จับโหงว · 15 ค่ำ')+' เดือน '+Math.abs(m)+(m<0?' (เดือนซ้ำ)':'')),
- label:zh?date:thaiDate(dt,'short'),hours:slot?slot.open+'–'+slot.close:(zh?'休堂':'ตำหนักปิด')};
+ return {date,title:en?'Day '+n+' · '+(m<0?'Leap month ':'Month ')+Math.abs(m):zh?((m<0?'閏':'')+Math.abs(m)+'月'+(n===1?'初一':'十五')):((n===1?'ชิวอิก · 1 ค่ำ':'จับโหงว · 15 ค่ำ')+' เดือน '+Math.abs(m)+(m<0?' (เดือนซ้ำ)':'')),
+ label:en||zh?date:thaiDate(dt,'short'),hours:slot?slot.open+'–'+slot.close:(en?'Closed':zh?'休堂':'ตำหนักปิด')};
 })).filter(d=>d.date>='2026-01-01');
 const months=[...new Set(days.map(d=>d.date.slice(0,7)))];
 const today=isoDate(todayBangkok());
 ---
-<section class="dates" data-observe data-events={JSON.stringify(events)} data-zh={zh?'yes':'no'}>
+<section data-english={en?"yes":"no"} class="dates" data-observe data-events={JSON.stringify(events)} data-zh={zh?'yes':'no'}>
  <div class="clock" data-clock hidden>
-  <div><p class="eyebrow">{zh?'重要日子 · 曼谷時間':'วันสำคัญ · เวลาไทย'}</p><h3 data-label></h3><p data-date></p></div>
+  <div><p class="eyebrow">{en?'Next observance · Bangkok time':zh?'重要日子 · 曼谷時間':'วันสำคัญ · เวลาไทย'}</p><h3 data-label></h3><p data-date></p></div>
   <div class="remaining" role="timer" data-time></div>
  </div>
  <div class="line">
-  <h2>{zh?'農曆初一、十五':'ปฏิทินวันพระจีน'}</h2>
-  <select aria-label={zh?'選擇月份':'เลือกเดือน'}>{months.map(m=><option value={m} selected={m===today.slice(0,7)}>{zh?m:thaiDate(new Date(m+'-01T00:00Z')).slice(2)}</option>)}</select>
+  <h2>{en?'Lunar days 1 and 15':zh?'農曆初一、十五':'ปฏิทินวันพระจีน'}</h2>
+  <select aria-label={en?'Choose a month':zh?'選擇月份':'เลือกเดือน'}>{months.map(m=><option value={m} selected={m===today.slice(0,7)}>{en||zh?m:thaiDate(new Date(m+'-01T00:00Z')).slice(2)}</option>)}</select>
  </div>
  <ul>{days.map(d=><li data-lunar={d.date} hidden={d.date.slice(0,7)!==today.slice(0,7)}>
   <time datetime={d.date}>{d.label}</time><span>{d.title}</span><strong>{d.hours}</strong>
  </li>)}</ul>
- <p class="fine">{zh?'開放時間供參考，節日不一定有法會。':'เวลาเปิดตามตารางตำหนัก วันพระจีนไม่ได้มีพิธีทุกครั้ง'} <a data-source href="https://www.hko.gov.hk/en/gts/time/conversion.htm" target="_blank" rel="noopener">{zh?'農曆對照表':'ตารางเทียบวันจันทรคติจีน'} ↗</a></p>
+ <p class="fine">{en?'Regular hours only. A lunar date does not guarantee a ceremony.':zh?'開放時間供參考，節日不一定有法會。':'เวลาเปิดตามตารางตำหนัก วันพระจีนไม่ได้มีพิธีทุกครั้ง'} <a data-source href="https://www.hko.gov.hk/en/gts/time/conversion.htm" target="_blank" rel="noopener">{en?'Lunar calendar source':zh?'農曆對照表':'ตารางเทียบวันจันทรคติจีน'} ↗</a></p>
 </section>
 <script>
  import {isoDate,todayBangkok} from '../lib/format';
  for(const el of document.querySelectorAll<HTMLElement>('[data-observe]')){
+  const en=el.dataset.english==='yes';
   const zh=el.dataset.zh==='yes';
   const events=JSON.parse(el.dataset.events!) as {start:string,end:string,label:string,date:string}[];
   const select=el.querySelector('select')!;
@@ -68,7 +70,7 @@ const today=isoDate(todayBangkok());
    const min=Math.max(0,Math.ceil((Date.parse(e.start+'T00:00:00+07:00')-now.getTime())/60000));
    el.querySelector('[data-label]')!.textContent=e.label;
    el.querySelector('[data-date]')!.textContent=e.date;
-   el.querySelector('[data-time]')!.textContent=min===0?(zh?'今日':'วันนี้'):[Math.floor(min/1440),Math.floor(min/60)%24,min%60].map((v,i)=>v+(zh?['天','時','分'][i]! : [' วัน',' ชม.',' นาที'][i]!)).join('  ');
+   el.querySelector('[data-time]')!.textContent=min===0?(en?'Today':zh?'今日':'วันนี้'):[Math.floor(min/1440),Math.floor(min/60)%24,min%60].map((v,i)=>v+(en?['d','h','m'][i]!:zh?['天','時','分'][i]! : [' วัน',' ชม.',' นาที'][i]!)).join('  ');
   }
   tick();setInterval(tick,15000);window.addEventListener('pageshow',tick);
  }

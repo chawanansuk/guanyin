@@ -1,4 +1,5 @@
 ---
+import ReadingNote from '../../../../components/ReadingNote.astro';
 import BaseLayout from '../../../../layouts/BaseLayout.astro';
 import PageHero from '../../../../components/PageHero.astro';
 import { getCollection, render } from 'astro:content';
@@ -24,7 +25,7 @@ const path = `/zh/worship/prayers/${entry.id}`;
 <BaseLayout
   lang={lang}
   title={title}
-  description={`${title}——曼谷佛城二段路普陀觀音堂所用的版本。`}
+  description={`${title}——經典出處與誦持方式。`}
   noindex={!ready}
   breadcrumbs={[
     { label: '首頁', href: '/zh' },
@@ -42,9 +43,10 @@ const path = `/zh/worship/prayers/${entry.id}`;
       )}
       {!ready && (
         <div class="note note--lacquer">
-          <p><strong>尚未正式刊出</strong>　此經咒尚待本堂實際使用的版本，並待本堂執事校訂讀音。</p>
+          <p><strong>課誦本待校訂</strong>　此經咒尚待本堂實際使用的版本，並待本堂執事校訂讀音。</p>
         </div>
       )}
+      <ReadingNote slug={entry.id} zh={true} />
       {Content
         ? <div class="prose body prayer-text"><Content /></div>
         : <p class="body muted">本頁中文內容整理中，請先參閱<a href={`/worship/prayers/${entry.id}`}>泰文版</a>。</p>}

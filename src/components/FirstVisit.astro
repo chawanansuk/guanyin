@@ -28,7 +28,7 @@ const faq=[
  <p>{t('วันพิธีอาจเปลี่ยนเวลา โปรดดูประกาศก่อนเดินทาง','法會時間可能調整，出發前請查看公告。','Hours may change on festival days.')}</p>
  <a href={base+'/visit'}>{t('ที่อยู่และการเดินทาง','交通方式','Plan your journey')} →</a>
  </section>
- <ol>{steps.map(([head,text],i)=><li><span>0{i+1}</span><div><h2>{head}</h2><p>{text}</p>{i===2&&<a class="btn btn--wine" href={en?'/en/33-pang':base+'/walk'}>{t('เริ่มเดินไหว้','依序參拜','Explore the 33 forms')} →</a>}</div></li>)}</ol>
+ <ol>{steps.map(([head,text],i)=><li><span>0{i+1}</span><div><h2>{head}</h2><p>{text}</p>{i===2&&<a class="btn btn--wine" href={base+'/walk'}>{t('เริ่มเดินไหว้','依序參拜','Start the guided walk')} →</a>}</div></li>)}</ol>
  <h2>{t('คำถามก่อนมาไหว้','常見問題','Questions visitors ask')}</h2>
  {faq.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}
  <nav><a href={base+'/worship'}>{t('วิธีไหว้โดยละเอียด','參拜方式','Worship guide')}</a><a href={base+'/search'}>{t('ค้นหาทั้งเว็บไซต์','搜尋全站','Search the site')} →</a></nav>
