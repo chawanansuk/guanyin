@@ -40,7 +40,7 @@ window.EP = {
     0.78,
     0.34
   ],
-  "prop": "rays",
+  "prop": "falls",
   "base": [
     0.2444,
     0.24,

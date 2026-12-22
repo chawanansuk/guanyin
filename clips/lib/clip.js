@@ -133,7 +133,7 @@ function chip(t, text, x, y, t0, t1) {
   const k = outQ((t - t0) / .6) * clamp(1 - (t - t1) / .35);
   if (k <= 0) return;
   cx.save(); cx.globalAlpha = k;
-  cx.font = '500 50px Plex'; const w = cx.measureText(text).width + 72, h = 86, yy = y + (1 - k) * 24;
+  cx.font = '500 58px Plex'; const w = cx.measureText(text).width + 80, h = 98, yy = y + (1 - k) * 24;
   cx.beginPath(); cx.roundRect(x - w / 2, yy - h / 2, w, h, h / 2);
   cx.fillStyle = 'rgba(40,5,4,.62)'; cx.fill();
   cx.lineWidth = 2.5; cx.strokeStyle = C.goldBright; cx.stroke();

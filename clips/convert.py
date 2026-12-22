@@ -3,10 +3,11 @@
   python3 clips/convert.py pos.json <โฟลเดอร์ที่มีไฟล์ NN.base>   รันซ้ำได้"""
 import json, glob, os, sys
 os.chdir(os.path.dirname(os.path.abspath(__file__))); pos = json.load(open(sys.argv[1])); bd = sys.argv[2]
-SCENE = {1: 'willow', 33: 'willow', 2: 'sea', 13: 'sea', 25: 'sea', 16: 'lake', 19: 'lake', 20: 'lake', 31: 'lake', 4: 'rays', 11: 'rays', 15: 'rays', 24: 'rays', 26: 'rays', 5: 'clouds', 14: 'clouds', 21: 'clouds', 27: 'clouds', 30: 'clouds',
+SCENE = {1: 'willow', 33: 'willow', 2: 'sea', 13: 'sea', 25: 'clam', 16: 'lake', 19: 'moon', 20: 'lake', 31: 'lake', 4: 'rays', 11: 'rays', 15: 'falls', 24: 'rays', 26: 'sea', 5: 'clouds', 14: 'clouds', 21: 'clouds', 27: 'clouds', 30: 'clouds',
          7: 'lotus', 17: 'lotus', 29: 'lotus', 32: 'lotus', 3: 'scroll', 28: 'scroll', 9: 'leaves', 22: 'leaves', 8: 'falls', 6: 'silk', 10: 'basket', 12: 'moon'}
+PROP2 = {13: 'lotus', 26: 'rays'}
 FLIP = {33, 13, 16, 31, 11, 24, 14, 27, 17, 32, 28, 22}      # กลับด้านให้ปางที่ใช้ฉากเดียวกันไม่ซ้ำภาพ
-VIEW = {10: {'know': [1.18, 1.12, 0, -.01, .09, .06], 'open': [1.34, 1.24, 0, 0, .17, .12]}, 25: {'know': [1.42, 1.32, .10, .04, .18, .14]}, 20: {'know': [1.32, 1.20, .08, .02, -.10, -.05]}, 19: {'know': [1.14, 1.26, -.05, .02, -.05, -.10]}, 15: {'know': [1.30, 1.18, .02, .06, -.12, -.07]}, 26: {'know': [1.24, 1.36, -.08, -.02, -.06, -.12]},
+VIEW = {10: {'know': [1.18, 1.12, 0, -.01, .09, .06], 'open': [1.3, 1.2, 0, 0, 0, 0]}, 20: {'know': [1.32, 1.20, .08, .02, -.10, -.05]}, 26: {'know': [1.24, 1.36, -.08, -.02, -.06, -.12]},
         5: {'know': [1.28, 1.16, -.06, .04, -.08, -.04]}, 30: {'know': [1.10, 1.24, .04, -.05, -.03, -.08]}, 29: {'know': [1.30, 1.18, .02, -.04, -.10, -.06]}, 32: {'know': [1.18, 1.32, -.04, .03, -.05, -.10]}}
 OLD = {
  '06': dict(no='๖', name='ปางอาภรณ์ขาว', zh='白衣觀音', reading='ไป๋อีกวนอิน', hook=['กวนอิมชุดขาว', 'ที่คนไทยคุ้นตาที่สุด', 'คือปางไหน'], meaning=dict(label='แก่นของปาง', lines=['ผ้าขาวที่คลุมพระองค์', 'คือสีของใจ', 'ที่ตั้งมั่นจะช่วยเหลือผู้อื่น']),
@@ -23,9 +24,13 @@ for d in sorted(glob.glob('pang-*')):
     if not os.path.exists(f'{bd}/{n}.base'): print('ยังไม่มีแท่น', d); continue
     for k in ('motif', 'faceZoom', 'ripples', 'rippleBox', 'waterEllipse', 'baseR'): e.pop(k, None)
     e['prop'] = SCENE[i]; e['face'], e['hand'] = pos[str(i)]; e['base'] = [float(x) for x in open(f'{bd}/{n}.base').read().split()[1:]]
+    if i in PROP2: e['prop2'] = PROP2[i]
     if i in FLIP: e['flip'] = True
+    if i == 2: e['hookKeys'] = [[0, 0, .5, 520, 1240, 1290, 2.7, -.16], [7.4, 0, .5, 540, 1262, 1390, 2.4, .05]]  # ให้เห็นมังกรที่ฐานตามข้อความเปิด
+    if i == 10: e['hookKeys'] = [[0, (e['face'][0] - .5) * .4, .80, 375, 1010, 1330, 2.5, -.16], [7.4, (e['face'][0] - .5) * .4, .80, 365, 1000, 1480, 2.15, .05]]   # เว้นที่ด้านขวาให้ตะกร้า
+    if i == 3: e['hook'] = ['คัมภีร์', 'ไม่ได้มีไว้อ่านเพียงลำพัง', 'แต่มีไว้ส่งต่อ']   # องค์จริงมีคัมภีร์ตั้งอยู่ข้างพระองค์ ไม่ได้ถือไว้
     if i in VIEW: e['views'] = VIEW[i]
     if i == 11: e['nameSize'] = 86
     if i == 17: e['noBase'] = True           # ภาพถ่ายองค์นี้ไม่เห็นฐาน จึงไม่วางบนแท่น
     open(d + '/index.html', 'w').write(INDEX); open(d + '/ep.js', 'w').write('// ข้อมูลตอน (ข้อความทุกบรรทัดมาจากหน้าปางบนเว็บ)\nwindow.EP = ' + json.dumps(e, ensure_ascii=False, indent=2) + ';\n')
-    c = json.load(open(d + '/clip.json')); c['fade_out'] = [48.0, 2.0]; c['poster_at'] = 9; c.pop('draft', None); open(d + '/clip.json', 'w').write(json.dumps(c, ensure_ascii=False, indent=2) + '\n')
+    c = json.load(open(d + '/clip.json')); c['fade_out'] = [42.0, 2.0]; c['poster_at'] = 9; c.pop('draft', None); open(d + '/clip.json', 'w').write(json.dumps(c, ensure_ascii=False, indent=2) + '\n')

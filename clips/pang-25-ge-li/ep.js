@@ -39,7 +39,7 @@ window.EP = {
     0.07,
     0.18
   ],
-  "prop": "sea",
+  "prop": "clam",
   "base": [
     0.1598,
     0.1598,

@@ -1,5 +1,5 @@
 """ฉากประกอบเรื่องของคลิป ๓๓ ปาง (ภาพจำลอง ไม่ใช่ภายในตำหนัก)
-  python props.py <sea|lake|moon|falls|clouds|rays|lotus|scroll|leaves|silk|basket> out.png [--scale 1 --spp 48 --frame 0,.5,1 --alpha 1 --var 0]
+  python props.py <sea|lake|moon|falls|clouds|rays|lotus|scroll|leaves|silk|basket|clam> out.png [--scale 1 --spp 48 --frame 0,.5,1 --alpha 1 --var 0]
 --frame = ความคืบหน้าของช็อต 0..1 (หลายค่าได้ → out-0000.png ...)   --alpha 1 = วัตถุอย่างเดียว พื้นโปร่ง ไว้วางหน้าองค์ตอนเปิดคลิป
 --var 1 = แสงอีกทิศ ใช้คู่กับ var 0 ให้แสงค่อย ๆ เคลื่อนในหน้าคลิป   เฟรมเดิมได้ภาพเดิมเสมอ"""
 import sys, math, random, os, bpy
@@ -298,6 +298,28 @@ elif kind == 'basket':  # ตะกร้าไม้ไผ่สาน
     stage_lights()
     if ALPHA: camera((0, -.86, .20), (.0, 0, .175), 34, 2.0, (0, -.12, .1))
     else: camera((.0, -.66, .44), (.0, .0, .165), 32, 2.4, (0, -.10, .10))
+
+elif kind == 'clam':    # หอยกาบในจาน ตัวกลางเผยอเห็นมุกด้านใน
+    table_wall(); DISH = mat('dish', (.42, .60, .52), .12, coat=1, bump=.03, bscale=5, vary=.10); SHELL = mat('shell', (.6, .45, .3), .34, coat=.45, bump=.22, bscale=120, vary=.25); PEARL = mat('pearl', (.86, .74, .66), .16, coat=.9, bump=.02, bscale=12)
+    ramp_uv(SHELL, 1, [(0, (.30, .15, .07)), (.22, (.62, .42, .24)), (.34, (.30, .16, .08)), (.45, (.70, .52, .33)), (.60, (.36, .20, .11)), (.70, (.74, .58, .40)), (.86, (.44, .27, .16)), (1, (.80, .68, .52))])
+    prof = [(0, .006), (.05, .006), (.080, .0065), (.100, .010), (.118, .018), (.132, .028), (.138, .0315)]
+    def pr_(u):
+        x = u * (len(prof) - 1); i = min(int(x), len(prof) - 2); f = x - i; f = f * f * (3 - 2 * f) * .4 + f * .6; return [a + (b - a) * f for a, b in zip(prof[i], prof[i + 1])]
+    o = grid('dish', 60, 160, lambda u, v: (pr_(u)[0] * 1.06 * math.cos(v * 2 * math.pi), pr_(u)[0] * 1.06 * math.sin(v * 2 * math.pi), pr_(u)[1]), DISH, wrap=True); x = o.modifiers.new('t', 'SOLIDIFY'); x.thickness = .0045; x.offset = -1
+    def valve(par, up, tilt, A=.043, Bb=.034, D=.0185):
+        U = (.007, Bb * .86)
+        def f(s, v, off=0):
+            a = v * 2 * math.pi; ox, oy = A * math.cos(a) * (1 + .06 * math.sin(a)), Bb * math.sin(a); s = max(s, 1e-3)
+            z = D * max(0, 1 - s ** 2.3) ** .62 + (0 if off else .00042 * s * math.sin(s ** 1.25 * 2 * math.pi * 19)); return (U[0] + s * (ox - U[0]), U[1] + s * (oy - U[1]), up * max(0, z - off))
+        h = bpy.data.objects.new('h', None); S.collection.objects.link(h); h.parent = par; h.location = (0, Bb, 0); h.rotation_euler = (-tilt, 0, 0)
+        for off, m in ((0, SHELL), (.0012, PEARL)):
+            o = grid('v', 150, 120, lambda s, v, off=off: tuple(a - b for a, b in zip(f(s, v, off), (0, Bb, 0))), m, wrap=True); o.parent = h
+    def clam(c, rz, op=0, k=1, rx=0):
+        q = bpy.data.objects.new('c', None); S.collection.objects.link(q); q.location = c; q.rotation_euler = (rx, 0, rz); q.scale = (k, k, k); valve(q, 1, op); valve(q, -1, 0)
+    clam((.004, -.042, .030), .12, math.radians(30), 1.18, math.radians(8)); clam((-.066, .026, .026), .9, 0, .98, .12); clam((.064, .030, .025), -.75, 0, 1.0, -.10); clam((-.004, .066, .027), .25, 0, .95, .22)
+    stage_lights(); area((.02, -.50, .16), (0, -.04, .035), .10, .5, (1, .86, .68))
+    if ALPHA: camera((0, -.80, .19), (.0, 0, .135), 34, 2.0, (0, -.09, .035))
+    else: camera((.0, -.44, .36), (.0, .02, .095), 32, 2.6, (0, -.07, .04))
 
 # ================= เรนเดอร์ =================
 R.engine = 'CYCLES'; S.cycles.samples = SPP; S.cycles.use_denoising = True; S.cycles.denoiser = 'OPENIMAGEDENOISE'; S.cycles.max_bounces = 7; S.cycles.transparent_max_bounces = 12; S.cycles.device = 'CPU'

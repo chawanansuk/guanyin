@@ -40,7 +40,7 @@ window.EP = {
     0.54,
     0.47
   ],
-  "prop": "lake",
+  "prop": "moon",
   "base": [
     0.265,
     0.24,
