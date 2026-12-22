@@ -45,5 +45,6 @@ window.EP = {
     0.1598,
     0.0148
   ],
-  "mood": "amber"
+  "mood": "amber",
+  "openHall": true
 };

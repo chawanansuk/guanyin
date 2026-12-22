@@ -45,5 +45,6 @@ window.EP = {
     0.1567,
     -0.0291
   ],
-  "mood": "dawn"
+  "mood": "dawn",
+  "con": 1.8
 };

@@ -39,12 +39,14 @@ window.EP = {
     0.08,
     0.24
   ],
-  "prop": "clouds",
+  "prop": "sea",
   "base": [
     0.125,
     0.125,
     0.073
   ],
-  "mood": "dawn",
-  "flip": true
+  "mood": "night",
+  "flip": true,
+  "seaNight": true,
+  "con": 2.3
 };

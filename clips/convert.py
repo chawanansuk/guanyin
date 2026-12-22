@@ -3,10 +3,11 @@
   python3 clips/convert.py pos.json <โฟลเดอร์ที่มีไฟล์ NN.base>   รันซ้ำได้"""
 import json, glob, os, sys
 os.chdir(os.path.dirname(os.path.abspath(__file__))); pos = json.load(open(sys.argv[1])); bd = sys.argv[2]
-SCENE = {1: 'willow', 33: 'willow', 2: 'sea', 13: 'sea', 25: 'clam', 16: 'lake', 19: 'moon', 20: 'lake', 31: 'lake', 4: 'rays', 11: 'clouds', 15: 'falls', 24: 'rays', 26: 'sea', 5: 'clouds', 14: 'clouds', 21: 'clouds', 27: 'clouds', 30: 'clouds',
+SCENE = {1: 'willow', 33: 'willow', 2: 'sea', 13: 'sea', 25: 'clam', 16: 'lake', 19: 'moon', 20: 'lake', 31: 'lake', 4: 'rays', 11: 'clouds', 15: 'falls', 24: 'rays', 26: 'sea', 5: 'clouds', 14: 'sea', 21: 'clouds', 27: 'clouds', 30: 'clouds',
          7: 'lotus', 17: 'lotus', 29: 'lotus', 32: 'lotus', 3: 'scroll', 28: 'scroll', 9: 'leaves', 22: 'leaves', 8: 'falls', 6: 'silk', 10: 'basket', 12: 'moon'}
 PROP2 = {13: 'lotus'}
-NIGHT, DAWN = {8, 12, 15, 16, 19, 20, 31}, {5, 6, 7, 9, 11, 14, 17, 21, 22, 27, 29, 30, 32}      # แสงของห้องให้เข้ากับฉากประกอบเรื่อง
+NIGHT, DAWN = {8, 12, 13, 14, 15, 16, 19, 20, 24, 31}, {5, 6, 7, 9, 11, 17, 21, 22, 27, 28, 29, 30, 32, 33}      # แสงของห้องให้เข้ากับฉากประกอบเรื่อง
+CON = {14: 2.3, 22: 2.3, 6: 1.8, 19: 1.7}      # ภาพองค์ที่ถ่ายในแสงแบน
 HOOK = {33: ['หยดน้ำเล็ก ๆ|ที่กระจายออกไป', 'คือความชุ่มเย็น', 'ที่ไม่เก็บไว้คนเดียว'], 26: ['ความกรุณา|ไม่มีเวลาทำการ', 'ทุกช่วงของวัน', 'คือโอกาสทำความดี'], 24: ['จากพระเนตร|แห่งความสงสาร', 'เกิดเป็นพระแม่', 'ผู้พร้อมลุกขึ้นช่วยทันที'],
         7: ['ดอกบัว|ที่รองรับพระองค์', 'ชวนให้เราเป็น', 'ที่รองรับให้ผู้อื่นบ้าง'], 15: ['เข้มแข็งพอ|จะหยุดสิ่งผิด', 'และอ่อนโยนพอจะโอบรับ', 'คนที่พร้อมเปลี่ยนแปลง'],
         27: ['ทั่วถึง', 'ไม่ได้แปลว่า|ให้ทุกคนเหมือนกัน', 'แต่คือไม่มีใครถูกลืม'], 32: ['การมอบสิ่งดีงาม', 'อย่างทะนุถนอม', 'และการเติบโต|ตามจังหวะของตน'],
@@ -27,12 +28,15 @@ for d in sorted(glob.glob('pang-*')):
     if d.endswith('v2'): continue
     e = OLD.get(n) or json.loads(open(d + '/ep.js').read().split('window.EP =', 1)[1].strip().rstrip(';'))
     if not os.path.exists(f'{bd}/{n}.base'): print('ยังไม่มีแท่น', d); continue
-    for k in ('motif', 'faceZoom', 'ripples', 'rippleBox', 'waterEllipse', 'baseR', 'views', 'front', 'flip', 'prop2', 'hookKeys', 'noBase', 'openHall', 'hours'): e.pop(k, None)
+    for k in ('motif', 'faceZoom', 'ripples', 'rippleBox', 'waterEllipse', 'baseR', 'views', 'front', 'flip', 'prop2', 'hookKeys', 'noBase', 'openHall', 'hours', 'seaNight', 'con'): e.pop(k, None)
     e['prop'] = SCENE[i]; e['face'], e['hand'] = pos[str(i)]; e['base'] = [float(x) for x in open(f'{bd}/{n}.base').read().split()[1:]]
     if i in PROP2: e['prop2'] = PROP2[i]
     if i in FLIP: e['flip'] = True
     e['mood'] = 'night' if i in NIGHT else 'dawn' if i in DAWN else 'amber'
     if i in HOOK: e['hook'] = HOOK[i]
+    if i == 25: e['openHall'] = True        # ไม่วางองค์หลังจานหอย หอยกาบอยู่ในฉากรู้ไหมเท่านั้น
+    if i == 14: e['seaNight'] = True        # ทะเลสีน้ำเงินยามคืน คู่กับพระศอสีน้ำเงิน
+    if i in CON: e['con'] = CON[i]
     if i == 2: e['openHall'] = True         # มังกรอยู่ที่ฐาน จึงเปิดบนแท่น ทะเลไปอยู่ในฉากรู้ไหม
     if i == 26: e['hours'] = True; e['meaning'] = dict(label='ข้อคิดของปาง', lines=['ธรรมะอยู่ในชีวิตประจำวัน', 'ของฆราวาส', 'ไม่ใช่เฉพาะในวัด']); e['know'] = ['หกกาล', 'คือหกช่วงเวลา', 'ของวันและคืน', 'ไม่ใช่เวลาหกโมง']
     if i == 2: e['hookKeys'] = [[0, 0, .5, 545, 1230, 1150, 2.8, -.22], [2.0, 0, .5, 528, 1240, 1290, 2.6, -.08], [7.4, 0, .5, 540, 1262, 1390, 2.4, .05]]  # ให้เห็นมังกรที่ฐานตามข้อความเปิด
