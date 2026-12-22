@@ -40,7 +40,7 @@ window.EP = {
     0.3,
     0.28
   ],
-  "prop": "rays",
+  "prop": "clouds",
   "base": [
     0.1386,
     0.1386,

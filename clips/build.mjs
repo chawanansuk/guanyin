@@ -67,8 +67,8 @@ ff('-i', cut, '-af', `loudnorm=I=-14:TP=-1.5:LRA=11:measured_I=${m.input_i}:meas
 // ๓ ไฟล์ต้นฉบับ 1080×1920 (ไว้ลงโซเชียล) และไฟล์เว็บ 720×1280
 const master = join(tmp, `${cfg.out}-1080x1920.mp4`);
 ff('-framerate', String(FPS), '-i', join(frames, '%05d.jpg'), '-i', mix, '-vf', 'format=yuv420p', '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '18', '-r', String(FPS), '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', master);
-// clip.json มี "draft": true = ตัวอย่างให้ตรวจ ไฟล์เว็บอยู่ใน .out ไม่ขึ้นเว็บ
-const outDir = cfg.draft ? join(tmp, 'web') : join(root, 'public', 'video', 'pang'); mkdirSync(outDir, { recursive: true });
+// CLIP_WEB=<โฟลเดอร์> = พักไฟล์เว็บไว้ตรวจก่อน  clip.json มี "draft": true = ตัวอย่างให้ตรวจ ไฟล์เว็บอยู่ใน .out ไม่ขึ้นเว็บ
+const outDir = process.env.CLIP_WEB ? process.env.CLIP_WEB : cfg.draft ? join(tmp, 'web') : join(root, 'public', 'video', 'pang'); mkdirSync(outDir, { recursive: true });
 const web = join(outDir, `${cfg.out}.mp4`);
 ff('-i', master, '-vf', 'scale=720:1280:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-profile:v', 'high', '-preset', 'slow', '-crf', '26', '-c:a', 'aac', '-b:a', '128k', '-movflags', '+faststart', web);
 ff('-ss', String(cfg.poster_at ?? 8), '-i', master, '-frames:v', '1', '-vf', 'scale=720:1280:flags=lanczos', '-q:v', '4', join(outDir, `${cfg.out}.jpg`));

@@ -5,13 +5,13 @@ const DUR = 44, E = window.EP;
 const num = (s) => String(s).replace(/[๐-๙]/g, (c) => String(c.charCodeAt(0) & 15)); // เว็บใช้เลข 0–9
 let IM = {}, GRAIN;
 const mk = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
-const L2 = mk(), l2 = L2.getContext('2d'), BGC = mk(W / 4, H / 4), bgx = BGC.getContext('2d'), RC = mk(), rcx = RC.getContext('2d'), SX1 = mk(), sx1 = SX1.getContext('2d'), XC = mk(), xcx = XC.getContext('2d');
+const L2 = mk(), l2 = L2.getContext('2d'), BGC = mk(W / 4, H / 4), bgx = BGC.getContext('2d'), RC = mk(), rcx = RC.getContext('2d'), SX1 = mk(), sx1 = SX1.getContext('2d'), XS = mk(), xs = XS.getContext('2d');
 
 // ---------- องค์: เปลี่ยนแสง และเลื่อนตามความลึกเมื่อกล้องขยับข้าง ----------
 const GLC = mk(), gl = GLC.getContext('webgl2', { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false });
 const FS = `#version 300 es
 precision highp float; in vec2 p; out vec4 o;
-uniform sampler2D T, N; uniform vec4 box; uniform vec2 par; uniform vec3 key, rim, amb; uniform vec4 kc, rc; uniform float gloss; uniform vec2 fall;
+uniform sampler2D T, N; uniform vec4 box; uniform vec2 par; uniform vec3 key, rim, amb; uniform vec4 kc, rc; uniform float gloss; uniform vec2 fall; uniform vec4 wrap;
 void main(){
   vec2 uv = (p - box.xy) / box.zw;                       // พิกเซลจอ → ตำแหน่งบนภาพองค์
   vec2 q = uv; for (int i = 0; i < 4; i++) q = uv - par * (texture(N, clamp(q, 0., 1.)).b - .35);
@@ -27,7 +27,12 @@ void main(){
   float lum = dot(c.rgb / max(c.a, .01), vec3(.333));      // ประกายบนผิวเคลือบจากภาพถ่ายเดิม
   l += kc.rgb * smoothstep(.925, 1., lum) * .55 * (.25 + k) * dn;
   l = l * (1. + l * .10) / (1. + l * .36);                // เก็บส่วนสว่างไม่ให้ขาวโพลน
-  o = vec4(pow(l, vec3(1. / 2.2)) * c.a, c.a);
+  float al = c.a;
+  if (wrap.a > 0.) {                                       // แสงจากฉากหลังล้นเข้าขอบองค์ และตัดขอบมืดที่ติดมาจากภาพถ่าย
+    float e1 = 1. - textureLod(T, q, 3.).a, e2 = 1. - textureLod(T, q, 5.).a; al = smoothstep(.45, .98, c.a) * smoothstep(.62, .30, e1);
+    l = mix(l, wrap.rgb * .62, clamp(e1 * 1.5 + e2 * .30, 0., 1.) * wrap.a * dn);
+  }
+  o = vec4(pow(l, vec3(1. / 2.2)) * al, al);
 }`;
 const VS = `#version 300 es
 in vec2 a; out vec2 p; void main(){ p = vec2(a.x * .5 + .5, .5 - a.y * .5) * vec2(${W}., ${H}.); gl_Position = vec4(a, 0, 1); }`;
@@ -47,7 +52,7 @@ function glInit() {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   });
-  U = Object.fromEntries(['T', 'N', 'box', 'par', 'key', 'rim', 'amb', 'kc', 'rc', 'gloss', 'fall'].map((n) => [n, gl.getUniformLocation(pr, n)]));
+  U = Object.fromEntries(['T', 'N', 'box', 'par', 'key', 'rim', 'amb', 'kc', 'rc', 'gloss', 'fall', 'wrap'].map((n) => [n, gl.getUniformLocation(pr, n)]));
   gl.uniform1i(U.T, 0); gl.uniform1i(U.N, 1);
 }
 
@@ -56,7 +61,7 @@ function glInit() {
 const ease = (r) => r * r * (3 - 2 * r);
 function camAt(keys, t) {
   let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
-  const a = keys[i], b = keys[i + 1], r = clamp((t - a[0]) / (b[0] - a[0])), k = (b[0] - a[0]) > 3 ? r : ease(r);
+  const a = keys[i], b = keys[i + 1], r = clamp((t - a[0]) / (b[0] - a[0])), k = (b[0] - a[0]) > 3 ? r : a[0] === 0 ? 1 - Math.pow(1 - r, 2) : ease(r);
   const [fx, fz, sx, sy, S, c, ox] = a.slice(1).map((v, j) => lerp(v, b[j + 1], k));
   // ยอดมงกุฎต้องห่างขอบบนอย่างน้อย 150 px เสมอ แม้ระหว่างกล้องเคลื่อน
   const py = sy + S * (fz - .85), top = py - S * (1 - BASE.drop - .85);
@@ -101,7 +106,7 @@ function statue(g, C, o) {
   gl.uniform4f(U.box, X(0) - w / 2, Y(1 - BASE.drop), w, C.S);
   gl.uniform2f(U.par, C.ox * .13 / C.c / BASE.ar, 0);
   gl.uniform3f(U.key, ...l.key); gl.uniform3f(U.rim, ...l.rim); gl.uniform3f(U.amb, l.amb * 1.15, l.amb * .72, l.amb * .62);
-  gl.uniform4f(U.kc, ...(l.kc || [1, .86, .67]), l.k); gl.uniform4f(U.rc, ...(l.rc || [1, .60, .30]), l.r); gl.uniform1f(U.gloss, l.gloss); gl.uniform2f(U.fall, ...(o.fall || [5000, 6000]));
+  gl.uniform4f(U.kc, ...(l.kc || [1, .86, .67]), l.k); gl.uniform4f(U.rc, ...(l.rc || [1, .60, .30]), l.r); gl.uniform1f(U.gloss, l.gloss); gl.uniform4f(U.wrap, ...(o.scene ? l.wrap || [.42, .30, .20, .75] : [0, 0, 0, 0])); gl.uniform2f(U.fall, ...(o.fall || [5000, 6000]));
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   g.drawImage(GLC, 0, 0); g.restore();
 }
@@ -136,6 +141,7 @@ function prop(g, t, t0, t1, view = 'know') {
   }
   if (PROP.dust) dust(g, t);
   g.restore();
+  if (PROP.scrim) scrim(g, 1080, 60, PROP.scrim);
 }
 /** ละอองฝุ่นลอยในลำแสง */
 function dust(g, t) {
@@ -158,6 +164,7 @@ function exterior(g, t, t0, t1) {
   g.save(); g.imageSmoothingQuality = 'high'; g.drawImage(BGC, 0, 0, W, H); g.fillStyle = 'rgba(12,3,2,.62)'; g.fillRect(0, 0, W, H);
   g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 60; g.shadowOffsetY = 18; g.fillStyle = '#0c0302'; g.fillRect(0, y0, W, h0); g.shadowColor = 'transparent';
   g.drawImage(IM.ext, sx, sy, sw, sh, 0, y0, W, h0);
+  g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(246,222,192)'; g.fillRect(0, y0, W, h0); g.globalCompositeOperation = 'saturation'; g.fillStyle = 'rgba(128,120,112,.26)'; g.fillRect(0, y0, W, h0); g.globalCompositeOperation = 'source-over';
   g.fillStyle = '#b98a3c'; g.fillRect(0, y0 - 6, W, 5); g.fillRect(0, y0 + h0 + 1, W, 5); g.restore();
 }
 
@@ -182,23 +189,24 @@ const HU = (E.hand[0] - .5) * BASE.ar, HZ = () => 1 - BASE.drop - E.hand[1];
 let K;
 // ฉากประกอบเรื่อง (clips/scene/props.py)  full = เฟรมเต็มจอ, b = มีภาพแสงอีกทิศ, low = มีวัตถุไว้วางหน้าองค์ตอนเปิด
 const PROPS = {
-  willow: { low: 1, frames: 105, fps: 15, box: [.04, .40, .92, .74], ellipse: [.457, .611, .355, .087], views: { know: [1.16, 1.22, 0, -.013, .07, .06] } },
-  sea: { side: 1, light: { k: 1.0, r: 1.9, rc: [1, .52, .22], kc: [1, .80, .56], amb: .125 }, sun: [.675, .385], full: 1, frames: 90, fps: 12, views: { open: [1.36, 1.28, .02, -.02, .17, .13], know: [1.20, 1.28, 0, -.02, .09, .12] } }, lake: { full: 1, frames: 72, fps: 9.7 }, moon: { full: 1, frames: 72, fps: 9.7 }, falls: { full: 1, frames: 60, fps: 8 }, silk: { full: 1, frames: 48, fps: 6.4 },
+  willow: { low: 1, frames: 105, fps: 15, box: [.04, .40, .92, .74], ellipse: [.457, .611, .355, .087], views: { know: [1.22, 1.26, 0, -.013, .10, .09] } },
+  sea: { side: 1, front: .885, light: { k: 1.18, r: 1.7, rc: [1, .52, .22], kc: [1, .83, .62], amb: .15, wrap: [1, .52, .20, .85] }, sun: [.675, .385], full: 1, frames: 90, fps: 12, views: { open: [1.36, 1.28, .02, -.02, .17, .13], know: [1.20, 1.28, 0, -.02, .09, .12] } }, lake: { full: 1, frames: 72, fps: 9.7, scrim: .5, light: { kc: [1, .93, .86], rc: [.80, .84, 1], wrap: [.34, .33, .36, .6] }, views: { open: [1.36, 1.28, .02, -.02, .18, .14], know: [1.34, 1.26, 0, -.013, .17, .13] } }, moon: { full: 1, frames: 72, fps: 9.7 }, falls: { full: 1, frames: 60, fps: 8 }, silk: { full: 1, frames: 48, fps: 6.4 },
   clouds: { full: 1, frames: 24, fps: 3.2 }, lotus: { full: 1, low: 1, frames: 60, fps: 8 }, leaves: { full: 1, low: 1, frames: 48, fps: 6.4 },
-  rays: { side: 1, dust: 1, light: { r: 1.5, rc: [1, .80, .56] } }, scroll: { b: 1, low: 1 }, clam: { low: 1, lowY: -170, views: { know: [1.14, 1.2, 0, 0, -.03, -.05] } }, basket: { b: 1, low: 1, lowZ: .74, lowX: 290, lowY: 0 },
+  rays: { side: 1, dust: 1, light: { r: 1.5, rc: [1, .80, .56], wrap: [.34, .25, .16, .7] } }, scroll: { b: 1, low: 1 }, clam: { low: 1, lowY: -170, views: { know: [1.14, 1.2, 0, 0, -.03, -.05] } }, basket: { b: 1, low: 1, lowZ: .62, lowX: 400, lowY: 60 },
 };
 const FLIP = (view) => Array.isArray(E.flip) ? E.flip[view === 'know' ? 1 : 0] : E.flip;
 const SC = {}; for (const [v, n] of [['open', E.prop], ['know', E.prop2 || E.prop]]) SC[v] = { n, P: PROPS[n], I: {}, RIP: [] };
 const PROP = SC.open.P;
 function keys() {
   const f = FZ(), h = HZ(), mz = Math.min(h, f - .02);
+  const tw = clamp(.50 / BASE.ar, .80, 1);
   const wide = Math.max(1, BASE.ar / .62); // องค์กว้างมาก (ทรงสิงห์) ถอยกล้องให้เห็นครบ
   const dy = 40 + Math.max(0, wrapLines(HOOK(), undefined).length - 3) * 80;     // ข้อความเปิดเกินสามบรรทัด เลื่อนองค์ลงให้พ้น
   const md = Math.max(0, wrapLines(MEAN(), undefined).length - 3) * 85;
   K = {
-    hook: E.hookKeys ? E.hookKeys : [[0, FU, f, 575, 985 + dy, 1380, 2.5, -.16], [7.4, FU, f, 540, 925 + dy, 1580 - dy, 2.15, .05]],
-    main: [...(E.noBase ? [[6.6, 0, .55, 540, 640, 1130, 2.7, -.16], [12.4, 0, .55, 540, 640, 1190, 2.5, .02]] : [[6.6, 0, 0, 540, 926, 815, 3.15, -.20], [12.4, 0, 0, 540, 934, 850, 2.9, .02]]), [14.4, FU, f, 520, 1000 + md, 2050, 1.75, .02], [19.9, FU, f, 560, 960 + md, 2260, 1.6, .16]],
-    hand: [[26.0, lerp(HU, FU, .5), mz, 520, 590, 1840, 1.9, -.20], [30.5, lerp(HU, FU, .5), mz, 540, 580, 1930, 1.8, -.10], [32.0, FU, f, 540, 560, 2180, 1.7, .0], [36, FU, f, 540, 550, 2280, 1.62, .08]],
+    hook: E.hookKeys ? E.hookKeys : [[0, FU, f, 585, 1000 + dy, 1270, 2.6, -.22], [2.0, FU, f, 560, 965 + dy, 1440 - dy * .5, 2.4, -.08], [7.4, FU, f, 540, 925 + dy, 1600 - dy, 2.15, .06]],
+    main: [...(E.noBase ? [[6.6, 0, .55, 540, 640, 1130, 2.7, -.16], [12.4, 0, .55, 540, 640, 1190, 2.5, .02]] : [[6.6, 0, 0, 540, 926, 815, 3.15, -.20], [12.4, 0, 0, 540, 934, 850, 2.9, .02]]), [14.4, FU * tw, f, 520, 1000 + md, 2050 * tw, 1.75, .02], [19.9, FU * tw, f, 560, 960 + md, 2240 * tw, 1.6, .16]],
+    hand: [[26.0, lerp(HU, FU, .5), mz, 520, 590, 1840 * tw, 1.9, -.20], [30.5, lerp(HU, FU, .5), mz, 540, 580, 1930 * tw, 1.8, -.10], [32.0, FU, f, 540, 560, 2160 * tw, 1.7, .0], [36, FU, f, 540, 550, 2260 * tw, 1.62, .08]],
     end: E.noBase ? [[39.2, 0, .55, 540, 1120, 960, 3.2, .20], [44, 0, .55, 540, 1070, 1080, 2.8, -.10]] : [[39.2, 0, 0, 540, 1400, 770, 3.4, .24], [44, 0, 0, 540, 1410, 890 / wide, 2.85, -.12]],
   };
 }
@@ -207,12 +215,17 @@ const SHOTS = [];
 const side = () => (SC.open.P.side || -1) * (FLIP('open') ? -1 : 1);   // ด้านที่แสงของฉากเปิดมา
 const heroShot = (g, t) => {
   if (!SC.open.I.low) { // องค์อยู่หน้าฉากประกอบเรื่องตั้งแต่เฟรมแรก แสงมาจากด้านเดียวกับฉาก
-    const d = side(), up = ease(seg(t, 0, 4.5)), L = SC.open.P.light || {};
+    const d = side(), up = 1 - Math.pow(1 - seg(t, 0, 2.6), 2.2), L = SC.open.P.light || {};
     hall(g, t, camAt(K.hook, t), { scene: (q) => prop(q, t, 0, 7.4, 'open'), bgBlur: lerp(2.5, 6, ease(seg(t, .3, 2.2))), bgDim: SC.open.P.sun ? 0 : .10,
-      light: { key: [d * lerp(1.0, .72, up), -.34, lerp(.34, .55, up)], k: lerp(1.05, 1.26, up), rim: [d * .75, -.3, -.12], r: 1.2, amb: .075, ...L } });
+      light: { key: [d * lerp(1.3, .62, up), -.34, lerp(.16, .62, up)], k: lerp(1.05, 1.26, up), rim: [d * .75, -.3, -.12], r: 1.2, amb: .075, ...L } });
+    if (E.front && SC.open.P.front) { // ผิวน้ำด้านหน้าบังฐานเล็กน้อย องค์จึงอยู่ในทะเล ไม่ใช่ลอยอยู่หน้าภาพ
+      xs.globalCompositeOperation = 'source-over'; xs.clearRect(0, 0, W, H); xs.drawImage(SX1, 0, -150, W, H + 150);
+      xs.globalCompositeOperation = 'destination-in'; const y0 = SC.open.P.front * H + 10 * Math.sin(t * 1.1), m = xs.createLinearGradient(0, y0 - 50, 0, y0 + 70); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(1, '#000');
+      xs.fillStyle = m; xs.beginPath(); xs.moveTo(0, H); for (let x = 0; x <= W; x += 20) xs.lineTo(x, y0 - 40 + 16 * Math.sin(x / 90 + t * .9) + 9 * Math.sin(x / 37 - t * 1.3)); xs.lineTo(W, H); xs.fill(); g.drawImage(XS, 0, 0);
+    }
     scrim(g, 900, 0, .60); scrim(g, 1420, 1960, .55, '10,3,2'); return;
   }
-  const f = ease(seg(t, .5, 1.9)), up = ease(seg(t, 0, 3.6)); // ปรับโฟกัสจากวัตถุด้านหน้าไปที่องค์ พร้อมแสงค่อย ๆ สว่าง
+  const f = ease(seg(t, .5, 1.9)), up = 1 - Math.pow(1 - seg(t, 0, 2.8), 2); // ปรับโฟกัสจากวัตถุด้านหน้าไปที่องค์ พร้อมแสงค่อย ๆ สว่าง
   hall(g, t, camAt(K.hook, t), { bgBlur: 14, blur: lerp(3, 0, f), bgDim: lerp(.45, .25, up), light: { key: [lerp(-.95, -.65, up), -.38, lerp(.12, .55, up)], k: lerp(.95, 1.30, up), r: lerp(1.0, .8, up), amb: .055 } });
   const z = lerp(1.02, 1.16, seg(t, 0, 7.2)) * (SC.open.P.lowZ || 1), w = W * z, h = H * z, lo = SC.open.P.lowY || 0; g.save();
   const lb = SC.open.P.lowZ ? 4 : 9; if (f > .01) g.filter = `blur(${lerp(0, lb, f)}px)`;
@@ -227,24 +240,26 @@ SHOTS.push(
     if (n) scrim(g, 860, 0, .60 * n); }],
   [19.5, 26.3, (g, t) => { prop(g, t, 19.3, 26.6); scrim(g, 1000, 0, .60); }],
   [26.3, 35.5, (g, t) => { const n = ease(seg(t, 30.5, 32));
-    hall(g, t, camAt(K.hand, t), { bgBlur: lerp(11, 15, n), bgDim: lerp(.12, .30, n), fall: [720, 1190], light: { key: [lerp(-1.0, -.2, seg(t, 26.3, 34.5)), -.5, .5], k: lerp(1.24, 1.32, n), r: .95, amb: .05 } });
-    scrim(g, 860, 1300, .42, '12,3,2'); }],
+    hall(g, t, camAt(K.hand, t), { bgBlur: lerp(11, 15, n), bgDim: lerp(.12, .30, n), fall: [680, 1130], light: { key: [lerp(-1.0, -.2, seg(t, 26.3, 34.5)), -.5, .5], k: lerp(1.24, 1.32, n), r: .95, amb: .05 } });
+    scrim(g, 820, 1240, .42, '12,3,2'); }],
   [35.5, 39.6, (g, t) => exterior(g, t, 35.2, 39.9)],
   [39.6, DUR, (g, t) => { hall(g, t, camAt(K.end, t), { fall: nb ? [1240, 1700] : null, light: { key: [lerp(-1.0, -.45, seg(t, 39.6, DUR)), -.42, lerp(.3, .58, seg(t, 39.6, 42))], k: 1.2, r: 1.0 } }); scrim(g, 700, 0, .72); }],
 );
-const XF = .6; // ช่วงซ้อนภาพระหว่างฉาก คร่อมรอยต่อพอดี
+const XF = .5; // หรี่ไฟสั้น ๆ ระหว่างฉาก ไม่ซ้อนภาพ เพราะองค์จะดูโปร่งและมีสิ่งอื่นพาดพระพักตร์
+
+// ขนาดคำอธิษฐาน: ย่อให้บรรทัดยาวสุดอยู่ในแนว ไม่ให้คำท้ายตกบรรทัด
+let PS = 68;
+function fitPrayer() { // สองบรรทัดพอดีแนวได้ก็ย่อ (ไม่ต่ำกว่า 58) ถ้ายังยาวกว่านั้นปล่อยให้แบ่งบรรทัด
+  cx.font = font({ fam: 'tri', w: 600, size: 100 }); const m = Math.max(...E.prayer.map((q, i, a) => cx.measureText((i ? '' : '“') + num(q) + (i === a.length - 1 ? '”' : '')).width));
+  const f = Math.floor(812 / m * 100); PS = f >= 58 ? Math.min(68, f) : 68;
+}
 
 function render(t) {
   cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.filter = 'none';
-  const dip = (n) => n >= 4;                    // เข้าและออกจากภาพหน้าตำหนักใช้หรี่ไฟ ไม่ซ้อนองค์กับอาคาร
-  let i = SHOTS.findIndex((s, n) => t < s[1] + (n === SHOTS.length - 1 ? 1 : dip(n + 1) ? 0 : XF / 2)); if (i < 0) i = SHOTS.length - 1;
+  let i = SHOTS.findIndex((s) => t < s[1]); if (i < 0) i = SHOTS.length - 1;
   SHOTS[i][2](cx, t);
-  const d = Math.max(dip(i + 1) && i < SHOTS.length - 1 ? seg(t, SHOTS[i][1] - XF / 2, SHOTS[i][1]) : 0, dip(i) ? 1 - seg(t, SHOTS[i][0], SHOTS[i][0] + XF / 2) : 0);
+  const d = Math.max(i < SHOTS.length - 1 ? seg(t, SHOTS[i][1] - XF / 2, SHOTS[i][1]) : 0, i ? 1 - seg(t, SHOTS[i][0], SHOTS[i][0] + XF / 2) : 0);
   if (d > 0) { cx.fillStyle = `rgba(16,3,2,${ease(d)})`; cx.fillRect(0, 0, W, H); }
-  if (!dip(i + 1) && t > SHOTS[i][1] - XF / 2) { // ซ้อนฉากถัดไปขึ้นมา
-    xcx.save(); xcx.clearRect(0, 0, W, H); SHOTS[i + 1][2](xcx, t); xcx.restore();
-    cx.globalAlpha = ease(seg(t, SHOTS[i][1] - XF / 2, SHOTS[i][1] + XF / 2)); cx.drawImage(XC, 0, 0); cx.globalAlpha = 1;
-  }
   finish(t);
 
   const no = num(E.no), all = num('๓๓'), th = (s) => num(s);
@@ -263,13 +278,14 @@ function render(t) {
   block(t, [
     { text: 'ตามธรรมเนียมของตำหนัก', fam: 'tri', w: 600, size: 66, color: cream },
     { text: 'ปางนี้อยู่ในหมวด', fam: 'tri', w: 600, size: 66, color: cream },
-  ], 540, 1100, 26.7, 30.6);
-  const n = E.wishes.length; E.wishes.forEach((w, i) => chip(t, w, 540 + (i - (n - 1) / 2) * 350, 1385, 27.3 + i * .15, 30.6));
-  if (E.note) block(t, [{ text: E.note, fam: 'plex', w: 500, size: 52, color: gold }], 540, 1440, 27.2, 35.1, { maxW: 820 });
+  ], 540, 1050, 26.7, 30.6);
+  const n = E.wishes.length; E.wishes.forEach((w, i) => chip(t, w, 540 + (i - (n - 1) / 2) * 330, 1330, 27.3 + i * .15, 30.6));
+  if (E.note) block(t, [{ text: E.note, fam: 'plex', w: 500, size: 62, color: gold }], 540, 1420, 27.2, 30.6, { maxW: 780 });
   block(t, [
-    { text: 'คำอธิษฐานตามธรรมเนียมตำหนัก', fam: 'plex', w: 500, size: 62, color: gold, track: 1 },
-    ...E.prayer.map((s, i, arr) => ({ text: (i ? '' : '“') + th(s) + (i === arr.length - 1 ? '”' : ''), fam: 'tri', w: 600, size: 70, color: cream, gapBefore: i ? 0 : 8 })),
-  ], 540, 1110, 31.0, 35.1);
+    { text: 'คำอธิษฐานตามธรรมเนียมตำหนัก', fam: 'plex', w: 500, size: 56, color: gold },
+    ...E.prayer.map((s, i, arr) => ({ text: (i ? '' : '“') + th(s) + (i === arr.length - 1 ? '”' : ''), fam: 'tri', w: 600, size: PS, color: cream, gapBefore: i ? 0 : 8 })),
+    ...(E.note ? [{ text: E.note, fam: 'plex', w: 500, size: 60, color: gold, gapBefore: 22 }] : []),
+  ], 540, 1040, 31.0, 35.1, { maxW: 815 });
   block(t, [
     { text: 'ตำหนักผู่โถวเจ้าแม่กวนอิม', fam: 'tri', w: 600, size: 76, color: cream },
     { text: '普陀觀音堂', fam: 'tc', w: 700, size: 100, color: bright, gapBefore: 8, lh: 132 },
@@ -302,5 +318,5 @@ window.READY = (async () => {
   const gc = mk(W + 256, H + 256), gg = gc.getContext('2d'), id = gg.createImageData(gc.width, gc.height); let s = 1234567;
   for (let i = 0; i < id.data.length; i += 4) { s = (s * 1103515245 + 12345) & 0x7fffffff; const v = (s >> 16) & 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
   gg.putImageData(id, 0, 0); GRAIN = gc;
-  glInit(); await loadFonts(); keys(); render(0); return true;
+  glInit(); await loadFonts(); keys(); fitPrayer(); render(0); return true;
 })();
