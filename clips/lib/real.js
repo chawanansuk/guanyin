@@ -63,7 +63,7 @@ function camAt(keys, t) {
   return { S, c, ox, px: sx - S * (fx - ox), py: py + Math.max(0, 150 - top) };   // จุดหลักของภาพ (แนวแกนกล้อง)
 }
 
-const BASE = { drop: .0607, ar: .409, br: .202 };
+const BASE = { drop: .0607, ar: .409, br: .202, bd: .202, bx: 0 };
 /** วาดห้อง + แท่น + องค์  o = { bgBlur, blur, light: {...}, bgDim } */
 function hall(g, t, C, o = {}) {
   const dBG = 2.3, F = C.S * C.c, sB = F * ((3 + dBG) / 3) / (C.c + dBG);       // พิกเซลต่อเมตรของแผ่นฉากหลัง
@@ -80,9 +80,9 @@ function hall(g, t, C, o = {}) {
   if (o.bgDim) { g.fillStyle = `rgba(10,2,1,${o.bgDim})`; g.fillRect(0, 0, W, H); }
   const X = (x) => C.px + C.S * (x - C.ox), Y = (z) => C.py - C.S * (z - .85);
   if (o.blur) g.filter = `blur(${o.blur}px)`;
-  g.drawImage(IM.table, X(-.7875), Y(1.4), 1.575 * C.S, 2.8 * C.S);
-  const br = BASE.br, cs = (dx, r, a, b) => { g.save(); g.filter = `blur(${b + (o.blur || 0)}px)`; g.fillStyle = `rgba(5,1,0,${a})`; g.beginPath(); g.ellipse(X(dx), Y(-.004), r * C.S, r * C.S * .285, 0, 0, 7); g.fill(); g.restore(); };
-  cs(.035, br * 1.10, .55, .022 * C.S); cs(.004, br * 1.012, .85, .006 * C.S);   // เงาตรงจุดที่ฐานแตะแท่น
+  if (!E.noBase) g.drawImage(IM.table, X(-.7875), Y(1.4), 1.575 * C.S, 2.8 * C.S);
+  const br = BASE.br, cs = (dx, r, a, b) => { g.save(); g.filter = `blur(${b + (o.blur || 0)}px)`; g.fillStyle = `rgba(5,1,0,${a})`; g.beginPath(); g.ellipse(X(BASE.bx + dx), Y(-.004), r * C.S, r * C.S * .285 * BASE.bd / br, 0, 0, 7); g.fill(); g.restore(); };
+  if (!E.noBase) { cs(.035, br * 1.10, .55, .022 * C.S); cs(.004, br * 1.012, .85, .006 * C.S); }   // เงาตรงจุดที่ฐานแตะแท่น
   const l = { key: [-.72, -.42, .55], k: 1.22, rim: [.9, -.15, .25], r: .50, amb: .060, gloss: 1.1, ...o.light };
   gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   const w = BASE.ar * C.S;
@@ -94,19 +94,41 @@ function hall(g, t, C, o = {}) {
   g.drawImage(GLC, 0, 0); g.restore();
 }
 
-/** ฉากวัตถุเต็มจอ (ชามน้ำ) พร้อมวงน้ำที่ขยับจริง */
-function prop(g, t, t0, t1) {
-  const k = seg(t, t0, t1), z = lerp(1.07, 1.15, k), w = W * z, h = H * z, x = W * .5 - w * .5 - 14 * k, y = -14 * k;
-  g.save(); g.imageSmoothingQuality = 'high'; g.drawImage(IM.prop, x, y, w, h);
-  if (RIP.length) {
-    const [x0, y0, x1, y1] = E.rippleBox, f = clamp((t - t0) * 15, 0, RIP.length - 1.001), i = Math.floor(f);
-    rcx.globalCompositeOperation = 'source-over'; rcx.globalAlpha = 1; rcx.clearRect(0, 0, W, H);
-    const R = [x0 * W, y0 * H, (x1 - x0) * W, (y1 - y0) * H];
-    rcx.drawImage(RIP[i], ...R); rcx.globalAlpha = f - i; rcx.drawImage(RIP[i + 1], ...R); rcx.globalAlpha = 1;
-    rcx.globalCompositeOperation = 'destination-in'; rcx.filter = 'blur(7px)'; rcx.beginPath(); rcx.ellipse(...E.waterEllipse.map((v, j) => v * [W, H, W, H][j]), 0, 0, 7); rcx.fill(); rcx.filter = 'none';
-    g.drawImage(RC, x, y, w, h);
+/** ฉากประกอบเรื่องเต็มจอ  view = มุมครอปและทิศเลื่อน [zoom0, zoom1, dx0, dx1, dy0, dy1] (หน่วยเป็นสัดส่วนจอ) */
+const VIEWS = { know: [1.07, 1.15, 0, -.013, 0, -.007], open: [1.30, 1.18, .02, -.02, -.05, -.02] };
+function seq(g, f, x, y, w, h) { // เฟรมที่ f (ทศนิยมได้ ใช้ซ้อนสองเฟรมติดกัน)
+  f = clamp(f, 0, RIP.length - 1.001); const i = Math.floor(f);
+  g.drawImage(RIP[i], x, y, w, h); g.globalAlpha = f - i; g.drawImage(RIP[i + 1], x, y, w, h); g.globalAlpha = 1;
+}
+function prop(g, t, t0, t1, view = 'know') {
+  const v = (E.views || {})[view] || VIEWS[view], k = seg(t, t0, t1), z = lerp(v[0], v[1], k), w = W * z, h = H * z;
+  const lim = (z - 1) / 2, x = (W - w) / 2 + clamp(lerp(v[2], v[3], k), -lim, lim) * W, y = (H - h) / 2 + clamp(lerp(v[4], v[5], k), -lim, lim) * H;
+  g.save(); g.imageSmoothingQuality = 'high'; if (E.flip) { g.translate(W, 0); g.scale(-1, 1); }
+  const f = (t - t0 + (view === 'know' ? 0 : 1.5)) * PROP.fps;
+  if (PROP.full) seq(g, f, x, y, w, h);
+  else {
+    g.drawImage(IM.prop, x, y, w, h);
+    if (IM.propB) { g.globalAlpha = ease(view === 'know' ? k : k * .5); g.drawImage(IM.propB, x, y, w, h); g.globalAlpha = 1; } // แสงเคลื่อนช้า ๆ
+    if (RIP.length) {
+      const [x0, y0, x1, y1] = PROP.box; rcx.globalCompositeOperation = 'source-over'; rcx.clearRect(0, 0, W, H); seq(rcx, f, x0 * W, y0 * H, (x1 - x0) * W, (y1 - y0) * H);
+      rcx.globalCompositeOperation = 'destination-in'; rcx.filter = 'blur(7px)'; rcx.beginPath(); rcx.ellipse(...PROP.ellipse.map((q, j) => q * [W, H, W, H][j]), 0, 0, 7); rcx.fill(); rcx.filter = 'none';
+      g.drawImage(RC, x, y, w, h);
+    }
   }
+  if (PROP.dust) dust(g, t);
   g.restore();
+}
+/** ละอองฝุ่นลอยในลำแสง */
+function dust(g, t) {
+  g.globalCompositeOperation = 'screen';
+  for (let i = 0; i < 70; i++) {
+    const a = Math.sin(i * 127.1) * 43758.5453, b = Math.sin(i * 311.7) * 24634.6345, c = Math.sin(i * 74.7) * 19642.349, u = a - Math.floor(a), v = b - Math.floor(b), q = c - Math.floor(c);
+    const x = (u + t * (.004 + .006 * q) + .010 * Math.sin(t * .7 + i)) % 1, y = (v + t * .006 * (q - .3) + .008 * Math.sin(t * .5 + i * 2)) % 1;
+    const beam = clamp(1 - Math.abs((y - (.80 - .62 * x)) / .30)) * clamp((.86 - x) * 6); if (beam <= 0) continue;
+    const r = 2 + q * q * 9, d = g.createRadialGradient(x * W, y * H, 0, x * W, y * H, r); d.addColorStop(0, `rgba(255,214,160,${beam * (.75 - q * .5) * (.6 + .4 * Math.sin(t * 1.3 + i * 3))})`); d.addColorStop(1, 'rgba(255,190,120,0)');
+    g.fillStyle = d; g.fillRect(x * W - r, y * H - r, r * 2, r * 2);
+  }
+  g.globalCompositeOperation = 'source-over';
 }
 
 /** ภาพหน้าตำหนักจริง เต็มจอ: ต่อท้องฟ้าด้านบนและลานด้านล่างด้วยขอบภาพเดิมที่เบลอ */
@@ -133,35 +155,50 @@ function finish(t) { // ขอบมืดแบบเลนส์ และเ�
 const FU = (E.face[0] - .5) * BASE.ar, FZ = () => 1 - BASE.drop - E.face[1];
 const HU = (E.hand[0] - .5) * BASE.ar, HZ = () => 1 - BASE.drop - E.hand[1];
 let K;
+// ฉากประกอบเรื่อง (clips/scene/props.py)  full = เฟรมเต็มจอ, b = มีภาพแสงอีกทิศ, low = มีวัตถุไว้วางหน้าองค์ตอนเปิด
+const PROPS = {
+  willow: { low: 1, frames: 105, fps: 15, box: [.04, .40, .92, .74], ellipse: [.457, .611, .355, .087] },
+  sea: { full: 1, frames: 90, fps: 12 }, lake: { full: 1, frames: 90, fps: 12 }, moon: { full: 1, frames: 90, fps: 12 }, falls: { full: 1, frames: 90, fps: 12 }, silk: { full: 1, frames: 60, fps: 8 },
+  clouds: { full: 1, frames: 30, fps: 3.6 }, lotus: { full: 1, low: 1, frames: 90, fps: 12 }, leaves: { full: 1, low: 1, frames: 60, fps: 8 },
+  rays: { b: 1, dust: 1 }, scroll: { b: 1, low: 1 }, basket: { b: 1, low: 1 },
+};
+const PROP = PROPS[E.prop];
 function keys() {
   const f = FZ(), h = HZ(), mz = Math.min(h, f - .02);
+  const wide = Math.max(1, BASE.ar / .62); // องค์กว้างมาก (ทรงสิงห์) ถอยกล้องให้เห็นครบ
   K = {
     hook: [[0, FU, f, 560, 1010, 1330, 2.5, -.16], [7.4, FU, f, 540, 930, 1520, 2.15, .05]],
-    main: [[6.6, 0, 0, 540, 926, 815, 3.15, -.20], [12.4, 0, 0, 540, 934, 850, 2.9, .02], [14.2, .01, .60, 540, 690, 1600, 1.95, .02], [19.8, FU, f, 540, 470, 1660, 1.75, .16]],
+    main: [...(E.noBase ? [[6.6, 0, .55, 540, 640, 1130, 2.7, -.16], [12.4, 0, .55, 540, 640, 1190, 2.5, .02]] : [[6.6, 0, 0, 540, 926, 815, 3.15, -.20], [12.4, 0, 0, 540, 934, 850, 2.9, .02]]), [14.2, FU * .6, .60, 540, 690, 1600, 1.95, .02], [19.8, FU, f, 540, 470, 1660, 1.75, .16]],
     hand: [[26.0, lerp(HU, FU, .5), mz, 520, 590, 1840, 1.9, -.20], [30.5, lerp(HU, FU, .5), mz, 540, 580, 1930, 1.8, -.10], [32.0, FU, f, 540, 560, 2180, 1.7, .0], [36, FU, f, 540, 550, 2280, 1.62, .08]],
-    end: [[41.6, 0, 0, 540, 1385, 760, 3.4, .22], [50, 0, 0, 540, 1410, 890, 2.85, -.12]],
+    end: E.noBase ? [[41.6, 0, .55, 540, 1080, 960, 3.2, .18], [50, 0, .55, 540, 1070, 1080, 2.8, -.10]] : [[41.6, 0, 0, 540, 1385, 760, 3.4, .22], [50, 0, 0, 540, 1410, 890 / wide, 2.85, -.12]],
   };
 }
 // ภาพของแต่ละฉาก (ยังไม่มีข้อความ)
-const SHOTS = [
-  [0, 7.0, (g, t) => {
+const SHOTS = [];
+const heroShot = (g, t) => {
+    if (!IM.low) { // องค์ค่อย ๆ สว่างจากเงามืด
+      const up = ease(seg(t, 2.2, 5.2)); hall(g, t, camAt(K.hook, t), { bgBlur: 14, bgDim: lerp(.38, .22, up), fall: [1380, 1900], light: { key: [lerp(-.95, -.55, up), -.38, lerp(.16, .62, up)], k: lerp(.95, 1.28, up), r: lerp(.9, .55, up) } });
+      scrim(g, 860, 0, .62); return;
+    }
     const f = ease(seg(t, .5, 1.9)), up = ease(seg(t, 0, 3.6)); // ปรับโฟกัสจากชามน้ำไปที่องค์ พร้อมแสงค่อย ๆ สว่าง
     hall(g, t, camAt(K.hook, t), { bgBlur: 14, blur: lerp(4, 0, f), bgDim: lerp(.45, .25, up), light: { key: [lerp(-.95, -.6, up), -.38, lerp(.12, .62, up)], k: lerp(.9, 1.28, up), r: lerp(.8, .5, up), amb: lerp(.045, .060, up) } });
     const z = lerp(1.02, 1.16, seg(t, 0, 7.2)), w = W * z, h = H * z; g.save();
     if (f > .01) g.filter = `blur(${lerp(0, 9, f)}px)`;
     for (let n = f > .01 ? 2 : 1; n--;) g.drawImage(IM.low, 540 - w / 2 + lerp(20, -50, seg(t, 0, 7.2)), lerp(600, 700, seg(t, 0, 7.2)) - (h - H) * .5, w, h); g.restore();
     scrim(g, 860, 0, .62);
-  }],
+};
+const openShot = (g, t) => { prop(g, t, 0, 2.7, 'open'); scrim(g, 1000, 0, .60); };
+SHOTS.push(...[
   [7.0, 19.5, (g, t) => { const c = camAt(K.main, t), n = seg(t, 12.4, 14.2);
-    hall(g, t, c, { bgBlur: lerp(0, 11, n), bgDim: .10 * n, fall: n ? [lerp(2600, 760, n), lerp(3000, 1130, n)] : null, light: { key: [lerp(-.8, -.45, seg(t, 7, 19.5)), -.45, .58], k: 1.16, r: .95 } });
-    if (n) scrim(g, 800, 1300, .90 * n, '30,6,4'); }],
+    hall(g, t, c, { bgBlur: lerp(0, 11, n), bgDim: .10 * n, fall: E.noBase ? [lerp(840, 760, n), lerp(1190, 1130, n)] : n ? [lerp(2600, 760, n), lerp(3000, 1130, n)] : null, light: { key: [lerp(-.8, -.45, seg(t, 7, 19.5)), -.45, .58], k: 1.16, r: .95 } });
+    if (n || E.noBase) scrim(g, 800, 1300, .90 * (E.noBase ? 1 : n), '30,6,4'); }],
   [19.5, 26.3, (g, t) => { prop(g, t, 19.3, 26.6); scrim(g, 1000, 0, .60); }],
   [26.3, 35.5, (g, t) => { const n = ease(seg(t, 30.5, 32));
     hall(g, t, camAt(K.hand, t), { bgBlur: lerp(11, 15, n), bgDim: lerp(.12, .32, n), fall: [780, 1120], light: { key: [lerp(-.9, -.25, seg(t, 26.3, 33.5)), -.5, .6], k: lerp(1.2, 1.3, n), r: lerp(.45, .65, n), amb: lerp(.06, .045, n) } });
     scrim(g, 800, 1300, .90, '30,6,4'); }],
   [35.5, 42, (g, t) => { exterior(g, t, 35.3, 42.2); scrim(g, 520, 0, .74); scrim(g, 1180, 1420, .80); }],
-  [42, 50, (g, t) => { hall(g, t, camAt(K.end, t), { light: { key: [lerp(-.55, -.8, seg(t, 42, 50)), -.42, .58], k: 1.16, r: .95 } }); scrim(g, 640, 0, .72); }],
-];
+  [42, 50, (g, t) => { hall(g, t, camAt(K.end, t), { fall: E.noBase ? [1240, 1640] : null, light: { key: [lerp(-.55, -.8, seg(t, 42, 50)), -.42, .58], k: 1.16, r: .95 } }); scrim(g, 640, 0, .72); }],
+]);
 const XF = .56; // ช่วงหรี่ไฟระหว่างฉาก (ลงครึ่งหนึ่ง ขึ้นครึ่งหนึ่ง)
 
 function render(t) {
@@ -174,16 +211,15 @@ function render(t) {
 
   const no = num(E.no), all = num('๓๓'), th = (s) => num(s);
   seriesTag(clamp(1 - seg(t, 5.8, 6.3)), 150, `ปางที่ ${no} ใน ${all} ปาง`);
-  block(t, E.hook.map((s, i) => ({ text: th(s), fam: 'tri', w: 600, size: i ? 80 : 100, color: i ? gold : cream })), 540, 222, 0, 6.1, { instant: true });
+  block(t, E.hook.map((s, i) => ({ text: th(s), fam: 'tri', w: 600, size: (E.hookSize || [100, 80])[i ? 1 : 0], color: i ? gold : cream })), 540, 222, 0, 6.1, { instant: true });
   block(t, [
     { text: E.name, fam: 'tri', w: 600, size: 104, color: cream, gapBefore: 0 },
     { text: E.zh, fam: 'tc', w: 700, size: 108, color: bright, gapBefore: 4, lh: 128 },
     { text: E.reading, fam: 'plex', w: 500, size: 58, color: gold },
-    { text: 'ฉากห้องและแท่นเป็นภาพจำลอง', fam: 'plex', w: 500, size: 46, color: '#cdb58c', gapBefore: 18 },
   ], 540, 1200, 7.2, 12.3);
   block(t, [
     { text: E.meaning.label, fam: 'plex', w: 500, size: 62, color: gold, track: 2 },
-    ...E.meaning.lines.map((s, i) => ({ text: th(s), fam: 'tri', w: 600, size: E.meaning.size || 74, color: i === E.meaning.lines.length - 1 ? gold : cream, gapBefore: i ? 0 : 8 })),
+    ...E.meaning.lines.map((s, i) => ({ text: th(s), fam: 'tri', w: 600, size: E.meaning.size || 72, color: i === E.meaning.lines.length - 1 ? gold : cream, gapBefore: i ? 0 : 8 })),
   ], 540, 1110, 13.9, 19.1);
   block(t, [
     { text: 'รู้ไหม', fam: 'plex', w: 500, size: 64, color: gold, track: 2 },
@@ -212,16 +248,18 @@ function render(t) {
     { text: 'อ่านเรื่องเต็มของปางนี้', fam: 'plex', w: 500, size: 62, color: gold },
     { text: 'putuoguanyin.com', fam: 'tri', w: 600, size: 88, color: cream, gapBefore: 6 },
   ], 540, 210, 42.6, 99);
-  block(t, [{ text: 'ฉากห้องและแท่นเป็นภาพจำลอง', fam: 'plex', w: 500, size: 50, color: gold }], 540, 1662, 43.2, 99);
   const f = seg(t, 49.3, 50); if (f > 0) { cx.fillStyle = `rgba(14,3,2,${inOut(f) * .92})`; cx.fillRect(0, 0, W, H); }
 }
 
 window.TAG_SIZE = 58; window.DUR = DUR; window.FPS = FPS; window.render = render;
 window.READY = (async () => {
-  const S = '../scene/assets/', src = { statue: 'assets/statue.webp', relief: 'assets/relief.png', table: 'assets/table.webp', bg: S + 'hall-bg.webp', prop: `${S}${E.prop}.webp`, low: `${S}${E.prop}-low.webp`, ext: '../../photos-src/shrine-exterior.jpg' };
+  const S = '../scene/assets/', n = E.prop, src = { statue: 'assets/statue.webp', relief: 'assets/relief.png', table: 'assets/table.webp', bg: S + 'hall-bg.webp', ext: '../../photos-src/shrine-exterior.jpg' };
+  if (E.noBase) delete src.table;
+  if (!PROP.full) src.prop = `${S}${n}.webp`; if (PROP.b) src.propB = `${S}${n}-b.webp`; if (PROP.low) src.low = `${S}${n}-low.webp`;
   await Promise.all(Object.entries(src).map(async ([k, v]) => { IM[k] = await img(v); }));
-  RIP = await Promise.all(Array.from({ length: E.ripples || 0 }, (_, i) => img(`${S}${E.prop}-water/${String(i).padStart(3, '0')}.webp`)));
-  BASE.ar = IM.statue.width / IM.statue.height; if (E.baseR) { BASE.br = E.baseR; BASE.drop = .85 * 3 / (3 - E.baseR) - .85; }
+  RIP = await Promise.all(Array.from({ length: PROP.frames || 0 }, (_, i) => img(`${S}${n}-seq/${String(i).padStart(3, '0')}.webp`)));
+  SHOTS.unshift(...(IM.low ? [[0, 7.0, heroShot]] : [[0, 2.45, openShot], [2.45, 7.0, heroShot]]));
+  BASE.ar = IM.statue.width / IM.statue.height; if (E.base) { [BASE.br, BASE.bd, BASE.bx] = E.base; BASE.drop = .85 * 3 / (3 - BASE.bd) - .85; }
   const gc = mk(W + 256, H + 256), gg = gc.getContext('2d'), id = gg.createImageData(gc.width, gc.height); let s = 1234567;
   for (let i = 0; i < id.data.length; i += 4) { s = (s * 1103515245 + 12345) & 0x7fffffff; const v = (s >> 16) & 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
   gg.putImageData(id, 0, 0); GRAIN = gc;

@@ -121,7 +121,8 @@ if mode == 'table':
     src = sys.argv[3]; im = Image.open(src).convert('RGBA'); png = out + '.statue.png'; im.save(png)
     ar = im.width / im.height; a = im.getchannel('A').crop((0, int(im.height * .93), im.width, int(im.height * .96))).getbbox()
     br = (a[2] - a[0]) / im.height / 2; bx = ((a[0] + a[2]) / 2 / im.width - .5) * ar
-    drop = .85 * 3 / (3 - br) - .85       # ขอบหน้าของฐานอยู่ใกล้กล้องกว่าแกนองค์
+    bd = min(br, .24); print(f'BASE {br:.4f} {bd:.4f} {bx:.4f}')      # bd = ความลึกของฐาน: ฐานกว้างกว่าแท่นถือเป็นวงรี
+    drop = .85 * 3 / (3 - bd) - .85       # ขอบหน้าของฐานอยู่ใกล้กล้องกว่าแกนองค์
     bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, .5 - drop), rotation=(math.pi / 2, 0, 0)); o = bpy.context.object; o.scale = (ar, 1, 1)
     m = mat('photo', (.8, .8, .8), .5); n, l = m.node_tree.nodes, m.node_tree.links; b = n['Principled BSDF']
     t = n.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(png); l.new(t.outputs[0], b.inputs['Base Color']); l.new(t.outputs[1], b.inputs['Alpha'])
@@ -130,6 +131,7 @@ if mode == 'table':
     c = cyl((bx, 0, .035), br * .985, .07, POR, []); c.visible_camera = False
     c2 = cyl((bx, 0, .12), br * .93, .12, POR, []); c2.visible_camera = False
     c3 = cyl((bx, 0, .55), br * .45, .75, POR, []); c3.visible_camera = False; c3.visible_glossy = False
+    for q in (c, c2, c3): q.scale.y = bd / br
     for x in BG: x.visible_camera = False
 else:
     for x in TB: x.hide_render = True
