@@ -309,8 +309,8 @@ elif kind == 'clam':    # หอยกาบในจาน ตัวกลา�
     def valve(par, up, tilt, A=.046, Bb=.042, D=.0165):       # หอยแครง/หอยกาบ: สันรัศมีแผ่จากขั้วบานพับ
         nr = 26
         def f(s, v, off=0):
-            a = -math.pi * 1.14 / 2 + v * math.pi * 1.14; s = max(s, 1e-3); R_ = 2 * Bb * (1 - .10 * abs(math.sin(a)) ** 3) * (.62 + .38 * math.cos(a)); rib = 0 if off else math.cos(v * 2 * math.pi * nr) * .00085 * s ** .8 * (1 - .6 * abs(2 * v - 1) ** 4)
-            edge = 1 + (.012 * math.cos(v * 2 * math.pi * nr) * s ** 6); x, y = R_ * s * edge * math.sin(a) * A / Bb * .86, -R_ * s * edge * math.cos(a)
+            a = -math.pi * 1.14 / 2 + v * math.pi * 1.14; s = max(s, 1e-3); R_ = 2 * Bb * (1 - .10 * abs(math.sin(a)) ** 3) * (.62 + .38 * math.cos(a)); rib = 0 if off else .00030 * abs(math.sin(s ** 1.25 * 30 + .5 * math.sin(3 * a))) ** .7 * min(1, s * 2.2)
+            edge = 1 + .05 * math.sin(a) * s; x, y = R_ * s * edge * math.sin(a) * A / Bb * .86, -R_ * s * edge * math.cos(a)
             u_ = max(0, 1 - abs(2 * v - 1) ** 3.2); z = D * (math.sin(math.pi * min(1, s ** .62)) ** .75 if s < .33 else (1 - ((s - .306) / .694) ** 2.1) ** .60 if s < 1 else 0) * u_ ** .45
             return (x, y, up * max(0, z + rib * (1 if z > .001 else 0) + .00016 * math.sin(s * 70) * (0 if off else 1) - off))
         h = bpy.data.objects.new('h', None); S.collection.objects.link(h); h.parent = par; h.location = (0, Bb, 0); h.rotation_euler = (-tilt, 0, 0)

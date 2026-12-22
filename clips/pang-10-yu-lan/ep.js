@@ -47,6 +47,7 @@ window.EP = {
     0.1692,
     -0.0365
   ],
+  "mood": "amber",
   "hookKeys": [
     [
       0,

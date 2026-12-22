@@ -47,6 +47,7 @@ window.EP = {
     0.1851,
     -0.0101
   ],
+  "mood": "dawn",
   "views": {
     "know": [
       1.3,

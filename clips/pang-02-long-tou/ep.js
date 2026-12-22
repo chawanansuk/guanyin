@@ -44,7 +44,8 @@ window.EP = {
     0.24,
     -0.0184
   ],
-  "front": true,
+  "mood": "amber",
+  "openHall": true,
   "hookKeys": [
     [
       0,

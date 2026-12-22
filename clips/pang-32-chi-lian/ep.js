@@ -48,6 +48,7 @@ window.EP = {
     -0.0405
   ],
   "flip": true,
+  "mood": "dawn",
   "views": {
     "know": [
       1.18,
