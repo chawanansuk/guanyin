@@ -53,7 +53,7 @@ GOLD = mat('gold', (.80, .50, .17), .42, .55, bump=.25, bscale=60)
 WOOD = wood('wood', (.020, .007, .004), (.075, .026, .012))
 STONE = mat('stone', (.05, .035, .03), .22, coat=.3, bump=.05, bscale=6, vary=.4)
 GLOW = mat('glow', (0, 0, 0), 1, emit=(1, .42, .11), es=.30)
-LAMP = mat('lamp', (0, 0, 0), 1, emit=(1, .45, .13), es=2.2)
+LAMP = mat('lamp', (0, 0, 0), 1, emit=(1, .56, .22), es=14)   # ใช้ในฉากวัตถุ
 
 # ---------- รูปทรง ----------
 BG, TB = [], []
@@ -91,9 +91,6 @@ for i in range(-4, 5):
 for sx in (-1, 1):
     cyl((sx * 1.28, 1.35, .6), .15, 6, LACQ, BG)
     for z in (-.55, -.45, 1.95, 2.05): torus((sx * 1.28, 1.35, z), .152, .012, GOLD, BG, (0, 0, 0))
-    # โคมไฟฟ้าทรงกลมแขวน (ตำหนักไม่จุดธูปเทียน จึงไม่มีเทียนในฉาก)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=.085, location=(sx * .80, 1.75, 1.45), segments=48, ring_count=24); add(bpy.context.object, LAMP, BG, 0, True)
-    torus((sx * .80, 1.75, 1.45), .088, .008, GOLD, BG, (0, 0, 0)); cyl((sx * .80, 1.75, 2.33), .005, 1.6, GOLD, BG)
 box((0, 1.4, 2.35), (5, .22, .3), LACQ, BG, .01); box((0, 1.285, 2.23), (5, .02, .03), GOLD, BG)
 box((0, 1, -1.6), (9, 9, .1), STONE, BG, 0)
 

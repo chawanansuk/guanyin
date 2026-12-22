@@ -75,7 +75,7 @@ twig([(-.19, .03, .004), (-.11, .07, .13), (.0, .09, .215), (.12, .10, .235), (.
 # โต๊ะ ผนังเบลอ แสง
 bpy.ops.mesh.primitive_plane_add(size=1, location=(0, .1, 0)); o = bpy.context.object; o.scale = (1.4, 1.1, 1); o.data.materials.append(WOOD); table = o
 bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 2.0, .5), rotation=(math.pi / 2, 0, 0)); o = bpy.context.object; o.scale = (6, 4, 1); o.data.materials.append(RED); wl = o
-for x, z in ((-.42, .56), (.30, .70), (.62, .40), (-.08, .84), (-.70, .30)):
+for x, z in () if opt('--alpha', 0) else ((-.42, .56), (.30, .70), (.62, .40), (-.08, .84), (-.70, .30)):
     bpy.ops.mesh.primitive_uv_sphere_add(radius=.030, location=(x, 1.7, z)); bpy.context.object.data.materials.append(LAMP)
 def area(loc, tgt, size, power, col):
     d = bpy.data.lights.new('a', 'AREA'); d.size = size; d.energy = power; d.color = col

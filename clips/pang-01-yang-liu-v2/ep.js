@@ -34,7 +34,7 @@ window.EP = {
     "กายและใจสงบเย็นดั่งน้ำทิพย์"
   ],
   "prop": "willow",
-  "ripples": 0,
+  "ripples": 23,
   "rippleBox": [0.04, 0.40, 0.92, 0.74],
   "waterEllipse": [0.47, 0.60, 0.33, 0.075],
   "baseR": 0.2023,
