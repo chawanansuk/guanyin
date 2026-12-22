@@ -19,7 +19,7 @@ for e in eps:
         continue
     n += 1
     summary = (' '.join(e['hook']) + ' ' + ' '.join(e['meaning']['lines'])).replace('“', '').replace('”', '')
-    clips[e['slug']] = dict(episode=n, file=base + '.mp4', poster=base + '.jpg', seconds=50,
+    clips[e['slug']] = dict(episode=n, file=base + '.mp4', poster=base + '.jpg', seconds=45,
                             width=720, height=1280, published=date,
                             summary=f"{summary} และคำอธิษฐานของ{e['name']}")
     print('ลงทะเบียน', n, e['slug'])
