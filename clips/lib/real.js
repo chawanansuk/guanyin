@@ -204,7 +204,7 @@ function render(t) {
     { text: 'อ่านเรื่องเต็มของปางนี้', fam: 'plex', w: 500, size: 62, color: gold },
     { text: 'putuoguanyin.com', fam: 'tri', w: 600, size: 88, color: cream, gapBefore: 6 },
   ], 540, 210, 42.6, 99);
-  block(t, [{ text: 'ฉากห้องและแท่นเป็นภาพจำลอง', fam: 'plex', w: 500, size: 40, color: gold }], 540, 1560, 43.2, 99);
+  block(t, [{ text: 'ฉากห้องและแท่นเป็นภาพจำลอง', fam: 'plex', w: 500, size: 40, color: gold }], 540, 1652, 43.2, 99);
   const f = seg(t, 49.3, 50); if (f > 0) { cx.fillStyle = `rgba(14,3,2,${inOut(f) * .92})`; cx.fillRect(0, 0, W, H); }
 }
 
