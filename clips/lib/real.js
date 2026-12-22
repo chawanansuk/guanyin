@@ -101,7 +101,7 @@ function seq(g, f, x, y, w, h) { // เฟรมที่ f (ทศนิยม�
   g.drawImage(RIP[i], x, y, w, h); g.globalAlpha = f - i; g.drawImage(RIP[i + 1], x, y, w, h); g.globalAlpha = 1;
 }
 function prop(g, t, t0, t1, view = 'know') {
-  const v = (E.views || {})[view] || VIEWS[view], k = seg(t, t0, t1), z = lerp(v[0], v[1], k), w = W * z, h = H * z;
+  const v = (E.views || {})[view] || (PROP.views || {})[view] || VIEWS[view], k = seg(t, t0, t1), z = lerp(v[0], v[1], k), w = W * z, h = H * z;
   const lim = (z - 1) / 2, x = (W - w) / 2 + clamp(lerp(v[2], v[3], k), -lim, lim) * W, y = (H - h) / 2 + clamp(lerp(v[4], v[5], k), -lim, lim) * H;
   g.save(); g.imageSmoothingQuality = 'high'; if (E.flip) { g.translate(W, 0); g.scale(-1, 1); }
   const f = (t - t0 + (view === 'know' ? 0 : 1.5)) * PROP.fps;
@@ -159,8 +159,8 @@ let K;
 // ฉากประกอบเรื่อง (clips/scene/props.py)  full = เฟรมเต็มจอ, b = มีภาพแสงอีกทิศ, low = มีวัตถุไว้วางหน้าองค์ตอนเปิด
 const PROPS = {
   willow: { low: 1, frames: 105, fps: 15, box: [.04, .40, .92, .74], ellipse: [.457, .611, .355, .087] },
-  sea: { full: 1, frames: 90, fps: 12 }, lake: { full: 1, frames: 90, fps: 12 }, moon: { full: 1, frames: 90, fps: 12 }, falls: { full: 1, frames: 90, fps: 12 }, silk: { full: 1, frames: 60, fps: 8 },
-  clouds: { full: 1, frames: 30, fps: 3.6 }, lotus: { full: 1, low: 1, frames: 90, fps: 12 }, leaves: { full: 1, low: 1, frames: 60, fps: 8 },
+  sea: { full: 1, frames: 90, fps: 12, views: { open: [1.36, 1.28, .02, -.02, .17, .13], know: [1.20, 1.28, 0, -.02, .09, .12] } }, lake: { full: 1, frames: 72, fps: 9.7 }, moon: { full: 1, frames: 72, fps: 9.7 }, falls: { full: 1, frames: 60, fps: 8 }, silk: { full: 1, frames: 48, fps: 6.4 },
+  clouds: { full: 1, frames: 24, fps: 3.2 }, lotus: { full: 1, low: 1, frames: 60, fps: 8 }, leaves: { full: 1, low: 1, frames: 48, fps: 6.4 },
   rays: { dust: 1 }, scroll: { b: 1, low: 1 }, basket: { b: 1 },
 };
 const PROP = PROPS[E.prop];
