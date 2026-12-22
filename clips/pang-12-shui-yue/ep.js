@@ -36,7 +36,7 @@ window.EP = {
     "ของสิ่งที่ยึดถือ",
     "และคลายจากความลุ่มหลง"
   ],
-  "prop": "moon",
+  "prop": "sea",
   "face": [
     0.485,
     0.135
@@ -50,5 +50,7 @@ window.EP = {
     0.2048,
     0.1233
   ],
-  "mood": "night"
+  "prop2": "moon",
+  "mood": "night",
+  "seaNight": true
 };

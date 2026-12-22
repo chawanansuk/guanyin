@@ -156,6 +156,16 @@ function prop(g, t, t0, t1, view = 'know') {
     }
     g.globalCompositeOperation = 'source-over';
   }
+  if (PROP.moon) { // เงาจันทร์: เกลี่ยขอบให้นุ่ม ผิวน้ำสีน้ำเงินรับแสง และแสงเรื่อรอบเงา
+    g.globalCompositeOperation = 'lighten'; g.filter = 'blur(16px)'; g.globalAlpha = .55; seq(g, RIP, f, x, y, w, h); g.filter = 'none'; g.globalAlpha = 1;
+    const X = x + .5 * w, Y = y + .555 * h; g.globalCompositeOperation = 'screen';
+    g.save(); g.translate(X, Y); g.scale(1, 1.25); let q = g.createRadialGradient(0, 0, W * .10, 0, 0, W * .95); q.addColorStop(0, 'rgba(96,132,214,.42)'); q.addColorStop(.45, 'rgba(48,78,150,.34)'); q.addColorStop(1, 'rgba(14,26,58,.22)'); g.fillStyle = q; g.fillRect(-W * 1.5, -H, W * 3, H * 2); g.restore();
+    for (let i = 0; i < 46; i++) { // ริ้วแสงบาง ๆ บนผิวน้ำ
+      const a = Math.sin(i * 91.7) * 9341.13, b = Math.sin(i * 47.3) * 7712.7, u = a - Math.floor(a), v = b - Math.floor(b), yy = H * (.40 + .60 * v), ww = W * (.05 + .16 * u) * (.5 + v), al = .08 * (.5 + .5 * Math.sin(t * (.8 + u) + i * 1.7));
+      const c = W * (.5 + (u - .5) * 1.1 + .012 * Math.sin(t * .6 + i)), e = g.createRadialGradient(0, 0, 0, 0, 0, ww); e.addColorStop(0, `rgba(170,196,246,${al})`); e.addColorStop(1, 'rgba(120,150,220,0)'); g.save(); g.translate(c, yy); g.scale(1, .035 + .02 * v); g.fillStyle = e; g.fillRect(-ww, -ww, ww * 2, ww * 2); g.restore();
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
   if (PROP.dust) dust(g, t);
   g.restore();
   if (PROP.scrim) scrim(g, 1080, 60, PROP.scrim);
@@ -208,7 +218,7 @@ let K;
 // ฉากประกอบเรื่อง (clips/scene/props.py)  full = เฟรมเต็มจอ, b = มีภาพแสงอีกทิศ, low = มีวัตถุไว้วางหน้าองค์ตอนเปิด
 const PROPS = {
   willow: { low: 1, frames: 105, fps: 15, box: [.04, .40, .92, .74], ellipse: [.457, .611, .355, .087], views: { know: [1.22, 1.26, 0, -.013, .10, .09] } },
-  sea: { side: 1, light: { k: 1.18, r: 1.7, rc: [1, .52, .22], kc: [1, .83, .62], amb: .15, wrap: [1, .52, .20, .85] }, sun: [.675, .385], full: 1, frames: 90, fps: 12, views: { open: [1.36, 1.28, .02, -.02, .17, .13], know: [1.20, 1.28, 0, -.02, .09, .12] } }, lake: { full: 1, frames: 72, fps: 9.7, scrim: .5, light: { kc: [1, .93, .86], rc: [.80, .84, 1], wrap: [.34, .33, .36, .6] }, views: { open: [1.36, 1.28, .02, -.02, .18, .14], know: [1.34, 1.26, 0, -.013, .17, .13] } }, moon: { full: 1, frames: 72, fps: 9.7 }, falls: { full: 1, frames: 60, fps: 8 }, silk: { full: 1, frames: 48, fps: 6.4 },
+  sea: { side: 1, light: { k: 1.18, r: 1.7, rc: [1, .52, .22], kc: [1, .83, .62], amb: .15, wrap: [1, .52, .20, .85] }, sun: [.675, .385], full: 1, frames: 90, fps: 12, views: { open: [1.36, 1.28, .02, -.02, .17, .13], know: [1.20, 1.28, 0, -.02, .09, .12] } }, lake: { full: 1, frames: 72, fps: 9.7, scrim: .5, light: { kc: [1, .93, .86], rc: [.80, .84, 1], wrap: [.34, .33, .36, .6] }, views: { open: [1.36, 1.28, .02, -.02, .18, .14], know: [1.34, 1.26, 0, -.013, .17, .13] } }, moon: { full: 1, moon: 1, frames: 72, fps: 9.7, views: { know: [1.24, 1.16, 0, 0, .06, .05] } }, falls: { full: 1, frames: 60, fps: 8 }, silk: { full: 1, frames: 48, fps: 6.4 },
   clouds: { side: 1, dim: .46, full: 1, frames: 24, fps: 3.2, light: { kc: [1, .93, .82], rc: [1, .82, .60], wrap: [.40, .33, .30, .6] } }, lotus: { full: 1, low: 1, frames: 60, fps: 8 }, leaves: { full: 1, low: 1, frames: 48, fps: 6.4 },
   rays: { side: 1, dust: 1, light: { r: 1.5, rc: [1, .80, .56], wrap: [.34, .25, .16, .7] } }, scroll: { b: 1, low: 1 }, clam: { low: 1, lowY: -170, views: { know: [1.14, 1.2, 0, 0, -.03, -.05] } }, basket: { b: 1, low: 1, lowZ: .62, lowX: 400, lowY: 60 },
 };
