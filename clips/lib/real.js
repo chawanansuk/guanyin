@@ -176,7 +176,7 @@ function dust(g, t) {
 /** ภาพหน้าตำหนักจริง ทั้งภาพกว้างเต็มจอ บนผนังห้องที่หลุดโฟกัส */
 const EXT = [490, 0];
 function exterior(g, t, t0, t1) {
-  const k = seg(t, t0, t1), iw = IM.ext.width, ih = IM.ext.height, y0 = EXT[0], h0 = 720, z = lerp(1.0, 1.07, ease(k)), sh = Math.min(ih, iw * h0 / W) / z, sw = sh * W / h0, sx = (iw - sw) / 2, sy = (ih - sh) * .55;
+  const k = seg(t, t0, t1), iw = IM.ext.width, ih = IM.ext.height, y0 = EXT[0], h0 = 720, z = lerp(1.0, 1.07, ease(k)), sh = Math.min(ih, iw * h0 / W) / z, sw = sh * W / h0, sx = (iw - sw) / 2, sy = (ih - sh) * .10;
   bgx.filter = 'blur(7px)'; bgx.drawImage(IM.bg, -W / 4 * .5, -H / 4 * lerp(.42, .36, k), W / 4 * 2, H / 4 * 2); bgx.filter = 'none';
   g.save(); g.imageSmoothingQuality = 'high'; g.drawImage(BGC, 0, 0, W, H); g.fillStyle = 'rgba(12,3,2,.62)'; g.fillRect(0, 0, W, H);
   g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 60; g.shadowOffsetY = 18; g.fillStyle = '#0c0302'; g.fillRect(0, y0, W, h0); g.shadowColor = 'transparent';
