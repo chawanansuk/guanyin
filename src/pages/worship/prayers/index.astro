@@ -6,7 +6,7 @@ const prayers = (await getCollection('prayers')).sort((a, b) => a.data.order - b
 ---
 <BaseLayout
   title="บทสวด"
-  description="บทสวดที่ใช้ในตำหนักผู่โถวเจ้าแม่กวนอิม พร้อมตัวจีน คำอ่านไทย และคำแปล"
+  description="รู้จักมหากรุณาธารณี ผู่เหมินผิ่น และมนต์หกพยางค์ พร้อมแหล่งอ้างอิง"
   breadcrumbs={[
     { label: 'หน้าแรก', href: '/' },
     { label: 'การบูชา', href: '/worship' },
@@ -16,7 +16,7 @@ const prayers = (await getCollection('prayers')).sort((a, b) => a.data.order - b
   <PageHero
     eyebrow="การบูชา"
     title="บทสวด"
-    lede="สำนวนของแต่ละสำนักไม่ตรงกัน หน้านี้จึงลงเฉพาะฉบับที่ตำหนักผู่โถวใช้จริง พร้อมคำอ่านไทยบรรทัดต่อบรรทัด"
+    lede="อ่านที่มาและวิธีสวดทั้ง 3 บท ฉบับประกอบพิธีและคำอ่านยังรอตำหนักตรวจสอบ"
     narrow
   />
   <section class="band">

@@ -1,0 +1,46 @@
+---
+import EnglishGuide from '../../components/EnglishGuide.astro';
+import Bookmark from '../../components/Bookmark.astro';
+import {allPang,isEnshrined} from '../../lib/pang';
+import names from '../../data/english-forms.json';
+import prayers from '../../data/aspirations-en.json';
+import chants from '../../data/pang-chant.json';
+import '../../styles/visiting.css';
+const all=await allPang();
+const stops=all.filter(p=>isEnshrined(p)&&p.data.shrine_point!=null).map(({data:d})=>{
+ const key=d.slug as keyof typeof names;
+ const chant=(chants as Record<string,any>)[key];
+ return {...d,name:names[key][0],prayer:prayers[key],track:chant?.status!=='hidden'&&chant?.music?.src}
+}).sort((a,b)=>a.shrine_point!-b.shrine_point!);
+---
+<EnglishGuide guide="walk" title="Guided walk" label="Guided walk" description="Follow the numbered stations at Putuo Guanyin Shrine, read a short prayer and resume your walk.">
+<section class="pilgrim wrap" data-walk data-lang="en">
+ <h1>Guided walk</h1>
+ <div data-fallback><a href="/en/33-pang">View all 33 forms</a></div>
+ <div data-app hidden>
+  <label>Number on the pedestal
+   <select data-select><option value="" disabled>Walk complete</option>{stops.map(f=><option value={f.slug}>{f.shrine_point} · {f.name}</option>)}</select>
+  </label>
+  <progress max={stops.length} value="0" aria-label="Stations visited"></progress>
+  <p><span data-count>0</span> / {stops.length} visited</p>
+  <div class="live" aria-live="polite"></div>
+  <div data-content></div>
+  <div data-finished hidden><h2>Walk complete</h2><p>Return to the main altar and bow in thanks.</p><a href="/en/33-pang">View all 33 forms</a></div>
+  <div class="tools" data-bar><button data-back aria-label="Previous stop">←</button><button class="btn btn--wine" data-done>Visited · Next</button><button data-forward aria-label="Next stop">→</button></div>
+  <p>Begin at the main altar. Join your palms at chest height and bow. Please leave incense and candles unlit. Forms {all.filter(p=>!stops.some(f=>f.slug===p.data.slug)).map(p=>p.data.order).join(' and ')} are illustrated in the gallery and skipped on this walk.</p>
+  <p data-privacy>Progress is saved in this browser.</p>
+  <button data-reset-walk>Restart walk</button>
+ </div>
+ <dialog aria-label="Restart walk"><p>Clear your progress and keep your saved forms?</p><form method="dialog"><button value="cancel" autofocus>Cancel</button> <button value="restart">Restart</button></form></dialog>
+ {stops.map(f=><template data-stop={f.slug} data-point={f.shrine_point}>
+  <article><img width="480" height="640" src={'/images/pang/'+f.photo+'-480.webp'} alt={f.name}/>
+   <div><h2>{f.name}</h2><p>{f.name_pinyin}</p>
+   <blockquote>{f.prayer}</blockquote><p><a href={'/en/daily?pang='+f.slug+'#recite'}>Recite this prayer →</a></p>
+   <Bookmark slug={f.slug} name={f.name}/>
+   {f.track&&<><audio preload="none" src={f.track}></audio><button data-play aria-pressed="false"><span aria-hidden="true">▷</span> Play music</button></>}
+   <button data-undo hidden>Undo visit</button></div>
+  </article>
+ </template>)}
+</section>
+</EnglishGuide>
+<script>import '../../lib/walk';</script>

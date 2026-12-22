@@ -2,7 +2,7 @@
 order: 24
 slug: duo-luo
 name_th_shrine: ""
-name_pinyin: "Duōluó Guānyīn"
+name_pinyin: "Duōluó Zūn Guānyīn"
 name_sanskrit: "Tārā"
 enshrined: true
 shrine_point: 24
@@ -21,7 +21,7 @@ sources:
   - "CBETA Chinese Electronic Tripiṭaka Collection (ฉบับ XML P5)"
 verified_by: ""
 name_th_scholarly: "ตาราอวโลกิเตศวร"
-name_zh_variants: []
+name_zh_variants: ["多羅觀音"]
 name_th: "ปางตารา"
 name_zh: "多羅尊觀音"
 name_thai_reading: "ตัวหลัวจุนกวนอิน"

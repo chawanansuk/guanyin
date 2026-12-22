@@ -1,5 +1,6 @@
 import { WALK, read, write } from './visitor';
 const root = document.querySelector<HTMLElement>('[data-walk]')!;
+const en = root.dataset.lang === 'en';
 const zh = root.dataset.lang === 'zh';
 const find = <T extends HTMLElement = HTMLElement>(q:string) => root.querySelector<T>(q)!;
 const list = Array.from(root.querySelectorAll<HTMLTemplateElement>('template[data-stop]'));
@@ -33,7 +34,7 @@ function display(i: number, completed = false, scroll = true) {
   const point = Number(list[i]!.dataset.point);
   stopAudio();
   const persist = write(WALK,{ last:slug, point, complete:checked.size===ids.length, done:[...checked] });
-  if (!persist) find('[data-privacy]').textContent = zh ? '無法記錄，只在本頁有效。' : 'เบราว์เซอร์ปิดการบันทึก จึงจำได้เฉพาะหน้านี้';
+  if (!persist) find('[data-privacy]').textContent = en?'Progress is available on this page only.':zh ? '無法記錄，只在本頁有效。' : 'เบราว์เซอร์ปิดการบันทึก จึงจำได้เฉพาะหน้านี้';
   const hash = completed ? 'complete' : slug;
   history.replaceState(null, '', location.pathname + location.search + '#' + hash);
   document.querySelectorAll<HTMLAnchorElement>('a.lang__item').forEach(a=>a.hash=hash);
@@ -53,11 +54,11 @@ function display(i: number, completed = false, scroll = true) {
     const marked = checked.has(slug);
     const last = i === list.length-1;
     done.textContent = checked.size + Number(!marked) === list.length
-      ? (zh ? '完成參拜' : 'เสร็จสิ้นการเดินไหว้')
-      : marked ? (zh ? '下一尊' : 'ไปจุดถัดไป')
-      : last ? (zh ? '已參拜' : 'ไหว้จุดนี้แล้ว') : (zh ? '已參拜 · 下一尊' : 'ไหว้แล้ว · ไปจุดถัดไป');
+      ? (en?'Finish walk':zh ? '完成參拜' : 'เสร็จสิ้นการเดินไหว้')
+      : marked ? (en?'Next stop':zh ? '下一尊' : 'ไปจุดถัดไป')
+      : last ? (en?'Mark visited':zh ? '已參拜' : 'ไหว้จุดนี้แล้ว') : (en?'Visited · Next':zh ? '已參拜 · 下一尊' : 'ไหว้แล้ว · ไปจุดถัดไป');
     if (marked && last && checked.size < list.length)
-      done.textContent = zh ? '未參拜的位置' : 'ไปจุดที่ยังไม่ได้ไหว้';
+      done.textContent = en?'Find unvisited stop':zh ? '未參拜的位置' : 'ไปจุดที่ยังไม่ได้ไหว้';
     find('[data-undo]').hidden = !marked;
     const play = area.querySelector<HTMLButtonElement>('[data-play]');
     const audio = area.querySelector('audio');
@@ -65,7 +66,7 @@ function display(i: number, completed = false, scroll = true) {
       const show = () => {
         play.setAttribute('aria-pressed', String(!audio.paused));
         play.querySelector('span')!.textContent = audio.paused ? '▷' : 'Ⅱ';
-        play.lastChild!.textContent = audio.paused ? (zh?'聆聽樂曲':'ฟังเพลงบรรเลง') : (zh?'暫停':'หยุดชั่วคราว');
+        play.lastChild!.textContent = audio.paused ? (en?'Play music':zh?'聆聽樂曲':'ฟังเพลงบรรเลง') : (en?'Pause':zh?'暫停':'หยุดชั่วคราว');
       };
       audio.onpause = audio.onplay = audio.onended = show;
       play.onclick = async () => {
@@ -77,7 +78,7 @@ function display(i: number, completed = false, scroll = true) {
           audio.style.maxWidth = '100%';
           const retry = document.createElement('a');
           retry.href = audio.src;
-          retry.textContent = zh ? '聆聽樂曲 ↗' : 'เปิดไฟล์เพลง ↗';
+          retry.textContent = en?'Open music file ↗':zh ? '聆聽樂曲 ↗' : 'เปิดไฟล์เพลง ↗';
           retry.target = '_blank';
           retry.rel = 'noopener';
           play.after(retry);
@@ -85,7 +86,7 @@ function display(i: number, completed = false, scroll = true) {
       };
     }
   }
-  find('.live').textContent = (completed ? '' : labels[i+1] + ' · ') + (zh?'已參拜 ':'ไหว้แล้ว ') + checked.size + ' / ' + list.length;
+  find('.live').textContent = (completed ? '' : labels[i+1] + ' · ') + (en?'Visited ':zh?'已參拜 ':'ไหว้แล้ว ') + checked.size + ' / ' + list.length;
   window.dispatchEvent(new Event('putuo:mount'));
   if (scroll && root.getBoundingClientRect().top < 0) root.scrollIntoView({block:'start',behavior:'instant'});
 }

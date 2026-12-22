@@ -1,4 +1,5 @@
 ---
+import ReadingNote from '../../../components/ReadingNote.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHero from '../../../components/PageHero.astro';
 import { getCollection, render } from 'astro:content';
@@ -13,7 +14,7 @@ const ready = entry.data.verified_by.trim() !== '';
 ---
 <BaseLayout
   title={`${entry.data.title}${entry.data.title_zh ? ' ' + entry.data.title_zh : ''}`}
-  description={`${entry.data.title} ฉบับที่ใช้ในตำหนักผู่โถวเจ้าแม่กวนอิม พุทธมณฑลสาย ๒`}
+  description={`${entry.data.title} ที่มาและวิธีสวดสำหรับผู้สนใจที่ตำหนักผู่โถวเจ้าแม่กวนอิม`}
   noindex={!ready}
   breadcrumbs={[
     { label: 'หน้าแรก', href: '/' },
@@ -33,9 +34,10 @@ const ready = entry.data.verified_by.trim() !== '';
       )}
       {!ready && (
         <div class="note note--lacquer">
-          <p><strong>ยังไม่เผยแพร่</strong> บทสวดนี้รอฉบับที่ตำหนักใช้จริง และรอผู้รู้ตรวจสอบคำอ่านก่อน</p>
+          <p><strong>รอตรวจฉบับพิธี</strong> บทสวดนี้รอฉบับที่ตำหนักใช้จริง และรอผู้รู้ตรวจสอบคำอ่านก่อน</p>
         </div>
       )}
+      <ReadingNote slug={entry.id} zh={false} />
       <div class="prose body prayer-text"><Content /></div>
     </div>
   </section>

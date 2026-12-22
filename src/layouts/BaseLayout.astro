@@ -1,6 +1,9 @@
 ---
 import '../styles/global.css';
 import '../styles/night.css';
+import Lotus from '../components/Lotus.astro';
+import CloudScroll from '../components/CloudScroll.astro';
+import '../styles/gilding.css';
 import MobileNav from '../components/MobileNav.astro';
 import DisplayBar from '../components/DisplayBar.astro';
 import site, { isTemporaryHost } from '../lib/site';
@@ -188,7 +191,9 @@ const graphs = [place,web,page,...crumbs,...schema];
     <DisplayBar locale={meta.htmlLang}/>
     {en ? <slot name="englishHeader" /> : <SiteHeader lang={lang} />}
     <main id="main">
+      {!['/museum','/walk','/review/chant'].includes(pageKey) && <div aria-hidden="true" class="paper-clouds"><CloudScroll/><CloudScroll/></div>}
       <slot />
+      {!['/museum','/walk','/review/chant'].includes(pageKey) && <div class="lotus-rule" aria-hidden="true"><Lotus/></div>}
     </main>
     {!['/walk','/museum','/review/chant'].includes(pageKey) && <MobileNav locale={meta.htmlLang} path={here}/>}
     <div data-save-note role="status" hidden></div>

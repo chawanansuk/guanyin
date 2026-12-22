@@ -1,0 +1,35 @@
+---
+import EnglishGuide from '../../components/EnglishGuide.astro';
+import Observance from '../../components/Observance.astro';
+import {festivalNames} from '../../lib/festivals';
+import {getCollection} from 'astro:content';
+import {isoDate} from '../../lib/format';
+import '../../styles/visiting.css';
+const events=(await getCollection('events')).filter(e=>!e.data.approx).sort((a,b)=>+a.data.date-+b.data.date);
+const format=(date:Date)=>date.toLocaleDateString('en-GB',{dateStyle:'medium',timeZone:'UTC'});
+---
+<EnglishGuide guide="calendar" label="Calendar" title="Lunar calendar" description="Chinese lunar observances, Guanyin festival dates and regular opening hours in Bangkok.">
+ <section class="pilgrim wrap">
+  <h1>Lunar calendar</h1>
+  <p>Guanyin’s birth, enlightenment and renunciation are commemorated on day 19 of lunar months 2, 6 and 9 respectively. These are traditional observances. Please check with the shrine before travelling for a ceremony.</p>
+  <Observance zh={false} en />
+  <h2>Festival dates</h2>
+  {events.map(({data:d})=><div class="festival" data-end={isoDate(d.end_date??d.date)}><strong>{festivalNames[d.title_zh||'']||d.title}</strong><time datetime={isoDate(d.date)}>{format(d.date)}{d.end_date?' – '+format(d.end_date):''}</time></div>)}
+  <button id="past" hidden aria-expanded="false">Show past dates</button>
+  <p><a href="/en/visit">Hours and directions</a> · <a href="/en/daily#recite">Daily prayers</a></p>
+  <small>Observance dates from <a href="https://www.fgs.org.tw/tpevihara/activity_detail?ItmID=0&LstID=7&news_no=20210305000010">Fo Guang Shan</a>.</small>
+ </section>
+</EnglishGuide>
+<script>
+import {isoDate,todayBangkok} from '../../lib/format';
+const past=Array.from(document.querySelectorAll<HTMLElement>('[data-end]')).filter(e=>e.dataset.end!<isoDate(todayBangkok()));
+const toggle=document.getElementById('past')!;
+toggle.hidden=!past.length;
+function display(on:boolean){
+ past.forEach(e=>e.hidden=!on);
+ toggle.textContent=on?'Hide past dates':'Show past dates';
+ toggle.setAttribute('aria-expanded',String(on));
+}
+display(false);
+toggle.onclick=()=>display(toggle.getAttribute('aria-expanded')!=='true');
+</script>

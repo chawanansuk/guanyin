@@ -35,11 +35,12 @@ const steps=[
  <header slot="englishHeader" class="guide">
   <div class="row">
    <a class="seal" href="/en"><ShrineMark title="Putuo Guanyin Shrine"/><span class="han" lang="zh-Hant">{site.name_zh}</span></a>
-   <nav aria-label="Language"><a href={th} lang="th">ไทย</a><a href={zh} lang="zh-Hant">中文</a><a href={here} aria-current="page">EN</a></nav>
+   <nav aria-label="Language"><a class="lang__item" href={th} lang="th">ไทย</a><a class="lang__item" href={zh} lang="zh-Hant">中文</a><a href={here} aria-current="page">EN</a></nav>
   </div>
   <nav class="menu" aria-label="Visitor guide">{[['','Home'],['33-pang','33 forms'],['worship','Worship'],['visit','Visit'],['search','Search']].map(([k,n])=><a href={k?'/en/'+k:'/en'} aria-current={key===k?'page':undefined}>{n}</a>)}</nav>
+  <nav class="paths" aria-label="Worship and visiting">{[['first-visit','First visit'],['walk','Guided walk'],['daily','Prayers'],['calendar','Calendar']].map(([k,n])=><a href={'/en/'+k} aria-current={key===k?'page':undefined}>{n}</a>)}</nav>
  </header>
- {['about/history','first-visit','search'].includes(key)?<slot/>:<div class="guide content">
+ {['about/history','first-visit','search','walk','daily','calendar'].includes(key)?<slot/>:<div class="guide content">
   <div class:list={['lead',{cover:!key}]}>
    <div>
     <p class="kicker">{key?'Putuo Guanyin Shrine':'Bang Khae · Bangkok'}</p>
@@ -148,4 +149,7 @@ article .kicker{letter-spacing:.05em}
 @media(max-width:500px){.seal{font-size:1rem;gap:5px;letter-spacing:.04em}.seal :global(svg){width:30px}.row,nav{gap:10px}.menu{justify-content:space-between;font-size:.88rem}footer.guide .row{flex-wrap:wrap;font-size:.85rem}article{gap:12px;align-items:start}article h2{font-size:1.36rem}article img{margin-top:6px}}
 .cover{position:relative;isolation:isolate}.cover>div:first-child,.front{position:relative;z-index:1}.front{box-shadow:0 0 0 5px #601924,0 0 0 7px #b48440}
 @media(max-width:500px){.menu{gap:4px;font-size:clamp(12px,3.55vw,15px)}}
+.guide .paths{display:flex;flex-wrap:wrap;justify-content:center;gap:0 clamp(9px,4vw,44px);background:var(--surface-2);font-size:clamp(12px,3.7vw,16px)}
+.paths a{min-height:44px;display:flex;align-items:center}
+.paths [aria-current]{text-decoration:underline;text-underline-offset:5px}
 </style>

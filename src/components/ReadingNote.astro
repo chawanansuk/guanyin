@@ -1,0 +1,27 @@
+---
+interface Props {slug:string;zh:boolean;category?:string}
+const {slug,zh,category}=Astro.props;
+const texts:Record<string,[string,string,string]>={
+ 'pu-men-pin':['T09n0262','สัทธรรมปุณฑรีกสูตร บทที่ 25','妙法蓮華經 · 普門品'],
+ 'da-bei-zhou':['T20n1060','พระสูตรที่บันทึกมหากรุณาธารณี','大悲心陀羅尼經'],
+ 'liu-zi-da-ming-zhou':['T20n1050','พระสูตรที่กล่าวถึงมนต์หกพยางค์','大乘莊嚴寶王經']
+};
+const text=texts[slug];
+const wish=['ask-for-child','before-exam','before-travel','for-health','for-love','for-trade','how-to-ask','kae-bon'].includes(slug);
+const t=(th:string,cn:string)=>zh?cn:th;
+const root=zh?'/zh':'';
+---
+<aside class="reference">
+ {text?<><p>{category?t('พระสูตรกล่าวถึงการแสดงกายในหลายรูปแบบ ส่วนชื่อและลักษณะของปางในงานศิลปะเกิดขึ้นภายหลัง','經中說明隨緣示現各種身形，造像的名號與形制則在後世形成。'):t('ใช้อ่านเทียบที่มาของบทสวด สำนวนและคำอ่านในพิธีอาจต่างกันตามสำนัก','可對照經典出處，各道場的課誦版本和讀音可能不同。')}</p>
+ <a href={'https://tripitaka.cbeta.org/mobile/index.php?index='+text[0]}>{zh?text[2]:text[1]} · CBETA {text[0]} ↗</a></>
+ :category==='pang'?<><p>{t('ชื่อปางและสิ่งที่ทรงถือเป็นส่วนหนึ่งของประเพณีการสร้างภาพ แต่ละท้องถิ่นอาจใช้ชื่อต่างกัน','法相的名稱與持物屬於造像傳統，各地用名可能不同。')}</p>
+ <a href="https://taiwan33.org/about/manifestations/">{t('เทียบชื่อ 33 ปางกับชุดภาพของไต้หวัน','對照台灣三十三觀音法相')} ↗</a></>
+ :category==='days'?<><p>{t('วันตามปฏิทินจันทรคติจีนใช้ดูวันสำคัญ ส่วนกำหนดพิธีของตำหนักให้ดูประกาศในแต่ละครั้ง','農曆日期供參考，法會時間以本堂公告為準。')}</p>
+ <a href={root+'/calendar'}>{t('ปฏิทินและเวลาเปิด','節日與開放時間')}</a> · <a href={slug==='three-guanyin-days'?'https://www.fgs.org.tw/tpevihara/activity_detail?ItmID=0&LstID=7&news_no=20210305000010':'https://www.hko.gov.hk/en/gts/time/conversion.htm'}>{slug==='three-guanyin-days'?t('วันสำคัญตามคติจีน · ฝอกวงซาน','佛光山'):t('ตารางเทียบวันจีน','農曆對照表')} ↗</a></>
+ :wish?<p>{t('การเลือกปางตามเรื่องที่ขอพรเป็นความเชื่อของผู้ศรัทธา คำอธิษฐานเป็นเพียงตัวอย่าง ใช้ถ้อยคำของตัวเองได้ และไม่มีการรับรองผล','依心願選擇法相是民間信仰習慣。祈願文僅供參考，可用自己的話表達，不保證結果。')}</p>
+ :<p>{t('คำแนะนำนี้อิงธรรมเนียมของตำหนักผู่โถว สถานที่อื่นอาจมีวิธีปฏิบัติต่างกัน','以下為本堂參拜習慣，其他道場的做法可能不同。')} <a href={root+'/first-visit'}>{t('คู่มือมาครั้งแรก','初次參拜指南')}</a></p>}
+</aside>
+<style>
+.reference{margin:20px 0;padding:14px 18px;border-inline-start:3px solid var(--frame-gold);background:var(--surface-2);color:var(--ink-2);font-size:1rem;line-height:1.8;overflow-wrap:anywhere}
+.reference p{margin:0}
+</style>

@@ -42,6 +42,14 @@ function show(n:number){
   idx=(n+works.length)%works.length;
   const w=works[idx]!;
   pick.value=w.slug;
+  const keep=q('bookmark');
+  keep.dataset.bookmark=w.slug;
+  keep.dataset.name=zh?w.cn:w.th;
+  window.dispatchEvent(new Event('putuo:mount'));
+  img.onload=()=>{
+    if(!document.documentElement.hasAttribute('data-still')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
+      img.animate([{opacity:.5},{opacity:1}],{duration:280,easing:'ease-out'});
+  };
   zoom(1);
   img.alt=(w.art?(zh?'示意圖 · ':'ภาพประกอบ · '):'')+(zh?w.cn:w.th);
   q('art').hidden=!w.art;
@@ -94,7 +102,7 @@ pane.onpointermove=e=>{
  if(fingers.size===2){
   const [a,b]=Array.from(fingers.values());
   const next=distance();
-  zoomAt(scale*next/pinch,(a!.x+b!.x)/2,(a!.y+b!.y)/2);
+  if(pinch>0)zoomAt(scale*next/pinch,(a!.x+b!.x)/2,(a!.y+b!.y)/2);
   pinch=next;
  }else if(scale>1){
   x+=e.clientX-previous.x;y+=e.clientY-previous.y;
@@ -134,6 +142,20 @@ async function card(){
  message.textContent=zh?'準備中…':'กำลังจัดวางการ์ด…';
  const link=new URL(location.pathname+'?card='+encodeURIComponent(w.slug),hall.dataset.site).href;
  history.replaceState(history.state,'','#card/'+w.slug);
+ const manual=q<HTMLInputElement>('manual-link');
+ manual.hidden=true;
+ manual.value=link;
+ q('copy-link').onclick=async()=>{
+  try{
+   await navigator.clipboard.writeText(link);
+   if(renderId===seq)message.textContent=zh?'已複製連結':'คัดลอกลิงก์การ์ดแล้ว';
+  }catch{
+   if(renderId!==seq)return;
+   manual.hidden=false;
+   manual.select();
+   message.textContent=zh?'請手動複製':'เลือกลิงก์แล้ว กดคัดลอกได้เลย';
+  }
+ };
  q<HTMLAnchorElement>('line').href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(link);
  q<HTMLAnchorElement>('fb').href='https://www.facebook.com/sharer/sharer.php?u='+encodeURIComponent(link);
  try{
