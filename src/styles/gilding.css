@@ -1,0 +1,34 @@
+@media screen {
+  #main:has(>.paper-clouds){position:relative;isolation:isolate}
+  .paper-clouds{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:-1;color:var(--frame-gold);opacity:.13}
+  .paper-clouds svg{position:absolute;top:28px;left:-3%;width:clamp(140px,21vw,400px)}
+  .paper-clouds svg+svg{top:auto;left:auto;right:-4%;bottom:96px;transform:scaleX(-1)}
+  .lotus-rule{display:flex;align-items:center;justify-content:center;color:var(--frame-gold);gap:14px;padding:26px 0;background:linear-gradient(0deg,#ab752413,transparent)}
+  .lotus-rule svg{width:74px}
+  .lotus-rule::before,.lotus-rule::after{content:"";width:min(29vw,240px);height:5px;background:linear-gradient(90deg,transparent,currentColor) 0 0/100% 1px no-repeat,linear-gradient(90deg,transparent,currentColor) right bottom/70% 1px no-repeat}
+  .lotus-rule::after{transform:rotateY(180deg)}
+  #main :is(.prose,.arrival,.finder,.explore,.guide) h1,#main .section-head h2{text-wrap:balance;line-height:1.5}
+  #main :is(.prose,.arrival,.explore,.guide) p{line-height:1.88;text-wrap:pretty}
+  #main :is(.pang-card,.pang) .mount,#main .picks img{
+    box-shadow:inset 0 0 0 1px #ffe7ad,0 0 0 1px #70411f,0 0 0 3px #edcf92,0 0 0 4px #9b682c,0 12px 20px #49150726;
+  }
+  #main .picks img{margin-bottom:14px}
+  #main .welcome .frame{box-shadow:0 0 0 1px #efd197,0 0 0 3px #75441e,0 0 0 4px #d4a359,0 12px 30px #400a142b}
+  html[data-night],html[data-night] .zone-gilt{
+    --ground:#230910;--surface:#3b101c;--surface-2:#320d17;--surface-sunk:#4b1520;
+    --line:#794634;--line-strong:#b9874b;--frame-gold:#d2a660;--gold:#f4cc83;
+  }
+  html[data-night] .paper-clouds{opacity:.16}
+  html[data-night] .welcome{background:radial-gradient(ellipse at 68% 33%,#681e2b,#260911 78%)}
+  html[data-night] .museum .hall{background:radial-gradient(ellipse at 30% 35%,#55101d,#1d050e 80%)}
+  html[data-night] .lotus-rule{background:linear-gradient(0deg,#62132666,transparent)}
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  #main .picks a img,#main .choices a,.hall .make{transition:transform .28s ease,box-shadow .28s ease}
+  .lotus-rule svg{animation:lotus-arrival .65s ease-out both}
+  @keyframes lotus-arrival{from{transform:translateY(5px);opacity:.6}}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  #main .picks a:hover img,#main .choices a:hover,.hall .make:hover{transform:translateY(-3px)}
+}
+@media print{.lotus-rule,.paper-clouds{display:none}}
