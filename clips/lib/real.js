@@ -1,0 +1,221 @@
+// แม่แบบ "สมจริง" ของซีรีส์ ๓๓ ปาง (รุ่น ๒) ขับด้วย window.EP ชุดเดียวกับ episode.js
+// องค์ = ภาพถ่ายเดิม + แสงใหม่จาก relief.png (WebGL)  ห้อง แท่น วัตถุ = ภาพเรนเดอร์จาก clips/scene (ภาพจำลอง)
+// หน่วยโลกเป็นเมตร องค์สูง 1 ม. เท้าอยู่ที่ z=0  กล้องเรนเดอร์ฉากอยู่ห่างองค์ 3 ม. สูง .85 ม.
+const DUR = 50, E = window.EP;
+const num = (s) => String(s).replace(/[๐-๙]/g, (c) => String(c.charCodeAt(0) & 15)); // เว็บใช้เลข 0–9
+let IM = {}, RIP = [], GRAIN;
+const mk = (w = W, h = H) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const L2 = mk(), l2 = L2.getContext('2d'), BGC = mk(W / 4, H / 4), bgx = BGC.getContext('2d'), RC = mk(), rcx = RC.getContext('2d');
+
+// ---------- องค์: เปลี่ยนแสง และเลื่อนตามความลึกเมื่อกล้องขยับข้าง ----------
+const GLC = mk(), gl = GLC.getContext('webgl2', { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false });
+const FS = `#version 300 es
+precision highp float; in vec2 p; out vec4 o;
+uniform sampler2D T, N; uniform vec4 box; uniform vec2 par; uniform vec3 key, rim, amb; uniform vec4 kc, rc; uniform float gloss;
+void main(){
+  vec2 uv = (p - box.xy) / box.zw;                       // พิกเซลจอ → ตำแหน่งบนภาพองค์
+  vec2 q = uv; for (int i = 0; i < 4; i++) q = uv - par * (texture(N, clamp(q, 0., 1.)).b - .35);
+  if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1.) { o = vec4(0); return; }
+  vec4 c = texture(T, q); if (c.a < .004) { o = vec4(0); return; }
+  vec3 n = vec3(texture(N, q).rg * 2. - 1., 0.); n.z = sqrt(max(.02, 1. - dot(n.xy, n.xy)));
+  vec3 a = pow(c.rgb / max(c.a, .01), vec3(2.2));
+  float k = clamp(dot(n, normalize(key)) * .84 + .16, 0., 1.), r = pow(clamp(dot(n, normalize(rim)), 0., 1.), 2.2);
+  vec3 hv = normalize(normalize(key) + vec3(0, 0, 1)); float s = pow(clamp(dot(n, hv), 0., 1.), 46.) * gloss;
+  float foot = mix(1., .72, smoothstep(.72, 1., q.y));    // แสงอ่อนลงใกล้แท่น
+  vec3 l = a * (amb + kc.rgb * kc.a * k * foot + rc.rgb * rc.a * r) + kc.rgb * s * kc.a * .22;
+  float lum = dot(c.rgb / max(c.a, .01), vec3(.333));      // ประกายบนผิวเคลือบจากภาพถ่ายเดิม
+  l += kc.rgb * smoothstep(.925, 1., lum) * .55 * (.25 + k);
+  l = l * (1. + l * .10) / (1. + l * .36);                // เก็บส่วนสว่างไม่ให้ขาวโพลน
+  o = vec4(pow(l, vec3(1. / 2.2)) * c.a, c.a);
+}`;
+const VS = `#version 300 es
+in vec2 a; out vec2 p; void main(){ p = vec2(a.x * .5 + .5, .5 - a.y * .5) * vec2(${W}., ${H}.); gl_Position = vec4(a, 0, 1); }`;
+let U;
+function glInit() {
+  const pr = gl.createProgram();
+  for (const [ty, src] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) {
+    const s = gl.createShader(ty); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); gl.attachShader(pr, s);
+  }
+  gl.linkProgram(pr); gl.useProgram(pr);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+  [IM.statue, IM.relief].forEach((im, i) => {
+    gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, i === 0); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  });
+  U = Object.fromEntries(['T', 'N', 'box', 'par', 'key', 'rim', 'amb', 'kc', 'rc', 'gloss'].map((n) => [n, gl.getUniformLocation(pr, n)]));
+  gl.uniform1i(U.T, 0); gl.uniform1i(U.N, 1);
+}
+
+// ---------- กล้อง ----------
+// คีย์: [เวลา, จุดโฟกัส x, z (ม.), ตำแหน่งบนจอ sx, sy, S = พิกเซลต่อเมตร, ระยะกล้อง c, กล้องเยื้องข้าง ox]
+const ease = (r) => r * r * (3 - 2 * r);
+function camAt(keys, t) {
+  let i = 0; while (i < keys.length - 2 && t > keys[i + 1][0]) i++;
+  const a = keys[i], b = keys[i + 1], r = clamp((t - a[0]) / (b[0] - a[0])), k = (b[0] - a[0]) > 3 ? r : ease(r);
+  const [fx, fz, sx, sy, S, c, ox] = a.slice(1).map((v, j) => lerp(v, b[j + 1], k));
+  return { S, c, ox, px: sx - S * (fx - ox), py: sy + S * (fz - .85) };   // จุดหลักของภาพ (แนวแกนกล้อง)
+}
+
+const BASE = { drop: .0607, ar: .409, br: .202 };
+/** วาดห้อง + แท่น + องค์  o = { bgBlur, blur, light: {...}, bgDim } */
+function hall(g, t, C, o = {}) {
+  const dBG = 2.3, F = C.S * C.c, sB = F * ((3 + dBG) / 3) / (C.c + dBG);       // พิกเซลต่อเมตรของแผ่นฉากหลัง
+  const bw = 1.96875 * sB, bh = 3.5 * sB, bX = C.px - C.ox * F / (C.c + dBG) - bw / 2, bY = C.py + .85 * sB - bh / 2;
+  bgx.filter = `blur(${(o.bgBlur ?? 0) / 4 + .01}px)`; bgx.fillStyle = '#120302'; bgx.fillRect(0, 0, W / 4, H / 4);
+  bgx.drawImage(IM.bg, bX / 4, bY / 4, bw / 4, bh / 4);
+  g.save(); g.imageSmoothingQuality = 'high';
+  if ((o.bgBlur ?? 0) > 3) g.drawImage(BGC, 0, 0, W, H); else { g.fillStyle = '#120302'; g.fillRect(0, 0, W, H); g.drawImage(IM.bg, bX, bY, bw, bh); }
+  if (o.bgDim) { g.fillStyle = `rgba(10,2,1,${o.bgDim})`; g.fillRect(0, 0, W, H); }
+  const X = (x) => C.px + C.S * (x - C.ox), Y = (z) => C.py - C.S * (z - .85);
+  if (o.blur) g.filter = `blur(${o.blur}px)`;
+  g.drawImage(IM.table, X(-.7875), Y(1.4), 1.575 * C.S, 2.8 * C.S);
+  const br = BASE.br, cs = (dx, r, a, b) => { g.save(); g.filter = `blur(${b + (o.blur || 0)}px)`; g.fillStyle = `rgba(5,1,0,${a})`; g.beginPath(); g.ellipse(X(dx), Y(-.004), r * C.S, r * C.S * .285, 0, 0, 7); g.fill(); g.restore(); };
+  cs(.035, br * 1.10, .55, .022 * C.S); cs(.004, br * 1.012, .85, .006 * C.S);   // เงาตรงจุดที่ฐานแตะแท่น
+  const l = { key: [-.72, -.42, .55], k: 1.22, rim: [.9, -.15, .25], r: .50, amb: .060, gloss: 1.1, ...o.light };
+  gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  const w = BASE.ar * C.S;
+  gl.uniform4f(U.box, X(0) - w / 2, Y(1 - BASE.drop), w, C.S);
+  gl.uniform2f(U.par, C.ox * .13 / C.c / BASE.ar, 0);
+  gl.uniform3f(U.key, ...l.key); gl.uniform3f(U.rim, ...l.rim); gl.uniform3f(U.amb, l.amb * 1.15, l.amb * .72, l.amb * .62);
+  gl.uniform4f(U.kc, 1, .87, .70, l.k); gl.uniform4f(U.rc, 1, .62, .34, l.r); gl.uniform1f(U.gloss, l.gloss);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  g.drawImage(GLC, 0, 0); g.restore();
+}
+
+/** ฉากวัตถุเต็มจอ (ชามน้ำ) พร้อมวงน้ำที่ขยับจริง */
+function prop(g, t, t0, t1) {
+  const k = seg(t, t0, t1), z = lerp(1.07, 1.15, k), w = W * z, h = H * z, x = W * .5 - w * .5 - 14 * k, y = -14 * k;
+  g.save(); g.imageSmoothingQuality = 'high'; g.drawImage(IM.prop, x, y, w, h);
+  if (RIP.length) {
+    const [x0, y0, x1, y1] = E.rippleBox, f = clamp((t - t0) * 15, 0, RIP.length - 1.001), i = Math.floor(f);
+    rcx.globalCompositeOperation = 'source-over'; rcx.globalAlpha = 1; rcx.clearRect(0, 0, W, H);
+    const R = [x0 * W, y0 * H, (x1 - x0) * W, (y1 - y0) * H];
+    rcx.drawImage(RIP[i], ...R); rcx.globalAlpha = f - i; rcx.drawImage(RIP[i + 1], ...R); rcx.globalAlpha = 1;
+    rcx.globalCompositeOperation = 'destination-in'; rcx.filter = 'blur(7px)'; rcx.beginPath(); rcx.ellipse(...E.waterEllipse.map((v, j) => v * [W, H, W, H][j]), 0, 0, 7); rcx.fill(); rcx.filter = 'none';
+    g.drawImage(RC, x, y, w, h);
+  }
+  g.restore();
+}
+
+/** ภาพหน้าตำหนักจริง เต็มจอ: ต่อท้องฟ้าด้านบนและลานด้านล่างด้วยขอบภาพเดิมที่เบลอ */
+function exterior(g, t, t0, t1) {
+  const k = seg(t, t0, t1), z = lerp(1.62, 1.78, k), w = W * z, h = IM.ext.height * w / IM.ext.width, x = 540 - w * .5, y = 900 - h * .52, iw = IM.ext.width, ih = IM.ext.height;
+  g.save(); g.fillStyle = '#1b1a20'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high'; g.filter = 'blur(16px)';
+  g.drawImage(IM.ext, 0, 0, iw, ih * .02, x, -60, w, y + 90); g.drawImage(IM.ext, 0, ih * .97, iw, ih * .03, x, y + h - 30, w, H - y - h + 90); g.filter = 'none';
+  l2.globalCompositeOperation = 'source-over'; l2.clearRect(0, 0, W, H); l2.drawImage(IM.ext, x, y, w, h); l2.globalCompositeOperation = 'destination-in';
+  const m = l2.createLinearGradient(0, y, 0, y + h); m.addColorStop(0, 'rgba(0,0,0,0)'); m.addColorStop(.07, '#000'); m.addColorStop(.93, '#000'); m.addColorStop(1, 'rgba(0,0,0,0)');
+  l2.fillStyle = m; l2.fillRect(0, 0, W, H); l2.globalCompositeOperation = 'source-over'; g.drawImage(L2, 0, 0); g.restore();
+}
+
+function scrim(g, y0, y1, a, col = '14,3,2') { // แถบมืดไล่เฉดใต้ข้อความ
+  const s = g.createLinearGradient(0, y0, 0, y1); s.addColorStop(0, `rgba(${col},0)`); s.addColorStop(.45, `rgba(${col},${a * .8})`); s.addColorStop(1, `rgba(${col},${a})`);
+  g.fillStyle = s; g.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); if (y1 >= H) return; if (y1 > y0) { g.fillStyle = `rgba(${col},${a})`; g.fillRect(0, y1, W, H - y1); }
+}
+function finish(t) { // ขอบมืดแบบเลนส์ และเกรนฟิล์มบาง ๆ ให้ภาพถ่ายกับฉากเรนเดอร์เป็นเนื้อเดียวกัน
+  const g = cx.createRadialGradient(540, 900, 620, 540, 960, 1260); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(6,1,0,.42)');
+  cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+  const f = Math.round(t * FPS); cx.save(); cx.globalCompositeOperation = 'overlay'; cx.globalAlpha = .055;
+  cx.drawImage(GRAIN, -((f * 97) % 256), -((f * 61) % 256)); cx.restore();
+}
+
+const FU = (E.face[0] - .5) * BASE.ar, FZ = () => 1 - BASE.drop - E.face[1];
+const HU = (E.hand[0] - .5) * BASE.ar, HZ = () => 1 - BASE.drop - E.hand[1];
+let K;
+function keys() {
+  const f = FZ(), h = HZ(), mz = Math.min(h, f - .02);
+  K = {
+    hook: [[0, FU, f, 560, 1010, 1330, 2.5, -.16], [7.4, FU, f, 540, 930, 1520, 2.15, .05]],
+    main: [[6.6, 0, 0, 540, 902, 830, 3.1, -.16], [12.4, 0, 0, 540, 906, 862, 2.95, -.02], [14.0, .01, .56, 540, 560, 1640, 1.95, .02], [19.8, FU, f, 540, 470, 1640, 1.75, .16]],
+    hand: [[26.0, lerp(HU, FU, .5), mz, 520, 590, 1840, 1.9, -.20], [30.5, lerp(HU, FU, .5), mz, 540, 580, 1930, 1.8, -.10], [32.0, FU, f, 540, 560, 2180, 1.7, .0], [36, FU, f, 540, 550, 2280, 1.62, .08]],
+    end: [[41.6, 0, 0, 540, 1395, 800, 3.3, .16], [50, 0, 0, 540, 1400, 850, 3.05, -.04]],
+  };
+}
+// ภาพของแต่ละฉาก (ยังไม่มีข้อความ)
+const SHOTS = [
+  [0, 7.0, (g, t) => {
+    const f = ease(seg(t, 1.5, 3.1)), up = ease(seg(t, 0, 3.6)); // ปรับโฟกัสจากชามน้ำไปที่องค์ พร้อมแสงค่อย ๆ สว่าง
+    hall(g, t, camAt(K.hook, t), { bgBlur: 26, blur: lerp(6.5, 0, f), bgDim: lerp(.45, .25, up), light: { key: [lerp(-.95, -.6, up), -.38, lerp(.12, .62, up)], k: lerp(.9, 1.28, up), r: lerp(.8, .5, up), amb: lerp(.045, .060, up) } });
+    const z = lerp(1.02, 1.16, seg(t, 0, 7.2)), w = W * z, h = H * z; g.save();
+    if (f > .01) g.filter = `blur(${lerp(0, 20, f)}px)`;
+    g.drawImage(IM.low, 540 - w / 2 + lerp(20, -50, seg(t, 0, 7.2)), lerp(600, 700, seg(t, 0, 7.2)) - (h - H) * .5, w, h); g.restore();
+    scrim(g, 860, 0, .62);
+  }],
+  [7.0, 19.5, (g, t) => { const c = camAt(K.main, t), n = seg(t, 12.4, 14.2);
+    hall(g, t, c, { bgBlur: lerp(0, 22, n), bgDim: .22 * n, light: { key: [lerp(-.8, -.45, seg(t, 7, 19.5)), -.45, .58], k: 1.26 } });
+    if (n) scrim(g, 760, 1200, .985 * n); }],
+  [19.5, 26.3, (g, t) => { prop(g, t, 19.3, 26.6); scrim(g, 1000, 0, .60); }],
+  [26.3, 35.5, (g, t) => { const n = ease(seg(t, 30.5, 32));
+    hall(g, t, camAt(K.hand, t), { bgBlur: lerp(24, 34, n), bgDim: lerp(.25, .5, n), light: { key: [lerp(-.9, -.25, seg(t, 26.3, 33.5)), -.5, .6], k: lerp(1.2, 1.3, n), r: lerp(.45, .65, n), amb: lerp(.06, .045, n) } });
+    scrim(g, 780, 1200, .985); }],
+  [35.5, 42, (g, t) => { exterior(g, t, 35.3, 42.2); scrim(g, 520, 0, .74); scrim(g, 1180, 1420, .80); }],
+  [42, 50, (g, t) => { hall(g, t, camAt(K.end, t), { light: { key: [lerp(-.55, -.8, seg(t, 42, 50)), -.42, .58], k: 1.26 } }); scrim(g, 640, 0, .72); }],
+];
+const XF = .4; // ช่วงซ้อนภาพระหว่างฉาก
+
+function render(t) {
+  cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.filter = 'none';
+  let i = SHOTS.findIndex((s) => t < s[1]); if (i < 0) i = SHOTS.length - 1;
+  SHOTS[i][2](cx, t);
+  const nx = SHOTS[i + 1], a = nx ? seg(t, nx[0] - XF, nx[0]) : 0;
+  if (a > 0) { const M = render.mix ||= mk(), mg = M.getContext('2d'); mg.clearRect(0, 0, W, H); nx[2](mg, t); cx.globalAlpha = ease(a); cx.drawImage(M, 0, 0); cx.globalAlpha = 1; }
+  finish(t);
+
+  const no = num(E.no), all = num('๓๓'), th = (s) => num(s);
+  seriesTag(clamp(1 - seg(t, 5.8, 6.3)), 150, `ปางที่ ${no} ใน ${all} ปาง`);
+  block(t, E.hook.map((s, i) => ({ text: th(s), fam: 'tri', w: 600, size: i ? 80 : 100, color: i ? gold : cream })), 540, 222, 0, 6.1, { instant: true });
+  block(t, [
+    { text: `ปางที่ ${no} ใน ${all} ปาง`, fam: 'plex', w: 500, size: 58, color: gold, track: 2 },
+    { text: E.name, fam: 'tri', w: 600, size: 104, color: cream, gapBefore: 0 },
+    { text: E.zh, fam: 'tc', w: 700, size: 108, color: bright, gapBefore: 4, lh: 128 },
+    { text: E.reading, fam: 'plex', w: 500, size: 58, color: gold },
+  ], 540, 1172, 7.2, 12.3);
+  block(t, [
+    { text: E.meaning.label, fam: 'plex', w: 500, size: 62, color: gold, track: 2 },
+    ...E.meaning.lines.map((s, i) => ({ text: th(s), fam: 'tri', w: 600, size: E.meaning.size || 74, color: i === E.meaning.lines.length - 1 ? gold : cream, gapBefore: i ? 0 : 8 })),
+  ], 540, 1110, 13.9, 19.1);
+  block(t, [
+    { text: 'รู้ไหม', fam: 'plex', w: 500, size: 64, color: gold, track: 2 },
+    ...E.know.map((s, i) => ({ text: th(s), fam: 'tri', w: 600, size: E.knowSize || 68, color: i % 2 ? gold : cream, gapBefore: i ? 0 : 6 })),
+  ], 540, 118, 19.8, 25.9);
+  block(t, [
+    { text: 'ตามธรรมเนียมของตำหนัก', fam: 'tri', w: 600, size: 66, color: cream },
+    { text: 'ปางนี้อยู่ในหมวด', fam: 'tri', w: 600, size: 66, color: cream },
+  ], 540, 1100, 26.7, 30.6);
+  const n = E.wishes.length; E.wishes.forEach((w, i) => chip(t, w, 540 + (i - (n - 1) / 2) * 320, 1375, 27.3 + i * .15, 30.6));
+  if (E.note) block(t, [{ text: E.note, fam: 'plex', w: 500, size: 52, color: gold }], 540, 1440, 27.2, 35.1, { maxW: 820 });
+  block(t, [
+    { text: 'คำอธิษฐานตามธรรมเนียมตำหนัก', fam: 'plex', w: 500, size: 62, color: gold, track: 1 },
+    ...E.prayer.map((s, i, arr) => ({ text: (i ? '' : '“') + th(s) + (i === arr.length - 1 ? '”' : ''), fam: 'tri', w: 600, size: 70, color: cream, gapBefore: i ? 0 : 8 })),
+  ], 540, 1110, 31.0, 35.1);
+  block(t, [
+    { text: 'ตำหนักผู่โถวเจ้าแม่กวนอิม', fam: 'tri', w: 600, size: 72, color: cream },
+    { text: '普陀觀音堂', fam: 'tc', w: 700, size: 92, color: bright, gapBefore: 8, lh: 124 },
+  ], 540, 110, 35.8, 41.6);
+  block(t, [
+    { text: 'ถนนพุทธมณฑลสาย 2', fam: 'plex', w: 500, size: 58, color: gold },
+    { text: 'ไม่จุดธูปเทียน กราบด้วยการพนมมือ', fam: 'tri', w: 600, size: 58, color: cream, gapBefore: 14 },
+  ], 540, 1368, 36.4, 41.6);
+  seriesTag(outQ(seg(t, 42.3, 42.9)), 150, `${all} ปางเจ้าแม่กวนอิม`);
+  block(t, [
+    { text: 'อ่านเรื่องเต็มของปางนี้', fam: 'plex', w: 500, size: 62, color: gold },
+    { text: 'putuoguanyin.com', fam: 'tri', w: 600, size: 88, color: cream, gapBefore: 6 },
+  ], 540, 210, 42.6, 99);
+  block(t, [{ text: 'ฉากห้องและแท่นเป็นภาพจำลอง', fam: 'plex', w: 500, size: 40, color: gold }], 540, 1560, 43.2, 99);
+  const f = seg(t, 49.3, 50); if (f > 0) { cx.fillStyle = `rgba(14,3,2,${inOut(f) * .92})`; cx.fillRect(0, 0, W, H); }
+}
+
+window.TAG_SIZE = 58; window.DUR = DUR; window.FPS = FPS; window.render = render;
+window.READY = (async () => {
+  const S = '../scene/assets/', src = { statue: 'assets/statue.webp', relief: 'assets/relief.png', table: 'assets/table.webp', bg: S + 'hall-bg.webp', prop: `${S}${E.prop}.webp`, low: `${S}${E.prop}-low.webp`, ext: '../../photos-src/shrine-exterior.jpg' };
+  await Promise.all(Object.entries(src).map(async ([k, v]) => { IM[k] = await img(v); }));
+  RIP = await Promise.all(Array.from({ length: E.ripples || 0 }, (_, i) => img(`${S}${E.prop}-water/${String(i).padStart(3, '0')}.webp`)));
+  BASE.ar = IM.statue.width / IM.statue.height; if (E.baseR) { BASE.br = E.baseR; BASE.drop = .85 * 3 / (3 - E.baseR) - .85; }
+  const gc = mk(W + 256, H + 256), gg = gc.getContext('2d'), id = gg.createImageData(gc.width, gc.height); let s = 1234567;
+  for (let i = 0; i < id.data.length; i += 4) { s = (s * 1103515245 + 12345) & 0x7fffffff; const v = (s >> 16) & 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
+  gg.putImageData(id, 0, 0); GRAIN = gc;
+  glInit(); keys(); await loadFonts(); render(0); return true;
+})();
