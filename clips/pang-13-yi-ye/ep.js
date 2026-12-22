@@ -47,6 +47,6 @@ window.EP = {
     0.1911,
     0.0109
   ],
-  "flip": true,
-  "prop2": "lotus"
+  "prop2": "lotus",
+  "flip": true
 };

@@ -185,7 +185,7 @@ const PROPS = {
   willow: { low: 1, frames: 105, fps: 15, box: [.04, .40, .92, .74], ellipse: [.457, .611, .355, .087], views: { know: [1.16, 1.22, 0, -.013, .07, .06] } },
   sea: { side: 1, light: { k: 1.0, r: 1.9, rc: [1, .52, .22], kc: [1, .80, .56], amb: .125 }, sun: [.675, .385], full: 1, frames: 90, fps: 12, views: { open: [1.36, 1.28, .02, -.02, .17, .13], know: [1.20, 1.28, 0, -.02, .09, .12] } }, lake: { full: 1, frames: 72, fps: 9.7 }, moon: { full: 1, frames: 72, fps: 9.7 }, falls: { full: 1, frames: 60, fps: 8 }, silk: { full: 1, frames: 48, fps: 6.4 },
   clouds: { full: 1, frames: 24, fps: 3.2 }, lotus: { full: 1, low: 1, frames: 60, fps: 8 }, leaves: { full: 1, low: 1, frames: 48, fps: 6.4 },
-  rays: { side: 1, dust: 1, light: { r: 1.5, rc: [1, .80, .56] } }, scroll: { b: 1, low: 1 }, clam: { low: 1, lowY: -330 }, basket: { b: 1, low: 1, lowZ: .74, lowX: 290, lowY: 0 },
+  rays: { side: 1, dust: 1, light: { r: 1.5, rc: [1, .80, .56] } }, scroll: { b: 1, low: 1 }, clam: { low: 1, lowY: -170, views: { know: [1.14, 1.2, 0, 0, -.03, -.05] } }, basket: { b: 1, low: 1, lowZ: .74, lowX: 290, lowY: 0 },
 };
 const FLIP = (view) => Array.isArray(E.flip) ? E.flip[view === 'know' ? 1 : 0] : E.flip;
 const SC = {}; for (const [v, n] of [['open', E.prop], ['know', E.prop2 || E.prop]]) SC[v] = { n, P: PROPS[n], I: {}, RIP: [] };
@@ -236,9 +236,12 @@ const XF = .6; // ช่วงซ้อนภาพระหว่างฉา�
 
 function render(t) {
   cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.filter = 'none';
-  let i = SHOTS.findIndex((s) => t < s[1] + (s === SHOTS[SHOTS.length - 1] ? 1 : XF / 2)); if (i < 0) i = SHOTS.length - 1;
+  const dip = (n) => n >= 4;                    // เข้าและออกจากภาพหน้าตำหนักใช้หรี่ไฟ ไม่ซ้อนองค์กับอาคาร
+  let i = SHOTS.findIndex((s, n) => t < s[1] + (n === SHOTS.length - 1 ? 1 : dip(n + 1) ? 0 : XF / 2)); if (i < 0) i = SHOTS.length - 1;
   SHOTS[i][2](cx, t);
-  if (i < SHOTS.length - 1 && t > SHOTS[i][1] - XF / 2) { // ซ้อนฉากถัดไปขึ้นมา
+  const d = Math.max(dip(i + 1) && i < SHOTS.length - 1 ? seg(t, SHOTS[i][1] - XF / 2, SHOTS[i][1]) : 0, dip(i) ? 1 - seg(t, SHOTS[i][0], SHOTS[i][0] + XF / 2) : 0);
+  if (d > 0) { cx.fillStyle = `rgba(16,3,2,${ease(d)})`; cx.fillRect(0, 0, W, H); }
+  if (!dip(i + 1) && t > SHOTS[i][1] - XF / 2) { // ซ้อนฉากถัดไปขึ้นมา
     xcx.save(); xcx.clearRect(0, 0, W, H); SHOTS[i + 1][2](xcx, t); xcx.restore();
     cx.globalAlpha = ease(seg(t, SHOTS[i][1] - XF / 2, SHOTS[i][1] + XF / 2)); cx.drawImage(XC, 0, 0); cx.globalAlpha = 1;
   }

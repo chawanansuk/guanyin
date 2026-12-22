@@ -22,7 +22,7 @@ for d in sorted(glob.glob('pang-*')):
     if d.endswith('v2'): continue
     e = OLD.get(n) or json.loads(open(d + '/ep.js').read().split('window.EP =', 1)[1].strip().rstrip(';'))
     if not os.path.exists(f'{bd}/{n}.base'): print('ยังไม่มีแท่น', d); continue
-    for k in ('motif', 'faceZoom', 'ripples', 'rippleBox', 'waterEllipse', 'baseR'): e.pop(k, None)
+    for k in ('motif', 'faceZoom', 'ripples', 'rippleBox', 'waterEllipse', 'baseR', 'views', 'flip', 'prop2', 'hookKeys', 'noBase'): e.pop(k, None)
     e['prop'] = SCENE[i]; e['face'], e['hand'] = pos[str(i)]; e['base'] = [float(x) for x in open(f'{bd}/{n}.base').read().split()[1:]]
     if i in PROP2: e['prop2'] = PROP2[i]
     if i in FLIP: e['flip'] = True

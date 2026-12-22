@@ -45,6 +45,7 @@ window.EP = {
     0.1944,
     0.0
   ],
+  "prop2": "rays",
   "views": {
     "know": [
       1.24,
@@ -54,6 +55,5 @@ window.EP = {
       -0.06,
       -0.12
     ]
-  },
-  "prop2": "rays"
+  }
 };
