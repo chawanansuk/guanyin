@@ -152,6 +152,7 @@ function finish(t) { // ขอบมืดแบบเลนส์ และเ�
   cx.drawImage(GRAIN, -((f * 97) % 256), -((f * 61) % 256)); cx.restore();
 }
 
+const HOOK = () => E.hook.map((s, i) => ({ text: num(s), fam: 'tri', w: 600, size: (E.hookSize || [100, 80])[i ? 1 : 0], color: i ? gold : cream }));
 const FU = (E.face[0] - .5) * BASE.ar, FZ = () => 1 - BASE.drop - E.face[1];
 const HU = (E.hand[0] - .5) * BASE.ar, HZ = () => 1 - BASE.drop - E.hand[1];
 let K;
@@ -160,14 +161,15 @@ const PROPS = {
   willow: { low: 1, frames: 105, fps: 15, box: [.04, .40, .92, .74], ellipse: [.457, .611, .355, .087] },
   sea: { full: 1, frames: 90, fps: 12 }, lake: { full: 1, frames: 90, fps: 12 }, moon: { full: 1, frames: 90, fps: 12 }, falls: { full: 1, frames: 90, fps: 12 }, silk: { full: 1, frames: 60, fps: 8 },
   clouds: { full: 1, frames: 30, fps: 3.6 }, lotus: { full: 1, low: 1, frames: 90, fps: 12 }, leaves: { full: 1, low: 1, frames: 60, fps: 8 },
-  rays: { b: 1, dust: 1 }, scroll: { b: 1, low: 1 }, basket: { b: 1, low: 1 },
+  rays: { dust: 1 }, scroll: { b: 1, low: 1 }, basket: { b: 1 },
 };
 const PROP = PROPS[E.prop];
 function keys() {
   const f = FZ(), h = HZ(), mz = Math.min(h, f - .02);
   const wide = Math.max(1, BASE.ar / .62); // องค์กว้างมาก (ทรงสิงห์) ถอยกล้องให้เห็นครบ
+  const dy = Math.max(0, wrapLines(HOOK(), undefined).length - 3) * 80;     // ข้อความเปิดเกินสามบรรทัด เลื่อนองค์ลงให้พ้น
   K = {
-    hook: [[0, FU, f, 560, 1010, 1330, 2.5, -.16], [7.4, FU, f, 540, 930, 1520, 2.15, .05]],
+    hook: [[0, FU, f, 560, 1010 + dy, 1330, 2.5, -.16], [7.4, FU, f, 540, 930 + dy, 1520 - dy, 2.15, .05]],
     main: [...(E.noBase ? [[6.6, 0, .55, 540, 640, 1130, 2.7, -.16], [12.4, 0, .55, 540, 640, 1190, 2.5, .02]] : [[6.6, 0, 0, 540, 926, 815, 3.15, -.20], [12.4, 0, 0, 540, 934, 850, 2.9, .02]]), [14.2, FU * .6, .60, 540, 690, 1600, 1.95, .02], [19.8, FU, f, 540, 470, 1660, 1.75, .16]],
     hand: [[26.0, lerp(HU, FU, .5), mz, 520, 590, 1840, 1.9, -.20], [30.5, lerp(HU, FU, .5), mz, 540, 580, 1930, 1.8, -.10], [32.0, FU, f, 540, 560, 2180, 1.7, .0], [36, FU, f, 540, 550, 2280, 1.62, .08]],
     end: E.noBase ? [[41.6, 0, .55, 540, 1080, 960, 3.2, .18], [50, 0, .55, 540, 1070, 1080, 2.8, -.10]] : [[41.6, 0, 0, 540, 1385, 760, 3.4, .22], [50, 0, 0, 540, 1410, 890 / wide, 2.85, -.12]],
@@ -211,9 +213,9 @@ function render(t) {
 
   const no = num(E.no), all = num('๓๓'), th = (s) => num(s);
   seriesTag(clamp(1 - seg(t, 5.8, 6.3)), 150, `ปางที่ ${no} ใน ${all} ปาง`);
-  block(t, E.hook.map((s, i) => ({ text: th(s), fam: 'tri', w: 600, size: (E.hookSize || [100, 80])[i ? 1 : 0], color: i ? gold : cream })), 540, 222, 0, 6.1, { instant: true });
+  block(t, HOOK(), 540, 222, 0, 6.1, { instant: true });
   block(t, [
-    { text: E.name, fam: 'tri', w: 600, size: 104, color: cream, gapBefore: 0 },
+    { text: E.name, fam: 'tri', w: 600, size: E.nameSize || 104, color: cream, gapBefore: 0 },
     { text: E.zh, fam: 'tc', w: 700, size: 108, color: bright, gapBefore: 4, lh: 128 },
     { text: E.reading, fam: 'plex', w: 500, size: 58, color: gold },
   ], 540, 1200, 7.2, 12.3);
@@ -263,5 +265,5 @@ window.READY = (async () => {
   const gc = mk(W + 256, H + 256), gg = gc.getContext('2d'), id = gg.createImageData(gc.width, gc.height); let s = 1234567;
   for (let i = 0; i < id.data.length; i += 4) { s = (s * 1103515245 + 12345) & 0x7fffffff; const v = (s >> 16) & 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255; }
   gg.putImageData(id, 0, 0); GRAIN = gc;
-  glInit(); keys(); await loadFonts(); render(0); return true;
+  glInit(); await loadFonts(); keys(); render(0); return true;
 })();

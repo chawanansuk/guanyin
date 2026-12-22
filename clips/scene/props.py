@@ -214,7 +214,7 @@ elif kind == 'scroll':  # คัมภีร์พับและม้วนค
         for i in range(n_): bx((dx + random.uniform(-.0005, .0005), dy + random.uniform(-.0004, .0004), bz + .0040 + i * .00095), (.108, .257, .00074), PA, .0002)
         bx((dx, dy, bz + .0055 + th), (.112, .262, .0036), IND); topz = bz + .0073 + th
     bx((-.030, .030, topz + .0003), (.030, .170, .0006), LAB, .0002); bx((-.030, .030, topz + .0004), (.0325, .1725, .0003), GOLD, .0001)
-    fc = bpy.data.curves.new('t', 'FONT'); fc.body = '經'; fc.font = bpy.data.fonts.load(HERE + '/../../.fonts-src/NotoSerifTC[wght].ttf'); fc.size = .024; fc.align_x = 'CENTER'; fc.align_y = 'CENTER'; fc.extrude = .0001; to = bpy.data.objects.new('t', fc); S.collection.objects.link(to); to.location = (-.030, .090, topz + .0009); to.parent = piv; fc.materials.append(INK)
+    fc = bpy.data.curves.new('t', 'FONT'); fc.body = '經'; fc.font = bpy.data.fonts.load(HERE + '/../../.fonts-src/NotoSerifTC[wght].ttf'); fc.size = .070; fc.align_x = 'CENTER'; fc.align_y = 'CENTER'; fc.extrude = .0001; to = bpy.data.objects.new('t', fc); S.collection.objects.link(to); to.location = (-.030, .082, topz + .0009); to.parent = piv; fc.materials.append(INK)
     # ม้วนคัมภีร์ แกนไม้หัวทอง ผูกเชือกแดง
     def roll(c, ang, L, r):
         q = bpy.data.objects.new('r', None); S.collection.objects.link(q); q.location = c; q.rotation_euler = (0, 0, ang)
