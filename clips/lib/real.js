@@ -17,7 +17,7 @@ const L2 = mk(), l2 = L2.getContext('2d'), BGC = mk(W / 4, H / 4), bgx = BGC.get
 const GLC = mk(), gl = GLC.getContext('webgl2', { premultipliedAlpha: true, preserveDrawingBuffer: true, antialias: false });
 const FS = `#version 300 es
 precision highp float; in vec2 p; out vec4 o;
-uniform sampler2D T, N; uniform vec4 box; uniform vec2 par; uniform vec3 key, rim, amb; uniform vec4 kc, rc; uniform float gloss; uniform vec2 fall; uniform vec4 wrap; uniform float con;
+uniform sampler2D T, N; uniform vec4 box; uniform vec2 par; uniform vec3 key, rim, amb; uniform vec4 kc, rc; uniform float gloss; uniform vec2 fall; uniform vec4 wrap; uniform float con, uL;
 void main(){
   vec2 uv = (p - box.xy) / box.zw;                       // พิกเซลจอ → ตำแหน่งบนภาพองค์
   vec2 q = uv; for (int i = 0; i < 4; i++) q = uv - par * (texture(N, clamp(q, 0., 1.)).b - .35);
@@ -25,7 +25,7 @@ void main(){
   vec4 c = texture(T, q); if (c.a < .004) { o = vec4(0); return; }
   vec3 n = vec3(texture(N, q).rg * 2. - 1., 0.); n.z = sqrt(max(.02, 1. - dot(n.xy, n.xy)));
   vec3 a = pow(c.rgb / max(c.a, .01), vec3(2.2));
-  float ce = mix(1., con, smoothstep(.72, .97, textureLod(T, q, 3.).a)); a = pow(a, vec3(ce)) * (1. + (ce - 1.) * .42); float hk = con > 1. ? .55 : 1.;     // ภาพที่ถ่ายในแสงแบน: เพิ่มคอนทราสต์ของภาพเดิม และลดประกายไม่ให้กลบพระพักตร์
+  float ce = mix(1., con, smoothstep(.72, .97, textureLod(T, q, 3.).a)); a = pow(a, vec3(ce)) * (1. + (ce - 1.) * uL); float hk = con > 1. ? .55 : 1.;     // ภาพที่ถ่ายในแสงแบน: เพิ่มคอนทราสต์ของภาพเดิม และลดประกายไม่ให้กลบพระพักตร์
   float k = clamp(dot(n, normalize(key)) * .92 + .08, 0., 1.), r = pow(clamp(dot(n, normalize(rim)), 0., 1.), 2.2);
   vec3 hv = normalize(normalize(key) + vec3(0, 0, 1)); float s = pow(clamp(dot(n, hv), 0., 1.), 46.) * gloss;
   float foot = mix(1., .72, smoothstep(.72, 1., q.y)) * (1. - .93 * smoothstep(fall.x, fall.y, p.y));    // แสงอ่อนลงใกล้แท่น
@@ -59,7 +59,7 @@ function glInit() {
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, im); gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   });
-  U = Object.fromEntries(['T', 'N', 'box', 'par', 'key', 'rim', 'amb', 'kc', 'rc', 'gloss', 'fall', 'wrap', 'con'].map((n) => [n, gl.getUniformLocation(pr, n)]));
+  U = Object.fromEntries(['T', 'N', 'box', 'par', 'key', 'rim', 'amb', 'kc', 'rc', 'gloss', 'fall', 'wrap', 'con', 'uL'].map((n) => [n, gl.getUniformLocation(pr, n)]));
   gl.uniform1i(U.T, 0); gl.uniform1i(U.N, 1);
 }
 
@@ -113,7 +113,7 @@ function statue(g, C, o) {
   gl.uniform4f(U.box, X(0) - w / 2, Y(1 - BASE.drop), w, C.S);
   gl.uniform2f(U.par, C.ox * .13 / C.c / BASE.ar, 0);
   gl.uniform3f(U.key, ...l.key); gl.uniform3f(U.rim, ...l.rim); gl.uniform3f(U.amb, l.amb * 1.15, l.amb * .72, l.amb * .62);
-  gl.uniform4f(U.kc, ...(l.kc || (o.scene ? MOOD.amber : M).kc), l.k); gl.uniform4f(U.rc, ...(l.rc || (o.scene ? MOOD.amber : M).rc), l.r); gl.uniform1f(U.gloss, l.gloss); gl.uniform1f(U.con, E.con || 1); gl.uniform4f(U.wrap, ...(o.scene ? l.wrap || [.42, .30, .20, .75] : [0, 0, 0, 0])); gl.uniform2f(U.fall, ...(o.fall || [5000, 6000]));
+  gl.uniform4f(U.kc, ...(l.kc || (o.scene ? MOOD.amber : M).kc), l.k); gl.uniform4f(U.rc, ...(l.rc || (o.scene ? MOOD.amber : M).rc), l.r); gl.uniform1f(U.gloss, l.gloss); gl.uniform1f(U.con, 1 + ((E.con || 1) - 1) * lerp(.40, 1, clamp((C.S / H - .55) / .6))); gl.uniform1f(U.uL, E.lift || .60); gl.uniform4f(U.wrap, ...(o.scene ? l.wrap || [.42, .30, .20, .75] : [0, 0, 0, 0])); gl.uniform2f(U.fall, ...(o.fall || [5000, 6000]));
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   g.drawImage(GLC, 0, 0); g.restore();
 }
