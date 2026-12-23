@@ -44,6 +44,15 @@ const labels = JSON.stringify({
   </div>
 </div>
 
+<script is:inline>
+  // Reserve a single line until the Bangkok time is ready. Keep the full
+  // weekly schedule if the module is blocked or the visitor is offline.
+  (function(bar) {
+    if (!bar?.matches('.hours-bar--embedded')) return;
+    bar.dataset.waiting = '';
+    setTimeout(() => delete bar.dataset.waiting, 2000);
+  })(document.currentScript.previousElementSibling);
+</script>
 <script>
   import { statusAt } from '../lib/schedule.mjs';
   const bars = Array.from(document.querySelectorAll<HTMLElement>('[data-hours]'));
@@ -144,4 +153,5 @@ const labels = JSON.stringify({
     .hours-bar:not(.hours-bar--embedded) .hours-bar__inner { flex-wrap: wrap; }
     .hours-bar__text { gap: 0 .5rem; }
   }
+  .hours-bar--embedded[data-waiting]:not([data-state]) .hours-bar__text {height:1.55em;visibility:hidden}
 </style>

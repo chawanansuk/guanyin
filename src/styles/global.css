@@ -102,7 +102,7 @@
   --sans: "IBM Plex Sans Thai", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   /* IBM Plex Mono ไม่มีอักษรไทย — ใส่ Plex Sans Thai ต่อท้าย ตัวเลขไทยและคำไทยในบรรทัด mono จึงเป็นตระกูลเดียวกัน
      ไม่ตกไปฟอนต์ระบบที่หน้าตาต่างกันทุกเครื่อง */
-  --mono: "IBM Plex Mono", "IBM Plex Sans Thai", ui-monospace, "SF Mono", Menlo, monospace;
+  --mono: "IBM Plex Sans Thai", ui-monospace, monospace;
   --han: "Noto Serif TC", "Songti TC", "PingFang TC", "Microsoft JhengHei", serif;
 
   --gutter: 20px;

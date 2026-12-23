@@ -46,4 +46,13 @@ const stop=entry && isEnshrined(entry) && entry.data.shrine_point != null;
     .directory.visit-tools a:not(.walk-link){flex:1;justify-content:center}
   }
   @media print { .visit-tools { display:none; } }
+  @media(max-width:559px){
+    .visit-tools:not(.directory):has(.next){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px}
+    .visit-tools .next{grid-column:1/-1;justify-self:end}
+    .visit-tools :global(.keep){max-width:44vw}
+  }
+  @media(max-width:355px){
+    .visit-tools:not(.directory):has(.next){grid-template-columns:1fr}
+    .visit-tools :global(.keep){max-width:100%;justify-self:start}
+  }
 </style>

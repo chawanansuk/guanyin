@@ -60,6 +60,7 @@ start.onclick=()=>{
  if(running){halt();return}
  if(pane.scrollTop+pane.clientHeight>=pane.scrollHeight-1)reset();
  q('end').hidden=true;
+ document.dispatchEvent(new Event('putuo:recite'));
  running=true;pos=pane.scrollTop;last=0;start.textContent=zh?'暫停':'หยุดชั่วคราว';
  frame=requestAnimationFrame(animate);
 };

@@ -11,6 +11,7 @@ import SiteHeader from '../components/SiteHeader.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import { schemaOpeningHours } from '../lib/hours';
 import { englishPath, basePath, LANG_META, LANGS, altPath, cleanPath, useT, type Lang } from '../i18n';
+import {readdirSync} from 'node:fs';
 import fonts from '../data/fonts.json';
 import og from '../data/og.json';
 
@@ -45,6 +46,9 @@ const pageKey = basePath(here);
 const english = englishPath(here);
 const cards = og.pages as Record<string,string>;
 const ogImage = ogImageProp ?? cards[here] ?? cards[pageKey] ?? '/og/default.jpg';
+const fontFiles = readdirSync('public/fonts');
+const preloads = [lang==='zh'?'noto-serif-tc-400-common':'noto-serif-thai-400','ibm-plex-sans-thai-400']
+ .map(face=>fontFiles.find(file=>file.startsWith(face+'.')&&file.endsWith('.woff2'))).filter(Boolean);
 const pageFonts = (fonts.pages as Record<string, { w: number; url: string; range: string }[]>)[here] ?? [];
 // hreflang ให้ Google รู้ว่าหน้านี้มีอีกภาษาอยู่ที่ไหน และหน้าไหนเป็นค่าตั้งต้น
 const alternates = LANGS
@@ -136,6 +140,7 @@ const graphs = [place,web,page,...crumbs,...schema];
       try{for(const k of ['night','still','large-text'])if(localStorage.getItem('putuo:'+k)==='1')document.documentElement.setAttribute('data-'+k,'');if(document.documentElement.hasAttribute('data-large-text'))document.documentElement.setAttribute('data-still','')}catch{}
     </script>
     <title>{fullTitle}</title>
+    {preloads.map(file=><link rel="preload" as="font" type="font/woff2" href={'/fonts/'+file} crossorigin />)}
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {isTemporaryHost
@@ -174,8 +179,6 @@ const graphs = [place,web,page,...crumbs,...schema];
       <link rel="alternate" hreflang="x-default" href={new URL(alternates.find((a) => a.l === 'th')!.p, site.url).href} />
     )}
 
-    {/* ฟอนต์อยู่ในเว็บเอง (public/fonts สร้างด้วย npm run fonts) โหลดล่วงหน้าเฉพาะสองตัวที่ทุกหน้าใช้ */}
-    {fonts.preload.map((href) => <link rel="preload" as="font" type="font/woff2" href={href} crossorigin />)}
     {/* ตัวอักษรจีนเฉพาะหน้านี้ (ที่ไม่อยู่ในชุดกลางของ fonts.css) */}
     {pageFonts.length > 0 && (
       <style set:html={pageFonts.map((f) =>
@@ -196,7 +199,25 @@ const graphs = [place,web,page,...crumbs,...schema];
     )}
     {/* Vercel Web Analytics: ต้องกดเปิดที่แดชบอร์ด Vercel → โปรเจกต์ → Analytics ด้วย ก่อนเปิดสคริปต์ตอบ 404 ไม่มีผลกับหน้าเว็บ */}
     {site.analytics.provider === 'vercel' && import.meta.env.PROD && (
-      <script defer src="/_vercel/insights/script.js"></script>
+      <script is:inline>
+        (() => {
+          if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+          window.va = window.va || function(){ (window.vaq = window.vaq || []).push(arguments) };
+          window.va('beforeSend', event => {
+            const url = new URL(event.url, location.origin);
+            url.search = '';
+            url.hash = '';
+            url.pathname = url.pathname.replace(/(\/wish)\/[^/]+$/, '$1');
+            return {...event, url:url.href};
+          });
+          const script = document.createElement('script');
+          script.dataset.siteInsights = 'true';
+          script.src = '/_vercel/insights/script.js';
+          script.async = true;
+          document.head.appendChild(script);
+        })();
+      </script>
+      <script>import '../lib/metrics.js';</script>
     )}
     <slot name="head" />
   </head>

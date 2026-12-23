@@ -18,7 +18,7 @@ const poster = c ? `/video/pang/${c.poster}${v}` : '';
     <h2 id={`clip-${slug}`}>{room?name:'คลิปประจำปาง'}</h2>
     <figure class="clip__fig">
       <video
-        controls preload="none" playsinline
+        controls preload="none" playsinline loading="lazy"
         poster={poster} width={c.width} height={c.height}
         aria-label={zh?name:`คลิป ${name} ความยาว ${thaiNum(c.seconds)} วินาที`}
       >

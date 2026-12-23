@@ -142,6 +142,7 @@ prev.onclick = () => display(index-1);
 next.onclick = () => display(index+1);
 done.onclick = () => {
   load();
+  if (!checked.has(ids[index]!)) document.dispatchEvent(new Event('putuo:walk-start'));
   checked.add(ids[index]!);
   if (checked.size === list.length) { display(index, true); return; }
   const first = ids.findIndex(id => !checked.has(id));
