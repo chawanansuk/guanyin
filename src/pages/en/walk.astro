@@ -1,4 +1,5 @@
 ---
+import WalkPicker from '../../components/WalkPicker.astro';
 import EnglishGuide from '../../components/EnglishGuide.astro';
 import Bookmark from '../../components/Bookmark.astro';
 import {allPang,isEnshrined} from '../../lib/pang';
@@ -19,10 +20,11 @@ const stops=all.filter(p=>isEnshrined(p)&&p.data.shrine_point!=null).map(({data:
  <div data-fallback><a href="/en/33-pang">View all 33 forms</a></div>
  <div data-app hidden>
   <label>Choose a form
-   <select data-select><option value="" disabled>Walk complete</option>{stops.map(f=><option value={f.slug}>{f.shrine_point} · {f.name}</option>)}</select>
+   <select data-select><option value="" disabled>Walk complete</option>{stops.map(f=><option value={f.slug}>{f.shrine_point} · {f.name} · {f.name_zh}</option>)}</select>
   </label>
   <progress max={stops.length} value="0" aria-label="Stations visited"></progress>
   <p><span data-count>0</span> / {stops.length} visited</p>
+  <WalkPicker lang="en" entries={stops}/>
   <div class="live" aria-live="polite"></div>
   <div data-content></div>
   <div data-finished hidden><h2>Walk complete</h2><p>Return to the main altar and bow in thanks.</p><a href="/en/33-pang">View all 33 forms</a></div>

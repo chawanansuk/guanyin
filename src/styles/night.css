@@ -30,3 +30,13 @@ html[data-still] *,html[data-still] *::before,html[data-still] *::after{animatio
  html[data-night] :focus-visible{outline-color:#f7c464}
  html[data-night] ::selection{background:#ffdda0;color:#36101d}
 }
+
+@media screen{
+ html[data-large-text]:not([data-night]) main{--ink-2:#402e27;--ink-3:#594135;--frame-gold:#93632a}
+ html[data-large-text][data-night] main{--ink-2:#fff1d7;--ink-3:#f5d9af}
+ html[data-large-text] main :is(.guide,.pilgrim,.walk,.finder,.chooser) p,
+ html[data-large-text] main .finder #hits a{font-size:var(--fs-md);line-height:1.72}
+ html[data-large-text] main :is(.btn,.chip,.share__btn,.finder button,.chooser button,select,input[type=search],summary){min-height:50px;white-space:normal}
+ html[data-large-text] main :is(.finder,.chooser) :is(input[type=search],button){font-size:20px}
+ html[data-large-text] :focus-visible{outline:3px solid currentColor;outline-offset:2px}
+}

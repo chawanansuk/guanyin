@@ -1,3 +1,4 @@
+import { normalizeQuery } from './visitor-search.mjs';
 import { WALK, read, write } from './visitor';
 const root = document.querySelector<HTMLElement>('[data-walk]')!;
 const en = root.dataset.lang === 'en';
@@ -15,6 +16,42 @@ const done = find<HTMLButtonElement>('[data-done]');
 const dialog = find<HTMLDialogElement>('dialog');
 const checked = new Set<string>();
 let index = 0;
+const browse=find<HTMLButtonElement>('[data-browse]');
+const previousChoice=find<HTMLButtonElement>('[data-return]');
+const portraits=find('#portraits');
+const filter=find<HTMLInputElement>('[data-filter]');
+const remaining=find<HTMLInputElement>('[data-remaining]');
+const total=find('[data-total]');
+const items=Array.from(portraits.querySelectorAll<HTMLButtonElement>('[data-form-id]'));
+let previous=-1,started=false;
+function refreshChoices(){
+  if(portraits.hidden)return;
+  const q=normalizeQuery(filter.value).replace(/^(?:ปางที่|ปาง|第|form|#)0*([0-9]+)(?:尊)?$/,'$1');
+  let count=0;
+  for(const btn of items){
+    const slug=btn.dataset.formId!, visited=checked.has(slug);
+    const terms=normalizeQuery(btn.dataset.terms!).split('|');
+    const match=/^[0-9]+$/.test(q)?Number(terms[0])===Number(q):terms.some(s=>s.includes(q));
+    btn.hidden=!match||(remaining.checked&&visited);
+    if(btn.hidden)continue;
+    btn.setAttribute('aria-current',String(slug===ids[index]));
+    btn.querySelector('small')!.hidden=!visited;
+    const image=btn.querySelector('img')!;
+    if(!image.hasAttribute('src'))image.src=image.dataset.thumb!;
+    count++;
+  }
+  total.textContent=count?count+' / '+items.length:remaining.checked&&checked.size===ids.length?total.dataset.all!:total.dataset.empty!;
+}
+function togglePicker(open:boolean){
+  portraits.hidden=!open;
+  browse.setAttribute('aria-expanded',String(open));
+  refreshChoices();
+}
+browse.onclick=()=>togglePicker(portraits.hidden);
+filter.oninput=remaining.onchange=refreshChoices;
+portraits.onkeydown=e=>{if(e.key==='Escape'){togglePicker(false);browse.focus()}};
+for(const btn of items)btn.onclick=()=>{display(ids.indexOf(btn.dataset.formId!));browse.focus({preventScroll:true})};
+previousChoice.onclick=()=>{if(previous>=0)display(previous)};
 function load() {
   const state = read(WALK);
   checked.clear();
@@ -29,6 +66,10 @@ function stopAudio() {
 }
 function display(i: number, completed = false, scroll = true) {
   if (i < 0 || i >= list.length) return;
+  if(started&&index!==i)previous=index;
+  started=true;
+  previousChoice.hidden=previous<0;
+  togglePicker(false);
   index = i;
   const slug = ids[i]!;
   const point = Number(list[i]!.dataset.point);
@@ -112,11 +153,12 @@ root.addEventListener('click',e=>{
 });
 find('[data-reset-walk]').onclick = () => { dialog.returnValue=''; dialog.showModal(); };
 dialog.onclose = () => {
-  if (dialog.returnValue==='restart') { checked.clear(); display(0); root.scrollIntoView({block:'start'}); }
+  if (dialog.returnValue==='restart') { checked.clear(); started=false;previous=-1;filter.value='';remaining.checked=false;display(0); root.scrollIntoView({block:'start'}); }
 };
 window.addEventListener('storage', e => {
   if (e.key === WALK || e.key === null) {
     load();
+    refreshChoices();
     progress.value=checked.size;
     find('[data-count]').textContent=String(checked.size);
     if (find('[data-finished]').hidden === false && checked.size < ids.length) restore();

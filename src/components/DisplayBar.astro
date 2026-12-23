@@ -14,6 +14,7 @@ const tr=(th:string,cn:string,english:string)=>en?english:zh?cn:th;
    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path class="pause" d="M6 3v14M14 3v14"/><path class="play" d="M5 3l11 7-11 7Z"/></svg>
    <span>{tr('หยุดภาพเคลื่อนไหว','暫停動畫','Pause effects')}</span><span>{tr('เปิดภาพเคลื่อนไหว','開啟動畫','Play effects')}</span>
   </button>
+  <button data-easy aria-pressed="false">{tr('อ่านง่าย','大字','Easy read')}</button>
   <button data-night-switch aria-pressed="false">
    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3a9 9 0 1 0 11 11A9 9 0 0 1 10 3Z"/><path d="M17 2v7M13.5 5.5h7"/></svg>
    {tr('กลางคืน','夜間','Night')}
@@ -26,40 +27,57 @@ const tr=(th:string,cn:string,english:string)=>en?english:zh?cn:th;
   const html=document.documentElement;
   const night=bar.querySelector('[data-night-switch]'),still=bar.querySelector('[data-still]');
   const motion=matchMedia('(prefers-reduced-motion: reduce)');
+  let paused=false;
+  document.addEventListener('click',e=>{
+   if(!e.target.closest('[data-easy],[data-reader]'))return;
+   const on=html.toggleAttribute('data-large-text');
+   try{localStorage.setItem('putuo:large-text',on?'1':'0')}catch{}
+   sync();
+  });
   function sync(){
+   const large=html.hasAttribute('data-large-text');
+   html.toggleAttribute('data-still',paused||large);
+   document.querySelectorAll('[data-easy],[data-reader]').forEach(el=>{
+    el.hidden=false;el.setAttribute('aria-pressed',String(large));
+   });
+   still.setAttribute('aria-label',still.querySelectorAll('span')[paused?1:0].textContent);
    night.setAttribute('aria-pressed',String(html.hasAttribute('data-night')));
    still.setAttribute('aria-pressed',String(html.hasAttribute('data-still')));
-   still.hidden=motion.matches||!document.querySelector('.welcome,.story-hero,.guide .cover');
+   still.hidden=large||motion.matches||!document.querySelector('.welcome,.story-hero,.guide .cover');
    document.querySelector('meta[name="theme-color"]').content=html.hasAttribute('data-night')?'#210f16':'#58121c';
   }
   for(const [btn,key] of [[night,'night'],[still,'still']]){
    btn.onclick=()=>{
     const on=html.toggleAttribute('data-'+key);
+    if(key==='still')paused=on;
     try{localStorage.setItem('putuo:'+key,on?'1':'0')}catch{}
     sync();
    }
   }
   function restore(){
-   try{for(const k of ['night','still']) html.toggleAttribute('data-'+k,localStorage.getItem('putuo:'+k)==='1')}catch{}
+   try{paused=localStorage.getItem('putuo:still')==='1';for(const k of ['night','large-text']) html.toggleAttribute('data-'+k,localStorage.getItem('putuo:'+k)==='1')}catch{}
    sync();
   }
   document.addEventListener('DOMContentLoaded',sync);
   motion.addEventListener?.('change',sync);
   window.addEventListener('pageshow',restore);
   window.addEventListener('storage',restore);
-  bar.hidden=false;sync();
+  bar.hidden=false;restore();
  })();
 </script>
 <style>
 .display-bar{background:linear-gradient(105deg,#3d0c17,#651824 54%,#390d17);border-bottom:1px solid #c09754;color:#fbe6bf}
-.wrap{display:flex;align-items:center;gap:clamp(8px,2vw,32px);max-width:1320px}
+.wrap{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(8px,2vw,32px);max-width:1320px}
 button,a{font:400 15px/1.4 var(--sans);display:inline-flex;gap:7px;align-items:center;justify-content:center;min-height:44px;text-decoration:none;color:inherit;padding:0;border:0;background:transparent;cursor:pointer}
 a{margin-right:auto}svg{color:#f1ca82;flex:none}
 button:hover,a:hover{text-decoration:underline;text-underline-offset:4px}
-[data-night-switch][aria-pressed=true]{color:#ffecb6;box-shadow:inset 0 -3px #f4cd82}
+button[aria-pressed=true]{color:#ffecb6;box-shadow:inset 0 -3px #f4cd82}
 [aria-pressed=false] :is(.play,span:last-child),[aria-pressed=true] :is(.pause,span:first-of-type){display:none}
 a:focus-visible,button:focus-visible{outline:2px solid #ffdb93;outline-offset:-2px}
 @media(max-width:530px){.wrap{padding-inline:12px;gap:12px}a,button{font-size:14px;gap:4px}}
 @media(max-width:380px){a svg{display:none}.wrap{padding-inline:9px;gap:8px}button,a{font-size:13px}}
+button{min-width:44px}
+:global(html[data-large-text]) .wrap :is(button,a){min-height:48px;font-size:16px}
+@media(max-width:580px){[data-still] span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
 @media print{.display-bar{display:none}}
 </style>

@@ -40,7 +40,7 @@ export function buildSearch(files){
  for(const f of forms)for(const lang of Object.keys(docs)){
   const [name,idea]=english[f.slug];
   const url=lang==='en'?'/en/33-pang#'+f.slug:(lang==='zh'?'/zh':'')+'/33-pang/'+f.slug;
-  docs[lang].push({url,title:lang==='en'?name:lang==='zh'?f.name_zh:f.name_th,n:f.order,
+  docs[lang].push({url,title:lang==='en'?name:lang==='zh'?f.name_zh:f.name_th,n:f.order,topics:f.wishes,
    image:'/images/pang/'+f.photo+'-480.webp',alias:[f.name_th,f.name_zh,...(f.name_zh_variants||[]),f.name_pinyin,f.name_thai_reading,name,f.slug].join(' '),
    text:f.wishes.map(w=>topics[w]).join(' ')+' '+(lang==='en'?idea:lang==='th'?f.short_prayer:'')});
  }

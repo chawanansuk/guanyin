@@ -133,7 +133,7 @@ const graphs = [place,web,page,...crumbs,...schema];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <script is:inline>
-      try{for(const k of ['night','still'])if(localStorage.getItem('putuo:'+k)==='1')document.documentElement.setAttribute('data-'+k,'')}catch{}
+      try{for(const k of ['night','still','large-text'])if(localStorage.getItem('putuo:'+k)==='1')document.documentElement.setAttribute('data-'+k,'');if(document.documentElement.hasAttribute('data-large-text'))document.documentElement.setAttribute('data-still','')}catch{}
     </script>
     <title>{fullTitle}</title>
     <meta name="description" content={description} />

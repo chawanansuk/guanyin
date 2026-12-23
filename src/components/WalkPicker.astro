@@ -1,0 +1,48 @@
+---
+interface Props { lang:string; entries:{slug:string;photo:string;name:string;name_zh:string;name_th:string;name_pinyin:string;order:number;name_zh_variants:string[]}[] }
+const {lang,entries}=Astro.props;
+const t=(th:string,zh:string,en:string)=>lang==='en'?en:lang==='zh'?zh:th;
+---
+<div class="chooser" data-chooser>
+ <div class="picker-tools">
+  <button type="button" data-browse aria-expanded="false" aria-controls="portraits">
+   <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M2 2h8v8H2zM14 2h8v8h-8zM2 14h8v8H2zM14 14h8v8h-8z"/></svg>
+   {t('เลือกจากภาพและชื่อจีน','看圖找觀音','Find by image or name')}
+  </button>
+  <button type="button" data-return hidden>{t('กลับปางล่าสุด','返回上一尊','Previous selection')}</button>
+ </div>
+ <div hidden id="portraits">
+  <p>{t('เทียบชื่อจีนกับป้ายที่ฐานองค์พระ เลขปางใช้ค้นในเว็บ องค์บนแท่นไม่ได้เรียงตามเลข','請對照台座上的中文名號，聖像並非依編號排列。','Match the Chinese name on the pedestal. The statues are not arranged in number order.')}</p>
+  <label>{t('ชื่อปาง ชื่อจีน พินอิน หรือเลขปาง','名號、Pinyin 或編號','Name, pinyin or number')}
+   <input type="search" maxlength="70" autocomplete="off" data-filter/>
+  </label>
+  <label class="check"><input type="checkbox" data-remaining/>{t('เฉพาะปางที่ยังไม่ได้ไหว้','只看未參拜的法相','Unvisited only')}</label>
+  <p role="status" data-total data-empty={t('ไม่พบปาง ลองล้างคำค้นหรือตัวกรอง','找不到結果，請更改條件。','No matches. Clear the search or filter.')} data-all={t('ไหว้ครบทุกจุดแล้ว','參拜完成','All stops visited')}></p>
+  <div class="results">
+  {entries.map(f=><button type="button" data-form-id={f.slug} data-terms={[f.order,f.name,f.name_th,f.name_zh,f.name_pinyin,...f.name_zh_variants].join('|')}>
+   <img alt="" width="54" height="72" loading="lazy" data-thumb={'/images/pang/'+f.photo+'-480.webp'}/>
+   <span><strong lang="zh-Hant">{f.name_zh}</strong><br/>{String(f.order).padStart(2,'0')} · {lang==='zh'?f.name_pinyin:f.name}
+    <small hidden>{t('✓ ไหว้แล้ว','✓ 已參拜','✓ Visited')}</small>
+   </span>
+  </button>)}
+  </div>
+ </div>
+</div>
+<style>
+.chooser{margin:14px auto;width:100%;font-size:var(--fs-sm)}
+.picker-tools{display:flex;flex-wrap:wrap;gap:8px}
+.chooser button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:48px;cursor:pointer;padding:8px 12px;border-radius:7px;border:1.5px solid var(--frame-gold);background:var(--surface);color:var(--lacquer-deep);font:inherit}
+.chooser button:not([data-browse]):hover,.chooser [aria-current=true]{background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--frame-gold)}
+.chooser [data-browse]{flex:1;background:#651824;color:#fff2d8}
+#portraits{padding:14px 0;border-bottom:1px solid var(--frame-gold)}
+.chooser label,.chooser p{display:block;margin:6px 0}
+.chooser input[type=search]{width:100%;font:inherit;font-size:max(17px,1em);min-height:48px;padding:6px 12px;color:var(--ink);border:1px solid var(--frame-gold);border-radius:6px;background:var(--surface)}
+.chooser label.check{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:#701524}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,272px),1fr));gap:8px;max-height:48svh;overflow:auto;padding:4px;overscroll-behavior:contain}
+.results button{text-align:left;justify-content:flex-start;width:100%;line-height:1.5}
+.results img{width:54px;flex:none;border:1px solid var(--frame-gold);border-radius:28px 28px 2px 2px}
+.results strong{font:400 1.24em/1.6 var(--han)}
+.results span{overflow-wrap:anywhere}
+.results small{display:block;color:var(--ink-2)}
+</style>

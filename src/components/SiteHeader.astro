@@ -63,29 +63,7 @@ const isOn = (href: string) => path === href || (href !== withLang('/',lang) && 
     </nav>
   </div>
 </header>
-<script is:inline>
-  (function () {
-    var button = document.querySelector('[data-reader]');
-    if (!button) return;
-    var key = 'putuo:large-text';
-    function setSize(large) {
-      document.documentElement.toggleAttribute('data-large-text', large);
-      button.setAttribute('aria-pressed', String(large));
-    }
-    function restore() {
-      try { setSize(localStorage.getItem(key) === '1'); } catch {}
-    }
-    restore();
-    button.hidden = false;
-    button.addEventListener('click', function () {
-      var large = button.getAttribute('aria-pressed') !== 'true';
-      setSize(large);
-      try { localStorage.setItem(key, large ? '1' : '0'); } catch {}
-    });
-    window.addEventListener('pageshow', restore);
-    window.addEventListener('storage', function (event) { if (!event.key || event.key === key) restore(); });
-  })();
-</script>
+
 
 <style>
   .site-head {

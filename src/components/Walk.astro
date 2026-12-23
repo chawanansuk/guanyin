@@ -1,4 +1,5 @@
 ---
+import WalkPicker from './WalkPicker.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PangArt from './PangArt.astro';
 import Bookmark from './Bookmark.astro';
@@ -35,7 +36,7 @@ const numberOf = (n:number|null) => String(n).padStart(2,'0');
         <label><span>{zh?'選擇位置':'เลือกจุดไหว้'}</span>
           <select data-select aria-label={zh?'選擇位置':'เลือกจุดไหว้'}>
             <option value="" disabled hidden>{zh?'參拜完成':'ไหว้ครบทุกจุดแล้ว'}</option>
-            {stops.map(p=><option value={p.data.slug}>{numberOf(p.data.shrine_point)} · {nameOf(p)}</option>)}
+            {stops.map(p=><option value={p.data.slug}>{numberOf(p.data.shrine_point)} · {nameOf(p)}{!zh?' · '+p.data.name_zh:''}</option>)}
           </select>
         </label>
         <div>
@@ -43,6 +44,7 @@ const numberOf = (n:number|null) => String(n).padStart(2,'0');
           <progress max={stops.length} value="0" aria-label={zh?'已參拜':'ไหว้แล้ว'}></progress>
         </div>
       </div>
+      <WalkPicker lang={lang} entries={stops.map(p=>({...p.data,name:nameOf(p)}))} />
       <div class="live" aria-live="polite" aria-atomic="true"></div>
       <div data-content></div>
       <section class="finished" data-finished hidden>
