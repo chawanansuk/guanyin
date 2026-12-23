@@ -23,6 +23,7 @@ export const TRANSLATED_ROUTES = [
   '/search',
   '/first-visit',
   '/museum',
+  '/clips',
   '/about',
   '/visit',
   '/calendar',

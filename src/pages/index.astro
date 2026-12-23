@@ -26,11 +26,10 @@ const freshNews = news.filter((n) => Date.now() - +n.data.date < staleMs).slice(
   description={`ไหว้เจ้าแม่กวนอิม 33 ปางที่ตำหนักผู่โถว พุทธมณฑลสาย 2 เขตบางแค ฝั่งธนบุรี กรุงเทพฯ ดูภาพและความหมายแต่ละปาง วิธีไหว้ เวลาเปิด และเส้นทางเข้าตำหนัก`}
 >
   <HomeHero />
+  <HomeExplore zh={false} />
   <DailyLink zh={false} />
   <Reflection lang="th" />
 
-  <HomeExplore zh={false} />
-  <details class="films"><summary>ชมวิดีโอตำหนัก</summary><VideoBand /></details>
 
   <!-- วันสำคัญ + ข่าว อยู่แถบเดียวกัน — ทั้งคู่คือ "มีอะไรใหม่" เหมือนกัน
        แยกเป็นสองแถบทำให้หน้าแรกยืดและจังหวะเท่ากันไปหมด -->
@@ -79,6 +78,7 @@ const freshNews = news.filter((n) => Date.now() - +n.data.date < staleMs).slice(
     </section>
   )}
 
+  <details class="films"><summary>ชมวิดีโอตำหนัก</summary><VideoBand /></details>
   <!-- แผนที่ + ที่อยู่ -->
   <section class="band zone-gilt">
     <hr class="rule-fret" aria-hidden="true" />

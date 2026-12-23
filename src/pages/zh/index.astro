@@ -25,10 +25,9 @@ const zhDate = (d: Date) => `${d.getUTCFullYear()}年${d.getUTCMonth() + 1}月${
   description="曼谷普陀觀音堂位於佛城二段路，提供33觀音法相圖錄、名號與寓意、初次參拜指南、開放時間及交通資訊。"
 >
   <HomeHero lang={lang} />
+  <HomeExplore zh={true} />
   <DailyLink zh={true} />
   <Reflection lang="zh" />
-
-  <HomeExplore zh={true} />
   {upcoming.length > 0 && (
     <section class="band">
       <div class="wrap">

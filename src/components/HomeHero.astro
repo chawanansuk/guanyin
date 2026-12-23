@@ -14,7 +14,7 @@ const { lang = 'th' } = Astro.props;
 const zh = lang === 'zh';
 const hasFacade = 'shrine-exterior' in photos.images;
 const links = [
-  { route: '/first-visit', label: zh ? '初訪指南' : 'คู่มือครั้งแรก' },
+  { route: '/first-visit', label: zh ? '初訪指南' : 'เตรียมตัว' },
   { route: '/33-pang', label: zh ? '33 觀音' : 'ดู 33 ปาง' },
   { route: '/walk', label: zh ? '依序參拜' : 'เดินไหว้' },
 ];
@@ -36,7 +36,7 @@ const links = [
         </div>
       </div>
       </div>
-      <div class="caption" hidden>
+      <div class="caption" data-waiting>
         <button aria-label={zh?'上一幅':'ภาพก่อนหน้า'} data-step="-1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m15 5-7 7 7 7"/></svg></button>
         <div aria-live="polite"><span>01 / 03</span><a href={withLang('/about/history',lang)}>{zh?'普陀觀音堂':'ซุ้มประตูตำหนัก'}</a></div>
         <button aria-label={zh?'下一幅':'ภาพถัดไป'} data-step="1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m9 5 7 7-7 7"/></svg></button>
@@ -57,8 +57,8 @@ const links = [
 <nav class="wrap first" aria-label={zh ? '初來參拜' : 'สำหรับผู้มาไหว้ครั้งแรก'}>
   <span class="rule" aria-hidden="true"><Lotus /></span>
   <div>
-    <p class="eyebrow eyebrow--marked">{zh ? '初來參拜' : 'สำหรับผู้มาไหว้ครั้งแรก'}</p>
-    <h2><a href={withLang('/first-visit',lang)}>{zh ? '初次來訪' : 'มาครั้งแรก เริ่มที่นี่'} →</a></h2>
+    <p class="eyebrow eyebrow--marked">{zh ? '初來參拜' : 'เริ่มต้นที่นี่'}</p>
+    <h2><a href={withLang('/first-visit',lang)}>{zh ? '初次來訪' : 'คู่มือมาไหว้'} →</a></h2>
   </div>
   <div class="links">
     {links.map((link,i) => (
@@ -98,7 +98,7 @@ const links = [
     }))
   ];
   let current=0;
-  caption.hidden=false;
+  caption.removeAttribute("data-waiting");
   caption.querySelectorAll('button').forEach(button=>button.onclick=()=>{
    current=(current+Number(button.dataset.step)+slides.length)%slides.length;
    const slide=slides[current]!;
@@ -237,6 +237,7 @@ const links = [
   @media(max-width:799px){.welcome .scene{padding-inline:max(6vw,23px)}}
 
  .frame{position:relative}
+ .caption[data-waiting]{visibility:hidden}@media(scripting:none){.portrait .caption{display:none}}
  .caption{display:flex;align-items:center;justify-content:space-between;background:#50111e;padding:5px 4px 0;color:#ffedce}
  .caption button{display:grid;place-items:center;border:0;min-width:44px;height:44px;color:#f7d798;background:none;cursor:pointer}
  .caption div{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
