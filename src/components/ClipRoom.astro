@@ -14,11 +14,11 @@ const wishes=(await getCollection('wishes')).sort((a,b)=>a.data.order-b.data.ord
 const forms=(await allPang()).filter(p=>Object.hasOwn(clips.clips,p.data.slug));
 ---
 <BaseLayout lang={lang} title={title} description={zh?'依心願選擇觀音影片，收藏法相。':'เลือกชมคลิปเจ้าแม่กวนอิมตามเรื่องขอพร บันทึกปางที่สนใจ และอ่านความหมายแต่ละปาง'}>
-<section class="wrap room">
+<section class="wrap room" data-locale={lang}>
  <p class="eyebrow">{zh?'普陀觀音堂':'ตำหนักผู่โถวเจ้าแม่กวนอิม'}</p>
  <h1>{title}</h1>
  <p>{zh?'依心願選擇影片':'เลือกเรื่องที่อยากขอพร แล้วแตะภาพเพื่อเปิดคลิป'} · <a href={base+'/33-pang'}>{zh?'全部 33 法相':'อ่านครบทั้ง 33 ปาง'}</a></p>
- <div class="filters" hidden>
+ <div class="filters" data-waiting>
   <button data-topic="" aria-pressed="true">{zh?'全部':'ทั้งหมด'}</button>
   {wishes.map(({data:w})=><button data-topic={w.id} aria-pressed="false">{zh?w.short_zh:w.short}</button>)}
   <button data-topic="saved" aria-pressed="false">{zh?'已收藏':'ที่บันทึกไว้'}</button>
@@ -67,7 +67,7 @@ const forms=(await allPang()).filter(p=>Object.hasOwn(clips.clips,p.data.slug));
   room.querySelector<HTMLElement>('[data-empty]')!.hidden=count!==0;
  }
  buttons.forEach(b=>b.onclick=()=>{topic=b.dataset.topic!;filter()});
- room.querySelector<HTMLElement>('.filters')!.hidden=false;
+ room.querySelector<HTMLElement>('.filters')!.removeAttribute('data-waiting');
  window.addEventListener('putuo:saved',filter);
  function openClip(card:HTMLElement){
   if(card.hidden){topic='';filter()}
@@ -94,6 +94,7 @@ const forms=(await allPang()).filter(p=>Object.hasOwn(clips.clips,p.data.slug));
 <style>
 .room{text-align:center;padding-block:clamp(28px,5vw,76px)}
 .room h1{margin:12px 0;color:var(--lacquer-deep)}
+.filters[data-waiting]{visibility:hidden}@media(scripting:none){.room .filters{display:none}}
 .filters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:24px auto;max-width:920px}
 .room button{min-height:46px;font:inherit;border:1.5px solid var(--frame-gold);color:var(--lacquer-deep);background:var(--surface);padding:6px 16px;border-radius:32px;cursor:pointer}
 .filters [aria-pressed=true]{background:#641728;color:#ffeac5}
@@ -113,4 +114,7 @@ dialog :global(.clip__fig){margin:0 auto 12px;width:min(100%,31dvh)}
 dialog :global(.share){margin:12px auto 0}
 @media(max-width:510px){.reels{grid-template-columns:repeat(2,minmax(0,1fr));font-size:16px}.filters button{font-size:16px;padding-inline:10px}}
 :global(html[data-large-text]) .reels{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));font-size:22px}
+.room[data-locale=zh] .filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:640px){.room[data-locale=zh] .filters{grid-template-columns:repeat(3,minmax(0,1fr))}.room[data-locale=zh] .filters button{padding-inline:3px}}
+@media(scripting:none){.room[data-locale=zh] .filters{display:none}}
 </style>
