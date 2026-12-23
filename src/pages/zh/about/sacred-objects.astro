@@ -1,4 +1,5 @@
 ---
+import AltarMap from '../../../components/AltarMap.astro';
 import VisitTools from '../../../components/VisitTools.astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import PageHero from '../../../components/PageHero.astro';
@@ -46,6 +47,7 @@ const pang = await allPang();
         <ShrinePhoto name="shrine-altar" alt="堂內供台，主尊居中，觀音法相分兩排列於兩側" ratio="2040 / 908" sizes="(max-width: 1200px) 92vw, 1120px" />
         <figcaption>主尊居中，各尊法相分兩排列於兩側，並非依編號排列。</figcaption>
       </figure>}
+      <AltarMap lang="zh" />
       <p>請依台座名牌選擇法相，名單前的數字為法相編號。</p>
       <VisitTools lang="zh" />
       <ol class="points">

@@ -1,0 +1,29 @@
+{
+ "note": "ตำแหน่งองค์บนแท่นจากภาพ 23 ธ.ค. 2569 เทียบท่ากับภาพองค์ที่เคยตรวจกับป้าย ใส่เฉพาะองค์ที่มั่นใจ x = % จากซ้ายของ shrine-altar-row",
+ "image": "shrine-altar-row",
+ "width": 1759,
+ "height": 346,
+ "statues": [
+  { "order": 14, "row": "back", "x": 2.33 },
+  { "order": 26, "row": "back", "x": 10.82 },
+  { "order": 6, "row": "back", "x": 15.41 },
+  { "order": 1, "row": "back", "x": 20.13 },
+  { "order": 25, "row": "back", "x": 24.97 },
+  { "order": 21, "row": "back", "x": 37.11 },
+  { "order": 2, "row": "back", "x": 54.84 },
+  { "order": 10, "row": "back", "x": 61.01 },
+  { "order": 24, "row": "back", "x": 66.79 },
+  { "order": 20, "row": "back", "x": 92.01 },
+  { "order": 27, "row": "front", "x": 4.09 },
+  { "order": 12, "row": "front", "x": 8.62 },
+  { "order": 13, "row": "front", "x": 29.69 },
+  { "order": 32, "row": "front", "x": 35.85 },
+  { "order": 29, "row": "front", "x": 52.58 },
+  { "order": 8, "row": "front", "x": 58.62 },
+  { "order": 3, "row": "front", "x": 66.04 },
+  { "order": 4, "row": "front", "x": 72.45 },
+  { "order": 16, "row": "front", "x": 79.56 },
+  { "order": 31, "row": "front", "x": 86.73 },
+  { "order": 7, "row": "front", "x": 94.03 }
+ ]
+}

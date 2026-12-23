@@ -1,0 +1,99 @@
+---
+/**
+ * ผังองค์บนแท่น — ภาพแท่นจริงพร้อมหมุดเลขปาง แตะแล้วเปิดหน้าปางนั้น
+ *
+ * ตำแหน่งอยู่ใน src/data/altar-map.json ใส่เฉพาะองค์ที่เทียบกับป้ายหรือท่าแล้วมั่นใจ
+ * องค์ที่ยังไม่แน่ใจไม่มีหมุด — ได้รูปป้ายเมื่อไรค่อยเพิ่มแถวในไฟล์นั้น
+ */
+import map from '../data/altar-map.json';
+import photos from '../data/photos.json';
+import names from '../data/english-forms.json';
+import { allPang, displayName } from '../lib/pang';
+
+interface Props { lang: 'th' | 'zh' | 'en' }
+const { lang } = Astro.props;
+const t = (th: string, zh: string, en: string) => (lang === 'en' ? en : lang === 'zh' ? zh : th);
+const all = await allPang();
+const image = (photos.images as Record<string, { widths: number[] }>)[map.image];
+const pins = [...map.statues].sort((a, b) => a.x - b.x).map((s) => {
+  const d = all.find((p) => p.data.order === s.order)!;
+  const slug = d.data.slug;
+  const name = lang === 'en' ? names[slug as keyof typeof names][0]! : lang === 'zh' ? d.data.name_zh : displayName(d);
+  return {
+    ...s, name, zh: d.data.name_zh.replace('觀音', ''),
+    href: lang === 'en' ? `/en/33-pang#${slug}` : `${lang === 'zh' ? '/zh' : ''}/33-pang/${slug}`,
+  };
+});
+const rows = [
+  { id: 'back', label: t('แถวหลัง', '後排', 'Back row') },
+  { id: 'front', label: t('แถวหน้า', '前排', 'Front row') },
+];
+---
+{image && (
+  <section class="amap" id="altar" aria-labelledby="altar-title">
+    <h2 id="altar-title">{t('ผังองค์บนแท่น', '台上聖像位置圖', 'Where the statues stand')}</h2>
+    <p>{t(
+      'แตะเลขปางเพื่อเปิดหน้าขององค์นั้น หมุดด้านบนคือแถวหลัง ด้านล่างคือแถวหน้า',
+      '點選編號即可閱讀該尊介紹。上方為後排，下方為前排。',
+      'Tap a number to read about that form. Pins above mark the back row, pins below the front row.',
+    )}</p>
+    <p class="amap__swipe" aria-hidden="true">{t('← เลื่อนภาพซ้าย–ขวา →', '← 左右查看 →', '← Swipe sideways →')}</p>
+    <div class="amap__scroll" tabindex="0" role="region" aria-labelledby="altar-title">
+      <div class="amap__stage">
+        {rows.map((r) => (
+          <ul class={`amap__row amap__row--${r.id}`} aria-label={r.label}>
+            {pins.filter((p) => p.row === r.id).map((p) => (
+              <li style={`left:${p.x}%`}>
+                <a id={`altar-${p.order}`} href={p.href} title={p.name} aria-label={`${p.order} ${p.name}`}>
+                  <b>{p.order}</b><span class="han" lang="zh-Hant">{p.zh}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ))}
+        <img
+          src={`/images/pang/${map.image}-${image.widths.at(-1)}.webp`}
+          srcset={image.widths.filter((w) => w > 900).map((w) => `/images/pang/${map.image}-${w}.webp ${w}w`).join(', ')}
+          sizes="1200px" width={map.width} height={map.height} loading="lazy" decoding="async"
+          alt={t(
+            'องค์เจ้าแม่กวนอิมปางต่าง ๆ บนแท่น สองแถว มีองค์ประธานอยู่ตรงกลาง',
+            '台上觀音法相分兩排，主尊居中',
+            'Statues of Guanyin in two rows on the altar, with the main statue in the centre',
+          )}
+        />
+      </div>
+    </div>
+    <p class="amap__note">{t(
+      'องค์ที่ยังไม่มีหมุดกำลังรอตรวจกับป้าย ก่อนกราบเทียบชื่อจีนที่ป้ายฐานอีกครั้ง',
+      '未標編號的聖像尚待核對名牌。參拜前請再對照台座名牌。',
+      'Statues without a pin are still being checked. Please confirm the Chinese name on the pedestal.',
+    )}</p>
+  </section>
+)}
+
+<style>
+  .amap { margin: 0 0 32px; }
+  .amap h2 { margin-top: 0; }
+  .amap__scroll { overflow-x: auto; overscroll-behavior-x: contain; border-radius: var(--radius); box-shadow: 0 0 0 1px var(--gold-line); background: #1c0504; }
+  .amap__scroll:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .amap__stage { position: relative; min-width: 1200px; padding: 62px 0; }
+  .amap__stage img { display: block; width: 100%; height: auto; }
+  .amap__row { position: absolute; left: 0; right: 0; height: 62px; margin: 0; padding: 0; list-style: none; }
+  .amap__row--back { top: 0; }
+  .amap__row--front { bottom: 0; }
+  .amap__row li { position: absolute; top: 6px; margin: 0; transform: translateX(-50%); }
+  .amap__row a {
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    width: 50px; height: 50px; border-radius: 9px; background: #f6dfa4; color: #4a0d12;
+    text-decoration: none; line-height: 1.15; scroll-margin: 150px 45vw;
+  }
+  .amap__row a::after { content: ''; position: absolute; left: 50%; width: 1px; height: 14px; background: #f6dfa4; }
+  .amap__row--back a::after { top: 100%; height: 30px; }
+  .amap__row--front a::after { bottom: 100%; }
+  .amap__row b { font-size: 17px; font-weight: 600; }
+  .amap__row .han { font-size: 14px; white-space: nowrap; }
+  .amap__row a:hover, .amap__row a:focus-visible, .amap__row a:target { background: #fff; box-shadow: 0 0 0 3px #d9a63a; z-index: 1; }
+  .amap__swipe { margin: 0 0 6px; font-size: var(--fs-sm); color: var(--ink-3); }
+  .amap__note { margin-top: 10px; font-size: var(--fs-sm); color: var(--ink-3); }
+  @media (min-width: 1280px) { .amap__swipe { display: none; } .amap__stage { min-width: 0; } .amap__row a { width: 45px; } }
+</style>

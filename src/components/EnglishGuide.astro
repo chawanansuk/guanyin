@@ -1,4 +1,5 @@
 ---
+import AltarMap from './AltarMap.astro';
 import Breeze from './Breeze.astro';
 import Reflection from './Reflection.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
@@ -50,6 +51,7 @@ const steps=[
      <div class="actions"><a class="button" href="/en/visit">Plan your visit</a><a href="/en/33-pang">Explore all 33 forms →</a></div>
     </>}
     {key==='worship'&&<p>At this shrine, a bow with palms together is enough. There is no need to bring offerings or memorise a prayer.</p>}
+    {key==='33-pang'&&<AltarMap lang="en"/>}
     {key==='33-pang'&&<p>Use the Chinese name on each pedestal to identify the form below. Numbers refer to this catalogue. Each reflection is adapted from the shrine’s Thai guide. The links beneath it open the full story in Thai or Chinese.</p>}
    </div>
    {!key&&<Breeze/>}

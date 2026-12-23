@@ -6,6 +6,7 @@ import PangArt from '../../../components/PangArt.astro';
 import PangVisit from '../../../components/PangVisit.astro';
 import photos from '../../../data/photos.json';
 import photoMeta from '../../../data/photo-meta.json';
+import altarMap from '../../../data/altar-map.json';
 import ShareBar from '../../../components/ShareBar.astro';
 import PangChant from '../../../components/PangChant.astro';
 import { getCollection, render } from 'astro:content';
@@ -34,6 +35,8 @@ const marks = z?.marks ?? '';
 const essence = z?.essence ?? '';
 // 仍用示意圖的法相：本堂尚未確認有此尊，不顯示參拜位置與掃碼提示
 const illustrated = (photoMeta.illustrations as string[]).includes(d.photo);
+// ตำแหน่งบนแท่น — มีเฉพาะองค์ที่เทียบกับภาพแท่นแล้วมั่นใจ
+const spot = altarMap.statues.find((s) => s.order === d.order);
 const path = `/zh/33-pang/${d.slug}`;
 const thPath = `/33-pang/${d.slug}`;
 const paras = (s: string) => s.split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
@@ -214,7 +217,9 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
         {d.shrine_point !== null && d.enshrined && !illustrated && (
           <section class="pang__sec">
             <h2>堂內位置</h2>
-            <p>奉於主尊兩側的台上。台上聖像並非依編號排列，請依台座名牌尋找。<a href="/zh/about/sacred-objects">查看台上照片與名單</a></p>
+            {spot
+              ? <p>面向供台，位於主尊{spot.x < 46 ? '左' : '右'}側{spot.row === 'back' ? '後排' : '前排'}。<a href={'/zh/about/sacred-objects#altar-' + d.order}>查看位置圖</a>，並對照台座名牌。</p>
+              : <p>奉於主尊兩側的台上。台上聖像並非依編號排列，請依台座名牌尋找。<a href="/zh/about/sacred-objects">查看台上照片與名單</a></p>}
           </section>
         )}
 

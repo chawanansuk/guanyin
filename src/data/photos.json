@@ -1,6 +1,6 @@
 {
   "note": "สร้างอัตโนมัติโดย scripts/build-images.mjs — อย่าแก้ด้วยมือ",
-  "generated": "2026-12-23T04:50:02.107Z",
+  "generated": "2026-12-23T07:02:38.734Z",
   "sizes": [
     480,
     960,
@@ -334,6 +334,17 @@
       "ext": "webp",
       "w": 1086,
       "h": 1448
+    },
+    "shrine-altar-row": {
+      "widths": [
+        480,
+        960,
+        1600,
+        1759
+      ],
+      "ext": "webp",
+      "w": 1759,
+      "h": 346
     },
     "shrine-altar": {
       "widths": [

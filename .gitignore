@@ -16,6 +16,7 @@ photos-src/**
 !photos-src/pang-*.jpg
 !photos-src/shrine-main.jpg
 !photos-src/shrine-altar.jpg
+!photos-src/shrine-altar-row.jpg
 
 # แผ่นพิมพ์ป้าย QR — สร้างใหม่ได้เสมอด้วย npm run qr
 dist-qr/

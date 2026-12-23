@@ -6,6 +6,7 @@ import PangArt from '../../components/PangArt.astro';
 import PangVisit from '../../components/PangVisit.astro';
 import ShrinePhoto from '../../components/ShrinePhoto.astro';
 import photoMeta from '../../data/photo-meta.json';
+import altarMap from '../../data/altar-map.json';
 import ShareBar from '../../components/ShareBar.astro';
 import PangChant from '../../components/PangChant.astro';
 import PangClip from '../../components/PangClip.astro';
@@ -53,6 +54,8 @@ const facts = [
 const shrinePhotos = [d.photo_detail, d.photo_place].filter(hasPhoto);
 // ปางที่ยังใช้ภาพประกอบ = ตำหนักยังไม่ยืนยันว่ามีองค์จริง จึงไม่บอกจุดไหว้และไม่แสดงแถบคนสแกน QR หน้าองค์
 const illustrated = (photoMeta.illustrations as string[]).includes(d.photo);
+// ตำแหน่งบนแท่น — มีเฉพาะองค์ที่เทียบกับภาพแท่นแล้วมั่นใจ
+const spot = altarMap.statues.find((s) => s.order === d.order);
 const hasShrine = facts.length > 0 || !!d.shrine_statue || !!d.shrine_highlight || shrinePhotos.length > 0;
 const prayerPage = d.prayer ? (await getCollection('prayers')).find((p) => p.id === d.prayer) : undefined;
 
@@ -299,7 +302,9 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
         {d.shrine_point !== null && d.enshrined && !illustrated && (
           <section class="pang__sec">
             <h2>ตำแหน่งในตำหนัก</h2>
-            <p>อยู่บนแท่นองค์ประธาน ซึ่งไม่ได้ตั้งเรียงตามเลขปาง ให้ดูชื่อจีนที่ป้ายฐาน — ดู<a href="/about/sacred-objects">ภาพแท่นและรายชื่อปาง</a></p>
+            {spot
+              ? <p>อยู่{spot.row === 'back' ? 'แถวหลัง' : 'แถวหน้า'} ฝั่ง{spot.x < 46 ? 'ซ้าย' : 'ขวา'}ขององค์ประธานเมื่อมองจากหน้าแท่น — <a href={'/about/sacred-objects#altar-' + d.order}>ดูตำแหน่งในผังแท่น</a> แล้วเทียบชื่อจีนที่ป้ายฐาน</p>
+              : <p>อยู่บนแท่นองค์ประธาน ซึ่งไม่ได้ตั้งเรียงตามเลขปาง ให้ดูชื่อจีนที่ป้ายฐาน — ดู<a href="/about/sacred-objects">ภาพแท่นและรายชื่อปาง</a></p>}
           </section>
         )}
 
