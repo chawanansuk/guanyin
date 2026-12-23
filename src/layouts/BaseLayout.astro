@@ -199,22 +199,29 @@ const graphs = [place,web,page,...crumbs,...schema];
     )}
     {/* Vercel Web Analytics: ต้องกดเปิดที่แดชบอร์ด Vercel → โปรเจกต์ → Analytics ด้วย ก่อนเปิดสคริปต์ตอบ 404 ไม่มีผลกับหน้าเว็บ */}
     {site.analytics.provider === 'vercel' && import.meta.env.PROD && (
-      <script is:inline>
+      <script is:inline data-events={import.meta.env.PUBLIC_CUSTOM_EVENTS === 'true' ? 'on' : 'off'}>
         (() => {
           if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
           window.va = window.va || function(){ (window.vaq = window.vaq || []).push(arguments) };
-          window.va('beforeSend', event => {
+          const redact = event => {
             const url = new URL(event.url, location.origin);
             url.search = '';
             url.hash = '';
             url.pathname = url.pathname.replace(/(\/wish)\/[^/]+$/, '$1');
             return {...event, url:url.href};
-          });
-          const script = document.createElement('script');
-          script.dataset.siteInsights = 'true';
-          script.src = '/_vercel/insights/script.js';
-          script.async = true;
-          document.head.appendChild(script);
+          };
+          window.si = window.si || function(...args){ (window.siq = window.siq || []).push(args) };
+          window.va('beforeSend', redact);
+          window.si('beforeSend', redact);
+          for (const service of ['insights','speed-insights']) {
+            const script = document.createElement('script');
+            script.src = '/_vercel/' + service + '/script.js';
+            script.async = true;
+            if (service === 'insights' && document.currentScript?.dataset.events === 'on') {
+              script.dataset.siteInsights = 'true';
+            }
+            document.head.appendChild(script);
+          }
         })();
       </script>
       <script>import '../lib/metrics.js';</script>
