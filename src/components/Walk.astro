@@ -57,7 +57,7 @@ const numberOf = (n:number|null) => String(n).padStart(2,'0');
         <button type="button" class="step" data-forward aria-label={zh?'下一尊':'จุดถัดไป'}>→</button>
       </div>
       <div class="footnote">
-        <p class="muted">{zh?'請依堂內台座名牌參拜。':'กราบองค์ประธานก่อน แล้วเทียบเลขจุดไหว้กับป้ายที่ฐานองค์พระ'}
+        <p class="muted">{zh?'請先禮主尊，再依台座名牌尋找各尊。台上聖像並非依編號排列。':'กราบองค์ประธานก่อน แล้วหาองค์จากชื่อจีนที่ป้ายฐาน องค์บนแท่นไม่ได้ตั้งเรียงตามเลขปาง'}
           {skipped && (zh ? '第 '+skipped+' 尊為示意圖。' : ' โหมดนี้ข้ามปางที่ '+skipped+' ซึ่งยังใช้ภาพประกอบ')}
         </p>
         <p data-privacy>{zh?'僅在此裝置記錄。':'จำจุดล่าสุดและจุดที่ไหว้แล้วในเบราว์เซอร์นี้'}</p>
@@ -82,7 +82,7 @@ const numberOf = (n:number|null) => String(n).padStart(2,'0');
           <article class="stage">
             <div class="art"><PangArt photo={d.photo} order={d.order} nameTh={displayName(p)} nameZh={d.name_zh} lang={lang} priority sizes="(max-width:759px) 34vw, 345px" /></div>
             <div class="names">
-              <p class="eyebrow eyebrow--marked">{zh?'第 '+ d.shrine_point +' 位':'จุดไหว้ที่ '+d.shrine_point}</p>
+              <p class="eyebrow eyebrow--marked">{zh?'第 '+ d.order +' 尊':'ปางที่ '+d.order}</p>
               <h2>{nameOf(p)}</h2>
               <p class:list={['sub',!zh && 'han']}>{zh?d.name_pinyin:d.name_zh}</p>
               <p class="meaning">{zh?z?.tagline:d.tagline}</p>

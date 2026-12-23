@@ -6,6 +6,7 @@ import { allPang } from '../../../lib/pang';
 import ShrinePhoto from '../../../components/ShrinePhoto.astro';
 import photos from '../../../data/photos.json';
 // ภาพองค์ประธาน: แสดงคอลัมน์ภาพเฉพาะเมื่อมีไฟล์จริง ไม่งั้นข้อความเต็มความกว้าง
+const hasAltar = 'shrine-altar' in (photos.images as Record<string, unknown>);
 const hasMain = 'shrine-main' in (photos.images as Record<string, unknown>);
 import photoMeta from '../../../data/photo-meta.json';
 const lang = 'zh' as const;
@@ -16,7 +17,7 @@ const pang = await allPang();
 <BaseLayout
   lang={lang}
   title="聖像與參拜位置"
-  description="普陀觀音堂堂內參拜位置：第1至第33位的參拜順序，以及堂內所奉聖像。"
+  description="普陀觀音堂堂內聖像：主尊、台上法相照片，以及33尊名單。"
   breadcrumbs={[
     { label: '首頁', href: '/zh' },
     { label: '關於本堂', href: '/zh/about' },
@@ -26,7 +27,7 @@ const pang = await allPang();
   <PageHero
     eyebrow="關於本堂"
     title="聖像與參拜位置"
-    lede="依第1位至第33位排列。各尊台座設有名牌，標示法相名號，並附可掃描查看意涵的條碼。"
+    lede="主尊居中，各尊法相分列兩側。各尊台座設有名牌，標示法相名號，並附可掃描查看意涵的條碼。"
   />
   <section class="band band--sunk">
     <div class:list={['wrap main-statue', !hasMain && 'main-statue--text']}>
@@ -41,12 +42,16 @@ const pang = await allPang();
   </section>
   <section class="band">
     <div class="wrap">
-      <p>請依堂內台座名牌選擇法相。</p>
+      {hasAltar && <figure class="altar">
+        <ShrinePhoto name="shrine-altar" alt="堂內供台，主尊居中，觀音法相分兩排列於兩側" ratio="2040 / 908" sizes="(max-width: 1200px) 92vw, 1120px" />
+        <figcaption>主尊居中，各尊法相分兩排列於兩側，並非依編號排列。</figcaption>
+      </figure>}
+      <p>請依台座名牌選擇法相，名單前的數字為法相編號。</p>
       <VisitTools lang="zh" />
       <ol class="points">
         {pang.map((p) => (
           <li id={'point-' + p.data.order}>
-            <span class="points__no mono">{String(p.data.shrine_point ?? p.data.order).padStart(2, '0')}</span>
+            <span class="points__no mono">{String(p.data.order).padStart(2, '0')}</span>
             <a class="han" href={`/zh/33-pang/${p.data.slug}`}>{p.data.name_zh}</a>
             {!p.data.enshrined && <span class="points__tag">尚待迎請</span>}
             {illustrated.has(p.data.photo) && <span class="points__tag">參拜位置待確認</span>}
@@ -63,6 +68,10 @@ const pang = await allPang();
   .main-statue__photo :global(.shrine-photo) { border-radius: var(--radius); box-shadow: 0 0 0 1px var(--gold-line), var(--shadow-lift); }
   .main-statue h2 { margin-top: 0; }
   .main-statue--text { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+
+  .altar { margin: 0 0 28px; }
+  .altar :global(.shrine-photo) { border-radius: var(--radius); box-shadow: 0 0 0 1px var(--gold-line), var(--shadow-lift); }
+  .altar figcaption { margin-top: 10px; font-size: var(--fs-sm); color: var(--ink-3); }
 
   .points { list-style: none; margin: 26px 0 0; padding: 0; columns: 2; column-gap: 40px; }
   @media (max-width: 759px) { .points { columns: 1; } }

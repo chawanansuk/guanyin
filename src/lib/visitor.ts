@@ -43,7 +43,7 @@ function update() {
     if (walk?.complete) {
       a.textContent=zh?'參拜完成':'ไหว้ครบแล้ว';
     } else if (Number.isInteger(point) && point > 0 && point <= 33) {
-      a.textContent = a.dataset.resume==='short' ? (zh ? '繼續參拜' : 'เดินไหว้ต่อ') : zh ? '繼續參拜 · ' + point : 'เดินไหว้ต่อ · จุดที่ ' + point;
+      a.textContent = a.dataset.resume==='short' ? (zh ? '繼續參拜' : 'เดินไหว้ต่อ') : zh ? '繼續參拜 · ' + point : 'เดินไหว้ต่อ · ปางที่ ' + point;
     }
   });
   window.dispatchEvent(new Event('putuo:saved'));

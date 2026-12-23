@@ -9,6 +9,7 @@ import { allPang } from '../lib/pang';
 
 const images = photos.images as Record<string, { widths: number[]; w: number; h: number }>;
 const hasFacade = 'shrine-exterior' in images;
+const hasAltar = 'shrine-altar' in images;
 const hasMain = 'shrine-main' in images;
 const map = images['visit-map'];
 // เฉพาะองค์ที่มีภาพถ่ายจริง — ภาพประกอบ AI ไม่เข้าประมวลภาพ
@@ -39,6 +40,17 @@ const real = (await allPang()).filter(
             ratio="1086 / 772" sizes="(max-width: 820px) 92vw, 760px" priority
           />
           <figcaption>หน้าอาคารตำหนัก ถนนพุทธมณฑลสาย ๒</figcaption>
+        </figure>
+      </div>
+    </section>
+  )}
+
+  {hasAltar && (
+    <section class="band">
+      <div class="wrap">
+        <figure class="shot">
+          <ShrinePhoto name="shrine-altar" alt="แท่นบูชาในตำหนัก องค์ประธานอยู่ตรงกลาง องค์ปางต่าง ๆ ตั้งสองแถวทั้งสองข้าง" ratio="2040 / 908" sizes="(max-width: 1200px) 92vw, 1120px" />
+          <figcaption>แท่นองค์ประธานและองค์เจ้าแม่กวนอิมปางต่าง ๆ</figcaption>
         </figure>
       </div>
     </section>

@@ -87,7 +87,7 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
       </div>
       <header class="pang__heading">
         <p class="eyebrow eyebrow--marked">
-          {isEnshrined(entry) && d.shrine_point != null ? '第 ' + d.shrine_point + ' 位' : String(d.order).padStart(2,'0') + ' / 33'}
+          {String(d.order).padStart(2,'0') + ' / 33'}
         </p>
         <h1 class="han">{d.name_zh}</h1>
         <p class="subname">{d.name_pinyin}</p>
@@ -213,7 +213,7 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
         {d.shrine_point !== null && d.enshrined && !illustrated && (
           <section class="pang__sec">
             <h2>堂內位置</h2>
-            <p>依參拜動線為第 {d.shrine_point} 位</p>
+            <p>奉於主尊兩側的台上。台上聖像並非依編號排列，請依台座名牌尋找。<a href="/zh/about/sacred-objects">查看台上照片與名單</a></p>
           </section>
         )}
 

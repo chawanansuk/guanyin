@@ -10,6 +10,7 @@ import { allPang } from '../../lib/pang';
 const lang = 'zh' as const;
 const images = photos.images as Record<string, { widths: number[]; w: number; h: number }>;
 const hasFacade = 'shrine-exterior' in images;
+const hasAltar = 'shrine-altar' in images;
 const hasMain = 'shrine-main' in images;
 const map = images['visit-map'];
 // 只收實拍聖像——AI 示意圖不列入圖集
@@ -41,6 +42,17 @@ const real = (await allPang()).filter(
             ratio="1086 / 772" sizes="(max-width: 820px) 92vw, 760px" priority
           />
           <figcaption>本堂外觀，佛城二段路</figcaption>
+        </figure>
+      </div>
+    </section>
+  )}
+
+  {hasAltar && (
+    <section class="band">
+      <div class="wrap">
+        <figure class="shot">
+          <ShrinePhoto name="shrine-altar" alt="堂內供台，主尊居中，觀音法相分兩排列於兩側" ratio="2040 / 908" sizes="(max-width: 1200px) 92vw, 1120px" />
+          <figcaption>主尊與各尊觀音法相</figcaption>
         </figure>
       </div>
     </section>

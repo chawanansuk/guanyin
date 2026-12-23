@@ -123,7 +123,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
       </div>
       <header class="pang__heading">
         <p class="eyebrow eyebrow--marked">
-          {isEnshrined(entry) && d.shrine_point != null ? 'จุดไหว้ที่ ' + d.shrine_point : 'ปางที่ ' + d.order}
+          {'ปางที่ ' + d.order}
         </p>
         <h1>{name}</h1>
         <p class="subname han" lang="zh-Hant">{d.name_zh}</p>
@@ -278,7 +278,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
                     <span class="mono pang__rel-no">{pangNo(p.data.order)}</span>
                     <span class="pang__rel-name">{displayName(p)}</span>
                     <span class="han pang__rel-zh">{p.data.name_zh}</span>
-                    {p.data.shrine_point !== null && isEnshrined(p) && <span class="pang__rel-pt">จุดที่ {thaiNum(p.data.shrine_point)}</span>}
+                    {p.data.shrine_point !== null && isEnshrined(p) && <span class="pang__rel-pt">ปางที่ {thaiNum(p.data.order)}</span>}
                   </a>
                 </li>
               ))}
@@ -298,7 +298,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
         {d.shrine_point !== null && d.enshrined && !illustrated && (
           <section class="pang__sec">
             <h2>ตำแหน่งในตำหนัก</h2>
-            <p>จุดที่ {thaiNum(d.shrine_point)} ตามลำดับการเดินไหว้ — ดู <a href="/about/sacred-objects">ลำดับจุดไหว้ในตำหนัก</a></p>
+            <p>อยู่บนแท่นองค์ประธาน ซึ่งไม่ได้ตั้งเรียงตามเลขปาง ให้ดูชื่อจีนที่ป้ายฐาน — ดู<a href="/about/sacred-objects">ภาพแท่นและรายชื่อปาง</a></p>
           </section>
         )}
 
