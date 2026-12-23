@@ -22,6 +22,7 @@ const groups=[
  ['','/worship/prayers','บทสวด','บทสวด|คาถา|prayers|經咒'],
  ['','/daily','สวดมนต์','สวดมน|สวดมนท์|chant|recite|讚誦'],
  ['','/calendar','ปฏิทิน','วันพระจีน|วันสำคัญ|ปฏิทิน|ปฎิทิน|calendar|初一|農曆'],
+ ['','/clips','คลิป','คลิปปาง|คลิป33|ห้องชมคลิป|ดูคลิป$|^คลิป$|觀音影片|^影片$'],
  ['','/walk','เดินไหว้','เดินไหว้|เดินใหว้|guidedwalk|依序參拜'],
  ['','/worship','วิธีไหว้','ไหว้ยังไง|ไหว้อย่างไร|ไหว้ยังงัย|วิธีไหว้|วิธีใหว้|ใหว้ยังไง|howtopray|參拜方式']
 ].map(([answer,path,term,words])=>({answer,path,term,pattern:new RegExp(normalizeQuery(words))}));
@@ -32,6 +33,7 @@ export function intent(raw,lang){
  const topic=lookup.get(query);
  if(topic)return {topic,q:query,route:lang==='en'?'':base+'/wish/'+topic};
  for(const {answer,path,term,pattern} of groups){
+  if(lang==='en'&&path==='/clips')continue;
   if(!pattern.test(clean))continue;
   const target=lang==='en'&&path.startsWith('/worship/')?(path.endsWith('/prayers')?'/daily':'/worship'):path;
   return {q:lang==='th'?normalizeQuery(term):clean,answer,route:base+target};

@@ -199,12 +199,6 @@ const graphs = [place,web,page,...crumbs,...schema];
       <script defer src="/_vercel/insights/script.js"></script>
     )}
     <slot name="head" />
-    <script is:inline>
-      // Apply the saved reading size before first paint, including on QR links.
-      try {
-        if (localStorage.getItem('putuo:large-text') === '1') document.documentElement.dataset.largeText = '';
-      } catch {}
-    </script>
   </head>
   <body class={bodyClass}>
     <a class="skip" href="#main">{en?'Skip to content':t('skip')}</a>

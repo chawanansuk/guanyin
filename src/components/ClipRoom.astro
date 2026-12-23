@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Bookmark from './Bookmark.astro';
+import ShareBar from './ShareBar.astro';
+import PangClip from './PangClip.astro';
+import {allPang,displayName} from '../lib/pang';
+import {getCollection} from 'astro:content';
+import clips from '../data/pang-clips.json';
+interface Props {lang:'th'|'zh'}
+const {lang}=Astro.props;
+const zh=lang==='zh',base=zh?'/zh':'';
+const title=zh?'觀音影片':'ห้องชมคลิป 33 ปาง';
+const wishes=(await getCollection('wishes')).sort((a,b)=>a.data.order-b.data.order);
+const forms=(await allPang()).filter(p=>Object.hasOwn(clips.clips,p.data.slug));
+---
+<BaseLayout lang={lang} title={title} description={zh?'依心願選擇觀音影片，收藏法相。':'เลือกชมคลิปเจ้าแม่กวนอิมตามเรื่องขอพร บันทึกปางที่สนใจ และอ่านความหมายแต่ละปาง'}>
+<section class="wrap room">
+ <p class="eyebrow">{zh?'普陀觀音堂':'ตำหนักผู่โถวเจ้าแม่กวนอิม'}</p>
+ <h1>{title}</h1>
+ <p>{zh?'依心願選擇影片':'เลือกเรื่องที่อยากขอพร แล้วแตะภาพเพื่อเปิดคลิป'} · <a href={base+'/33-pang'}>{zh?'全部 33 法相':'อ่านครบทั้ง 33 ปาง'}</a></p>
+ <div class="filters" hidden>
+  <button data-topic="" aria-pressed="true">{zh?'全部':'ทั้งหมด'}</button>
+  {wishes.map(({data:w})=><button data-topic={w.id} aria-pressed="false">{zh?w.short_zh:w.short}</button>)}
+  <button data-topic="saved" aria-pressed="false">{zh?'已收藏':'ที่บันทึกไว้'}</button>
+ </div>
+ <p role="status"><span data-count>{forms.length}</span> {zh?'部影片':'คลิป'} <span data-empty hidden>{zh?' · 請選擇全部':' · ลองเลือก “ทั้งหมด” เพื่อดูคลิปอื่น'}</span></p>
+ <div class="reels">
+ {forms.map(p=>{
+  const d=p.data,name=zh?d.name_zh:displayName(p);
+  const c=clips.clips[d.slug as keyof typeof clips.clips];
+  const path=base+'/33-pang/'+d.slug;
+  return <article id={d.slug} data-tags={d.wishes.join(' ')}>
+   <a class="cover" href={path} data-open>
+    <img loading="lazy" src={'/images/pang/'+d.photo+'-480.webp'} width="480" height="600" alt=""/>
+    <span class="duration"><svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path fill="currentColor" d="M0 0L10 6L0 12Z"/></svg> {c.seconds} {zh?'s':'วินาที'}</span>
+    <small>{String(d.order).padStart(2,'0')} · <span lang="zh-Hant">{d.name_zh}</span></small>
+    <strong>{zh?d.name_pinyin:name}</strong>
+   </a>
+   <Bookmark slug={d.slug} name={name}/>
+   <template><PangClip slug={d.slug} name={name} room zh={zh}/>
+    <a class="link-gold" href={path}>{zh?'法相介紹':'อ่านความหมายและคำอธิษฐาน'} →</a>
+    <ShareBar lang={lang} path={base+'/clips#'+d.slug} title={name} label={zh?'分享':'แชร์คลิป'}/>
+   </template>
+  </article>
+ })}
+ </div>
+ <dialog aria-label={title}><form method="dialog"><button autofocus>{zh?'關閉':'ปิด'} ×</button></form><div data-player></div></dialog>
+</section>
+</BaseLayout>
+<script>
+ import {bookmarks} from '../lib/visitor';
+ const room=document.querySelector<HTMLElement>('.room')!;
+ const buttons=room.querySelectorAll<HTMLButtonElement>('[data-topic]');
+ const cards=Array.from(room.querySelectorAll('article'));
+ const dialog=room.querySelector('dialog')!;
+ const player=room.querySelector('[data-player]')!;
+ let topic='';
+ function filter(){
+  const saved=bookmarks();
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.topic===topic)));
+  let count=0;
+  cards.forEach(card=>{
+   card.hidden=topic==='saved'?!saved.has(card.id):!!topic&&!card.dataset.tags!.split(' ').includes(topic);
+   if(!card.hidden)count++;
+  });
+  room.querySelector('[data-count]')!.textContent=String(count);
+  room.querySelector<HTMLElement>('[data-empty]')!.hidden=count!==0;
+ }
+ buttons.forEach(b=>b.onclick=()=>{topic=b.dataset.topic!;filter()});
+ room.querySelector<HTMLElement>('.filters')!.hidden=false;
+ window.addEventListener('putuo:saved',filter);
+ function openClip(card:HTMLElement){
+  if(card.hidden){topic='';filter()}
+  player.replaceChildren(card.querySelector('template')!.content.cloneNode(true));
+  const copy=player.querySelector<HTMLButtonElement>('[data-copy]')!;
+  const share=player.querySelector<HTMLElement>('[data-share-url]')!;
+  const input=player.querySelector('input')!;
+  copy.hidden=false;copy.textContent=share.dataset.copyLabel!;
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(input.value);copy.textContent=share.dataset.copied!}catch{input.hidden=false;input.select()}};
+  dialog.setAttribute('aria-labelledby','clip-'+card.id);
+  dialog.showModal();dialog.scrollTop=0;
+ }
+ cards.forEach(card=>card.querySelector<HTMLAnchorElement>('[data-open]')!.onclick=e=>{
+  if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();history.replaceState(null,'','#'+card.id);openClip(card)
+ });
+ dialog.onclose=()=>{
+  player.querySelector('video')?.pause();player.replaceChildren();
+  history.replaceState(null,'',location.pathname+location.search);
+ };
+ const selected=cards.find(c=>c.id===location.hash.slice(1));
+ if(selected)openClip(selected);
+</script>
+<style>
+.room{text-align:center;padding-block:clamp(28px,5vw,76px)}
+.room h1{margin:12px 0;color:var(--lacquer-deep)}
+.filters{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:24px auto;max-width:920px}
+.room button{min-height:46px;font:inherit;border:1.5px solid var(--frame-gold);color:var(--lacquer-deep);background:var(--surface);padding:6px 16px;border-radius:32px;cursor:pointer}
+.filters [aria-pressed=true]{background:#641728;color:#ffeac5}
+.reels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,218px),1fr));gap:clamp(12px,2vw,28px);margin-top:24px}
+article{background:var(--surface);border:1.5px solid var(--frame-gold);border-radius:120px 120px 9px 9px;padding:6px;display:flex;flex-direction:column;align-items:center}
+.cover{width:100%;text-decoration:none;display:block;color:var(--lacquer-deep);margin-bottom:auto;overflow-wrap:anywhere}
+.cover:hover strong{text-decoration:underline}
+.cover img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 0;border-radius:120px 120px 4px 4px}
+.duration{display:block;position:relative;width:fit-content;margin:-38px auto 12px;padding:2px 12px;border:1px solid #e1bc81;border-radius:24px;background:#450f19;color:#fff4db;font-size:15px}
+.cover small{display:block;color:var(--ink-2)}
+dialog{width:min(94vw,460px);max-height:92dvh;border:2px solid var(--frame-gold);background:var(--surface);color:var(--ink);padding:12px 18px 24px;border-radius:16px;margin:auto}
+ :global(html:has(.room dialog[open])){overflow:hidden}
+dialog::backdrop{background:#180609dc}
+form{position:sticky;top:0;text-align:right;z-index:2}
+dialog :global(h2){font-size:var(--fs-lg);margin:0 0 10px}
+dialog :global(.clip__fig){margin:0 auto 12px;width:min(100%,31dvh)}
+dialog :global(.share){margin:12px auto 0}
+@media(max-width:510px){.reels{grid-template-columns:repeat(2,minmax(0,1fr));font-size:16px}.filters button{font-size:16px;padding-inline:10px}}
+:global(html[data-large-text]) .reels{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));font-size:22px}
+</style>

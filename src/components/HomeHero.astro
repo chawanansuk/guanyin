@@ -14,7 +14,7 @@ const { lang = 'th' } = Astro.props;
 const zh = lang === 'zh';
 const hasFacade = 'shrine-exterior' in photos.images;
 const links = [
-  { route: '/first-visit', label: zh ? '初訪指南' : 'คู่มือครั้งแรก' },
+  { route: '/first-visit', label: zh ? '初訪指南' : 'เตรียมตัว' },
   { route: '/33-pang', label: zh ? '33 觀音' : 'ดู 33 ปาง' },
   { route: '/walk', label: zh ? '依序參拜' : 'เดินไหว้' },
 ];
@@ -57,8 +57,8 @@ const links = [
 <nav class="wrap first" aria-label={zh ? '初來參拜' : 'สำหรับผู้มาไหว้ครั้งแรก'}>
   <span class="rule" aria-hidden="true"><Lotus /></span>
   <div>
-    <p class="eyebrow eyebrow--marked">{zh ? '初來參拜' : 'สำหรับผู้มาไหว้ครั้งแรก'}</p>
-    <h2><a href={withLang('/first-visit',lang)}>{zh ? '初次來訪' : 'มาครั้งแรก เริ่มที่นี่'} →</a></h2>
+    <p class="eyebrow eyebrow--marked">{zh ? '初來參拜' : 'เริ่มต้นที่นี่'}</p>
+    <h2><a href={withLang('/first-visit',lang)}>{zh ? '初次來訪' : 'คู่มือมาไหว้'} →</a></h2>
   </div>
   <div class="links">
     {links.map((link,i) => (

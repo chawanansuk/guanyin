@@ -50,7 +50,7 @@ const ytTitle = (zh ? v?.youtube_title_zh : v?.youtube_title) ?? '';
             muted
             loop
             preload="none"
-            poster={poster}
+            data-poster={poster}
             width={v.width ?? 768}
             height={v.height ?? 1024}
             data-autoplay={mayAutoplay ? 'true' : 'false'}
@@ -99,6 +99,13 @@ const ytTitle = (zh ? v?.youtube_title_zh : v?.youtube_title) ?? '';
     const btn = frame.querySelector<HTMLButtonElement>('[data-play]');
     if (!video || !btn) continue;
 
+    const panel=frame.closest('details');
+    function syncPanel(){
+      if(panel && !panel.open){video!.pause();return}
+      if(!video!.poster)video!.poster=video!.dataset.poster!;
+    }
+    panel?.addEventListener('toggle',syncPanel);
+    syncPanel();
     const start = () => {
       frame.dataset.playing = 'true';
       video.play().catch(() => { delete frame.dataset.playing; });
@@ -109,7 +116,7 @@ const ytTitle = (zh ? v?.youtube_title_zh : v?.youtube_title) ?? '';
     if (video.dataset.autoplay !== 'true' || reduced || saver || !wide) continue;
     const io = new IntersectionObserver((entries) => {
       for (const e of entries) {
-        if (e.isIntersecting && !document.documentElement.hasAttribute('data-still')) { video.preload = 'auto'; start(); io.disconnect(); }
+        if (e.isIntersecting && (!panel || panel.open) && !document.documentElement.hasAttribute('data-still')) { video.preload = 'auto'; start(); io.disconnect(); }
       }
     }, { rootMargin: '120px' });
     io.observe(frame);

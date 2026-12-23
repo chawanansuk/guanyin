@@ -6,8 +6,8 @@
 import clips from '../data/pang-clips.json';
 import { thaiNum } from '../lib/format';
 
-interface Props { slug: string; name: string }
-const { slug, name } = Astro.props;
+interface Props { slug: string; name: string; zh?:boolean; room?:boolean }
+const { slug, name, zh=false, room=false } = Astro.props;
 const c = (clips.clips as Record<string, any>)[slug];
 const v = c?.rev ? `?v=${c.rev}` : '';
 const src = c ? `/video/pang/${c.file}${v}` : '';
@@ -15,18 +15,19 @@ const poster = c ? `/video/pang/${c.poster}${v}` : '';
 ---
 {c && (
   <section class="pang__sec clip" aria-labelledby={`clip-${slug}`}>
-    <h2 id={`clip-${slug}`}>คลิปประจำปาง</h2>
+    <h2 id={`clip-${slug}`}>{room?name:'คลิปประจำปาง'}</h2>
     <figure class="clip__fig">
       <video
         controls preload="none" playsinline
         poster={poster} width={c.width} height={c.height}
-        aria-label={`คลิป ${name} ความยาว ${thaiNum(c.seconds)} วินาที`}
+        aria-label={zh?name:`คลิป ${name} ความยาว ${thaiNum(c.seconds)} วินาที`}
       >
         <source src={src} type="video/mp4" />
         <a href={src}>ดาวน์โหลดคลิป</a>
       </video>
-      <figcaption>{c.summary} · {thaiNum(c.seconds)} วินาที มีเพลงประกอบ</figcaption>
+      <figcaption>{zh?name+' · '+c.seconds+' s':c.summary+' · '+thaiNum(c.seconds)+' วินาที มีเพลงประกอบ'}</figcaption>
     </figure>
+    {!room && <a class="link-gold" href="/clips">ดูคลิปปางอื่น ๆ →</a>}
   </section>
 )}
 
