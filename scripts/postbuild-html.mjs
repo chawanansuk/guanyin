@@ -116,5 +116,8 @@ for (const file of walk(DIST)) {
 }
 console.log(`แก้ HTML ${pages} หน้า: ลบคอมเมนต์ ${notes} จุด · ภาพในบทความใส่ lazy และขนาดภาพ ${imgs} ภาพ`);
 
+// Pair the final, indexable canonical URLs with their on-page photographs.
+await import('./discovery.mjs');
+
 // Assemble the offline reading bundle after HTML and font processing.
 await import("./mobile.mjs");

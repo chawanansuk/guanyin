@@ -66,6 +66,7 @@ const description = z && marks && descCore.length + marks.length <= 90 ? descCor
     inLanguage: 'zh-Hant',
     mainEntity: z.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
   }] : []}
+  portrait={fullPhoto?{src:fullPhoto,caption:(illustrated?'示意圖 · ':'本堂實拍 · ')+d.name_zh,aliases:[d.name_th,d.name_zh,d.name_pinyin,...d.name_zh_variants]}:undefined}
   ogImage={`/og/pang-${String(d.order).padStart(2, '0')}.jpg`}
   breadcrumbs={[
     { label: '首頁', href: '/zh' },

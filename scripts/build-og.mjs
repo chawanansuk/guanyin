@@ -49,7 +49,7 @@ async function heading(value, limit, home) {
   let result = { lines: [value], size: Math.min(74, limit / width) };
   if (result.size >= 47) return result;
   // Prefer a phrase boundary when it gives two lines of similar length.
-  const words = new Intl.Segmenter('th', { granularity: 'word' });
+  const words = new Intl.Segmenter(/[a-z]/i.test(value)?'en':'th', { granularity: 'word' });
   const cuts = new Map();
   for (const { index } of words.segment(value)) {
     const a = value.slice(0, index).trim(), b = value.slice(index).trim();
@@ -217,6 +217,11 @@ for (const w of wishes) {
   made++;
 }
 const PAGES = {
+  '/first-visit': ['มาครั้งแรก เตรียมอะไรบ้าง', '初次參拜指南'],
+  '/walk': ['เดินไหว้เจ้าแม่กวนอิม', '依序參拜'],
+  '/daily': ['บทสรรเสริญ 33 ปาง', '每日觀音'],
+  '/museum': ['ห้องชมภาพ 33 ปาง', '造像展'],
+  '/search': ['ค้นหาทั้งเว็บไซต์', '搜尋全站'],
   '/33-pang': ['เจ้าแม่กวนอิม 33 ปาง', '33 觀音'],
   '/worship': ['วิธีไหว้เจ้าแม่กวนอิม', '參拜'],
   '/worship/how-to': ['ขั้นตอนการไหว้', '參拜方法'],
@@ -225,11 +230,12 @@ const PAGES = {
   '/worship/prayers': ['บทสวดเจ้าแม่กวนอิม', '經咒'],
   '/visit': ['การเดินทางและเวลาเปิด', '交通與開放時間'],
   '/calendar': ['ปฏิทินวันสำคัญ', '節日曆'],
+  '/news': ['ข่าวสารและกิจกรรม', '最新消息'],
   '/articles': ['บทความ', '文章'],
   '/faq': ['คำถามที่พบบ่อย', '常見問題'],
   '/about': ['เกี่ยวกับตำหนัก', '關於本堂'],
   '/about/history': ['ประวัติตำหนัก', '沿革'],
-  '/about/sacred-objects': ['ผังจุดไหว้ในตำหนัก', '堂內參拜位置'],
+  '/about/sacred-objects': ['องค์พระภายในตำหนัก', '堂內參拜位置'],
   '/gallery': ['ประมวลภาพ', '圖集'],
   '/contact': ['ติดต่อตำหนัก', '聯絡本堂'],
 };
@@ -237,6 +243,21 @@ for (const [path, [th, zh]] of Object.entries(PAGES)) {
   const file = `page-${path.slice(1).replace(/\//g, '-')}.jpg`;
   await render(card({ th, zh, py: '', footer: FOOT, photo: facadeUri }), file);
   og.pages[path] = `/og/${file}`;
+  made++;
+}
+// English shares use the language of the linked guide and the same shrine photograph.
+const english = {
+  '/en': 'Putuo Guanyin Shrine', '/en/visit':'Hours and directions',
+  '/en/33-pang':'33 forms of Guanyin', '/en/worship':'How to pay your respects',
+  '/en/first-visit':'Your first visit', '/en/daily':'Daily prayers',
+  '/en/walk':'Guided walk', '/en/calendar':'Lunar calendar',
+  '/en/search':'Search the shrine', '/en/about/history':'Our story'
+};
+for(const [path, heading] of Object.entries(english)){
+  const file=path.slice(1).replaceAll('/','-')+'.jpg';
+  await render(card({th:heading,zh:'',py:path==='/en'?'33 forms of Guanyin':'Putuo Guanyin Shrine',
+    footer:'Phutthamonthon Sai 2 · Bangkok',photo:facadeUri}),file);
+  og.pages[path]='/og/'+file;
   made++;
 }
 const artDir = join(root, 'src', 'content', 'articles');

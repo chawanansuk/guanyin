@@ -20,7 +20,7 @@ const nameOf = (p:typeof all[number]) => zh ? p.data.name_zh : displayName(p);
 const numberOf = (n:number|null) => String(n).padStart(2,'0');
 ---
 <BaseLayout lang={lang} title={title} bodyClass="walking"
-  description={zh ? '依台座名牌選擇參拜位置、閱讀祈願與聆聽樂曲。' : 'เทียบหมายเลขกับป้ายหน้าองค์ อ่านคำอธิษฐาน ฟังเพลงบรรเลง และเดินไหว้ต่อจากจุดล่าสุด'}>
+  description={zh ? '依台座名牌選擇參拜位置、閱讀祈願與聆聽樂曲。' : 'เทียบชื่อจีนที่ป้ายฐานองค์พระกับรายชื่อปาง อ่านคำอธิษฐาน ฟังเพลงบรรเลง และเดินไหว้ต่อจากจุดล่าสุด'}>
   <section class="walk wrap" data-walk data-lang={lang}>
     <header class="head">
       <h1>{title}</h1>

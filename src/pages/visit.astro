@@ -2,12 +2,13 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import VisitPanel from '../components/VisitPanel.astro';
 import MapGuide from '../components/MapGuide.astro';
+import {hoursSummary} from '../lib/hours';
 import site from '../lib/site';
 ---
 <BaseLayout
   title="การเดินทางและเวลาเปิด–ปิด"
   suffix={false}
-  description={`ตำหนักผู่โถวเจ้าแม่กวนอิม ${site.address.full_th} — เปิดกี่โมง เดินทางอย่างไร ที่จอดรถ การแต่งกาย และกฎการถ่ายภาพ`}
+  description={`ตำหนักผู่โถวเจ้าแม่กวนอิม ${site.address.full_th} — ${hoursSummary()} ดูทางเข้าและที่จอดรถ`}
   breadcrumbs={[{ label: 'หน้าแรก', href: '/' }, { label: 'การเดินทาง', href: '/visit' }]}
 >
   <section class="band">

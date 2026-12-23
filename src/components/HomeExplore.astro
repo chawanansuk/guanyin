@@ -8,7 +8,7 @@ const picks=(await getCollection('pang')).filter(p=>[1,12,32].includes(p.data.or
 <section class="explore wrap">
  <h2>{zh?'依心願選擇法相':'ขอพรเรื่องไหน ไหว้ปางใด'}</h2>
  <div class="choices">{wishes.map(({data:w})=><a href={base+'/wish/'+w.id}>{zh?w.short_zh:w.short}</a>)}</div>
- <p>{zh?'觀音菩薩隨眾生所需而示現，33 法相各有寓意。':'พระโพธิสัตว์กวนอิมทรงปรากฏในรูปที่เหมาะแก่ผู้รับการช่วยเหลือ แต่ละปางจึงมีความหมายต่างกัน'}</p>
+ <p>{zh?'普陀觀音堂位於曼谷佛城二段路。請對照台座上的中文名號與33法相圖錄，尋找想參拜的法相。':'ตำหนักผู่โถวเจ้าแม่กวนอิม สายสอง อยู่ในเขตบางแค ฝั่งธนบุรี กรุงเทพฯ แต่ละปางสื่อความหมายต่างกัน เมื่อมาถึงให้เทียบชื่อจีนในหน้ารวม 33 ปางกับป้ายที่ฐานองค์พระ'}</p>
  <div class="picks">{picks.map(({data:f})=><a href={base+'/33-pang/'+f.slug}><img src={'/images/pang/'+f.photo+'-480.webp'} alt="" loading="lazy" width="480" height="580"/>{zh?f.name_zh:f.name_th}</a>)}</div>
  <a class="btn btn--wine" href={base+'/33-pang'}>{zh?'全部 33 法相':'ดูครบทั้ง 33 ปาง'} →</a>
  <div class="more"><a href={base+'/museum'}>{zh?'造像展':'ห้องชมภาพ'}</a><a href={base+'/gallery'}>{zh?'本堂照片':'ภาพตำหนัก'}</a><a href={base+'/search'}>{zh?'搜尋全站':'ค้นหาทั้งเว็บ'}</a></div>

@@ -101,6 +101,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
       inLanguage: 'th',
     }] : []),
   ]}
+  portrait={fullPhoto?{src:fullPhoto,caption:(illustrated?'ภาพประกอบ · ':'ภาพถ่ายองค์จริง · ')+name+' '+d.name_zh,aliases:[d.name_th,d.name_zh,d.name_pinyin,...d.name_zh_variants]}:undefined}
   ogImage={`/og/pang-${String(d.order).padStart(2, '0')}.jpg`}
   breadcrumbs={[
     { label: 'หน้าแรก', href: '/' },

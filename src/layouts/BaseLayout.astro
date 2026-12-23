@@ -20,6 +20,7 @@ interface Props {
   /** ต่อท้ายชื่อตำหนักอัตโนมัติ ตั้ง false เมื่อ title ยาวอยู่แล้ว (ไลน์ตัดที่ ~40 ตัวอักษร) */
   suffix?: boolean;
   ogImage?: string;
+  portrait?: {src:string;caption:string;aliases:string[]};
   noindex?: boolean;
   /** JSON-LD เพิ่มเติมของหน้านั้น ๆ เช่น Event, FAQPage */
   schema?: unknown[];
@@ -31,7 +32,7 @@ interface Props {
 }
 const {
   title, description, suffix = true,
-  ogImage: ogImageProp, noindex = false,
+  ogImage: ogImageProp, portrait, noindex = false,
   schema = [], breadcrumbs = [], bodyClass, lang = 'th', article,
 } = Astro.props;
 
@@ -39,10 +40,11 @@ const t = useT(lang);
 const en = /^\/en(?:\/|\.|$)/.test(Astro.url.pathname);
 const meta = en ? {htmlLang:'en',ogLocale:'en_US'} : LANG_META[lang];
 const here = cleanPath(Astro.url.pathname);
-// ภาพพรีวิวตอนแชร์: หน้าที่มีภาพเฉพาะ (npm run og สร้างไว้ใน src/data/og.json) ใช้ภาพนั้น หน้าไทยกับหน้าจีนใช้ภาพเดียวกัน
+// Prefer localized cards, then a shared bilingual card.
 const pageKey = basePath(here);
 const english = englishPath(here);
-const ogImage = ogImageProp ?? (og.pages as Record<string, string>)[pageKey] ?? '/og/default.jpg';
+const cards = og.pages as Record<string,string>;
+const ogImage = ogImageProp ?? cards[here] ?? cards[pageKey] ?? '/og/default.jpg';
 const pageFonts = (fonts.pages as Record<string, { w: number; url: string; range: string }[]>)[here] ?? [];
 // hreflang ให้ Google รู้ว่าหน้านี้มีอีกภาษาอยู่ที่ไหน และหน้าไหนเป็นค่าตั้งต้น
 const alternates = LANGS
@@ -53,13 +55,22 @@ const fullTitle = suffix ? `${title} · ${en ? site.name_en : lang === 'zh' ? si
 const canonical = new URL(here, site.url).href;
 const ogUrl = new URL(ogImage, site.url).href;
 
+const mainImage=portrait ?? (pageKey==='/'?{
+  src:'/images/pang/shrine-exterior-1086.webp',
+  caption:en?'Entrance to Putuo Guanyin Shrine, Bangkok':lang==='zh'?'曼谷普陀觀音堂正門':'ด้านหน้าตำหนักผู่โถวเจ้าแม่กวนอิม พุทธมณฑลสาย 2'
+}:undefined);
+const photo=mainImage?{
+  '@type':'ImageObject','@id':canonical+'#primary-image',
+  contentUrl:new URL(mainImage.src,site.url).href,caption:mainImage.caption,
+  representativeOfPage:true
+}:undefined;
 const place = {
   '@context': 'https://schema.org',
   '@type': 'PlaceOfWorship',
   '@id': `${site.url}/#shrine`,
   // หน้าจีนส่งชื่อและคำอธิบายภาษาจีน ชื่ออีกสองภาษาอยู่ใน alternateName
   name: en ? site.name_en : lang === 'zh' ? site.name_zh : site.name_th,
-  alternateName: en ? [site.name_th,site.name_zh] : lang === 'zh' ? [site.name_th, site.name_en] : [site.name_zh, site.name_en],
+  alternateName: en ? [site.name_th,site.name_zh] : lang === 'zh' ? [site.name_th, site.name_en] : [site.name_zh, site.name_en, site.name_th+' สายสอง'],
   description: en ? 'A shrine devoted to the 33 forms of Guanyin in Bang Khae, Bangkok.' : lang === 'zh' ? site.tagline_zh : site.tagline,
   url: site.url,
   image: new URL('/images/pang/shrine-exterior-1086.webp', site.url).href,
@@ -106,8 +117,11 @@ const web = {
   inLanguage:['th','zh-Hant','en']
 };
 const page = {
-  '@context':'https://schema.org', '@type':'WebPage', '@id':canonical+'#page',
+  '@context':'https://schema.org', '@type':pageKey==='/33-pang'||pageKey==='/gallery'?'CollectionPage':pageKey==='/contact'?'ContactPage':pageKey==='/about'?'AboutPage':'WebPage', '@id':canonical+'#page',
   url:canonical, name:fullTitle, description, inLanguage:meta.htmlLang,
+  ...(photo?{primaryImageOfPage:photo}:{}),
+  ...(portrait?{mainEntity:{'@type':'Thing',name:title,alternateName:portrait.aliases,
+    image:{'@id':canonical+'#primary-image'},description}}:{}),
   about:{'@id':place['@id']}, isPartOf:{'@id':web['@id']}
 };
 const graphs = [place,web,page,...crumbs,...schema];
@@ -126,17 +140,23 @@ const graphs = [place,web,page,...crumbs,...schema];
     <link rel="canonical" href={canonical} />
     {isTemporaryHost
       ? <meta name="robots" content="noindex, nofollow" />
-      : noindex && <meta name="robots" content="noindex, follow" />}
+      : <meta name="robots" content={noindex?'noindex, follow':'max-image-preview:large'} />}
 
     <meta property="og:type" content={article ? 'article' : 'website'} />
     {article && <meta property="article:published_time" content={article.published.toISOString().slice(0, 10)} />}
     {article?.modified && <meta property="article:modified_time" content={article.modified.toISOString().slice(0, 10)} />}
     <meta property="og:site_name" content={en ? site.name_en : lang === "zh" ? site.name_zh : site.name_th} />
     <meta property="og:locale" content={meta.ogLocale} />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content={portrait?.caption ?? fullTitle} />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogUrl} />
+    <meta name="twitter:image:alt" content={portrait?.caption ?? fullTitle} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />

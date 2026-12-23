@@ -2,13 +2,14 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import VisitPanel from '../../components/VisitPanel.astro';
 import MapGuide from '../../components/MapGuide.astro';
+import {hoursSummary} from '../../lib/hours';
 import site from '../../lib/site';
 const lang = 'zh' as const;
 ---
 <BaseLayout
   lang={lang}
   title="交通與開放時間"
-  description={`普陀觀音堂 ${site.address.full_zh}。開放時間、交通方式、停車、服裝與攝影規定。`}
+  description={`普陀觀音堂 ${site.address.full_zh}。${hoursSummary('zh')}。交通方式、停車及參拜須知。`}
   breadcrumbs={[{ label: '首頁', href: '/zh' }, { label: '交通與開放時間', href: '/zh/visit' }]}
 >
   <section class="band">

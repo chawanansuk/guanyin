@@ -25,7 +25,7 @@ const schema=forms.length?[{'@context':'https://schema.org','@type':'ItemList',n
 const steps=[
  ['Begin at the main altar','Wash your hands and take a moment to settle. Start with the central image of Guanyin. Silently introduce yourself, say where you live and share your wish.'],
  ['Bring your palms together','Hold your palms together at chest height and bow. You may also kneel on the cushion before the image. Please leave incense and candles unlit throughout the shrine.'],
- ['Follow the numbers','Start at number 1 and follow the signs at your own pace. Allow about 30–45 minutes for all 33 forms. For a shorter visit, bow at the main altar and visit the form you came to see.'],
+ ['Read the pedestal names','Look for the Chinese name on each pedestal. The statues do not stand in catalogue order. Allow about 30–45 minutes for the full walk. For a shorter visit, bow at the main altar and visit the form you came to see.'],
  ['Place any offerings on the table','You can come empty-handed. If you bring flowers or fruit, place them on the offering table in front of the image. You may take the fruit home afterwards.'],
  ['Return to the main altar','Before leaving, bow once more to the central image and offer your thanks.']
 ];
@@ -46,11 +46,11 @@ const steps=[
     <p class="kicker">{key?'Putuo Guanyin Shrine':'Bang Khae · Bangkok'}</p>
     <h1>{key?title:site.name_en}</h1>
     {!key&&<>
-     <p>At the far end of a courtyard on Phutthamonthon Sai 2 Road, 33 images tell a story of compassion. Look for the willow branch, the fish basket and the lotus held in two hands. Each belongs to a different form of Guanyin, the bodhisattva of compassion.</p>
+     <p>At the far end of a courtyard on Phutthamonthon Sai 2 Road, the shrine honours the 33 forms of Guanyin. Look for the willow branch, the fish basket and the lotus held in two hands. Each belongs to a different form of Guanyin, the bodhisattva of compassion.</p>
      <div class="actions"><a class="button" href="/en/visit">Plan your visit</a><a href="/en/33-pang">Explore all 33 forms →</a></div>
     </>}
     {key==='worship'&&<p>At this shrine, a bow with palms together is enough. There is no need to bring offerings or memorise a prayer.</p>}
-    {key==='33-pang'&&<p>Match the number or Chinese name on the plaque to a form below. Each reflection is adapted from the shrine’s Thai guide. The links beneath it open the full story in Thai or Chinese.</p>}
+    {key==='33-pang'&&<p>Use the Chinese name on each pedestal to identify the form below. Numbers refer to this catalogue. Each reflection is adapted from the shrine’s Thai guide. The links beneath it open the full story in Thai or Chinese.</p>}
    </div>
    {!key&&<Breeze/>}
    {!key&&<img class="front" src="/images/pang/shrine-exterior-960.webp" srcset="/images/pang/shrine-exterior-480.webp 480w, /images/pang/shrine-exterior-960.webp 960w" sizes="(max-width:760px) 94vw, 440px" alt="Front of Putuo Guanyin Shrine in Bang Khae" loading="eager" fetchpriority="high"/>}

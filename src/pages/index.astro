@@ -21,9 +21,9 @@ const staleMs = site.content.news_stale_months * 30 * 86_400_000;
 const freshNews = news.filter((n) => Date.now() - +n.data.date < staleMs).slice(0, 3);
 ---
 <BaseLayout
-  title={`${site.name_th} ๓๓ ปาง พุทธมณฑลสาย ๒`}
+  title={`${site.name_th} 33 ปาง พุทธมณฑลสาย 2 กรุงเทพฯ`}
   suffix={false}
-  description={`${site.tagline} — ดูครบทั้ง ๓๓ ปาง พร้อมความหมาย วิธีไหว้ เวลาเปิด–ปิด และการเดินทาง`}
+  description={`ไหว้เจ้าแม่กวนอิม 33 ปางที่ตำหนักผู่โถว พุทธมณฑลสาย 2 เขตบางแค ฝั่งธนบุรี กรุงเทพฯ ดูภาพและความหมายแต่ละปาง วิธีไหว้ เวลาเปิด และเส้นทางเข้าตำหนัก`}
 >
   <HomeHero />
   <DailyLink zh={false} />
