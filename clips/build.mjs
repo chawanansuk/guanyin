@@ -31,7 +31,7 @@ const open = async () => {
   p.on('pageerror', (e) => console.error('pageerror:', e.message));
   await p.goto('file://' + join(dir, 'index.html')); await p.evaluate(() => window.READY); return p;
 };
-const shot = (p, t) => p.evaluate((t) => { render(t); return document.querySelector('canvas').toDataURL('image/jpeg', .93); }, t)
+const shot = (p, t) => p.evaluate(async (t) => { await render(t); return document.querySelector('canvas').toDataURL('image/jpeg', .93); }, t)
   .then((d) => Buffer.from(d.split(',')[1], 'base64'));
 
 if (flag === '--stills') {
