@@ -43,7 +43,7 @@ const en = /^\/en(?:\/|\.|$)/.test(Astro.url.pathname);
 const meta = en ? {htmlLang:'en',ogLocale:'en_US'} : LANG_META[lang];
 const here = cleanPath(Astro.url.pathname);
 // Prefer localized cards, then a shared bilingual card.
-const gaId=import.meta.env.PUBLIC_GA4_ID?.trim() || '';
+const gaId=import.meta.env.PUBLIC_GA4_ID?.trim() ?? 'G-LBKN32WTV6';
 const pageKey = basePath(here);
 const english = englishPath(here);
 const cards = og.pages as Record<string,string>;
