@@ -28,7 +28,7 @@ function shaft(t, a) { // ลำแสงอุ่นจากซ้ายบน
     const r1 = Math.sin(i * 127.1) * 43758.5453, r2 = Math.sin(i * 311.7) * 24634.6345, r3 = Math.sin(i * 74.7) * 19642.349, u = r1 - Math.floor(r1), v = r2 - Math.floor(r2), q = r3 - Math.floor(r3);
     const x = (u + t * (.003 + .005 * q) + .010 * Math.sin(t * .6 + i)) % 1, y = (v + 1 - t * .004 * (q + .2) + .008 * Math.sin(t * .45 + i * 2)) % 1;
     const beam = clamp(1 - Math.abs((y - (.02 + .62 * x)) / .24)) * clamp(1.15 - x); if (beam <= 0) continue;
-    const r = 2 + q * q * q * 16, al = beam * a * 5 * (.5 - q * .36) * (.6 + .4 * Math.sin(t * 1.1 + i * 3));
+    const r = 2 + q * q * q * 16, al = beam * a * 11 * (.5 - q * .36) * (.6 + .4 * Math.sin(t * 1.1 + i * 3));
     const d = cx.createRadialGradient(x * W, y * H, 0, x * W, y * H, r); d.addColorStop(0, `rgba(255,220,170,${clamp(al)})`); d.addColorStop(r > 8 ? .7 : .3, `rgba(255,205,150,${clamp(al * (r > 8 ? .8 : .3))})`); d.addColorStop(1, 'rgba(255,190,120,0)');
     cx.fillStyle = d; cx.fillRect(x * W - r, y * H - r, r * 2, r * 2);
   }
@@ -58,7 +58,7 @@ async function render(t) {
   cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.filter = 'none';
   const s = shotAt(t), f = Math.min(Math.round(t * F24), Math.round(DUR * F24) - 1);
   if (!s.cam) HOLD = HOLD || await img(`.out/cg/${String(Math.round(T('final').t0 * F24)).padStart(5, '0')}.jpg`);
-  if (s.cam) { cg(await frame(f)); shaft(t, s.id === 'plate' ? .05 : s.id === 'face' ? .07 : .11); } else exterior(t, s);
+  if (s.cam) { cg(await frame(f)); shaft(t, s.id === 'plate' || s.id === 'face' ? .035 : .055); } else exterior(t, s);
   // ตัดต่อ: ช็อตสามมิติตัดตรง · ภาพหน้าตำหนักจางเข้าออกผ่านความมืด
   const x = T('exterior'), d = Math.max(1 - seg(t, x.t0, x.t0 + .3), 0) * (t >= x.t0 && t < x.t1) + seg(t, x.t0 - .3, x.t0) * (t < x.t0) + seg(t, x.t1 - .3, x.t1) * (t < x.t1 && t >= x.t0) + (1 - seg(t, x.t1, x.t1 + .3)) * (t >= x.t1);
   if (d > 0) { cx.fillStyle = `rgba(${DK},${sm(d)})`; cx.fillRect(0, 0, W, H); }
@@ -66,10 +66,10 @@ async function render(t) {
 
   const A = (id) => T(id).t0, B = (id) => T(id).t1, on = (id, a = .25, b = .25) => sm(seg(t, A(id), A(id) + a)) * (1 - sm(seg(t, B(id) - b, B(id))));
   // 1 เปิด: คำถาม
-  scrim(900, 0, .72 * (t < B('rise') ? 1 : 0));
-  block(t, E.hook.map((q, i) => ({ text: q, fam: 'tri', w: 600, size: i ? 86 : 104, color: i ? gold : cream })), 540, 150, 0, B('rise') - .35, { instant: true });
+  scrim(1000, 0, .9 * (t < B('rise') ? 1 : 0));
+  block(t, E.hook.map((q, i) => ({ text: q, fam: 'tri', w: 600, size: i ? 86 : 104, color: i ? gold : cream })), 540, 150, 0, B('rise') - .35, { instant: true, plate: true });
   // 2 เผยองค์: ชื่อปาง
-  scrim(640, 0, .62 * on('reveal'));
+  scrim(760, 0, .9 * on('reveal'));
   seriesTag(on('reveal', .6, .3) * sm(seg(t, A('reveal') + .5, A('reveal') + 1.1)), 150, `ปางที่ ${6} ใน 33 ปาง`, 56);
   block(t, [
     { text: E.name, fam: 'tri', w: 600, size: 108, color: cream },
