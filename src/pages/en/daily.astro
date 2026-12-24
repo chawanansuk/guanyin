@@ -63,7 +63,7 @@ focusButton.onclick=()=>{
  if(room.open){room.close();return}
  room.append(reader);focusButton.textContent='Exit full screen';room.showModal();focusButton.focus()
 };
-byId('again').onclick=()=>{window.dispatchEvent(new CustomEvent('putuo:recite'));byId('count').textContent=String(Number(byId('count').textContent)+1)};
+byId('again').onclick=()=>{document.dispatchEvent(new Event('putuo:recite'));byId('count').textContent=String(Number(byId('count').textContent)+1)};
 byId('clear-count').onclick=reset;
 byId('larger').onclick=()=>byId('larger').setAttribute('aria-pressed',String(byId('reading').classList.toggle('large')));
 show(url.searchParams.get('pang'));
