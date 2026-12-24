@@ -1,4 +1,5 @@
-export const normalizeQuery=s=>s.toLowerCase().normalize('NFKD')
+import {simplified} from './han-map.js';
+export const normalizeQuery=s=>simplified(s).toLowerCase().normalize('NFKD')
  .replace(/[\u0300-\u036f\s·.,!?？。'’\-]/g,'').replace(/[๐-๙]/g,c=>c.charCodeAt(0)-3664);
 const wishes={
  health:'สุขภาพ หายป่วย ป่วย สุขภาบ สุขพาบ สุขภพ สุขภาพดี 健康 康復 health healing',

@@ -5,6 +5,7 @@ import {todayBangkok} from '../lib/format';
 import {decimalDigits} from '../lib/digits.mjs';
 import meta from '../data/photo-meta.json';
 import notes from '../data/english-forms.json';
+import Lotus from './Lotus.astro';
 import Bookmark from './Bookmark.astro';
 interface Props {lang:'th'|'zh'|'en'}
 const {lang}=Astro.props;
@@ -39,10 +40,11 @@ const art=tr('ภาพประกอบ','示意圖','Illustration');
    <div class="reading">
     <h2 id="reflect-title">{tr('ข้อคิดจาก 33 ปาง','三十三觀音心語','Reflections on the 33 forms')}</h2>
     <div aria-live="polite" aria-atomic="true"><p class="thought" data-idea>{active.idea}</p>
+     <p class="practice" data-practice></p>
      <a data-detail href={active.path}>{active.name}</a>
     </div>
     <div class="tools" hidden>
-     <button data-draw>{tr('สุ่มข้อคิด','隨機心語','Shuffle')}</button>
+     <button data-draw><Lotus/>{tr('สุ่มข้อคิด','隨機心語','Shuffle')}</button>
      <button class="wine" data-create>{tr('ทำการ์ดอวยพร','製作祝福卡','Make a card')}</button>
      <Bookmark slug={active.slug} name={active.name}/>
     </div>
@@ -59,9 +61,11 @@ const art=tr('ภาพประกอบ','示意圖','Illustration');
  </div>
  <dialog aria-labelledby="card-title">
   <div class="dialog-top"><h3 id="card-title">{tr('การ์ดอวยพร','祝福卡','Greeting card')}</h3><button data-close>{tr('ปิด','關閉','Close')}</button></div>
+  <label class="recipient">{tr('ถึงใคร (เว้นว่างได้)','姓名','Recipient (optional)')}<input data-recipient maxlength="42" autocomplete="off" /></label>
   <select data-greeting aria-label={tr('เลือกคำอวยพร','選擇祝福語','Choose a greeting')}>
    {greetings.map((g,i)=><option value={g}>{[tr('ความสงบ','平安','Peace'),tr('ครอบครัว','家人','Family'),tr('กำลังใจ','鼓勵','Encouragement'),tr('เดินทางปลอดภัย','旅途平安','Safe travels')][i]}</option>)}
   </select>
+  <p>{tr('ชื่อใช้ทำภาพในเครื่องนี้เท่านั้น','僅在此裝置記錄。','Your name stays on this device.')}</p>
   <p role="status" data-status></p>
   <img data-proof hidden alt={tr('ตัวอย่างการ์ด','祝福卡預覽','Card preview')} width="1080" height="1350"/>
   <div class="tools"><a data-download hidden class="wine">{tr('บันทึกภาพ','下載圖片','Download PNG')}</a><button data-share hidden>{tr('แชร์ภาพ','分享圖片','Share image')}</button></div>
@@ -101,4 +105,8 @@ dialog select{width:100%}
 dialog img{display:block;width:auto;height:auto;max-height:49dvh;max-width:100%;margin:auto}
 dialog .tools{justify-content:center;margin-top:10px}
 @media(max-width:670px){.piece{display:block;text-align:center}figure{width:132px;margin:0 auto 24px}h2,.tools{justify-content:center}.bar select,.bar details{width:100%}.tools{gap:8px}.bar{gap:5px}summary{text-align:center}.thought{font-size:22px}.tools button,.tools .wine{padding-inline:11px}}
+.practice{color:var(--ink-2);border-inline-start:2px solid var(--frame-gold);padding-inline-start:14px;margin-block:16px;text-align:start;font-size:var(--fs-sm)}
+[data-draw] :global(svg){width:42px;height:28px;color:var(--gold)}
+.recipient{display:grid;gap:4px;margin-block:14px;text-align:start}
+.recipient input{background:var(--surface);color:var(--ink);border:1px solid var(--frame-gold);padding:8px;font:inherit;min-width:0;width:100%;border-radius:6px}
 </style>

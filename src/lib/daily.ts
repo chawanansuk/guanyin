@@ -6,6 +6,25 @@ const entries=Array.from(root.querySelectorAll<HTMLTemplateElement>('template[da
 const choice=q<HTMLSelectElement>('choice'),pane=q('text'),start=q('start'),pace=q<HTMLSelectElement>('pace');
 const query=new URL(location.href).searchParams.get('pang');
 let current='',selected=query||'',running=false,frame=0,last=0,pos=0;
+const room=q<HTMLDialogElement>('room'),focus=q('focus'),reader=pane.parentElement!;
+const tally=new Map<string,number>();
+function count(delta:number){
+ const slug=choice.value;
+ const n=Math.max(0,(tally.get(slug)||0)+delta);
+ tally.set(slug,n);q('rounds').textContent=String(n);
+ q<HTMLButtonElement>('minus').disabled=n===0;
+}
+q('plus').onclick=()=>{count(1);reset()};
+q('minus').onclick=()=>count(-1);
+function expand(open:boolean){
+ halt();const y=pane.scrollTop;
+ if(open){room.append(reader);room.showModal()}else room.after(reader);
+ focus.setAttribute('aria-pressed',String(open));
+ focus.textContent=open?(zh?'關閉':'ออกจากเต็มจอ'):(zh?'全螢幕':'เต็มหน้าจอ');
+ pane.scrollTop=y;focus.focus({preventScroll:true})
+}
+focus.onclick=()=>room.open?room.close():expand(true);
+room.onclose=()=>expand(false);
 function halt(){
  running=false;
  cancelAnimationFrame(frame);
@@ -25,7 +44,7 @@ function reset(){halt();pane.scrollTop=0;q('end').hidden=true;}
 function render(slug:string){
  const item=entries.find(t=>t.dataset.entry===slug);
  if(!item)return;
- choice.value=slug;
+ choice.value=slug;count(0);
  pane.replaceChildren(item.content.querySelector('article')!.cloneNode(true));reset();
  const url=new URL(location.href);
  if(selected)url.searchParams.set('pang',slug);else url.searchParams.delete('pang');

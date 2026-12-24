@@ -1,4 +1,5 @@
 ---
+import Passport from './Passport.astro';
 import WalkPicker from './WalkPicker.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PangArt from './PangArt.astro';
@@ -46,7 +47,8 @@ const numberOf = (n:number|null) => String(n).padStart(2,'0');
       </div>
       <WalkPicker lang={lang} entries={stops.map(p=>({...p.data,name:nameOf(p)}))} />
       <div class="live" aria-live="polite" aria-atomic="true"></div>
-      <div data-content></div>
+      <Passport lang={lang} />
+   <div data-content></div>
       <section class="finished" data-finished hidden>
         <Lotus />
         <h2>{zh?'參拜完成':'ไหว้ครบทั้ง ' + stops.length + ' จุดแล้ว'}</h2>

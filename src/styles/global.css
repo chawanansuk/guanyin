@@ -1109,3 +1109,9 @@ html:lang(zh) body,html:lang(zh) .site-foot{--sans:"IBM Plex Sans Thai","Noto Se
 
 .lang .lang__item[lang^="zh"]{font-family:var(--han);font-weight:400}
 html:lang(zh) :is(.visit-tools a,.art-actions a,.art-link){font-family:var(--han);font-weight:400}
+
+html[lang="zh-Hans"] body,html[lang="zh-Hans"] .site-foot,html[lang="zh-Hans"] main {
+ --han:"Songti SC","Noto Serif CJK SC","Microsoft YaHei",serif;
+ --display:var(--han);--reading:var(--han);
+ --sans:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+}

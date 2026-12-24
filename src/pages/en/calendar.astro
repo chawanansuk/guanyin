@@ -12,7 +12,10 @@ const format=(date:Date)=>date.toLocaleDateString('en-GB',{dateStyle:'medium',ti
  <section class="pilgrim wrap">
   <h1>Lunar calendar</h1>
   <p>Guanyin’s birth, enlightenment and renunciation are commemorated on day 19 of lunar months 2, 6 and 9 respectively. These are traditional observances. Please check with the shrine before travelling for a ceremony.</p>
-  <Observance zh={false} en />
+  <div style="display:flex;flex-wrap:wrap;gap:10px;margin-block:20px">
+      {[...new Set(events.filter(e=>!e.data.approx).map(e=>e.data.date.getUTCFullYear()))].sort((a,b)=>b-a).map(y=><a class="btn btn--ghost" download href={'/dates/th-year-'+y+'.ics'}>↓ Download Thai calendar {y} (.ics)</a>)}
+      </div>
+      <Observance zh={false} en />
   <h2>Festival dates</h2>
   {events.map(({data:d})=><div class="festival" data-end={isoDate(d.end_date??d.date)}><strong>{festivalNames[d.title_zh||'']||d.title}</strong><time datetime={isoDate(d.date)}>{format(d.date)}{d.end_date?' – '+format(d.end_date):''}</time></div>)}
   <button id="past" hidden aria-expanded="false">Show past dates</button>

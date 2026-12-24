@@ -3,6 +3,9 @@ const played = new WeakSet();
 const finished = new WeakSet();
 const language = document.documentElement.lang.split('-')[0];
 function track(name, fields = {}) {
+  if(window.gtag && document.documentElement.hasAttribute('data-ga-ready')){
+    window.gtag('event',name.toLowerCase().replaceAll(' ','_'),{language,...fields});
+  }
   if (!document.querySelector('script[data-site-insights]') || typeof window.va !== 'function') return;
   try { window.va('event', {name, data: {language, ...fields}}); } catch {}
 }

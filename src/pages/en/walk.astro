@@ -1,4 +1,5 @@
 ---
+import Passport from '../../components/Passport.astro';
 import WalkPicker from '../../components/WalkPicker.astro';
 import EnglishGuide from '../../components/EnglishGuide.astro';
 import Bookmark from '../../components/Bookmark.astro';
@@ -26,7 +27,8 @@ const stops=all.filter(p=>isEnshrined(p)&&p.data.shrine_point!=null).map(({data:
   <p><span data-count>0</span> / {stops.length} visited</p>
   <WalkPicker lang="en" entries={stops}/>
   <div class="live" aria-live="polite"></div>
-  <div data-content></div>
+  <Passport lang="en" />
+   <div data-content></div>
   <div data-finished hidden><h2>Walk complete</h2><p>Return to the main altar and bow in thanks.</p><a href="/en/33-pang">View all 33 forms</a></div>
   <div class="tools" data-bar><button data-back aria-label="Previous stop">←</button><button class="btn btn--wine" data-done>Visited · Next</button><button data-forward aria-label="Next stop">→</button></div>
   <p>Begin at the main altar. The statues do not stand in number order, so look for the Chinese name on each pedestal. Join your palms at chest height and bow. Please leave incense and candles unlit. Forms {all.filter(p=>!stops.some(f=>f.slug===p.data.slug)).map(p=>p.data.order).join(' and ')} are illustrated in the gallery and skipped on this walk.</p>

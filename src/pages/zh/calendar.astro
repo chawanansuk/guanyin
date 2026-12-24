@@ -55,6 +55,9 @@ const schema = upcoming.filter(e => e.data.kind === 'shrine').map((e) => ({
 
   <section class="band">
     <div class="wrap">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-block:20px">
+      {[...new Set(all.filter(e=>!e.data.approx).map(e=>e.data.date.getUTCFullYear()))].sort((a,b)=>b-a).map(y=><a class="btn btn--ghost" download href={'/dates/zh-year-'+y+'.ics'}>↓ 下載日曆 {y} (.ics)</a>)}
+      </div>
       <Observance zh={true} />
       <h2>近期</h2>
       <p class="calendar-guide">節日與本堂開放時間。節日不一定有法會。</p>

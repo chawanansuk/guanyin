@@ -15,12 +15,13 @@ const forms=(await allPang()).map(({data:d})=>{
  <h1>Daily prayers</h1>
  <p data-day></p>
  <p>Join your palms and take a quiet breath. You may recite Guanyin’s name aloud or silently. The English wishes below are adapted from the shrine’s short Thai prayers for personal reflection.</p>
+ <dialog id="english-room" aria-label="Recitation"></dialog>
  <div id="recite">
  <label>Choose a form<select id="form-choice">{forms.map(f=><option value={f.slug}>{f.order} · {f.name}</option>)}</select></label>
- <div class="tools"><button id="today-form">Today’s form</button><button id="larger" aria-pressed="false">Larger text</button></div>
+ <div class="tools"><button id="today-form">Today’s form</button><button id="focus">Full screen</button><button id="larger" aria-pressed="false">Larger text</button></div>
  <div id="reading" aria-live="polite">
  {forms.map((f,i)=><article data-form={f.slug} hidden={i!==0}>
- <div><img src={'/images/pang/'+f.photo+'-480.webp'} width="480" height="640" alt={f.name}/>{f.art&&<small>Illustration</small>}</div>
+ <div><img loading="lazy" src={'/images/pang/'+f.photo+'-480.webp'} width="480" height="640" alt={f.name}/>{f.art&&<small>Illustration</small>}</div>
  <div><h2>{f.name}</h2><p>{f.idea}</p>
  <blockquote><span lang="zh-Hant" class="han">南無觀世音菩薩</span><br/>Námó Guānshìyīn Púsà<br/><small>Homage to Guanyin, the Bodhisattva of Compassion.</small></blockquote>
  <blockquote>{f.prayer}</blockquote>
@@ -55,8 +56,20 @@ function show(slug:string|null){
 }
 menu.onchange=()=>show(menu.value);
 byId('today-form').onclick=()=>show(null);
-byId('again').onclick=()=>{byId('count').textContent=String(Number(byId('count').textContent)+1)};
+const room=byId('english-room') as HTMLDialogElement;
+const focusButton=byId('focus'),reader=byId('recite');
+room.onclose=()=>{room.after(reader);focusButton.textContent='Full screen';focusButton.focus()};
+focusButton.onclick=()=>{
+ if(room.open){room.close();return}
+ room.append(reader);focusButton.textContent='Exit full screen';room.showModal();focusButton.focus()
+};
+byId('again').onclick=()=>{window.dispatchEvent(new CustomEvent('putuo:recite'));byId('count').textContent=String(Number(byId('count').textContent)+1)};
 byId('clear-count').onclick=reset;
 byId('larger').onclick=()=>byId('larger').setAttribute('aria-pressed',String(byId('reading').classList.toggle('large')));
 show(url.searchParams.get('pang'));
 </script>
+<style>
+#english-room{margin:0;border:none;max-width:none;max-height:none;width:100%;height:100dvh;padding:24px 16px;background:var(--surface);color:var(--ink);overscroll-behavior:contain}
+#english-room #recite{max-width:730px;margin:auto}
+:global(body:has(#english-room[open])){overflow:hidden}
+</style>
