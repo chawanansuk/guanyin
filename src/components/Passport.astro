@@ -1,0 +1,21 @@
+---
+const {lang}=Astro.props;
+const tr=(th:string,zh:string,en:string)=>lang==='zh'?zh:lang==='en'?en:th;
+---
+<details class="passport" data-passport>
+ <summary>{tr('สมุดตราประทับ','參拜記錄','My shrine stamps')} <span data-stamps-count></span></summary>
+ <p>{tr('กดตราเพื่อดูแต่ละจุด วันที่ตามเวลาไทย เก็บไว้ในเบราว์เซอร์นี้ เมื่อครบทุกจุดจะบันทึกภาพที่ระลึกได้','選擇法相，查看參拜日期。僅在此裝置記錄。','Choose a stamp to open a stop. Dates use Bangkok time and stay in this browser. Complete the walk to download a keepsake.')}</p>
+ <div data-stamps></div>
+</details>
+<button hidden type="button" class="btn btn--wine" data-memory>{tr('บันทึกภาพที่ระลึก','下載圖片','Download keepsake')}</button>
+<style>
+.passport{margin:12px auto;border-block:1px solid var(--frame-gold);padding:6px 0}
+.passport summary{padding:10px;cursor:pointer;color:var(--lacquer-deep);font-weight:600}
+.passport p{font-size:var(--fs-sm)}
+[data-stamps]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,122px),1fr));gap:8px;margin:12px 0}
+[data-stamps] :global(button){font:400 16px/1.5 var(--sans);background:var(--surface);color:var(--ink-2);border:1px solid var(--line-strong);padding:12px 6px;cursor:pointer;border-radius:8px;overflow-wrap:anywhere}
+[data-stamps] :global(b){display:grid;place-content:center;width:58px;height:58px;margin:0 auto 6px;border-radius:50%;border:3px double currentColor;font:500 22px var(--display)}
+[data-stamps] :global(button.visited){background:linear-gradient(135deg,#58101e,#350913);color:#ffe1a0;border:2px solid #bc904c}
+[data-stamps] :global(.visited b){border:4px double #eac580}
+[data-stamps] :global(time){display:block;font-size:14px}
+</style>

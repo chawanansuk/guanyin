@@ -46,6 +46,7 @@ const items=forms.map(p=>{
     </select>
    </div>
    <p class="small">{zh?'本堂依本相意涵新撰，非經文。供參考。':'บทสรรเสริญที่ตำหนักเรียบเรียงจากความหมายของแต่ละปาง สำหรับศึกษาเบื้องต้น'}</p>
+   <dialog class="focus-room" data-room aria-label={zh?'讚誦':'ห้องสวดมนต์'}></dialog>
    <div class="reader">
     <div class="controls">
      <button type="button" class="start" data-start>{zh?'開始':'เริ่มเลื่อน'}</button>
@@ -54,6 +55,12 @@ const items=forms.map(p=>{
      </select>
      <button data-size aria-pressed="false" aria-label={zh?'大字':'ขยายตัวอักษร'}>{zh?'A+':'ก+'}</button>
      <button data-back aria-label={zh?'重新開始':'กลับไปต้นบท'}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:middle"><path d="M3 5v6h6M3 11a9 9 0 1 1 2.5 7"/></svg></button>
+    </div>
+    <div class="rounds">
+     <button type="button" data-focus aria-pressed="false">{zh?'全螢幕':'เต็มหน้าจอ'}</button>
+     <button type="button" data-minus aria-label={zh?'減一':'ลด 1 รอบ'}>−</button>
+     <output data-rounds aria-live="polite">0</output>
+     <button type="button" data-plus>{zh?'+ 1 次':'+ 1 รอบ'}</button>
     </div>
     <div data-text tabindex="0" role="region" aria-label={zh?'讚偈':'บทสรรเสริญ'}></div>
     <p role="status" data-end hidden>{zh?'已完成':'จบบทสรรเสริญแล้ว'}</p>
@@ -129,4 +136,11 @@ const items=forms.map(p=>{
  .map{grid-template-columns:1fr;gap:20px}.map img{max-width:330px}
  .controls{gap:5px}.controls>*{padding:6px}.reader{margin-inline:-7px}.heading select{width:100%}
  }
+.rounds{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;margin-block:8px}
+.rounds button{color:#fff1ce;border:1px solid #ca9b59;background:transparent;min-height:44px;min-width:44px;font-size:16px;padding:6px 10px}
+.rounds output{font-size:23px;min-width:2ch;text-align:center}
+dialog.focus-room{padding:0;border:none;max-width:none;max-height:none;background:#3b0a13;width:100%;height:100dvh;margin:0}
+dialog.focus-room .reader{display:flex;flex-direction:column;height:100%;margin:0;padding-block:max(12px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-bottom));overflow:auto}
+dialog.focus-room [data-text]{flex:1;min-height:100px;height:auto}
+:global(html:has(.focus-room[open])){overflow:hidden}
 </style>

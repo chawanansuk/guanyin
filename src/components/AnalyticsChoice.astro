@@ -1,0 +1,54 @@
+---
+const {id,locale}=Astro.props;
+const t=(th:string,zh:string,en:string)=>locale==='en'?en:locale.startsWith('zh')?zh:th;
+---
+<aside hidden data-ga={id}>
+ <button type="button" data-settings hidden>{t('ตั้งค่าการวัดผล Google Analytics','Google Analytics 設定','Google Analytics preferences')}</button>
+ <div>
+  <p>{t('อนุญาตให้ Google Analytics ใช้คุกกี้นับการเปิดหน้าและการกดปุ่ม เช่น นำทาง สวดมนต์ และชมคลิปหรือไม่ คุณเปลี่ยนใจได้ที่ท้ายหน้า','是否同意 Google Analytics 使用 Cookie 記錄瀏覽與點擊？可在頁尾更改設定。','Allow Google Analytics cookies to measure page views and actions such as directions, recitation and clip plays? Change this choice in the footer.')}</p>
+  <button type="button" data-decline>{t('ไม่อนุญาต','拒絕','Decline')}</button>
+  <button type="button" data-accept>{t('อนุญาต','同意','Allow')}</button>
+ </div>
+</aside>
+<script is:inline>
+ (()=>{
+ const box=document.currentScript.previousElementSibling;
+ if(navigator.globalPrivacyControl||navigator.doNotTrack==='1'||location.hostname!=='putuoguanyin.com')return;
+ const id=box.dataset.ga,key='putuo:analytics',panel=box.querySelector('div'),settings=box.querySelector('[data-settings]');
+ const denied={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
+ function update(value){
+  const allow=value==='yes';
+  panel.hidden=!!value;settings.hidden=!panel.hidden;
+  window['ga-disable-'+id]=!allow;
+  if(!allow){
+   document.documentElement.removeAttribute('data-ga-ready');
+   if(window.gtag)window.gtag('consent','update',{...denied,analytics_storage:'denied'});
+   return;
+  }
+  if(document.documentElement.hasAttribute('data-ga-ready'))return;
+  document.documentElement.dataset.gaReady='';
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){window.dataLayer.push(arguments)};
+  window.gtag('consent','default',{...denied,analytics_storage:'granted'});
+  window.gtag('js',new Date());
+  const page=location.pathname.replace(/(\/wish)\/[^/]+$/, '$1');
+  window.gtag('config',id,{allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+page,page_title:page,page_referrer:''});
+  if(!box.querySelector('script')){
+   const tag=document.createElement('script');tag.async=true;tag.src='https://www.googletagmanager.com/gtag/js?id='+id;box.append(tag)
+  }else window.gtag('consent','update',{...denied,analytics_storage:'granted'});
+ }
+ function save(value){try{localStorage.setItem(key,value)}catch{}update(value)}
+ settings.onclick=()=>{settings.hidden=true;panel.hidden=false};
+ box.querySelector('[data-accept]').onclick=()=>save('yes');
+ box.querySelector('[data-decline]').onclick=()=>save('no');
+ window.addEventListener('storage',e=>{if(!e.key||e.key===key)update(e.newValue)});
+ let value=null;try{value=localStorage.getItem(key)}catch{}
+ box.hidden=false;update(value);
+ })();
+</script>
+<style>
+aside{text-align:center;background:var(--surface);padding:12px 18px 100px;color:var(--ink)}
+aside div{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom));inset-inline:10px;max-width:550px;margin:auto;border:2px solid var(--frame-gold);box-shadow:0 4px 22px #21060844;background:var(--surface);padding:16px;border-radius:10px;z-index:120;max-height:65dvh;overflow:auto}
+aside button{background:var(--surface);color:var(--lacquer-deep);border:1px solid var(--frame-gold);min-height:44px;font:inherit;padding:6px 12px;margin:4px;cursor:pointer}
+@media print{aside{display:none}}
+</style>

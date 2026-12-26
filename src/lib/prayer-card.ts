@@ -1,7 +1,7 @@
 import type { Work } from './museum';
 
 // Render locally from the same portrait and approved reading as the viewer.
-export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en=false){
+export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en=false,recipient=""){
  const th='"Noto Serif Thai"',tc='"Noto Serif TC"',gold='#eaca88',white='#fff2d5';
  const brand=en?'Putuo Guanyin Shrine':zh?'普陀觀音堂':'ตำหนักผู่โถวเจ้าแม่กวนอิม';
  await Promise.all([document.fonts.load('400 60px '+th,w.th+brand+(zh?'':w.prayer+'ภาพประกอบ')),
@@ -30,7 +30,8 @@ export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en
   c.beginPath();c.moveTo(540-r,418+r*1.58);c.lineTo(540-r,418);
   c.arc(540,418,r,Math.PI,2*Math.PI);c.lineTo(540+r,418+r*1.58);c.closePath();
  }
- line('P U T U O    ·    '+w.no+'   /   33',118,27,'Georgia, serif',gold);
+ if(recipient)line((en?'To ':zh?'':'ถึง ')+recipient,123,46,th+', '+tc+', sans-serif',gold,810);
+ else line('P U T U O    ·    '+w.no+'   /   33',118,27,'Georgia, serif',gold);
  arch(237);c.lineWidth=4;c.stroke();
  arch(226);c.lineWidth=2;c.stroke();
  c.save();arch(222);c.clip();

@@ -18,6 +18,11 @@ const picks=(await getCollection('pang')).filter(p=>[1,12,32].includes(p.data.or
   <span>{zh?'觀音影片':'ห้องชมคลิป 33 ปาง'}<small>{Object.keys(clips.clips).length} {zh?'部影片':'คลิป · เลือกตามเรื่องที่ขอพร'}</small></span>
   <span aria-hidden="true">→</span>
  </a>
+ <div class="reading-list">
+  <a href={base+'/articles/what-are-33-pang'}>{zh?'三十三觀音':'เจ้าแม่กวนอิม 33 ปาง มีความหมายอย่างไร'} →</a>
+  <a href={base+'/worship/offerings'}>{zh?'供品':'ไหว้เจ้าแม่กวนอิม ใช้ของถวายอะไรบ้าง'} →</a>
+  <a href={base+'/articles/three-guanyin-days'}>{zh?'觀音三大日':'วันสำคัญของเจ้าแม่กวนอิม 3 วัน'} →</a>
+ </div>
  <div class="more"><a href={base+'/museum'}>{zh?'造像展':'ห้องชมภาพ'}</a><a href={base+'/gallery'}>{zh?'本堂照片':'ภาพตำหนัก'}</a><a href={base+'/search'}>{zh?'搜尋全站':'ค้นหาทั้งเว็บ'}</a></div>
 </section>
 <style>
@@ -41,4 +46,9 @@ img{width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:cen
 .cinema span:last-child{margin-left:auto}
 .cinema:hover span:first-of-type{text-decoration:underline}
 .cinema:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.reading-list{display:grid;text-align:start;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line-strong);margin-block:26px}
+.reading-list a{padding:16px 18px;color:var(--lacquer-deep);text-decoration:none;font:500 var(--fs-md)/1.7 var(--display)}
+.reading-list a:hover{text-decoration:underline}
+.reading-list a+a{border-inline-start:1px solid var(--line)}
+@media(max-width:700px){.reading-list{grid-template-columns:1fr}.reading-list a+a{border-inline-start:0;border-top:1px solid var(--line)}}
 </style>

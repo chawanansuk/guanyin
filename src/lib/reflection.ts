@@ -1,6 +1,6 @@
 import {bookmarks} from './visitor';
 import {todayBangkok} from './format';
-import {makePrayerCard} from './prayer-card';
+
 import type {Work} from './museum';
 const root=document.querySelector<HTMLElement>('[data-reflect]')!;
 const q=<T extends HTMLElement=HTMLElement>(k:string)=>root.querySelector<T>('[data-'+k+']')!;
@@ -18,6 +18,9 @@ function show(i:number){
  img.src=w.image;img.alt=w.name;
  root.querySelector('figcaption')!.hidden=!w.art;
  q('idea').textContent=w.idea;
+ const practices=en?['Today, listen to someone without interrupting.','Take three calm breaths before replying.','Offer a small kindness to someone nearby.','Thank someone for one specific thing they did.','Make time to rest without rushing.','Check in on someone who may feel alone.','Let someone else go first today.']:zh?['今日，先用心聽。','安心，慢慢呼吸。','今日，與人為善。','心存感恩。','讓身心安穩。','關心家人。','以慈悲心待人。']:['วันนี้ลองฟังคนใกล้ตัวให้จบ โดยไม่รีบแนะนำ','ก่อนตอบเรื่องที่ทำให้ขุ่นใจ ลองหายใจช้า ๆ 3 ครั้ง','มองหางานเล็ก ๆ สักอย่างที่ช่วยแบ่งเบาผู้อื่นได้','ส่งข้อความขอบคุณใครสักคน บอกเขาว่าสิ่งที่เขาทำมีความหมายอย่างไร','ให้เวลาตัวเองพักสักครู่โดยไม่ต้องรีบร้อน','ลองทักทายคนที่ไม่ได้คุยกันนาน แล้วถามว่าเขาเป็นอย่างไรบ้าง','วันนี้ลองเปิดทางให้คนที่กำลังเร่งรีบไปก่อน'];
+ q('practice').textContent=practices[(i+Math.floor(+todayBangkok()/86400000))%practices.length]!;
+
  const detail=q<HTMLAnchorElement>('detail');
  detail.textContent=w.name;detail.href=w.path;
  Object.assign(q('bookmark').dataset,{bookmark:w.slug,name:w.name});
@@ -50,6 +53,8 @@ q('draw').onclick=()=>{
 };
 const proof=q<HTMLImageElement>('proof'),greeting=q<HTMLSelectElement>('greeting');
 const download=q<HTMLAnchorElement>('download'),share=q<HTMLButtonElement>('share');
+const recipient=q<HTMLInputElement>('recipient');
+let timer=0;
 let version=0,uri='',file:File|undefined;
 function clear(){
  version++;
@@ -60,11 +65,13 @@ function clear(){
 }
 async function draw(){
  clear();
+ window.clearTimeout(timer);
  const id=version,w=works[index]!,message=greeting.value;
  q('status').textContent=en?'Preparing image…':zh?'製作中…':'กำลังสร้างภาพ…';
  try{
   const photo=new Image();photo.src=w.image;await photo.decode();
-  const blob=await makePrayerCard({...w,prayer:message},photo,zh,en);
+  const {makePrayerCard}=await import('./prayer-card');
+  const blob=await makePrayerCard({...w,prayer:message},photo,zh,en,recipient.value.trim());
   if(id!==version||!dialog.open)return;
   uri=URL.createObjectURL(blob);
   proof.src=download.href=uri;proof.alt=w.name+' · '+message;
@@ -85,8 +92,9 @@ share.onclick=async()=>{
 };
 q('create').onclick=()=>{dialog.showModal();dialog.scrollTop=0;draw()};
 q('close').onclick=()=>dialog.close();
-dialog.onclose=()=>{clear();refresh()};
+dialog.onclose=()=>{window.clearTimeout(timer);recipient.value="";clear();refresh()};
 greeting.onchange=draw;
+recipient.oninput=()=>{clear();window.clearTimeout(timer);timer=window.setTimeout(draw,280)};
 function refresh(){if(!manual&&!dialog.open&&day()!==index)show(day())}
 window.addEventListener('pageshow',refresh);
 setInterval(refresh,30000);

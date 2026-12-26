@@ -14,6 +14,7 @@ const tr=(th:string,cn:string,english:string)=>en?english:zh?cn:th;
    <svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path class="pause" d="M6 3v14M14 3v14"/><path class="play" d="M5 3l11 7-11 7Z"/></svg>
    <span>{tr('หยุดภาพเคลื่อนไหว','暫停動畫','Pause effects')}</span><span>{tr('เปิดภาพเคลื่อนไหว','開啟動畫','Play effects')}</span>
   </button>
+  {zh&&<button data-hans type="button" aria-pressed="false" lang="zh-Hans" translate="no"><b class="han-toggle" set:html={'&#31616;&#20307;'}/></button>}
   <button data-easy aria-pressed="false">{tr('อ่านง่าย','大字','Easy read')}</button>
   <button data-night-switch aria-pressed="false">
    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3a9 9 0 1 0 11 11A9 9 0 0 1 10 3Z"/><path d="M17 2v7M13.5 5.5h7"/></svg>
@@ -65,7 +66,12 @@ const tr=(th:string,cn:string,english:string)=>en?english:zh?cn:th;
   bar.hidden=false;restore();
  })();
 </script>
+<script>
+ if(document.querySelector('[data-hans]'))import('../lib/hans.js');
+</script>
 <style>
+[data-hans] b{font-family:system-ui,sans-serif;font-weight:500}
+
 .display-bar{background:linear-gradient(105deg,#3d0c17,#651824 54%,#390d17);border-bottom:1px solid #c09754;color:#fbe6bf}
 .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(8px,2vw,32px);max-width:1320px}
 button,a{font:400 15px/1.4 var(--sans);display:inline-flex;gap:7px;align-items:center;justify-content:center;min-height:44px;text-decoration:none;color:inherit;padding:0;border:0;background:transparent;cursor:pointer}
