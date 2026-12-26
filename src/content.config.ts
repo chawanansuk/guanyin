@@ -252,4 +252,22 @@ const prayersZh = defineCollection({
   }),
 });
 
-export const collections = { pang, wishes, events, news, articles, prayers, pangFull, pangZh, articlesZh, prayersZh };
+// เซียมซีกวนอิม 100 ใบ (แบบย่อ) — ที่มาของช่องจีน: content-src/siamsi-source.md
+const siamsi = defineCollection({
+  loader: file('./src/content/siamsi/lots.yaml'),
+  schema: z.object({
+    id: z.string(),
+    n: z.number().int().min(1).max(100),
+    grade: z.enum(['上', '中', '下']),
+    title_zh: z.string(),
+    title_th: z.string(),
+    title_note_th: z.string(),
+    poem_zh: z.array(z.string().length(7)).length(4),
+    poem_th: z.array(z.string()).length(4),
+    reading_th: z.string(),
+    advice_th: z.string(),
+    reviewed: z.boolean().default(false),
+  }),
+});
+
+export const collections = { pang, wishes, events, news, articles, prayers, pangFull, pangZh, articlesZh, prayersZh, siamsi };
