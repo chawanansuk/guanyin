@@ -50,7 +50,7 @@
 **Files:**
 - Create: `src/lib/siamsi.mjs`
 - Test: `tests/siamsi.test.mjs`
-- Modify: `package.json` (เพิ่ม `"test": "node --test tests/"`)
+- Modify: `package.json` (เพิ่ม `"test": "node --test tests/*.test.mjs"`)
 
 **Interfaces — Produces:**
 - `drawLot(numbers: number[], random = cryptoRandom): number` สุ่มสมาชิกหนึ่งตัวของ `numbers` โอกาสเท่ากัน (`random()` คืนค่า [0,1))
