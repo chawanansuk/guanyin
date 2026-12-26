@@ -14,7 +14,7 @@ function setup(root: HTMLElement) {
   const stage = q('.stage'), meterBar = q('[data-meter]'), live = q('[data-live]');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const storage = (() => { try { return window.localStorage; } catch { return undefined; } })();
-  let meter = new ShakeMeter(), state: State = 'ready', lot = 0, holding = false, frame = 0, lastInput = 0;
+  let meter = new ShakeMeter(), state: State = 'ready', lot = 0, holding = false, frame = 0, lastInput = 0, starting = false;
 
   function set(next: State) { state = next; root.dataset.state = next; if (next !== 'shaking') { root.removeAttribute('data-active'); cancelAnimationFrame(frame); } }
   function paint(p: number) { stage.style.setProperty('--p', p.toFixed(3)); meterBar.setAttribute('aria-valuenow', String(Math.round(p * 100))); }
@@ -77,14 +77,21 @@ function setup(root: HTMLElement) {
     meter.push(strength, now);
   }
   async function begin() {
+    if (starting) return;                       // แตะซ้ำระหว่างรอคำตอบเรื่องสิทธิ์เซนเซอร์: ไม่เริ่มสองรอบ
+    starting = true;
+    try { await start(); } finally { starting = false; }
+  }
+  async function start() {
     // iPhone: ต้องขอสิทธิ์เซนเซอร์จากการแตะของผู้ใช้ ปฏิเสธก็ยังกดปุ่มค้างได้
     const ask = (window.DeviceMotionEvent as any)?.requestPermission;
     let sensor = 'DeviceMotionEvent' in window;
     if (typeof ask === 'function') { try { sensor = (await ask.call(window.DeviceMotionEvent)) === 'granted'; } catch { sensor = false; } }
     if (sensor) window.addEventListener('devicemotion', onMotion);
     q('[data-hint]').textContent = sensor ? 'เขย่ามือถือ หรือกดปุ่มค้างไว้จนติ้วหล่น' : 'กดปุ่มค้างไว้จนติ้วหล่น';
-    meter = new ShakeMeter(); lot = 0; holding = false; paint(0);
+    meter = new ShakeMeter(); lot = 0; holding = false; paint(0); live.textContent = '';
+    cancelAnimationFrame(frame);
     set('shaking');
+    root.scrollIntoView({block: 'start', behavior: calm.matches ? 'auto' : 'smooth'});   // ใบยาวหุบลง: พากลับมาที่กระบอกติ้ว
     if (calm.matches) return finish();          // ผู้ใช้ตั้งค่าลดภาพเคลื่อนไหว: ไม่ต้องเขย่า
     frame = requestAnimationFrame(tick);
     q<HTMLButtonElement>('[data-shake]').focus({preventScroll: true});

@@ -81,3 +81,18 @@ test('releasing the button stops progress', () => {
   const p = m.hold(5000); // กดใหม่หลังปล่อยนาน: ไม่นับช่วงที่ปล่อย
   assert.ok(p < 1 && !m.done);
 });
+
+// เซนเซอร์ของมือถือส่งค่าราว 60 ครั้ง/วินาที แม้ถือนิ่ง ค่าอ่อน ๆ เหล่านี้ต้องไม่กินเวลาของการกดค้างหรือการเขย่า
+test('weak sensor samples between holds do not slow the hold', () => {
+  const m = new ShakeMeter();
+  for (let t = 0; t <= 2300 && !m.done; t += 16) { m.hold(t); m.push(9.8, t + 8); }
+  assert.ok(m.done, `progress ${m.progress}`);
+});
+test('weak samples and idle ticks between shakes do not slow the shake', () => {
+  const m = new ShakeMeter();
+  for (let t = 0; t <= 2500 && !m.done; t += 16) {
+    m.push(t % 192 === 0 ? 22 : 9.8, t);   // แรงกระชากทุก ~190 ms ที่เหลือเป็นค่าตอนมือเปลี่ยนทิศ
+    m.push(0, t + 8);                       // จังหวะวาดภาพของหน้า
+  }
+  assert.ok(m.done, `progress ${m.progress}`);
+});

@@ -44,27 +44,30 @@ export class ShakeMeter {
   static THRESHOLD = 14; // m/s² รวมแรงโน้มถ่วง ~9.8 แล้ว ถือมือถือนิ่ง ๆ จึงไม่นับ
   static GAP = 400;      // ช่วงห่างระหว่างสองสัญญาณที่ยังนับว่าต่อเนื่อง (ms)
 
-  #need; #idle; #active = 0; #last = null; #lastStrong = null; #done = false;
+  #need; #idle; #active = 0; #lastStrong = null; #decayFrom = null; #done = false;
 
   constructor({need = 2200, idle = 600} = {}) { this.#need = need; this.#idle = idle; }
 
   get done() { return this.#done; }
   get progress() { return this.#done ? 1 : Math.min(1, this.#active / this.#need); }
 
+  // นับเวลาจาก "สัญญาณแรงถึงสัญญาณแรง" เท่านั้น สัญญาณอ่อนที่แทรกกลาง (เซนเซอร์ส่งราว 60 ครั้ง/วินาทีแม้ถือนิ่ง
+  // และจังหวะวาดภาพของหน้า) จึงไม่กินเวลาของการเขย่าหรือการกดค้าง
   #advance(strong, t) {
     if (this.#done) return 1;
-    if (this.#last !== null) {
-      const dt = Math.max(0, t - this.#last);
-      if (strong && this.#lastStrong !== null && t - this.#lastStrong <= ShakeMeter.GAP) this.#active += dt;
-      else if (this.#lastStrong === null || t - this.#lastStrong > this.#idle) this.#active = Math.max(0, this.#active - dt * 0.5);
+    if (strong) {
+      if (this.#lastStrong !== null && t - this.#lastStrong <= ShakeMeter.GAP) this.#active += Math.max(0, t - this.#lastStrong);
+      this.#lastStrong = t; this.#decayFrom = null;
+    } else {
+      const idleSince = this.#lastStrong === null ? (this.#decayFrom ?? t) : this.#lastStrong + this.#idle;
+      const from = Math.max(idleSince, this.#decayFrom ?? idleSince);
+      if (t > from) { this.#active = Math.max(0, this.#active - (t - from) * 0.5); this.#decayFrom = t; }
     }
-    this.#last = t;
-    if (strong) this.#lastStrong = t;
     if (this.#active >= this.#need) this.#done = true;
     return this.progress;
   }
 
   push(magnitude, t) { return this.#advance(magnitude > ShakeMeter.THRESHOLD, t); }
   hold(t) { return this.#advance(true, t); }
-  release(t) { this.#last = t; this.#lastStrong = null; }
+  release(t) { this.#lastStrong = null; this.#decayFrom = t; }
 }
