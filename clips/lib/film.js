@@ -84,11 +84,11 @@ async function render(t) {
   ], 540, 1150, A('arc') + .5, B('arc') - .35);
   rule(t, 1136, A('arc') + .4, B('arc') - .35, 190);
   // 4 ป้ายที่ฐาน: รู้ไหม
-  scrim(760, 0, .74 * on('plate'));
+  scrim(860, 0, .9 * on('plate'));
   block(t, [
     { text: 'รู้ไหม', fam: 'plex', w: 500, size: 60, color: gold, track: 2 },
     ...E.know.map((q, i) => ({ text: q, fam: 'tri', w: 600, size: 76, color: cream, gapBefore: i ? 0 : 8 })),
-  ], 540, 140, A('plate') + .4, B('plate') - .35);
+  ], 540, 140, A('plate') + .4, B('plate') - .35, { plate: true });
   // 5 หมวดขอพร
   scrim(700, 0, .7 * on('hero'));
   block(t, [
