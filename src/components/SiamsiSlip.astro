@@ -1,0 +1,47 @@
+---
+// ใบเซียมซี 1 ใบ ใช้ทั้งในหน้าเขย่า (ฝังใน <template>) และหน้าของใบ
+import {GRADE_TH, hanNumber} from '../lib/siamsi-text';
+interface Props {
+  lot: {n:number; grade:'上'|'中'|'下'; title_zh:string; title_th:string; title_note_th:string;
+        poem_zh:string[]; poem_th:string[]; reading_th:string; advice_th:string; reviewed:boolean};
+  /** ระดับหัวข้อของชื่อใบ: หน้าใบใช้ h1 หน้าเขย่าใช้ h2 */
+  heading?: 'h1' | 'h2';
+}
+const {lot, heading: Heading = 'h2'} = Astro.props;
+const grade = GRADE_TH[lot.grade];
+---
+<article class="slip" data-grade={lot.grade} aria-labelledby={`slip-${lot.n}`}>
+  <header class="slip__head">
+    <p class="slip__no"><span class="han" lang="zh-Hant">第{hanNumber(lot.n)}籤</span></p>
+    <Heading class="slip__title" id={`slip-${lot.n}`}>ใบที่ {lot.n}</Heading>
+    <p class="slip__grade"><span class="han" lang="zh-Hant" aria-hidden="true">{lot.grade}</span>{grade}</p>
+  </header>
+
+  <div class="slip__story">
+    <p class="han slip__story-zh" lang="zh-Hant">{lot.title_zh}</p>
+    <p class="slip__story-th"><strong>{lot.title_th}</strong> · {lot.title_note_th}</p>
+  </div>
+
+  <div class="slip__poem han" lang="zh-Hant" aria-label="กลอนภาษาจีน">
+    {lot.poem_zh.map(line => <p>{line}</p>)}
+  </div>
+
+  <section class="slip__part">
+    <h3>คำแปล</h3>
+    <ol class="slip__lines">{lot.poem_th.map(line => <li>{line}</li>)}</ol>
+  </section>
+  <section class="slip__part">
+    <h3>คำทำนายโดยรวม</h3>
+    <p>{lot.reading_th}</p>
+  </section>
+  <section class="slip__advice">
+    <h3>ข้อแนะนำ</h3>
+    <p>{lot.advice_th}</p>
+  </section>
+
+  <footer class="slip__foot">
+    {!lot.reviewed && <p class="slip__pending">คำแปลรอผู้รู้ตรวจ</p>}
+    <p>เซียมซีกวนอิมตามตำราดั้งเดิม</p>
+    <p>ใช้เป็นข้อคิดประกอบการตัดสินใจ เรื่องสุขภาพและกฎหมายควรปรึกษาผู้เชี่ยวชาญ</p>
+  </footer>
+</article>
