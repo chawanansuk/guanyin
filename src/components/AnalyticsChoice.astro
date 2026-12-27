@@ -18,7 +18,8 @@ const t=(th:string,zh:string,en:string)=>locale==='en'?en:locale.startsWith('zh'
  const denied={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};
  function update(value){
   const allow=value==='yes';
-  panel.hidden=!!value;settings.hidden=!panel.hidden;
+  // ไม่เด้งถามเอง (เจ้าของเว็บ 27 ธ.ค. 2026): กล่องคำถามเปิดเมื่อกดปุ่มตั้งค่าที่ท้ายหน้าเท่านั้น ยังไม่เลือก = ไม่วัดผล
+  panel.hidden=true;settings.hidden=false;
   window['ga-disable-'+id]=!allow;
   if(!allow){
    document.documentElement.removeAttribute('data-ga-ready');
