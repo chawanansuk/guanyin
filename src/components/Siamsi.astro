@@ -59,8 +59,12 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
 
     <section class="result" data-show="slip" aria-live="off">
       <p class="result__label" data-result-label>ใบที่คุณเสี่ยงได้</p>
-      <div data-slip tabindex="-1"></div>
-      <p class="result__wait" data-wait hidden>กำลังเปิดใบเซียมซี…</p>
+      <div data-slip tabindex="-1" role="group" aria-label="ใบเซียมซี"></div>
+      <p class="result__wait" data-wait role="status" hidden>กำลังเปิดใบเซียมซี…</p>
+      <div class="result__wait" data-fail role="alert" hidden>
+        <p>เปิดใบไม่ได้ในตอนนี้ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง เลขใบของคุณยังอยู่</p>
+        <button class="btn btn--primary" type="button" data-retry>ลองเปิดอีกครั้ง</button>
+      </div>
       <div class="result__actions">
         <a class="btn btn--ghost" data-permalink href={base}>เปิดหน้าของใบนี้</a>
         <button class="btn btn--ghost" type="button" data-again>เสี่ยงใหม่</button>

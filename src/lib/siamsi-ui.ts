@@ -113,7 +113,8 @@ function setup(root: HTMLElement) {
   function loadSlip(n: number) {
     let job = slips.get(n);
     if (!job) {
-      job = fetch(`${base}/${n}`).then(r => r.ok ? r.text() : Promise.reject(new Error(String(r.status)))).then(html => {
+      const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);   // เน็ตค้าง: ไม่รอไม่มีกำหนด
+      job = fetch(`${base}/${n}`, {signal: stop.signal}).then(r => r.ok ? r.text() : Promise.reject(new Error(String(r.status)))).then(html => {
         const doc = new DOMParser().parseFromString(html, 'text/html');
         const slip = doc.querySelector<HTMLElement>('.slip');
         if (!slip) return null;
@@ -122,7 +123,7 @@ function setup(root: HTMLElement) {
         for (const style of doc.head.querySelectorAll('style'))    // ฟอนต์จีนเฉพาะของใบนั้น
           if (style.textContent?.includes("'Noto Serif TC'")) document.head.append(document.importNode(style, true));
         return document.importNode(slip, true);
-      }).catch(() => { slips.delete(n); return null; });
+      }).catch(() => { slips.delete(n); return null; }).finally(() => clearTimeout(timer));
       slips.set(n, job);
     }
     return job;
@@ -130,21 +131,27 @@ function setup(root: HTMLElement) {
   let showing = 0;
   async function showSlip(n: number, label: string, quiet = false) {
     if (!numbers.includes(n)) return set('ready');
-    const turn = ++showing, box = q('[data-slip]'), wait = q('[data-wait]');
-    box.replaceChildren(); wait.hidden = false;
+    const turn = ++showing, box = q('[data-slip]'), wait = q('[data-wait]'), fail = q('[data-fail]');
+    box.replaceChildren(); wait.hidden = false; fail.hidden = true;
     q('[data-result-label]').textContent = label;
     q<HTMLAnchorElement>('[data-permalink]').href = `${base}/${n}`;
     set('slip');
+    if (!quiet) box.focus({preventScroll: true});   // ปุ่มที่เพิ่งกดถูกซ่อนไปแล้ว: ย้ายโฟกัสมาที่ช่องใบระหว่างรอ
     const slip = await loadSlip(n);
     if (turn !== showing) return;               // ผู้ใช้กดเสี่ยงใหม่ระหว่างรอ
     wait.hidden = true;
-    if (!slip) { if (quiet) return set('ready'); location.assign(`${base}/${n}`); return; }   // ดึงไม่ได้: พาไปหน้าของใบ
+    if (!slip) {                                // ดึงไม่ได้ (เน็ตหลุดหรือช้า): บอกผู้ใช้และให้ลองใหม่ เลขใบยังอยู่
+      if (quiet) return set('ready');
+      fail.hidden = false; q<HTMLButtonElement>('[data-retry]').focus({preventScroll: true});
+      return;
+    }
     box.replaceChildren(slip.cloneNode(true));
     if (quiet) return;                          // ใบของวันตอนเปิดหน้า: ไม่ย้ายโฟกัสและไม่เลื่อนจอ
     box.focus({preventScroll: true});
     root.scrollIntoView({block: 'start', behavior: calm.matches ? 'auto' : 'smooth'});
   }
 
+  q('[data-retry]').addEventListener('click', () => void showSlip(lot || Number(q<HTMLAnchorElement>('[data-permalink]').href.split('/').pop()), q('[data-result-label]').textContent ?? ''));
   root.querySelector<HTMLFormElement>('[data-lookup]')?.addEventListener('submit', e => {
     e.preventDefault();
     const n = Number(new FormData(e.currentTarget as HTMLFormElement).get('n'));
