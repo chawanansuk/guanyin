@@ -8,10 +8,9 @@ const source = new Map(JSON.parse(readFileSync('content-src/siamsi-zh.json', 'ut
 // ข้อห้ามของส่วนที่เว็บเขียนเอง (คำทำนายโดยรวมและข้อแนะนำ) — spec ข้อ 2 และข้อ 7
 const BANNED = ['ป่วย', 'โรค', 'หายจาก', 'ครรภ์', 'บุตร', 'คดี', 'ฟ้อง', 'ศาล', 'ตาย', 'เลขเด็ด', 'หวย', 'แน่นอน', 'รับรอง', 'จะได้', 'จะมี', 'จะสำเร็จ', 'จะสมหวัง', 'ชัดว่า', 'คืนดี', 'บริจาค', 'ทำบุญแก้'];
 
-test('รอบนำร่องมี 10 ใบ เลขไม่ซ้ำ และ id ตรงกับเลขใบ', () => {
-  assert.equal(lots.length, 10);
-  assert.equal(new Set(lots.map(l => l.n)).size, 10);
-  for (const l of lots) assert.equal(l.id, String(l.n));
+test('มีครบ 100 ใบ เลข 1–100 เรียงกัน และ id ตรงกับเลขใบ', () => {
+  assert.equal(lots.length, 100);
+  lots.forEach((l, i) => { assert.equal(l.n, i + 1); assert.equal(l.id, String(l.n)); });
 });
 test('ข้อความจีนตรงกับไฟล์นำเข้าทุกตัวอักษร', () => {
   for (const l of lots) {

@@ -9,8 +9,8 @@ if (root) setup(root);
 
 function setup(root: HTMLElement) {
   const q = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
-  const templates = new Map(Array.from(root.querySelectorAll<HTMLTemplateElement>('template[data-lot]')).map(t => [Number(t.dataset.lot), t]));
-  const numbers = [...templates.keys()];
+  const base = root.dataset.base!;
+  const numbers = Array.from({length: Number(root.dataset.count)}, (_, i) => i + 1);
   const stage = q('.stage'), meterBar = q('[data-meter]'), live = q('[data-live]');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const storage = (() => { try { return window.localStorage; } catch { return undefined; } })();
@@ -50,6 +50,7 @@ function setup(root: HTMLElement) {
     lot = drawLot(numbers);
     saveToday(storage, lot, new Date());
     holding = false;
+    void loadSlip(lot);                        // โหลดใบรอไว้ระหว่างที่ติ้วเลื่อนขึ้น
     q('[data-chosen-no]').textContent = String(lot);
     q('[data-out-han]').textContent = `第${hanNumber(lot)}籤`;
     q('[data-out-no]').textContent = `ใบที่ ${lot}`;
@@ -107,23 +108,54 @@ function setup(root: HTMLElement) {
   shakeBtn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') lift(); });
 
   // ---------- ใบเซียมซี ----------
-  function showSlip(n: number, label: string) {
-    const tpl = templates.get(n);
-    if (!tpl) return set('ready');
-    const box = q('[data-slip]');
-    box.replaceChildren(tpl.content.cloneNode(true));
+  // ใบแต่ละใบอยู่ในหน้าของตัวเอง ({base}/{n}) หน้านี้ดึงมาแสดงเมื่อเสี่ยงได้ จึงไม่ต้องแบกทั้ง 100 ใบและฟอนต์จีนของทุกใบ
+  const slips = new Map<number, Promise<HTMLElement | null>>();
+  function loadSlip(n: number) {
+    let job = slips.get(n);
+    if (!job) {
+      job = fetch(`${base}/${n}`).then(r => r.ok ? r.text() : Promise.reject(new Error(String(r.status)))).then(html => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const slip = doc.querySelector<HTMLElement>('.slip');
+        if (!slip) return null;
+        const h1 = slip.querySelector('h1');     // หน้านี้มี h1 ของตัวเองแล้ว
+        if (h1) { const h2 = document.createElement('h2'); h2.className = h1.className; h2.id = h1.id; h2.textContent = h1.textContent; h1.replaceWith(h2); }
+        for (const style of doc.head.querySelectorAll('style'))    // ฟอนต์จีนเฉพาะของใบนั้น
+          if (style.textContent?.includes("'Noto Serif TC'")) document.head.append(document.importNode(style, true));
+        return document.importNode(slip, true);
+      }).catch(() => { slips.delete(n); return null; });
+      slips.set(n, job);
+    }
+    return job;
+  }
+  let showing = 0;
+  async function showSlip(n: number, label: string, quiet = false) {
+    if (!numbers.includes(n)) return set('ready');
+    const turn = ++showing, box = q('[data-slip]'), wait = q('[data-wait]');
+    box.replaceChildren(); wait.hidden = false;
     q('[data-result-label]').textContent = label;
-    q<HTMLAnchorElement>('[data-permalink]').href = `${root.dataset.base}/${n}`;
+    q<HTMLAnchorElement>('[data-permalink]').href = `${base}/${n}`;
     set('slip');
+    const slip = await loadSlip(n);
+    if (turn !== showing) return;               // ผู้ใช้กดเสี่ยงใหม่ระหว่างรอ
+    wait.hidden = true;
+    if (!slip) { if (quiet) return set('ready'); location.assign(`${base}/${n}`); return; }   // ดึงไม่ได้: พาไปหน้าของใบ
+    box.replaceChildren(slip.cloneNode(true));
+    if (quiet) return;                          // ใบของวันตอนเปิดหน้า: ไม่ย้ายโฟกัสและไม่เลื่อนจอ
     box.focus({preventScroll: true});
     root.scrollIntoView({block: 'start', behavior: calm.matches ? 'auto' : 'smooth'});
   }
 
+  root.querySelector<HTMLFormElement>('[data-lookup]')?.addEventListener('submit', e => {
+    e.preventDefault();
+    const n = Number(new FormData(e.currentTarget as HTMLFormElement).get('n'));
+    if (numbers.includes(n)) location.assign(`${base}/${n}`);
+  });
+
   q('[data-start]').addEventListener('click', begin);
   q('[data-skip]').addEventListener('click', finish);
   q('[data-open]').addEventListener('click', () => showSlip(lot, 'ใบที่คุณเสี่ยงได้'));
-  q('[data-again]').addEventListener('click', begin);
+  q('[data-again]').addEventListener('click', () => { showing++; void begin(); });
 
   const today = loadToday(storage, new Date(), numbers);
-  if (today) showSlip(today, 'ใบของคุณวันนี้');
+  if (today) void showSlip(today, 'ใบของคุณวันนี้', true);
 }

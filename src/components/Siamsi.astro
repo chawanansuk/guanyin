@@ -1,7 +1,6 @@
 ---
 // หน้าเขย่าเซียมซีกวนอิม: ตั้งจิต → เขย่า → ติ้วออก → เปิดใบ (แบบ: docs/superpowers/specs/2026-12-26-siamsi-design.md)
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SiamsiSlip from './SiamsiSlip.astro';
 import ShareBar from './ShareBar.astro';
 import {getCollection} from 'astro:content';
 import '../styles/siamsi.css';
@@ -17,11 +16,11 @@ const lots = (await getCollection('siamsi')).map(e => e.data).sort((a, b) => a.n
 const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8) * 1.5, h: 128 + ((i * 37) % 7) * 5, d: (i * 53) % 9}));
 ---
 <BaseLayout title="เซียมซีเจ้าแม่กวนอิม" description="เขย่าติ้วเสี่ยงเซียมซีกวนอิมตามตำราดั้งเดิม พร้อมกลอนจีน คำแปลไทย และข้อแนะนำ" noindex={pilot}>
-  <div class="wrap siamsi" data-siamsi data-state="ready" data-base={base}>
+  <div class="wrap siamsi" data-siamsi data-state="ready" data-base={base} data-count={lots.length}>
     <header class="siamsi__head">
       <p class="eyebrow"><span class="han" lang="zh-Hant">觀音靈籤</span></p>
       <h1>เซียมซีเจ้าแม่กวนอิม</h1>
-      <p class="lede">ตามตำราดั้งเดิม{pilot ? ` · รอบทดลอง ${lots.length} ใบ` : ' · 100 ใบ'}</p>
+      <p class="lede">ตามตำราดั้งเดิม · {lots.length} ใบ</p>
     </header>
 
     <ol class="siamsi__steps" aria-hidden="true">
@@ -61,6 +60,7 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
     <section class="result" data-show="slip" aria-live="off">
       <p class="result__label" data-result-label>ใบที่คุณเสี่ยงได้</p>
       <div data-slip tabindex="-1"></div>
+      <p class="result__wait" data-wait hidden>กำลังเปิดใบเซียมซี…</p>
       <div class="result__actions">
         <a class="btn btn--ghost" data-permalink href={base}>เปิดหน้าของใบนี้</a>
         <button class="btn btn--ghost" type="button" data-again>เสี่ยงใหม่</button>
@@ -71,14 +71,20 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
 
     <section class="lookup">
       <h2>ดูตามเลขใบ</h2>
-      <p>ได้ใบเซียมซีกวนอิม 100 ใบจากที่อื่นมา เปิดอ่านตามเลขได้ที่นี่{pilot && ` ตอนนี้มี ${lots.length} ใบแรก ใบที่เหลือกำลังทยอยแปล`}</p>
-      <ol class="lookup__list">
-        {lots.map(l => <li><a href={`${base}/${l.n}`}><b>{l.n}</b><span class="han" lang="zh-Hant">{l.title_zh}</span></a></li>)}
-      </ol>
+      <p>ได้ใบเซียมซีกวนอิม 100 ใบจากที่อื่นมา พิมพ์เลขใบเพื่อเปิดอ่านคำแปลได้ที่นี่</p>
+      <form class="lookup__form" data-lookup>
+        <label>เลขใบ 1–{lots.length}<input type="number" name="n" inputmode="numeric" min="1" max={lots.length} required /></label>
+        <button class="btn btn--ghost" type="submit">เปิดใบนี้</button>
+      </form>
+      <details class="lookup__all">
+        <summary>ดูทั้ง {lots.length} ใบ</summary>
+        <ol class="lookup__grid">
+          {lots.map(l => <li><a href={`${base}/${l.n}`} aria-label={`ใบที่ ${l.n}`}>{l.n}</a></li>)}
+        </ol>
+      </details>
     </section>
 
     <ShareBar title="เซียมซีเจ้าแม่กวนอิม" path={base} />
-    {lots.map(l => <template data-lot={l.n}><SiamsiSlip lot={l} /></template>)}
   </div>
 </BaseLayout>
 <script>
