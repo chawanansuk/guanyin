@@ -1,7 +1,7 @@
 // ส่วนที่ทำงานในเบราว์เซอร์ของหน้าเซียมซี: สถานะหน้า เซนเซอร์ ปุ่มกดค้าง เสียง
 // ตรรกะที่ทดสอบได้อยู่ใน siamsi.mjs
 import {drawLot, loadToday, saveToday, ShakeMeter, tossBlocks, addHistory, loadHistory, clearHistory} from './siamsi.mjs';
-import {hanNumber, SIAMSI, fill, type SiamsiLang} from './siamsi-text';
+import {hanNumber, SIAMSI, fill, siamsiCard, type SiamsiLang} from './siamsi-text';
 
 type State = 'ready' | 'shaking' | 'out' | 'slip';
 const root = document.querySelector<HTMLElement>('[data-siamsi]');
@@ -11,7 +11,6 @@ function setup(root: HTMLElement) {
   const q = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
   const base = root.dataset.base!;
   const lang = (root.dataset.lang === 'zh' ? 'zh' : 'th') as SiamsiLang, t = SIAMSI[lang];
-  const card = lang === 'zh' ? 'zh-' : '';
   const numbers = Array.from({length: Number(root.dataset.count)}, (_, i) => i + 1);
   const stage = q('.stage'), meterBar = q('[data-meter]'), live = q('[data-live]');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -191,7 +190,8 @@ function setup(root: HTMLElement) {
     box.replaceChildren(); wait.hidden = false; fail.hidden = true;
     q('[data-result-label]').textContent = label;
     q<HTMLAnchorElement>('[data-permalink]').href = `${base}/${n}`;
-    const save = q<HTMLAnchorElement>('[data-save]'); save.href = `/siamsi-card/${card}${n}.jpg`; save.download = `siamsi-${n}.jpg`;
+    const save = q<HTMLAnchorElement>('[data-save]'), savedCard = siamsiCard(n, lang);
+    save.href = savedCard.href; save.download = savedCard.filename;
     set('slip');
     if (!quiet) box.focus({preventScroll: true});   // ปุ่มที่เพิ่งกดถูกซ่อนไปแล้ว: ย้ายโฟกัสมาที่ช่องใบระหว่างรอ
     const slip = await loadSlip(n);

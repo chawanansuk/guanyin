@@ -1,5 +1,11 @@
 // ข้อความที่หน้าเซียมซีใช้ร่วมกัน (ไทยและจีน) — หน้า ใบ และสคริปต์ในเบราว์เซอร์อ่านจากที่นี่ที่เดียว
 export type SiamsiLang = 'th' | 'zh';
+/** รูปใบที่ใช้แสดงและบันทึก: ฉบับไทยใช้ภาพโบราณจาก PDF ของตำหนัก ฉบับจีนยังใช้ภาพเดิม */
+export function siamsiCard(n: number, lang: SiamsiLang) {
+  return lang === 'zh'
+    ? {href: `/siamsi-card/zh-${n}.jpg`, filename: `siamsi-${n}.jpg`}
+    : {href: `/siamsi-ancient/${n}.webp`, filename: `siamsi-${n}.webp`};
+}
 export const GRADE_TH = {'上': 'ใบดี', '中': 'ใบกลาง', '下': 'ใบให้เพิ่มความรอบคอบ'} as const;
 export const GRADE_ZH = {'上': '上籤', '中': '中籤', '下': '宜多謹慎'} as const;
 /** เรื่องที่ถามได้ และหมวดขอพรที่อ่านต่อ (ไม่มีเรื่องสุขภาพ: ให้ปรึกษาแพทย์) */

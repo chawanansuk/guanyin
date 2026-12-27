@@ -265,3 +265,9 @@ html[data-still] .oracle *{animation:none!important;transition:none!important}
 .slip__topics a { grid-column: 1 / -1; display: inline-flex; align-items: center; min-height: 32px; font: 500 var(--fs-label)/1.4 var(--sans); color: var(--lacquer-deep); }
 .slip__topics li[data-picked] { margin-inline: -12px; padding-inline: 12px; background: var(--gold-glow); border-radius: var(--radius-sm, 6px); border-top-color: transparent; }
 .slip__topics li[data-picked] + li { border-top-color: transparent; }
+
+/* ภาพใบเซียมซีฉบับโบราณ: เปิดได้เต็มขนาดและไม่บังข้อความสำหรับการอ่าน */
+.slip__artwork { margin: var(--space-6) auto 0; text-align: center; }
+.slip__artwork a { display: block; border: 1px solid var(--frame-gold, var(--gold-line)); border-radius: 3px; overflow: hidden; box-shadow: 0 5px 18px #4f0d1724; }
+.slip__artwork img { display: block; width: 100%; height: auto; margin: 0; }
+.slip__artwork figcaption { margin-top: var(--space-2); color: var(--ink); font: 400 var(--fs-caption)/1.5 var(--sans); }

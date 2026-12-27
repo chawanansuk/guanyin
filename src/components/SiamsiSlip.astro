@@ -1,7 +1,7 @@
 ---
 // ใบเซียมซี 1 ใบ ใช้ทั้งในหน้าเขย่า (ดึงจากหน้าของใบ) และหน้าของใบ ทั้งไทยและจีน
 import Lotus from './Lotus.astro';
-import {GRADE_TH, GRADE_ZH, SIAMSI, TOPICS, fill, hanNumber, type SiamsiLang} from '../lib/siamsi-text';
+import {GRADE_TH, GRADE_ZH, SIAMSI, TOPICS, fill, hanNumber, siamsiCard, type SiamsiLang} from '../lib/siamsi-text';
 interface Props {
   lot: {n:number; grade:'上'|'中'|'下'; title_zh:string; title_th:string; title_note_th:string;
         poem_zh:string[]; poem_th:string[]; reading_th:string; advice_th:string;
@@ -12,6 +12,7 @@ interface Props {
 }
 const {lot, heading: Heading = 'h2', lang = 'th'} = Astro.props;
 const t = SIAMSI[lang], zh = lang === 'zh';
+const artwork = siamsiCard(lot.n, lang);
 ---
 <article class="slip" data-grade={lot.grade} aria-labelledby={`slip-${lot.n}`}>
   <header class="slip__head"><Lotus/>
@@ -19,6 +20,13 @@ const t = SIAMSI[lang], zh = lang === 'zh';
     <Heading class="slip__title" id={`slip-${lot.n}`}>{zh ? `第${hanNumber(lot.n)}籤` : fill(t.lot, {n: lot.n})}</Heading>
     <p class="slip__grade">{zh ? GRADE_ZH[lot.grade] : <><span class="han" lang="zh-Hant" aria-hidden="true">{lot.grade}</span>{GRADE_TH[lot.grade]}</>}</p>
   </header>
+
+  {!zh && <figure class="slip__artwork">
+    <a href={artwork.href} target="_blank" rel="noopener" aria-label={`เปิดภาพเซียมซีใบที่ ${lot.n} ขนาดเต็ม (เปิดแท็บใหม่)`}>
+      <img src={artwork.href} alt={`ใบเซียมซีเจ้าแม่กวนอิม หมายเลข ${lot.n} แบบจีนโบราณ`} width="864" height="1296" loading="eager" decoding="async" />
+    </a>
+    <figcaption>แตะภาพเพื่อเปิดขนาดเต็ม</figcaption>
+  </figure>}
 
   <div class="slip__story">
     <p class="han slip__story-zh" lang="zh-Hant">{lot.title_zh}</p>
