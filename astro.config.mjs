@@ -56,7 +56,6 @@ export default defineConfig({
         // หน้าให้ตำหนักตรวจร่างบทสวดและเพลง ไม่ใช่หน้าสำหรับผู้มาไหว้
         !page.includes('/review/') &&
         // หน้าเซียมซีรอบนำร่อง: ที่อยู่ชั่วคราว รอเจ้าของเว็บตรวจสำนวน
-        !page.includes('/siamsi-preview') &&
         !NOINDEX_PRAYERS.some((s) => page.includes(`/worship/prayers/${s}`)) &&
         !NOINDEX_ARTICLES.some((s) => page.includes(`/articles/${s}`)),
       i18n: undefined,
