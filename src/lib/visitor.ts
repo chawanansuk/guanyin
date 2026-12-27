@@ -55,6 +55,7 @@ document.addEventListener('click', e => {
   const remove = ids.has(id);
   if (remove) ids.delete(id); else ids.add(id);
   const persistent = write(SAVED, [...ids]);
+  if(!remove && persistent) document.dispatchEvent(new Event('putuo:bookmark'));
   update();
   const note = document.querySelector<HTMLElement>('[data-save-note]');
   if (note) {

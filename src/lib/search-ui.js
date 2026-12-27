@@ -28,6 +28,7 @@ import {intent,normalizeQuery as norm} from './visitor-search.mjs';
   }
   offset+=12;more.hidden=offset>=list.length
  }
+ let missTimer;
  function update(){
   const {q,route,answer,topic}=intent(input.value,box.dataset.lang);
   quick.hidden=!answer;
@@ -45,6 +46,8 @@ import {intent,normalizeQuery as norm} from './visitor-search.mjs';
    return d.body.includes(q)?d.n?60:20:0
   }
   list=q?docs.map(d=>({d,s:score(d)})).filter(x=>x.s).sort((a,b)=>b.s-a.s).map(x=>x.d):[];
+  clearTimeout(missTimer);
+  if(q && !list.length && !answer)missTimer=setTimeout(()=>document.dispatchEvent(new Event('putuo:no-results')),1200);
   box.querySelector('[role=status]').textContent=!q?'':list.length?t('พบ ','結果 ','Results ')+list.length:t('ไม่พบผลลัพธ์ ลองใช้คำสั้นลงหรือเลือกหัวข้อด้านบน','找不到結果，請試試上方關鍵字','No results. Try a shorter term or a topic above.');
   offset=0;hits.replaceChildren();append()
  }

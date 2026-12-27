@@ -188,7 +188,7 @@ done.onclick = () => {
   if (!checked.has(ids[index]!)) document.dispatchEvent(new Event('putuo:walk-start'));
   if(!checked.has(ids[index]!))dates[ids[index]!]=isoDate(todayBangkok());
   checked.add(ids[index]!);
-  if (checked.size === list.length) { display(index, true); return; }
+  if (checked.size === list.length) { document.dispatchEvent(new Event('putuo:walk-complete')); display(index, true); return; }
   const first = ids.findIndex(id => !checked.has(id));
   display(index+1 < ids.length ? index+1 : first);
 };

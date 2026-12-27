@@ -14,7 +14,7 @@ const { lang = 'th' } = Astro.props;
 const zh = lang === 'zh';
 const hasFacade = 'shrine-exterior' in photos.images;
 const links = [
-  { route: '/first-visit', label: zh ? '初訪指南' : 'เตรียมตัว' },
+  { route: '/plan', label: zh ? '安排時間' : 'เลือกเวลา' },
   { route: '/33-pang', label: zh ? '33 觀音' : 'ดู 33 ปาง' },
   { route: '/walk', label: zh ? '依序參拜' : 'เดินไหว้' },
 ];
@@ -83,6 +83,21 @@ const links = [
     ))}
   </div>
 </nav>
+<div class="first-more">
+ <a href={withLang('/bangkok-guide',lang)}>{zh?'曼谷參拜指南':'คู่มือไหว้ฝั่งธน'} →</a>
+ <a href={withLang('/new-year',lang)} data-lunar-promo>{zh?'春節 · 2027 年 2 月 6 日':'ตรุษจีน · 6 ก.พ. 2570'} →</a>
+</div>
+<script is:inline>
+ (function(){
+ const bar=document.currentScript.previousElementSibling,link=bar.querySelector('[data-lunar-promo]');
+ const update=()=>{
+ const day=new Date(Date.now()+25200000).toISOString().slice(0,10);
+ link.hidden=day>'2027-02-06';
+ if(link.hidden){link.href=link.href.replace('/new-year','/calendar');link.textContent=document.documentElement.lang.startsWith('zh')?'日曆 →':'วันสำคัญถัดไป →';link.hidden=false}
+ bar.classList.toggle('festive',day>='2027-01-16'&&day<='2027-02-06')
+ };update();setInterval(update,60000)
+ })();
+</script>
 <script>
  import '../lib/visitor';
  const exhibit=document.querySelector<HTMLElement>('[data-exhibit]');

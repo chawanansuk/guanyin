@@ -76,7 +76,7 @@ async function draw(){
   uri=URL.createObjectURL(blob);
   proof.src=download.href=uri;proof.alt=w.name+' · '+message;
   download.download='Putuo-'+w.slug+'-'+(greeting.selectedIndex+1)+'.png';
-  proof.hidden=download.hidden=false;q('status').textContent='';
+  proof.hidden=download.hidden=false;if(!counted){document.dispatchEvent(new Event('putuo:card'));counted=true;}q('status').textContent='';
   if(typeof File!=='undefined'&&navigator.canShare&&navigator.share){
    file=new File([blob],download.download,{type:'image/png'});
    share.hidden=!navigator.canShare({files:[file]});
@@ -90,7 +90,8 @@ share.onclick=async()=>{
  try{await navigator.share({files:[file]})}
  catch(e){if((e as Error).name!=='AbortError')q('status').textContent=en?'Please download the image instead.':zh?'請下載圖片。':'โปรดกดบันทึกภาพแล้วแนบในแชต'}
 };
-q('create').onclick=()=>{dialog.showModal();dialog.scrollTop=0;draw()};
+let counted=false;
+q('create').onclick=()=>{counted=false;dialog.showModal();dialog.scrollTop=0;draw()};
 q('close').onclick=()=>dialog.close();
 dialog.onclose=()=>{window.clearTimeout(timer);recipient.value="";clear();refresh()};
 greeting.onchange=draw;

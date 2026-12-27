@@ -12,12 +12,24 @@ function track(name, fields = {}) {
 document.addEventListener('click', event => {
   const link = event.target.closest?.('a[href]');
   if (!link) return;
-  if (link.hostname === 'maps.app.goo.gl') track('Directions');
+  if (link.hostname === 'maps.app.goo.gl') {
+    const page=location.pathname.replace(/^\/(zh|en)(?=\/|$)/,'').split('/')[1]||'home';
+    track('Directions',{source_page:['home','visit','plan','driver','first-visit','calendar','contact','articles','33-pang','new-year','bangkok-guide','walk','wish'].includes(page)?page:'other'});
+  }
+  if(link.pathname.endsWith('.ics')||link.hostname==='calendar.google.com')
+    track('calendar_click',{format:link.hostname==='calendar.google.com'?'google':link.pathname.includes('-year-')?'annual':'ics'});
+  if(link.matches('.lang__item')&&!link.hasAttribute('aria-current'))
+    track('language_change',{target_language:link.lang.split('-')[0]});
   if (link.closest('.share__links') && ['social-plugins.line.me','www.facebook.com'].includes(link.hostname))
     track('Share click', {channel: link.hostname === 'www.facebook.com' ? 'Facebook' : 'LINE'});
 }, true);
 document.addEventListener('putuo:recite', () => track('Recitation start'), {once:true});
 document.addEventListener('putuo:walk-start', () => track('Walk first check'), {once:true});
+for(const [signal,event] of Object.entries({'walk-complete':'walk_complete',bookmark:'bookmark_add','no-results':'search_no_results',card:'card_create'}))
+ document.addEventListener('putuo:'+signal,()=>track(event));
+document.addEventListener('click',e=>{
+ if(e.target.closest?.('[data-hans]'))track('language_change',{target_language:document.documentElement.lang});
+});
 function media(event) {
   const node = event.target;
   if (!(node instanceof HTMLMediaElement)) return;

@@ -1,0 +1,5 @@
+---
+import VisitorPage from '../../components/VisitorPage.astro';
+export function getStaticPaths(){return ['plan','privacy','driver','new-year','bangkok-guide'].map(service=>({params:{service}}))}
+---
+<VisitorPage lang="en" page={Astro.params.service!}/>

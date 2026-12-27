@@ -1,0 +1,127 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import EnglishGuide from './EnglishGuide.astro';
+import Reflection from './Reflection.astro';
+import Lotus from './Lotus.astro';
+import {getCollection} from 'astro:content';
+import {allPang,isEnshrined} from '../lib/pang';
+import {isoDate} from '../lib/format';
+import {decimalDigits} from '../lib/digits.mjs';
+import {hoursOn} from '../lib/schedule.mjs';
+import site from '../lib/site';
+interface Props {lang:'th'|'zh'|'en';page:string}
+const {lang,page}=Astro.props, en=lang==='en',zh=lang==='zh',base=lang==='th'?'':'/'+lang;
+const t=(th:string,cn:string,eng:string)=>en?eng:zh?cn:th;
+const info:Record<string,string[]> = {
+ plan:[t('วางแผนมาไหว้ตามเวลาที่มี','安排參拜時間','Plan your visit'),t('เลือกช่วงเวลาเพื่อดูแนวทาง เริ่มที่องค์ประธานเสมอ เวลาเป็นเพียงค่าประมาณ ไม่จำเป็นต้องไหว้ครบ','請先禮拜主尊。時間僅供參考，可量力而行。','Choose a visit length. Begin at the main altar. Times are estimates and you can stop whenever you wish.')],
+ privacy:[t('ความเป็นส่วนตัวและข้อมูลในเครื่อง','隱私與裝置資料','Privacy and device data'),t('วิธีวัดการเข้าชม เปลี่ยนการอนุญาต และลบข้อมูลในเบราว์เซอร์','了解統計方式與如何清除裝置上的資料。','How the shrine measures visits and how you can manage your data.')],
+ driver:[t('ที่อยู่สำหรับคนขับรถ','給司機看的地址','Show this address to your driver'),t('เปิดให้คนขับดูเมื่อเดินทางมาที่ตำหนัก','請向司機出示以下泰文地址。','Thai address and entrance landmarks for Putuo Guanyin Shrine in Bangkok.')],
+ 'new-year':[t('ไหว้เจ้าแม่กวนอิม ตรุษจีน 2570','2027 年春節參拜指南','Lunar New Year 2027 at Putuo Guanyin Shrine'),t('เตรียมของไหว้ ตรวจเวลาเปิด และทำการ์ดอวยพรปีใหม่ให้คนที่คุณรัก','春節日期、供品與新年祝福卡。','Check visiting hours, prepare offerings and make a personal New Year card.')],
+ 'bangkok-guide':[t('ไหว้เจ้าแม่กวนอิมฝั่งธน พุทธมณฑลสาย 2','曼谷普陀觀音堂參拜指南','Visiting a Guanyin shrine in western Bangkok'),t('คู่มือมาตำหนักผู่โถว กรุงเทพฯ ตั้งแต่เลือกวัน เตรียมของไหว้ จนถึงดูชื่อจีนที่ฐานองค์พระ','從交通、供品到辨認三十三觀音，第一次來也能安心參拜。','Find the entrance, choose a date and identify each form of Guanyin by its Chinese name.')]
+};
+const [title,description]=info[page]!;
+const Layout=en?EnglishGuide:BaseLayout;
+const props=en?{guide:page,label:title}:{lang};
+const stops=(await allPang()).filter(p=>isEnshrined(p)&&p.data.shrine_point!=null).sort((a,b)=>a.data.shrine_point!-b.data.shrine_point!);
+const events=(await getCollection('events')).filter(e=>!e.data.approx).sort((a,b)=>+a.data.date-+b.data.date);
+const day=isoDate(events.find(e=>e.id==='cny-2570')!.data.date),slot=hoursOn(site.hours,day);
+const plans=[
+ [10,t('กราบองค์ประธาน','禮拜主尊','Main altar'),t('สงบใจ พนมมือไหว้องค์ประธาน แล้วกราบลาก่อนกลับ','靜心合掌，向主尊行禮，離開前再致意。','Pause, bow with palms together and take a quiet moment before leaving.'),'/worship',0],
+ [20,t('เริ่มเดินไหว้','開始參拜','A short walk'),t('ลองเดิน 3 จุดแรกตามลำดับของตำหนัก กดประทับตราเฉพาะจุดที่แวะจริง','依序參拜前 3 處，只記錄到過的地點。','Try the first 3 stops in shrine order. Mark only the places you visit.'),'/walk#'+stops[0].data.slug,3],
+ [30,t('เลือกปางตามความสนใจ','選擇法相','Choose your own stops'),t('เลือกปางที่สนใจจากชื่อจีน แล้วเปิดโหมดเดินไหว้เพื่อบันทึกแต่ละจุด','按中文名號選擇法相，開啟參拜模式記錄。','Note the Chinese names of forms that interest you, then use the walk to mark your stops.'),'/33-pang',0],
+ [45,t('เดินครบ 31 จุด','走訪全部 31 處','All 31 stops'),t('เปิดสมุดตราประทับ เดินต่อจากจุดเดิมได้ เผื่อเวลาเพิ่มเมื่อมีผู้มาไหว้มาก','可從上次的位置繼續。人多時請多留時間。','Resume your stamp book where you left off. Allow extra time on busy days.'),'/walk',31]
+] as const;
+---
+<Layout {...props} title={title} description={description}>
+<article class:list={['journal',page]}>
+ <div class="crest" aria-hidden="true"><Lotus/></div>
+ <h1>{title}</h1><p class="lead">{description}</p>
+ {page==='plan'&&plans.map(([min,name,detail,url,count])=><details name="duration">
+   <summary><b>{min} {t('นาที','分鐘','min')}</b> {name}</summary><p>{detail}</p>
+   {count>0&&<p data-progress-for={JSON.stringify(stops.slice(0,count).map(p=>p.data.slug))}>{t('บันทึกแล้ว','已記錄','Visited')} <output>0</output> / {count}</p>}
+   <a class="btn btn--wine" href={base+url}>{name} →</a>
+   {min===30&&<a href={base+'/walk'}>{t('เปิดสมุดตราประทับ','參拜記錄','Stamp book')} →</a>}
+ </details>)}
+ {page==='driver'&&<section lang="th" translate="no" id="taxi">
+  <h2>ไปตำหนักผู่โถวเจ้าแม่กวนอิม สายสอง</h2>
+  <p>{decimalDigits(site.address.full_th)}</p>
+  <strong>อยู่ริมถนนพุทธมณฑลสาย 2 ระหว่างซอย 11 กับซอย 12</strong>
+ </section>}
+ {page==='privacy'&&<>
+  <h2>{t('เมื่อเปิดเว็บ','瀏覽網站','When you visit')}</h2>
+  <p>{t('Vercel Web Analytics และ Speed Insights นับการเข้าชมและวัดความเร็วแยกจาก Google Analytics เว็บตัดคำค้นและส่วนหลังเครื่องหมาย # ออกจาก URL ที่ส่งให้ Vercel และข้ามสคริปต์วัดผลเมื่อเบราว์เซอร์เปิด DNT หรือ GPC','Vercel 分別統計瀏覽量和速度，不傳送網址中的查詢與片段。開啟 DNT 或 GPC 時不載入統計。','Vercel Web Analytics and Speed Insights measure visits and performance separately from Google Analytics. We remove query strings and fragments from URLs sent to Vercel and skip analytics when DNT or GPC is enabled.')}</p>
+  <h2>Google Analytics 4</h2>
+  <p>{t('หลังอนุญาตเท่านั้น Google จะใช้คุกกี้วัดการเปิดหน้าและการใช้งาน เช่น เปิดเส้นทาง เริ่มสวดมนต์ บันทึกปาง และสร้างการ์ด ไม่ส่งชื่อบนการ์ดหรือคำค้นให้ระบบวัดผล เปลี่ยนใจได้ที่ปุ่มตั้งค่าท้ายหน้า การถอนมีผลต่อการเก็บครั้งต่อไป ล้างคุกกี้เดิมได้ในเบราว์เซอร์','同意後才使用 Google Cookie，統計瀏覽、導航、念誦、收藏和製卡，不傳送姓名或搜尋內容。可在頁尾更改選擇。撤回後停止後續統計，既有 Cookie 可在瀏覽器清除。','Only with permission, Google uses cookies to measure page views and actions such as directions, recitation, bookmarks and card creation. We do not send card names or search terms to analytics. Change your choice in the footer to stop future collection. Existing cookies can be removed in browser settings.')}</p>
+  <h2>{t('จัดการข้อมูลในเครื่อง','管理本機資料','Manage local data')}</h2>
+  <p>{t('การตั้งค่าหน้าจอ ภาษา ปางโปรด ผลเซียมซีประจำวัน และตราประทับเก็บในเบราว์เซอร์นี้ เลือกลบเฉพาะรายการที่ต้องการ การลบย้อนกลับไม่ได้','顯示設定、語言、收藏、今日籤號和參拜記錄保存在此瀏覽器。刪除後無法復原。','Display and language preferences, saved forms, today’s oracle and stamps stay in this browser. Clearing the selected items cannot be undone.')}</p>
+  <form data-clear-local>
+   <label><input type="checkbox" value="putuo:saved:1"/> {t('ปางโปรด','收藏','Saved forms')}</label>
+   <label><input type="checkbox" value="putuo:walk:1"/> {t('สมุดตราประทับ','參拜記錄','Stamp book')}</label>
+   <label><input type="checkbox" value="siamsi:today"/> {t('ใบเซียมซีวันนี้','今日籤號','Today’s oracle')}</label>
+   <button class="btn btn--wine" disabled>{t('ลบรายการที่เลือก','刪除所選','Clear selected items')}</button>
+   <output aria-live="polite" data-ok={t('ลบแล้ว','已刪除','Cleared')} data-error={t('เบราว์เซอร์ไม่อนุญาต','無法刪除','Storage unavailable')}></output>
+  </form>
+  <p><a href="https://policies.google.com/privacy">Google</a> · <a href="https://vercel.com/legal/privacy-policy">Vercel</a> · <a href={en?'/en/visit':base+'/contact'}>{t('ติดต่อตำหนัก','聯絡本堂','Visit the shrine')}</a></p>
+ </>}
+ {page==='new-year'&&<>
+  <div class="vermilion"><time datetime={day}>{t('6 กุมภาพันธ์ 2570','2027 年 2 月 6 日','6 February 2027')}</time>
+   <strong data-countdown={day} data-today={t('วันนี้เป็นวันตรุษจีน','今天是春節','Lunar New Year is today')} data-end={t('ผ่านวันตรุษจีนปีนี้แล้ว','春節已過','This date has passed')} data-label={t('อีก # วัน','還有 # 天','# days to go')}></strong>
+  </div>
+  <h2>{t('เวลาเข้ากราบ','開放時間','Opening hours')}</h2>
+  <p>{site.hours.special_hours.some(h=>h.date===day)?t('เวลาพิเศษ','特別時間','Special hours'):t('ตามตารางปกติ โปรดตรวจประกาศก่อนมา','依例開放，出發前請查看公告','Regular schedule. Check announcements before leaving')} · {slot?slot.open+'–'+slot.close:t('ปิด','休堂','Closed')}</p>
+  <a href={'/dates/'+(zh?'zh':'th')+'-cny-2570.ics'} download>{t('บันทึกวันตรุษจีน','加入日曆','Save date (Thai)')} ↓</a>
+  <h2>{t('เตรียมตัวรับปีใหม่','迎春參拜','A New Year visit')}</h2>
+  <p>{t('พนมมือไหว้โดยไม่จุดธูปหรือเทียน จะมามือเปล่าหรือนำส้มและผลไม้สดมาถวายก็ได้ หากมากับครอบครัว ชวนกันเลือกสิ่งดี ๆ ที่จะเริ่มทำในปีนี้','合掌行禮，不點香燭。可空手前來，也可供奉橘子或新鮮水果。和家人一起許下新年的善願。','Bow with palms together, without lighting incense or candles. Offerings are optional. Fresh oranges are welcome. Choose one kind act to practise as a family this year.')}</p>
+  <a href="#reflection">{t('ทำการ์ดอวยพรตรุษจีน','製作新年祝福卡','Make a New Year card')} ↓</a>
+ </>}
+ {page==='bangkok-guide'&&<>
+  <h2>{t('จากถนนใหญ่ถึงหน้าองค์ประธาน','從路口到主尊','Finding the gate')}</h2>
+  <p>{t('ถ้านั่งรถมาจากย่านอื่น ให้บอกคนขับว่าไปพุทธมณฑลสาย 2 ฝั่งบางแค จุดสังเกตคือซุ้มประตูจีนระหว่างซอย 11 กับ 12 เปิดคลิปทางเข้าให้ดูก่อนถึง แล้วตรวจเวลาปิดก่อนลงรถ','請告訴司機目的地在曼谷西側的佛城二段路，入口在 11 巷和 12 巷之間。先播放入口短片，並確認開放時間。','Ask for Phutthamonthon Sai 2 Road in Bang Khae. Look for the Chinese gate between Soi 11 and Soi 12. Show the Thai address to your driver and check closing time before setting out.')}</p>
+  <a href={base+'/driver'}>{t('เปิดที่อยู่ตัวใหญ่','出示泰文地址','Show Thai address')} →</a>
+  <h2>{t('มี 33 ปาง ทำไมเดินไหว้ 31 จุด','為何是 31 處','Why 33 forms but 31 stops?')}</h2>
+  <p>{t('เลขปางในหนังสือกับลำดับที่ตั้งในตำหนักเป็นคนละชุดกัน หน้ารวมแนะนำ 33 ปาง รวมภาพประกอบ ส่วนสมุดตราประทับนับเฉพาะ 31 จุดที่มีองค์จริง ให้เทียบอักษรจีนบนฐานก่อนกดบันทึก','圖錄介紹三十三觀音，包含示意圖。堂內共有 31 處供奉實像。圖錄編號與參拜順序不同，請先核對台座上的中文名號。','The catalogue includes illustrations. The walk covers the 31 physical stops. Catalogue numbers differ from the order in the hall. Match the Chinese name on each pedestal before marking your visit.')}</p>
+  <a href={base+'/plan'}>{t('เลือกเวลาที่มี','安排時間','Choose a visit length')} →</a>
+  <h2>{t('วันประสูติเจ้าแม่กวนอิม 2570 และวันสำคัญ','2027 年觀音三大日','Three Guanyin observances in 2027')}</h2>
+  <ul>{events.filter(e=>e.data.kind==='guanyin'&&isoDate(e.data.date).startsWith('2027')).map((e,i)=><li><time datetime={isoDate(e.data.date)}>{new Intl.DateTimeFormat(en?'en-GB':zh?'zh-TW':'th-TH',{dateStyle:'long',timeZone:'UTC'}).format(e.data.date)}</time> · {en?['Birth','Enlightenment','Renunciation'][i]:zh?e.data.title_zh:e.data.title}</li>)}</ul>
+  <p>{t('วันที่ในปฏิทินใช้วางแผนล่วงหน้า โปรดรอประกาศกำหนดพิธีจากตำหนัก','以上為日曆日期，活動安排以本堂公告為準。','These are calendar dates. Check shrine announcements for ceremonies.')}</p>
+ </>}
+ {page!=='privacy'&&<nav><a href={site.maps_url} target="_blank" rel="noopener">{t('นำทาง','導航','Directions')} ↗</a><a href={base+'/visit'}>{t('เวลาและทางเข้า','交通時間','Hours & entrance')}</a><a href={base+'/calendar'}>{t('ปฏิทิน','日曆','Calendar')}</a></nav>}
+</article>
+{page==='new-year'&&<Reflection lang={lang} festival/>}
+</Layout>
+<script>
+import {todayBangkok,isoDate} from '../lib/format';
+const ticker=document.querySelector<HTMLElement>('[data-countdown]');
+if(ticker){
+ const draw=()=>{const n=Math.round((Date.parse(ticker.dataset.countdown!)-Date.parse(isoDate(todayBangkok())))/86400000);
+ ticker.textContent=n<0?ticker.dataset.end!:n===0?ticker.dataset.today!:ticker.dataset.label!.replace('#',String(n))};
+ draw();setInterval(draw,60000);
+}
+function progress(){try{
+ const saved=JSON.parse(localStorage.getItem('putuo:walk:1')||'{}');
+ document.querySelectorAll<HTMLElement>('[data-progress-for]').forEach(el=>{el.querySelector('output')!.textContent=String(JSON.parse(el.dataset.progressFor!).filter((s:string)=>saved.done?.includes(s)).length)})
+}catch{}}
+progress();window.addEventListener('pageshow',progress);window.addEventListener('storage',progress);
+const form=document.querySelector<HTMLFormElement>('[data-clear-local]');
+if(form){
+ const picked=()=>Array.from(form.querySelectorAll<HTMLInputElement>('input:checked'));
+ form.onchange=()=>{form.querySelector('button')!.disabled=!picked().length};
+ form.onsubmit=e=>{e.preventDefault();const out=form.querySelector('output')!;
+ try{for(const i of picked())localStorage.removeItem(i.value);out.textContent=out.dataset.ok!;form.reset();form.querySelector('button')!.disabled=true}
+ catch{out.textContent=out.dataset.error!}}
+}
+</script>
+<style>
+.journal{max-width:760px;margin:clamp(18px,5vw,64px) auto;padding:clamp(20px,5vw,54px);border-block:3px double var(--frame-gold);background:var(--surface);box-shadow:0 18px 64px #4e190b10;overflow-wrap:anywhere}
+.crest{text-align:center;color:var(--frame-gold)}.crest :global(svg){width:64px;height:38px}
+h1,.lead{text-align:center}h1{font-size:clamp(28px,4vw,42px);line-height:1.45}h2{font-size:1.36em;margin-top:1.6em}
+p,li{line-height:1.9;margin-block:1em}a{color:var(--lacquer-deep);font-weight:600;text-underline-offset:5px}
+nav{display:flex;flex-wrap:wrap;gap:12px 24px;border-top:1px solid var(--frame-gold);margin-top:28px;padding-top:16px}
+nav a,label{display:block;padding-block:12px}
+details{padding:16px;border-bottom:1px solid var(--frame-gold)}
+summary{cursor:pointer;min-height:48px;line-height:1.7}b{display:inline-block;padding:6px 12px;border-radius:24px;background:#581321;color:#ffe2ac;margin-right:6px}
+.btn{margin:8px 12px 8px 0;color:#fff}button:disabled{opacity:.6}
+#taxi{font-size:clamp(22px,4vw,32px);line-height:1.65}#taxi h2{font-size:1.16em}
+.vermilion{text-align:center;padding:26px 10px;background:linear-gradient(135deg,#57101a,#9c1f22);color:#fff2c8;border:5px double #c39854;font-size:1.45em}
+.vermilion strong{display:block}
+</style>

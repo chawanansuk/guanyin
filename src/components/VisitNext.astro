@@ -1,0 +1,31 @@
+---
+import {getCollection} from 'astro:content';
+import {isoDate,todayBangkok} from '../lib/format';
+import {decimalDigits} from '../lib/digits.mjs';
+
+const {path,locale}=Astro.props;
+const zh=locale.startsWith('zh'),en=locale==='en',base=en?'/en':zh?'/zh':'';
+const t=(th:string,cn:string,eng:string)=>en?eng:zh?cn:th;
+const home=path==='/',story=path.startsWith('/articles/'),visit=['/visit','/first-visit','/contact','/plan'].includes(path);
+const slug=path.split('/').pop();
+const related=story?(await getCollection('articles')).find(e=>e.id===slug)?.data.pang?.[0]:path.startsWith('/33-pang/')?slug:null;
+const next=(await getCollection('events')).filter(e=>!e.data.approx&&isoDate(e.data.end_date??e.data.date)>=isoDate(todayBangkok())).sort((a,b)=>+a.data.date-+b.data.date)[0];
+const links=[
+ ...(related?[[ '/daily?pang='+related+'#recite',t('บทสวดของปางนี้','本尊祈願文','Prayer')]]:[]),
+ ...(story&&!related?[[ '/worship',t('วิธีไหว้','參拜方式','Worship')]]:[]),
+ ...(visit?[[ '/driver',t('ที่อยู่ให้คนขับดู','給司機看','Show driver')]]:[]),
+ ['/plan',t('วางแผนมาไหว้','安排參拜','Plan a visit')],
+ [visit||home?'/bangkok-guide':'/visit',visit||home?t('คู่มือไหว้ฝั่งธน','曼谷參拜指南','Bangkok guide'):t('เวลาและทางเข้า','交通與時間','Hours & directions')],
+ ...(path==='/calendar'||slug==='chinese-new-year-guanyin'?[['/new-year',t('ตรุษจีน 2570','2027 春節','Lunar New Year 2027')]]:[]),
+ ...(path==='/plan'?[['/first-visit',t('ครั้งแรกเตรียมอะไร','初訪指南','First visit')]]:[])
+].filter(([dest])=>dest!==path);
+---
+<nav class="next-visit wrap" aria-label={t('วางแผนเดินทาง','參拜指南','Visitor guide')}>
+ {links.map(([url,name])=><a href={base+url}>{name} →</a>)}
+ {next&&path!=='/calendar'&&<a href={base+'/calendar'}>{zh?next.data.title_zh:en?'Next observance':decimalDigits(next.data.title)} · {new Intl.DateTimeFormat(zh?'zh-TW':en?'en-GB':'th-TH',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(next.data.date)}</a>}
+</nav>
+<style>
+.next-visit{margin:20px auto 28px;display:flex;align-items:center;justify-content:center;gap:4px 20px;flex-wrap:wrap;border-block:3px double var(--frame-gold);padding:10px 5px;max-width:940px}
+.next-visit a{color:var(--lacquer-deep);font:500 16px/1.5 var(--sans);padding:11px 6px;text-decoration:none}
+.next-visit a:hover{text-decoration:underline;text-underline-offset:5px}
+</style>

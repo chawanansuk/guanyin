@@ -1,5 +1,5 @@
 import { makePrayerCard } from './prayer-card';
-export type Work={slug:string; no:string; th:string; cn:string; py:string; prayer:string; image:string; art:boolean; path:string};
+export type Work={slug:string; no:string; th:string; cn:string; py:string; label:string; prayer:string; image:string; art:boolean; path:string};
 const hall=document.querySelector<HTMLElement>('[data-museum]')!;
 const q=<T extends HTMLElement=HTMLElement>(key:string)=>hall.querySelector<T>('[data-'+key+']')!;
 const works:Work[]=JSON.parse(hall.dataset.works!);
@@ -59,12 +59,28 @@ function show(n:number){
   q('main').textContent=zh?w.cn:w.th;
   q('other').textContent=zh?w.th:w.cn;
   q('py').textContent=w.py;
+  q('plaque').textContent=w.no+' / '+works.length+(w.label?' · '+w.label:'');
   q('verse').textContent=w.prayer;
   q('card').hidden=!w.prayer;
   q<HTMLAnchorElement>('read').href=w.path;
   q<HTMLAnchorElement>('language').hash=w.slug;
   history.replaceState(history.state,'','#'+w.slug);
 }
+let timer=0;
+const tour=q('tour');
+function autoplay(on:boolean){
+ window.clearInterval(timer);timer=0;
+ tour.setAttribute('aria-pressed',String(on));
+ tour.textContent=on?(zh?'暫停':'หยุดชมชั่วคราว'):(zh?'自動播放':'ชมต่อเนื่อง');
+ if(on)timer=window.setInterval(()=>{
+  if(document.hidden||modal.open||scale>1){autoplay(false);return}
+  show(idx+1)
+ },10000);
+}
+tour.onclick=()=>{zoom(1);autoplay(!timer)};
+hall.addEventListener('pointerdown',e=>{if(timer&&!tour.contains(e.target as Node))autoplay(false)},true);
+document.addEventListener('keydown',e=>{if(timer&&e.target!==tour)autoplay(false)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&timer)autoplay(false)});
 pick.onchange=()=>show(pick.selectedIndex);
 q('prev').onclick=()=>show(idx-1);
 q('next').onclick=()=>show(idx+1);
@@ -168,6 +184,7 @@ async function card(){
   download.download=filename;
   preview.alt=(zh?w.cn:w.th)+' · '+w.prayer;
   preview.hidden=download.hidden=false;
+  document.dispatchEvent(new Event('putuo:card'));
   message.textContent='';
   if(typeof File==='function'&&navigator.canShare){
    const data={files:[new File([blob],filename,{type:blob.type})]};

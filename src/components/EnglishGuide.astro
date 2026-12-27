@@ -41,7 +41,7 @@ const steps=[
   <nav class="menu" aria-label="Visitor guide">{[['','Home'],['33-pang','33 forms'],['worship','Worship'],['visit','Visit'],['search','Search']].map(([k,n])=><a href={k?'/en/'+k:'/en'} aria-current={key===k?'page':undefined}>{n}</a>)}</nav>
   <nav class="paths" aria-label="Worship and visiting">{[['first-visit','First visit'],['walk','Guided walk'],['daily','Prayers'],['calendar','Calendar']].map(([k,n])=><a href={'/en/'+k} aria-current={key===k?'page':undefined}>{n}</a>)}</nav>
  </header>
- {['about/history','first-visit','search','walk','daily','calendar'].includes(key)?<slot/>:<div class="guide content">
+ {['about/history','first-visit','search','walk','daily','calendar','plan','privacy','driver','new-year','bangkok-guide'].includes(key)?<slot/>:<div class="guide content">
   <div class:list={['lead',{cover:!key}]}>
    <div>
     <p class="kicker">{key?'Putuo Guanyin Shrine':'Bang Khae · Bangkok'}</p>

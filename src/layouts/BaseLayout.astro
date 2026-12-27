@@ -6,6 +6,7 @@ import Lotus from '../components/Lotus.astro';
 import CloudScroll from '../components/CloudScroll.astro';
 import '../styles/gilding.css';
 import MobileNav from '../components/MobileNav.astro';
+import VisitNext from '../components/VisitNext.astro';
 import DisplayBar from '../components/DisplayBar.astro';
 import site, { isTemporaryHost } from '../lib/site';
 import SiteHeader from '../components/SiteHeader.astro';
@@ -139,7 +140,7 @@ const graphs = [place,web,page,...crumbs,...schema];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <script is:inline>
-      try{for(const k of ['night','still','large-text'])if(localStorage.getItem('putuo:'+k)==='1')document.documentElement.setAttribute('data-'+k,'');if(document.documentElement.hasAttribute('data-large-text'))document.documentElement.setAttribute('data-still','')}catch{}
+      try{for(const k of ['night','still','large-text','extra'])if(localStorage.getItem('putuo:'+k)==='1')document.documentElement.setAttribute('data-'+k,'');if(document.documentElement.hasAttribute('data-large-text'))document.documentElement.setAttribute('data-still','')}catch{}
     </script>
     <title>{fullTitle}</title>
     {preloads.map(file=><link rel="preload" as="font" type="font/woff2" href={'/fonts/'+file} crossorigin />)}
@@ -240,11 +241,13 @@ const graphs = [place,web,page,...crumbs,...schema];
     <main id="main">
       {!['/museum','/walk','/review/chant'].includes(pageKey) && <div aria-hidden="true" class="paper-clouds"><CloudScroll/><CloudScroll/></div>}
       <slot />
+      {(['/visit','/first-visit','/calendar','/contact','/plan','/worship'].includes(pageKey)||/^\/(articles|33-pang|wish)\//.test(pageKey)||(en&&pageKey==='/'))&&<VisitNext path={pageKey} locale={meta.htmlLang}/>}
       {!['/museum','/walk','/review/chant'].includes(pageKey) && <div class="lotus-rule" aria-hidden="true"><Lotus/></div>}
     </main>
     {!['/walk','/museum','/review/chant'].includes(pageKey) && <MobileNav locale={meta.htmlLang} path={here}/>}
     <div data-save-note role="status" hidden></div>
-    {en ? <slot name="englishFooter" /> : <SiteFooter lang={lang} />}
+    {!['/walk','/museum','/review/chant'].includes(pageKey)&&<div class="privacy-row"><a href={(en?'/en':lang==='zh'?'/zh':'')+'/privacy'}>{en?'Privacy & saved data':lang==='zh'?'隱私與裝置資料':'ความเป็นส่วนตัวและข้อมูลในเครื่อง'}</a></div>}
+    {en ? <slot name="englishFooter"  /> : <SiteFooter lang={lang} />}
     {/* นับวันในเครื่องของคนดู ไม่พึ่งเวลาที่สร้างเว็บ
         เว็บเป็น HTML คงที่ ถ้าไม่ได้สร้างใหม่ทุกวัน "อีก N วัน" จะค้าง
         ทุกจุดที่มี data-days จะถูกคำนวณใหม่ตามเวลาไทยตอนเปิดหน้า

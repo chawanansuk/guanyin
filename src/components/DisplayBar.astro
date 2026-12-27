@@ -31,11 +31,19 @@ const tr=(th:string,cn:string,english:string)=>en?english:zh?cn:th;
   let paused=false;
   document.addEventListener('click',e=>{
    if(!e.target.closest('[data-easy],[data-reader]'))return;
-   const on=html.toggleAttribute('data-large-text');
+   const large=html.hasAttribute('data-large-text');
+   const extra=html.hasAttribute('data-extra');
+   const on=!extra;
+   html.toggleAttribute('data-large-text',on);
+   html.toggleAttribute('data-extra',large&&!extra);
+   try{localStorage.setItem('putuo:extra',large&&!extra?'1':'0')}catch{}
    try{localStorage.setItem('putuo:large-text',on?'1':'0')}catch{}
    sync();
   });
+  const easy=bar.querySelector('[data-easy]'),normal=easy.textContent;
   function sync(){
+   easy.textContent=html.hasAttribute('data-extra')?normal+' ++':html.hasAttribute('data-large-text')?normal+' +':normal;
+   easy.title=document.documentElement.lang==='th'?'กดซ้ำเพื่อเลือก ขนาดใหญ่ ใหญ่พิเศษ หรือปกติ':'A / A+ / A++';
    const large=html.hasAttribute('data-large-text');
    html.toggleAttribute('data-still',paused||large);
    document.querySelectorAll('[data-easy],[data-reader]').forEach(el=>{
@@ -56,7 +64,7 @@ const tr=(th:string,cn:string,english:string)=>en?english:zh?cn:th;
    }
   }
   function restore(){
-   try{paused=localStorage.getItem('putuo:still')==='1';for(const k of ['night','large-text']) html.toggleAttribute('data-'+k,localStorage.getItem('putuo:'+k)==='1')}catch{}
+   try{paused=localStorage.getItem('putuo:still')==='1';for(const k of ['night','large-text','extra']) html.toggleAttribute('data-'+k,localStorage.getItem('putuo:'+k)==='1')}catch{}
    sync();
   }
   document.addEventListener('DOMContentLoaded',sync);

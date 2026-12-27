@@ -7,7 +7,7 @@ import meta from '../data/photo-meta.json';
 import notes from '../data/english-forms.json';
 import Lotus from './Lotus.astro';
 import Bookmark from './Bookmark.astro';
-interface Props {lang:'th'|'zh'|'en'}
+interface Props {festival?:boolean;lang:'th'|'zh'|'en'}
 const {lang}=Astro.props;
 const en=lang==='en',zh=lang==='zh';
 const tr=(th:string,cn:string,eng:string)=>en?eng:zh?cn:th;
@@ -24,6 +24,7 @@ const works=(await allPang()).map(p=>{
 const index=Math.floor(+todayBangkok()/86400000)%works.length;
 const active=works[index]!;
 const greetings=[
+ ...(Astro.props.festival?[tr('ซินเจียยู่อี่ ซินนี้ฮวดไช้ ขอให้ปีใหม่สุขสงบ สมหวัง และอบอุ่นทั้งครอบครัว','新春如意，闔家平安，福慧增長。','Wishing your family a peaceful New Year filled with kindness and joy.')]:[]),
  tr('ขอให้วันนี้ใจคุณเบาสบาย และพบความสงบในทุกก้าวที่เดิน','願你今日身心輕安，步步安穩。','May your heart be light and each step bring you peace.'),
  tr('ขอให้คุณและครอบครัวมีสุขภาพแข็งแรง อบอุ่นใจเมื่อได้อยู่พร้อมหน้า','願你與家人身體健康，團聚時滿心溫暖。','May you and your family enjoy good health and the warmth of time together.'),
  tr('ขอให้คุณมีกำลังใจผ่านวันที่ยาก และมีคนใจดีอยู่เคียงข้างเสมอ','願你有勇氣走過難關，身邊常有善意相伴。','May you find courage on difficult days and kindness at your side.'),
@@ -63,7 +64,7 @@ const art=tr('ภาพประกอบ','示意圖','Illustration');
   <div class="dialog-top"><h3 id="card-title">{tr('การ์ดอวยพร','祝福卡','Greeting card')}</h3><button data-close>{tr('ปิด','關閉','Close')}</button></div>
   <label class="recipient">{tr('ถึงใคร (เว้นว่างได้)','姓名','Recipient (optional)')}<input data-recipient maxlength="42" autocomplete="off" /></label>
   <select data-greeting aria-label={tr('เลือกคำอวยพร','選擇祝福語','Choose a greeting')}>
-   {greetings.map((g,i)=><option value={g}>{[tr('ความสงบ','平安','Peace'),tr('ครอบครัว','家人','Family'),tr('กำลังใจ','鼓勵','Encouragement'),tr('เดินทางปลอดภัย','旅途平安','Safe travels')][i]}</option>)}
+   {greetings.map((g,i)=><option value={g}>{[...(Astro.props.festival?[tr('ตรุษจีน','春節','New Year')]:[]),tr('ความสงบ','平安','Peace'),tr('ครอบครัว','家人','Family'),tr('กำลังใจ','鼓勵','Encouragement'),tr('เดินทางปลอดภัย','旅途平安','Safe travels')][i]}</option>)}
   </select>
   <p>{tr('ชื่อใช้ทำภาพในเครื่องนี้เท่านั้น','僅在此裝置記錄。','Your name stays on this device.')}</p>
   <p role="status" data-status></p>

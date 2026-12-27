@@ -21,7 +21,7 @@ const works=all.map(p=>{
   const prayer=zh?translated.find(t=>t.data.slug===d.slug)?.data.short_prayer:isVerified(p)?d.short_prayer:'';
   return {slug:d.slug,no:String(d.order).padStart(2,'0'),th:decimalDigits(displayName(p)),cn:d.name_zh,py:d.name_pinyin,
     art:(meta.illustrations as string[]).includes(d.photo),image:w?'/images/pang/'+d.photo+'-'+w+'.webp':'',
-    prayer:decimalDigits(prayer||''),path:withLang('/33-pang/'+d.slug,lang)};
+    label:decimalDigits((zh?translated.find(t=>t.data.slug===d.slug)?.data.essence:d.essence)||""),prayer:decimalDigits(prayer||''),path:withLang('/33-pang/'+d.slug,lang)};
 });
 const title=zh?'33 觀音 · 造像展':'ห้องชมภาพ 33 ปาง';
 ---
@@ -62,6 +62,8 @@ const title=zh?'33 觀音 · 造像展':'ห้องชมภาพ 33 ปา�
       <h2 data-main></h2><p class="other" data-other lang={zh?'th':'zh-Hant'}></p>
       <p class="py" data-py></p>
     </div>
+    <p class="plaque" data-plaque></p>
+    <button class="tour" type="button" data-tour aria-pressed="false">{zh?'自動播放':'ชมต่อเนื่อง'}</button>
     <blockquote data-verse></blockquote>
     <div class="actions">
      <button class="make" data-card><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none" stroke-width="1.7"><path d="m8 10 8-5M8 14l8 5"/><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/></svg>{zh?'分享祈願卡':'แชร์การ์ดคำอธิษฐาน'}</button>
@@ -208,4 +210,8 @@ const title=zh?'33 觀音 · 造像展':'ห้องชมภาพ 33 ปา�
  @media(max-width:355px){.zoom{gap:0}.zoom [data-restore]{width:56px}.hall .zoom [data-screen]{padding-left:8px}}
  .hall.immersive .exhibit{padding:8px 0}
  .hall.immersive .arch .window{box-shadow:0 0 0 1px #ce9f62}
+.hall .plaque{max-width:34em;margin:12px auto;color:#f9eac9;font-size:1rem;line-height:1.75;padding:10px 8px;border-block:1px solid #ba985972}
+ .hall .tour{min-height:44px;border:1px solid #bd995b;border-radius:26px;padding:.45em 1.15em;color:#ffe2aa;background:#38141e;font:inherit;cursor:pointer}
+ .hall .tour[aria-pressed=true]{color:#35131c;background:#ffdf9d}
+ .hall .window{background:radial-gradient(ellipse at 50% 32%,#734733 0%,#33141d 52%,#180e12 100%)}
 </style>

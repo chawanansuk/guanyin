@@ -15,6 +15,10 @@ const lookup=new Map();
 for(const [topic,words] of Object.entries(wishes))
  for(const word of words.split(' '))lookup.set(normalizeQuery(word),topic);
 const groups=[
+ ['','/driver','คนขับ','คนขับ|แท็กซี่|driver|taxi|司机|出租车'],
+ ['','/plan','วางแผน','วางแผน|มีเวลา|เวลาไหว้|参拜时间|planavisit'],
+ ['','/new-year','ตรุษจีน','ตรุษจีน|春节|新年|lunarnewyear'],
+ ['','/privacy','ความเป็นส่วนตัว','ความเป็นส่วนตัว|คุกกี้|privacy|cookies|隐私'],
  ['parking','/visit','จอดรถ','จอดรถ|ที่จอดรด|parking|parkacar|停車|停车'],
  ['hours','/visit','เวลาเปิด','เปิดกี่|ปิดกี่|เปิดวัน|ปิดวัน|เวลาเปิด|เวลาปิด|เปิดปิด|เวลาทำการ|เปิดไหม|เปิดหรือเปล่า|เปิดมั๊ย|เปิดมั้ย|เปิดใหม|ปิดไหม|เปิดถึง|วันนี้เปิด|วันไหนเปิด|เปิดกีโมง|กี่โมง|เปิดทุกวัน|hours|opentoday|whendoyouopen|whattimedoyouopen|isopen|istheshrineopen|areyouopen|openingtime|開放|開門|幾點|休堂'],
  ['route','/visit','แผนที่','ไปยังไง|ไปไง|ไปอย่างไร|มายังไง|เดินทางยังไง|เส้นทาง|แผนที่|แผนที|แมพ|ที่อยู่|อยู่ไหน|อยู่ที่ไหน|ทางเข้า|นำทาง|การเดินทาง|directions|map|howtoget|whereis|交通|地址|怎麼去'],
