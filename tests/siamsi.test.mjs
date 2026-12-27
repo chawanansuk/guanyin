@@ -96,3 +96,42 @@ test('weak samples and idle ticks between shakes do not slow the shake', () => {
   }
   assert.ok(m.done, `progress ${m.progress}`);
 });
+
+// ---------- ไม้ปวย และใบที่เคยได้ ----------
+import {tossBlocks, addHistory, loadHistory, clearHistory} from '../src/lib/siamsi.mjs';
+
+test('ไม้ปวย: คว่ำหนึ่งหงายหนึ่ง = yes หงายคู่ = laugh คว่ำคู่ = no', () => {
+  const seq = values => { let i = 0; return () => values[i++]; };
+  assert.deepEqual(tossBlocks(seq([0.1, 0.9])), {sides: ['flat', 'round'], result: 'yes'});
+  assert.deepEqual(tossBlocks(seq([0.9, 0.1])), {sides: ['round', 'flat'], result: 'yes'});
+  assert.deepEqual(tossBlocks(seq([0.1, 0.2])), {sides: ['flat', 'flat'], result: 'laugh'});
+  assert.deepEqual(tossBlocks(seq([0.7, 0.99])), {sides: ['round', 'round'], result: 'no'});
+});
+test('ไม้ปวย: โยนมาก ๆ ได้ yes ราวครึ่งหนึ่ง', () => {
+  const random = seeded(7); let yes = 0;
+  for (let i = 0; i < 4000; i++) if (tossBlocks(random).result === 'yes') yes++;
+  assert.ok(yes > 1850 && yes < 2150, `yes ${yes}`);
+});
+test('ใบที่เคยได้: ใบล่าสุดอยู่บน เก็บไม่เกิน 10 และไม่ซ้ำติดกันในวันเดียว', () => {
+  const s = memory(), day = i => new Date(Date.UTC(2026, 11, i, 5));
+  for (let i = 1; i <= 12; i++) addHistory(s, i, day(i));
+  let h = loadHistory(s, all);
+  assert.equal(h.length, 10);
+  assert.deepEqual(h[0], {n: 12, day: '2026-12-12'});
+  assert.equal(h[9].n, 3);
+  addHistory(s, 12, day(12));                    // เปิดใบเดิมซ้ำในวันเดียว: ไม่เพิ่มแถว
+  assert.equal(loadHistory(s, all).filter(x => x.n === 12).length, 1);
+  addHistory(s, 5, day(13));                     // ได้ใบที่เคยได้ในวันอื่น: เพิ่มแถวใหม่
+  h = loadHistory(s, all);
+  assert.deepEqual(h[0], {n: 5, day: '2026-12-13'});
+  clearHistory(s); assert.deepEqual(loadHistory(s, all), []);
+});
+test('ใบที่เคยได้: ข้อมูลเพี้ยนหรือเก็บไม่ได้ก็ไม่พัง', () => {
+  const s = memory(); s.setItem('siamsi:history', '{"oops":1}');
+  assert.deepEqual(loadHistory(s, all), []);
+  s.setItem('siamsi:history', JSON.stringify([{n: 500, day: '2026-12-01'}, {n: 4, day: 'x'}, {n: 9, day: '2026-12-02'}, 'a']));
+  assert.deepEqual(loadHistory(s, all), [{n: 9, day: '2026-12-02'}]);
+  assert.doesNotThrow(() => addHistory(broken, 3, new Date()));
+  assert.deepEqual(loadHistory(broken, all), []);
+  assert.deepEqual(loadHistory(undefined, all), []);
+});

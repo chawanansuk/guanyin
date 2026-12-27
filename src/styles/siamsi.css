@@ -217,3 +217,31 @@ html[data-still] .oracle *{animation:none!important;transition:none!important}
 .siamsi[data-state="out"] .oracle .aureole{top:50%}
 .oracle .tube__sticks i{border-top:1px solid #fba462}
 @media(max-height:700px){.oracle .tube{zoom:.62}.oracle .siamsi-panel__lead{font-size:15px}}
+
+/* ไม้ปวย: ด้านโค้งขึ้น = โดมแดง ด้านแบนขึ้น = หน้าไม้สีนวล */
+.blocks { display: flex; justify-content: center; align-items: end; gap: 18px; height: 46px; margin: var(--space-2) 0 var(--space-3); }
+.blocks i { display: block; width: 62px; height: 27px; box-shadow: 0 0 0 1.5px #d6ae68, 0 4px 8px #1a05088c; }
+.blocks i[data-side="round"] { border-radius: 50% 50% 46% 46% / 100% 100% 14% 14%; background: linear-gradient(180deg, #b23540, #7a1b25 70%, #54111a); }
+.blocks i[data-side="flat"] { height: 22px; border-radius: 10% 10% 50% 50% / 16% 16% 100% 100%; background: linear-gradient(180deg, #fbf1d6, #e8d1a0 60%, #c9a96a); }
+.blocks i + i { transform: scaleX(-1); }
+.blocks[data-toss="idle"] { opacity: .55; }
+.blocks[data-toss="yes"] i, .blocks[data-toss="laugh"] i, .blocks[data-toss="no"] i { filter: drop-shadow(0 0 5px var(--gold-glow)); }
+@media (prefers-reduced-motion: no-preference) {
+  .blocks[data-toss="tossing"] i { animation: siamsi-toss .95s cubic-bezier(.3, 0, .4, 1) both; }
+  .blocks[data-toss="tossing"] i + i { animation-name: siamsi-toss-b; animation-delay: -.05s; }
+}
+@keyframes siamsi-toss { 0% { transform: translateY(0) rotate(0); } 45% { transform: translateY(-58px) rotate(380deg); } 80% { transform: translateY(4px) rotate(710deg); } 100% { transform: translateY(0) rotate(720deg); } }
+@keyframes siamsi-toss-b { 0% { transform: scaleX(-1) translateY(0) rotate(0); } 45% { transform: scaleX(-1) translateY(-66px) rotate(300deg); } 80% { transform: scaleX(-1) translateY(4px) rotate(712deg); } 100% { transform: scaleX(-1) translateY(0) rotate(720deg); } }
+.siamsi-panel__toss { min-height: 3.2em; margin: 0 0 var(--space-3); font-size: var(--fs-sm); line-height: 1.6; }
+.siamsi-panel [hidden] { display: none !important; }
+
+/* ใบที่เคยได้ */
+.history { margin-top: var(--space-12); padding-top: var(--space-8); border-top: 1px solid var(--gold-line); }
+.history h2 { margin: 0 0 var(--space-2); font-size: var(--fs-lg); color: var(--lacquer-deep); }
+.history p { margin: 0 0 var(--space-3); font-size: var(--fs-sm); }
+.history__list { margin: 0 0 var(--space-2); padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.history__list li { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); min-height: 48px; border-bottom: 1px solid var(--line); font: 500 var(--fs-md)/1.3 var(--sans); }
+.history__list a { display: flex; align-items: center; min-height: 48px; flex: 1; color: var(--lacquer-deep); text-decoration: none; }
+.history__list a:hover { text-decoration: underline; }
+.history__list span { font-size: var(--fs-sm); opacity: .75; }
+.siamsi__save { margin: var(--space-4) 0; text-align: center; }

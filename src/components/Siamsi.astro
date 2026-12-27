@@ -56,7 +56,12 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
       </div>
       <div class="siamsi-panel" data-show="out">
         <p class="siamsi-panel__lot"><span class="han" lang="zh-Hant" data-out-han></span><strong data-out-no></strong></p>
-        <button class="btn btn--primary" type="button" data-open>เปิดใบเซียมซี</button>
+        <div class="blocks" data-blocks data-toss="idle" aria-hidden="true"><i data-side="flat"></i><i data-side="round"></i></div>
+        <p class="siamsi-panel__toss" data-toss-text>ตามธรรมเนียม โยนไม้ปวยถามว่าใช่ใบนี้หรือไม่</p>
+        <button class="btn btn--primary" type="button" data-toss-btn>โยนไม้ปวย</button>
+        <button class="btn btn--primary" type="button" data-open hidden>เปิดใบเซียมซี</button>
+        <button class="btn btn--primary" type="button" data-redraw hidden>เขย่าติ้วใหม่</button>
+        <p class="siamsi-panel__minor"><button class="link" type="button" data-open-skip>เปิดใบโดยไม่โยนไม้ปวย</button></p>
       </div>
       <p class="sr-only" aria-live="polite" data-live></p>
     </section>
@@ -72,10 +77,18 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
       </div>
       <div class="result__actions">
         <a class="btn btn--ghost" data-permalink href={base}>เปิดหน้าของใบนี้</a>
+        <a class="btn btn--ghost" data-save download href="">บันทึกเป็นรูป</a>
         <button class="btn btn--ghost" type="button" data-again>เสี่ยงใหม่</button>
       </div>
       <p class="result__note">ตามธรรมเนียม ถามเรื่องเดียว เสี่ยงครั้งเดียว</p>
       <p class="result__links"><a href="/worship/how-to">วิธีไหว้ที่ตำหนัก</a> · <a href="/visit">เวลาเปิดและการเดินทาง</a></p>
+    </section>
+
+    <section class="history" data-history hidden>
+      <h2>ใบที่เคยได้</h2>
+      <p>เก็บไว้ในเครื่องนี้เท่านั้น ไม่เกิน 10 ใบ</p>
+      <ol class="history__list" data-history-list></ol>
+      <button class="link" type="button" data-history-clear>ล้างรายการ</button>
     </section>
 
     <section class="lookup">

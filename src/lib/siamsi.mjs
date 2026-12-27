@@ -71,3 +71,36 @@ export class ShakeMeter {
   hold(t) { return this.#advance(true, t); }
   release(t) { this.#lastStrong = null; this.#decayFrom = t; }
 }
+
+/**
+ * โยนไม้ปวยหนึ่งคู่ แต่ละอันออกด้านแบน (flat) หรือด้านโค้ง (round) โอกาสเท่ากัน
+ * คว่ำหนึ่งหงายหนึ่ง (聖杯) = yes · ด้านแบนขึ้นทั้งคู่ (笑杯) = laugh · ด้านโค้งขึ้นทั้งคู่ (陰杯) = no
+ */
+export function tossBlocks(random = cryptoRandom) {
+  const sides = [random() < 0.5 ? 'flat' : 'round', random() < 0.5 ? 'flat' : 'round'];
+  const result = sides[0] !== sides[1] ? 'yes' : sides[0] === 'flat' ? 'laugh' : 'no';
+  return {sides, result};
+}
+
+const HISTORY_KEY = 'siamsi:history', HISTORY_MAX = 10;
+/** ใบที่เคยได้ในเครื่องนี้ ใหม่สุดอยู่บน คืนเฉพาะแถวที่รูปถูกต้องและใบยังอยู่ในชุด */
+export function loadHistory(storage, numbers) {
+  try {
+    const saved = JSON.parse(storage.getItem(HISTORY_KEY));
+    if (!Array.isArray(saved)) return [];
+    return saved.filter(x => x && Number.isInteger(x.n) && numbers.includes(x.n) && /^\d{4}-\d{2}-\d{2}$/.test(x.day))
+      .slice(0, HISTORY_MAX).map(x => ({n: x.n, day: x.day}));
+  } catch { return []; }
+}
+/** บันทึกใบที่เพิ่งเปิด เก็บไว้ในเครื่องผู้ใช้เท่านั้น ไม่เกิน 10 ใบ */
+export function addHistory(storage, n, now) {
+  try {
+    const day = dayKey(now);
+    let saved = []; try { saved = JSON.parse(storage.getItem(HISTORY_KEY)) ?? []; } catch {}
+    if (!Array.isArray(saved)) saved = [];
+    saved = saved.filter(x => x && !(x.n === n && x.day === day));
+    saved.unshift({n, day});
+    storage.setItem(HISTORY_KEY, JSON.stringify(saved.slice(0, HISTORY_MAX)));
+  } catch {}
+}
+export function clearHistory(storage) { try { storage.setItem(HISTORY_KEY, '[]'); } catch {} }

@@ -13,7 +13,7 @@ export async function getStaticPaths() {
 const {lot, prev, next} = Astro.props;
 const base = '/siamsi';
 ---
-<BaseLayout title={`เซียมซีกวนอิม ใบที่ ${lot.n} ${lot.title_th}`} description={`${GRADE_TH[lot.grade]} · ${lot.reading_th}`}>
+<BaseLayout title={`เซียมซีกวนอิม ใบที่ ${lot.n} ${lot.title_th}`} description={`${GRADE_TH[lot.grade]} · ${lot.reading_th}`} ogImage={`/siamsi-card/og-${lot.n}.jpg`}>
   <div class="wrap siamsi siamsi--lot">
     <p class="siamsi__back"><a href={base}>← เซียมซีเจ้าแม่กวนอิม</a></p>
     <SiamsiSlip lot={lot} heading="h1" />
@@ -22,6 +22,7 @@ const base = '/siamsi';
       <a class="btn btn--primary" href={base}>เสี่ยงเซียมซี</a>
       {next ? <a href={`${base}/${next}`}>ใบที่ {next} →</a> : <span></span>}
     </nav>
+    <p class="siamsi__save"><a class="btn btn--ghost" download={`siamsi-${lot.n}.jpg`} href={`/siamsi-card/${lot.n}.jpg`}>บันทึกใบนี้เป็นรูป</a></p>
     <ShareBar title={`เซียมซีกวนอิม ใบที่ ${lot.n}`} path={`${base}/${lot.n}`} label="แชร์ใบนี้" />
   </div>
 </BaseLayout>

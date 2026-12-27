@@ -1,6 +1,6 @@
 // ส่วนที่ทำงานในเบราว์เซอร์ของหน้าเซียมซี: สถานะหน้า เซนเซอร์ ปุ่มกดค้าง เสียง
 // ตรรกะที่ทดสอบได้อยู่ใน siamsi.mjs
-import {drawLot, loadToday, saveToday, ShakeMeter} from './siamsi.mjs';
+import {drawLot, loadToday, saveToday, ShakeMeter, tossBlocks, addHistory, loadHistory, clearHistory} from './siamsi.mjs';
 import {hanNumber} from './siamsi-text';
 
 type State = 'ready' | 'shaking' | 'out' | 'slip';
@@ -55,9 +55,9 @@ function setup(root: HTMLElement) {
     q('[data-out-han]').textContent = `第${hanNumber(lot)}籤`;
     q('[data-out-no]').textContent = `ใบที่ ${lot}`;
     live.textContent = `ติ้วออกแล้ว ได้ใบที่ ${lot}`;
-    paint(1); set('out');
+    paint(1); resetToss(); set('out');
     try { navigator.vibrate?.(30); } catch {}
-    q<HTMLButtonElement>('[data-open]').focus({preventScroll: true});
+    tossBtn.focus({preventScroll: true});
   }
   function tick(now: number) {
     if (state !== 'shaking') return;
@@ -107,6 +107,49 @@ function setup(root: HTMLElement) {
   shakeBtn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } });
   shakeBtn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') lift(); });
 
+  // ---------- ไม้ปวย: ถามยืนยันใบตามธรรมเนียม (ข้ามได้) ----------
+  const blocks = q('[data-blocks]'), tossText = q('[data-toss-text]');
+  const tossBtn = q<HTMLButtonElement>('[data-toss-btn]'), openBtn = q<HTMLButtonElement>('[data-open]'), redrawBtn = q<HTMLButtonElement>('[data-redraw]');
+  const TOSS = {
+    idle: 'ตามธรรมเนียม โยนไม้ปวยถามว่าใช่ใบนี้หรือไม่',
+    yes: 'ได้เซ่งปวย (聖杯) คว่ำหนึ่งหงายหนึ่ง ใบนี้เป็นของคุณ',
+    laugh: 'ได้เฉี่ยปวย (笑杯) หงายทั้งคู่ โยนอีกครั้งได้เลย',
+    no: 'ได้อิมปวย (陰杯) คว่ำทั้งคู่ ตามธรรมเนียมให้เขย่าติ้วใหม่',
+  };
+  let tossTimer = 0;
+  function resetToss() {
+    clearTimeout(tossTimer); blocks.dataset.toss = 'idle'; tossText.textContent = TOSS.idle;
+    tossBtn.hidden = false; tossBtn.disabled = false; tossBtn.textContent = 'โยนไม้ปวย'; openBtn.hidden = true; redrawBtn.hidden = true;
+  }
+  function toss() {
+    if (state !== 'out' || blocks.dataset.toss === 'tossing') return;
+    const {sides, result} = tossBlocks();
+    blocks.dataset.toss = 'tossing'; tossBtn.disabled = true; live.textContent = '';
+    tossTimer = window.setTimeout(() => {
+      if (state !== 'out') return;
+      const [a, b] = Array.from(blocks.querySelectorAll<HTMLElement>('i'));
+      a.dataset.side = sides[0]; b.dataset.side = sides[1];
+      blocks.dataset.toss = result; tossText.textContent = TOSS[result]; live.textContent = TOSS[result];
+      tossBtn.disabled = false; tossBtn.textContent = 'โยนอีกครั้ง';
+      tossBtn.hidden = result !== 'laugh'; openBtn.hidden = result !== 'yes'; redrawBtn.hidden = result !== 'no';
+      (result === 'yes' ? openBtn : result === 'no' ? redrawBtn : tossBtn).focus({preventScroll: true});
+      try { navigator.vibrate?.(20); } catch {}
+    }, calm.matches ? 0 : 950);
+  }
+
+  // ---------- ใบที่เคยได้ (เก็บในเครื่องผู้ใช้เท่านั้น) ----------
+  const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+  function renderHistory() {
+    const rows = loadHistory(storage, numbers), list = q('[data-history-list]');
+    q('[data-history]').hidden = rows.length === 0;
+    list.replaceChildren(...rows.map(({n, day}) => {
+      const li = document.createElement('li'), a = document.createElement('a'), when = document.createElement('span');
+      a.href = `${base}/${n}`; a.textContent = `ใบที่ ${n}`;
+      when.textContent = `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7)) - 1]}`;
+      li.append(a, when); return li;
+    }));
+  }
+
   // ---------- ใบเซียมซี ----------
   // ใบแต่ละใบอยู่ในหน้าของตัวเอง ({base}/{n}) หน้านี้ดึงมาแสดงเมื่อเสี่ยงได้ จึงไม่ต้องแบกทั้ง 100 ใบและฟอนต์จีนของทุกใบ
   const slips = new Map<number, Promise<HTMLElement | null>>();
@@ -135,6 +178,7 @@ function setup(root: HTMLElement) {
     box.replaceChildren(); wait.hidden = false; fail.hidden = true;
     q('[data-result-label]').textContent = label;
     q<HTMLAnchorElement>('[data-permalink]').href = `${base}/${n}`;
+    const save = q<HTMLAnchorElement>('[data-save]'); save.href = `/siamsi-card/${n}.jpg`; save.download = `siamsi-${n}.jpg`;
     set('slip');
     if (!quiet) box.focus({preventScroll: true});   // ปุ่มที่เพิ่งกดถูกซ่อนไปแล้ว: ย้ายโฟกัสมาที่ช่องใบระหว่างรอ
     const slip = await loadSlip(n);
@@ -160,9 +204,15 @@ function setup(root: HTMLElement) {
 
   q('[data-start]').addEventListener('click', begin);
   q('[data-skip]').addEventListener('click', finish);
-  q('[data-open]').addEventListener('click', () => showSlip(lot, 'ใบที่คุณเสี่ยงได้'));
+  const open = () => { if (state !== 'out') return; addHistory(storage, lot, new Date()); renderHistory(); void showSlip(lot, 'ใบที่คุณเสี่ยงได้'); };
+  openBtn.addEventListener('click', open);
+  q('[data-open-skip]').addEventListener('click', open);
+  redrawBtn.addEventListener('click', () => void begin());
+  tossBtn.addEventListener('click', toss);
+  q('[data-history-clear]').addEventListener('click', () => { clearHistory(storage); renderHistory(); });
   q('[data-again]').addEventListener('click', () => { showing++; void begin(); });
 
+  renderHistory();
   const today = loadToday(storage, new Date(), numbers);
   if (today) void showSlip(today, 'ใบของคุณวันนี้', true);
 }
