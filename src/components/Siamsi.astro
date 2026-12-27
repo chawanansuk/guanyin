@@ -15,7 +15,7 @@ const lots = (await getCollection('siamsi')).map(e => e.data).sort((a, b) => a.n
 // ติ้วในกระบอก: กระจายเป็นพัด ความสูงต่างกันเล็กน้อยแบบกำหนดตายตัว (ไม่สุ่ม เพื่อให้ทุกครั้งที่ build ได้หน้าเดิม)
 const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8) * 1.5, h: 128 + ((i * 37) % 7) * 5, d: (i * 53) % 9}));
 ---
-<BaseLayout title="เซียมซีเจ้าแม่กวนอิม" description="เขย่าติ้วเสี่ยงเซียมซีกวนอิมตามตำราดั้งเดิม พร้อมกลอนจีน คำแปลไทย และข้อแนะนำ" noindex={pilot}>
+<BaseLayout title="เซียมซีเจ้าแม่กวนอิม" description="เขย่าติ้วเสี่ยงเซียมซีกวนอิมตามตำราดั้งเดิม พร้อมกลอนจีน ความหมายภาษาไทย และข้อแนะนำ" noindex={pilot}>
   <div class="wrap siamsi" data-siamsi data-state="ready" data-base={base} data-count={lots.length}>
     <header class="siamsi__head">
       <p class="eyebrow"><span class="han" lang="zh-Hant">觀音靈籤</span></p>
@@ -75,7 +75,7 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
 
     <section class="lookup">
       <h2>ดูตามเลขใบ</h2>
-      <p>ได้ใบเซียมซีกวนอิม 100 ใบจากที่อื่นมา พิมพ์เลขใบเพื่อเปิดอ่านคำแปลได้ที่นี่</p>
+      <p>ได้ใบเซียมซีกวนอิม 100 ใบจากที่อื่นมา พิมพ์เลขใบเพื่อเปิดอ่านความหมายได้ที่นี่</p>
       <form class="lookup__form" data-lookup>
         <label>เลขใบ 1–{lots.length}<input type="number" name="n" inputmode="numeric" min="1" max={lots.length} required /></label>
         <button class="btn btn--ghost" type="submit">เปิดใบนี้</button>
