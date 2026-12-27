@@ -5,32 +5,35 @@ import OracleLamps from './OracleLamps.astro';
 import Lotus from './Lotus.astro';
 import ShareBar from './ShareBar.astro';
 import {getCollection} from 'astro:content';
+import {SIAMSI, TOPICS, fill, type SiamsiLang} from '../lib/siamsi-text';
 import '../styles/siamsi.css';
 interface Props {
   /** ที่อยู่ของหน้านี้ เช่น /siamsi — หน้าใบอยู่ที่ {base}/{n} */
   base: string;
   /** รอบนำร่อง: ยังไม่ให้ค้นเจอ และบอกผู้ใช้ว่ายังไม่ครบ 100 ใบ */
   pilot?: boolean;
+  lang?: SiamsiLang;
 }
-const {base, pilot = false} = Astro.props;
+const {base, pilot = false, lang = 'th'} = Astro.props;
+const t = SIAMSI[lang], zh = lang === 'zh';
 const lots = (await getCollection('siamsi')).map(e => e.data).sort((a, b) => a.n - b.n);
 // ติ้วในกระบอก: กระจายเป็นพัด ความสูงต่างกันเล็กน้อยแบบกำหนดตายตัว (ไม่สุ่ม เพื่อให้ทุกครั้งที่ build ได้หน้าเดิม)
 const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8) * 1.5, h: 157 + ((i * 37) % 7) * 5, d: (i * 53) % 9}));
 ---
-<BaseLayout title="เซียมซีเจ้าแม่กวนอิม" description="เขย่าติ้วเสี่ยงเซียมซีกวนอิมตามตำราดั้งเดิม พร้อมกลอนจีน ความหมายภาษาไทย และข้อแนะนำ" noindex={pilot}>
-  <div class="wrap siamsi" data-siamsi data-state="ready" data-base={base} data-count={lots.length}>
+<BaseLayout title={t.title} description={t.description} noindex={pilot} lang={lang}>
+  <div class="wrap siamsi" data-siamsi data-state="ready" data-base={base} data-count={lots.length} data-lang={lang}>
     <div class="oracle">
     <header class="siamsi__head">
-      <p class="eyebrow"><span class="han" lang="zh-Hant">觀音靈籤</span></p>
-      <h1>เซียมซีเจ้าแม่กวนอิม</h1>
-      <p class="lede">ตำรับดั้งเดิม · {lots.length} ใบ</p>
+      {!zh && <p class="eyebrow"><span class="han" lang="zh-Hant">觀音靈籤</span></p>}
+      <h1>{t.title}</h1>
+      <p class="lede">{fill(t.lede, {count: lots.length})}</p>
     </header>
 
     <ol class="siamsi__steps" aria-hidden="true">
-      <li data-step="ready">ตั้งจิต</li><li data-step="shaking">เขย่า</li><li data-step="slip">เปิดใบ</li>
+      <li data-step="ready">{t.steps[0]}</li><li data-step="shaking">{t.steps[1]}</li><li data-step="slip">{t.steps[2]}</li>
     </ol>
 
-    <section class="stage" aria-label="กระบอกติ้ว">
+    <section class="stage" aria-label={t.stage}>
       <OracleLamps/>
       <div class="stage__glow" aria-hidden="true"></div>
       <div class="tube" data-tube aria-hidden="true">
@@ -40,73 +43,78 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
         </div>
         <div class="tube__body"><Lotus/><span class="han" lang="zh-Hant">籤</span><Lotus/></div>
       </div>
-      <div class="meter" data-meter role="progressbar" aria-label="ความคืบหน้าการเขย่า" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+      <div class="meter" data-meter role="progressbar" aria-label={t.meter} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
 
       <div class="siamsi-panel" data-show="ready">
-        <p class="siamsi-panel__lead">สงบใจ ระลึกถึงเจ้าแม่กวนอิม<br/>ตั้งจิตอธิษฐาน ถามเพียงเรื่องเดียว</p>
-        <button class="btn btn--primary" type="button" data-start>เริ่มเสี่ยงเซียมซี</button>
+        <p class="siamsi-panel__lead">{t.lead[0]}<br/>{t.lead[1]}</p>
+        {!zh && <fieldset class="topic" data-topics>
+          <legend>{t.topicLegend}</legend>
+          <label><input type="radio" name="siamsi-topic" value="" checked /><span>{t.topicAny}</span></label>
+          {TOPICS.map(k => <label><input type="radio" name="siamsi-topic" value={k.id} /><span>{k.th}</span></label>)}
+        </fieldset>}
+        <button class="btn btn--primary" type="button" data-start>{t.start}</button>
       </div>
       <div class="siamsi-panel" data-show="shaking">
-        <p class="siamsi-panel__lead" data-hint>เขย่ามือถือ หรือกดปุ่มค้างไว้จนติ้วหล่น</p>
-        <button class="btn btn--primary hold" type="button" data-shake>กดค้างเพื่อเขย่า</button>
+        <p class="siamsi-panel__lead" data-hint>{t.hintSensor}</p>
+        <button class="btn btn--primary hold" type="button" data-shake>{t.hold}</button>
         <p class="siamsi-panel__minor">
-          <button class="link" type="button" data-skip>เสี่ยงเซียมซีโดยไม่เขย่า</button>
-          <button class="link" type="button" data-sound aria-pressed="false">เสียง: ปิด</button>
+          <button class="link" type="button" data-skip>{t.skip}</button>
+          <button class="link" type="button" data-sound aria-pressed="false">{t.soundOff}</button>
         </p>
       </div>
       <div class="siamsi-panel" data-show="out">
         <p class="siamsi-panel__lot"><span class="han" lang="zh-Hant" data-out-han></span><strong data-out-no></strong></p>
         <div class="blocks" data-blocks data-toss="idle" aria-hidden="true"><i data-side="flat"></i><i data-side="round"></i></div>
-        <p class="siamsi-panel__toss" data-toss-text>ตามธรรมเนียม โยนไม้ปวยถามว่าใช่ใบนี้หรือไม่</p>
-        <button class="btn btn--primary" type="button" data-toss-btn>โยนไม้ปวย</button>
-        <button class="btn btn--primary" type="button" data-open hidden>เปิดใบเซียมซี</button>
-        <button class="btn btn--primary" type="button" data-redraw hidden>เขย่าติ้วใหม่</button>
-        <p class="siamsi-panel__minor"><button class="link" type="button" data-open-skip>เปิดใบโดยไม่โยนไม้ปวย</button></p>
+        <p class="siamsi-panel__toss" data-toss-text>{t.tossIdle}</p>
+        <button class="btn btn--primary" type="button" data-toss-btn>{t.toss}</button>
+        <button class="btn btn--primary" type="button" data-open hidden>{t.open}</button>
+        <button class="btn btn--primary" type="button" data-redraw hidden>{t.redraw}</button>
+        <p class="siamsi-panel__minor"><button class="link" type="button" data-open-skip>{t.openSkip}</button></p>
       </div>
       <p class="sr-only" aria-live="polite" data-live></p>
     </section>
 
     </div>
     <section class="result" data-show="slip" aria-live="off">
-      <p class="result__label" data-result-label>ใบที่คุณเสี่ยงได้</p>
-      <div data-slip tabindex="-1" role="group" aria-label="ใบเซียมซี"></div>
-      <p class="result__wait" data-wait role="status" hidden>กำลังเปิดใบเซียมซี…</p>
+      <p class="result__label" data-result-label>{t.yours}</p>
+      <div data-slip tabindex="-1" role="group" aria-label={t.slip}></div>
+      <p class="result__wait" data-wait role="status" hidden>{t.wait}</p>
       <div class="result__wait" data-fail role="alert" hidden>
-        <p>เปิดใบไม่ได้ในตอนนี้ ตรวจการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง เลขใบของคุณยังอยู่</p>
-        <button class="btn btn--primary" type="button" data-retry>ลองเปิดอีกครั้ง</button>
+        <p>{t.fail}</p>
+        <button class="btn btn--primary" type="button" data-retry>{t.retry}</button>
       </div>
       <div class="result__actions">
-        <a class="btn btn--ghost" data-permalink href={base}>เปิดหน้าของใบนี้</a>
-        <a class="btn btn--ghost" data-save download href="">บันทึกเป็นรูป</a>
-        <button class="btn btn--ghost" type="button" data-again>เสี่ยงใหม่</button>
+        <a class="btn btn--ghost" data-permalink href={base}>{t.permalink}</a>
+        <a class="btn btn--ghost" data-save download href="">{t.save}</a>
+        <button class="btn btn--ghost" type="button" data-again>{t.again}</button>
       </div>
-      <p class="result__note">ตามธรรมเนียม ถามเรื่องเดียว เสี่ยงครั้งเดียว</p>
-      <p class="result__links"><a href="/worship/how-to">วิธีไหว้ที่ตำหนัก</a> · <a href="/visit">เวลาเปิดและการเดินทาง</a></p>
+      <p class="result__note">{t.note}</p>
+      <p class="result__links">{t.links.map(([href, text], i) => <>{i > 0 && ' · '}<a href={href}>{text}</a></>)}</p>
     </section>
 
     <section class="history" data-history hidden>
-      <h2>ใบที่เคยได้</h2>
-      <p>เก็บไว้ในเครื่องนี้เท่านั้น ไม่เกิน 10 ใบ</p>
+      <h2>{t.history}</h2>
+      <p>{t.historyNote}</p>
       <ol class="history__list" data-history-list></ol>
-      <button class="link" type="button" data-history-clear>ล้างรายการ</button>
+      <button class="link" type="button" data-history-clear>{t.historyClear}</button>
     </section>
 
     <section class="lookup">
-      <Lotus/><h2>ค้นคำทำนายตามเลขใบ</h2>
-      <p>หากมีเลขใบเซียมซีอยู่แล้ว กรอกเลขเพื่ออ่านคำทำนายได้ทันที</p>
+      <Lotus/><h2>{t.lookup}</h2>
+      <p>{t.lookupNote}</p>
       <form class="lookup__form" data-lookup>
-        <label>เลขใบ 1–{lots.length}<input type="number" name="n" inputmode="numeric" min="1" max={lots.length} required /></label>
-        <button class="btn btn--ghost" type="submit">เปิดใบนี้</button>
+        <label>{fill(t.lookupLabel, {count: lots.length})}<input type="number" name="n" inputmode="numeric" min="1" max={lots.length} required /></label>
+        <button class="btn btn--ghost" type="submit">{t.lookupGo}</button>
       </form>
       <details class="lookup__all">
-        <summary>ดูทั้ง {lots.length} ใบ</summary>
+        <summary>{fill(t.lookupAll, {count: lots.length})}</summary>
         <ol class="lookup__grid">
-          {lots.map(l => <li><a href={`${base}/${l.n}`} aria-label={`ใบที่ ${l.n}`}>{l.n}</a></li>)}
+          {lots.map(l => <li><a href={`${base}/${l.n}`} aria-label={fill(t.lot, {n: l.n})}>{l.n}</a></li>)}
         </ol>
       </details>
     </section>
 
-    <ShareBar title="เซียมซีเจ้าแม่กวนอิม" path={base} />
+    <ShareBar title={t.title} path={base} lang={lang} />
   </div>
 </BaseLayout>
 <script>

@@ -1,0 +1,28 @@
+---
+// หน้าของเซียมซีแต่ละใบ (ไทยและจีนใช้ร่วมกัน)
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiamsiSlip from './SiamsiSlip.astro';
+import ShareBar from './ShareBar.astro';
+import {GRADE_TH, GRADE_ZH, SIAMSI, fill, type SiamsiLang} from '../lib/siamsi-text';
+import '../styles/siamsi.css';
+interface Props { lot: any; prev?: number; next?: number; lang?: SiamsiLang }
+const {lot, prev, next, lang = 'th'} = Astro.props;
+const t = SIAMSI[lang], zh = lang === 'zh';
+const base = zh ? '/zh/siamsi' : '/siamsi';
+const card = zh ? 'zh-' : '';
+const title = zh ? `${fill(t.lotTitle, {n: lot.n})} ${lot.title_zh}` : `${fill(t.lotTitle, {n: lot.n})} ${lot.title_th}`;
+const description = zh ? `${GRADE_ZH[lot.grade]} · ${lot.reading_zh}` : `${GRADE_TH[lot.grade]} · ${lot.reading_th}`;
+---
+<BaseLayout title={title} description={description} lang={lang} ogImage={`/siamsi-card/${card}og-${lot.n}.jpg`}>
+  <div class="wrap siamsi siamsi--lot">
+    <p class="siamsi__back"><a href={base}>{t.back}</a></p>
+    <SiamsiSlip lot={lot} heading="h1" lang={lang} />
+    <nav class="siamsi__pager" aria-label={t.pager}>
+      {prev ? <a href={`${base}/${prev}`}>← {fill(t.lot, {n: prev})}</a> : <span></span>}
+      <a class="btn btn--primary" href={base}>{t.draw}</a>
+      {next ? <a href={`${base}/${next}`}>{fill(t.lot, {n: next})} →</a> : <span></span>}
+    </nav>
+    <p class="siamsi__save"><a class="btn btn--ghost" download={`siamsi-${lot.n}.jpg`} href={`/siamsi-card/${card}${lot.n}.jpg`}>{t.saveLot}</a></p>
+    <ShareBar title={fill(t.lotTitle, {n: lot.n})} path={`${base}/${lot.n}`} label={t.shareLot} lang={lang} />
+  </div>
+</BaseLayout>

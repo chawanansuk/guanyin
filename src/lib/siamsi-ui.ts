@@ -1,7 +1,7 @@
 // ส่วนที่ทำงานในเบราว์เซอร์ของหน้าเซียมซี: สถานะหน้า เซนเซอร์ ปุ่มกดค้าง เสียง
 // ตรรกะที่ทดสอบได้อยู่ใน siamsi.mjs
 import {drawLot, loadToday, saveToday, ShakeMeter, tossBlocks, addHistory, loadHistory, clearHistory} from './siamsi.mjs';
-import {hanNumber} from './siamsi-text';
+import {hanNumber, SIAMSI, fill, type SiamsiLang} from './siamsi-text';
 
 type State = 'ready' | 'shaking' | 'out' | 'slip';
 const root = document.querySelector<HTMLElement>('[data-siamsi]');
@@ -10,6 +10,8 @@ if (root) setup(root);
 function setup(root: HTMLElement) {
   const q = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
   const base = root.dataset.base!;
+  const lang = (root.dataset.lang === 'zh' ? 'zh' : 'th') as SiamsiLang, t = SIAMSI[lang];
+  const card = lang === 'zh' ? 'zh-' : '';
   const numbers = Array.from({length: Number(root.dataset.count)}, (_, i) => i + 1);
   const stage = q('.stage'), meterBar = q('[data-meter]'), live = q('[data-live]');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -23,7 +25,7 @@ function setup(root: HTMLElement) {
   const soundBtn = q<HTMLButtonElement>('[data-sound]');
   let soundOn = false, audio: AudioContext | undefined, lastClack = 0;
   try { soundOn = storage?.getItem('siamsi:sound') === 'on'; } catch {}
-  function showSound() { soundBtn.setAttribute('aria-pressed', String(soundOn)); soundBtn.textContent = soundOn ? 'เสียง: เปิด' : 'เสียง: ปิด'; }
+  function showSound() { soundBtn.setAttribute('aria-pressed', String(soundOn)); soundBtn.textContent = soundOn ? t.soundOn : t.soundOff; }
   function clack(now: number) {
     if (!soundOn || now - lastClack < 95) return;
     lastClack = now;
@@ -53,8 +55,8 @@ function setup(root: HTMLElement) {
     void loadSlip(lot);                        // โหลดใบรอไว้ระหว่างที่ติ้วเลื่อนขึ้น
     q('[data-chosen-no]').textContent = String(lot);
     q('[data-out-han]').textContent = `第${hanNumber(lot)}籤`;
-    q('[data-out-no]').textContent = `ใบที่ ${lot}`;
-    live.textContent = `ติ้วออกแล้ว ได้ใบที่ ${lot}`;
+    q('[data-out-no]').textContent = fill(t.lot, {n: lot});
+    live.textContent = fill(t.out, {n: lot});
     paint(1); resetToss(); set('out');
     try { navigator.vibrate?.(30); } catch {}
     tossBtn.focus({preventScroll: true});
@@ -88,7 +90,7 @@ function setup(root: HTMLElement) {
     let sensor = 'DeviceMotionEvent' in window;
     if (typeof ask === 'function') { try { sensor = (await ask.call(window.DeviceMotionEvent)) === 'granted'; } catch { sensor = false; } }
     if (sensor) window.addEventListener('devicemotion', onMotion);
-    q('[data-hint]').textContent = sensor ? 'เขย่ามือถือ หรือกดปุ่มค้างไว้จนติ้วหล่น' : 'กดปุ่มค้างไว้จนติ้วหล่น';
+    q('[data-hint]').textContent = sensor ? t.hintSensor : t.hintHold;
     meter = new ShakeMeter(); lot = 0; holding = false; paint(0); live.textContent = '';
     cancelAnimationFrame(frame);
     set('shaking');
@@ -110,16 +112,11 @@ function setup(root: HTMLElement) {
   // ---------- ไม้ปวย: ถามยืนยันใบตามธรรมเนียม (ข้ามได้) ----------
   const blocks = q('[data-blocks]'), tossText = q('[data-toss-text]');
   const tossBtn = q<HTMLButtonElement>('[data-toss-btn]'), openBtn = q<HTMLButtonElement>('[data-open]'), redrawBtn = q<HTMLButtonElement>('[data-redraw]');
-  const TOSS = {
-    idle: 'ตามธรรมเนียม โยนไม้ปวยถามว่าใช่ใบนี้หรือไม่',
-    yes: 'ได้เซ่งปวย (聖杯) คว่ำหนึ่งหงายหนึ่ง ใบนี้เป็นของคุณ',
-    laugh: 'ได้เฉี่ยปวย (笑杯) หงายทั้งคู่ โยนอีกครั้งได้เลย',
-    no: 'ได้อิมปวย (陰杯) คว่ำทั้งคู่ ตามธรรมเนียมให้เขย่าติ้วใหม่',
-  };
+  const TOSS = {idle: t.tossIdle, yes: t.tossYes, laugh: t.tossLaugh, no: t.tossNo};
   let tossTimer = 0;
   function resetToss() {
     clearTimeout(tossTimer); blocks.dataset.toss = 'idle'; tossText.textContent = TOSS.idle;
-    tossBtn.hidden = false; tossBtn.disabled = false; tossBtn.textContent = 'โยนไม้ปวย'; openBtn.hidden = true; redrawBtn.hidden = true;
+    tossBtn.hidden = false; tossBtn.disabled = false; tossBtn.textContent = t.toss; openBtn.hidden = true; redrawBtn.hidden = true;
   }
   function toss() {
     if (state !== 'out' || blocks.dataset.toss === 'tossing') return;
@@ -130,7 +127,7 @@ function setup(root: HTMLElement) {
       const [a, b] = Array.from(blocks.querySelectorAll<HTMLElement>('i'));
       a.dataset.side = sides[0]; b.dataset.side = sides[1];
       blocks.dataset.toss = result; tossText.textContent = TOSS[result]; live.textContent = TOSS[result];
-      tossBtn.disabled = false; tossBtn.textContent = 'โยนอีกครั้ง';
+      tossBtn.disabled = false; tossBtn.textContent = t.tossAgain;
       tossBtn.hidden = result !== 'laugh'; openBtn.hidden = result !== 'yes'; redrawBtn.hidden = result !== 'no';
       (result === 'yes' ? openBtn : result === 'no' ? redrawBtn : tossBtn).focus({preventScroll: true});
       try { navigator.vibrate?.(20); } catch {}
@@ -138,17 +135,33 @@ function setup(root: HTMLElement) {
   }
 
   // ---------- ใบที่เคยได้ (เก็บในเครื่องผู้ใช้เท่านั้น) ----------
-  const MONTHS = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
   function renderHistory() {
     const rows = loadHistory(storage, numbers), list = q('[data-history-list]');
     q('[data-history]').hidden = rows.length === 0;
     list.replaceChildren(...rows.map(({n, day}) => {
       const li = document.createElement('li'), a = document.createElement('a'), when = document.createElement('span');
-      a.href = `${base}/${n}`; a.textContent = `ใบที่ ${n}`;
-      when.textContent = `${Number(day.slice(8))} ${MONTHS[Number(day.slice(5, 7)) - 1]}`;
+      a.href = `${base}/${n}`; a.textContent = fill(t.lot, {n});
+      when.textContent = fill(t.date, {d: Number(day.slice(8)), m: t.months[Number(day.slice(5, 7)) - 1]});
       li.append(a, when); return li;
     }));
   }
+
+  // ---------- เรื่องที่ถาม: ยกบรรทัดของเรื่องนั้นขึ้นบนสุดของ "รายเรื่อง" ----------
+  const TOPIC_KEY = 'siamsi:topic';
+  const pickedTopic = () => root.querySelector<HTMLInputElement>('[data-topics] input:checked')?.value ?? '';
+  function markTopic(box: HTMLElement) {
+    const list = box.querySelector('[data-topic-list]'), id = pickedTopic();
+    const row = id && list ? list.querySelector<HTMLElement>(`[data-topic="${id}"]`) : null;
+    if (!list || !row) return;
+    row.dataset.picked = ''; row.querySelector<HTMLElement>('[data-picked-label]')!.hidden = false;
+    list.prepend(row);
+  }
+  root.querySelector('[data-topics]')?.addEventListener('change', () => { try { storage?.setItem(TOPIC_KEY, pickedTopic()); } catch {} });
+  try {   // กลับมาเปิดหน้า: จำเรื่องที่เลือกไว้ล่าสุด
+    const saved = storage?.getItem(TOPIC_KEY);
+    const input = saved ? root.querySelector<HTMLInputElement>(`[data-topics] input[value="${saved.replace(/[^a-z]/g, '')}"]`) : null;
+    if (input) input.checked = true;
+  } catch {}
 
   // ---------- ใบเซียมซี ----------
   // ใบแต่ละใบอยู่ในหน้าของตัวเอง ({base}/{n}) หน้านี้ดึงมาแสดงเมื่อเสี่ยงได้ จึงไม่ต้องแบกทั้ง 100 ใบและฟอนต์จีนของทุกใบ
@@ -178,7 +191,7 @@ function setup(root: HTMLElement) {
     box.replaceChildren(); wait.hidden = false; fail.hidden = true;
     q('[data-result-label]').textContent = label;
     q<HTMLAnchorElement>('[data-permalink]').href = `${base}/${n}`;
-    const save = q<HTMLAnchorElement>('[data-save]'); save.href = `/siamsi-card/${n}.jpg`; save.download = `siamsi-${n}.jpg`;
+    const save = q<HTMLAnchorElement>('[data-save]'); save.href = `/siamsi-card/${card}${n}.jpg`; save.download = `siamsi-${n}.jpg`;
     set('slip');
     if (!quiet) box.focus({preventScroll: true});   // ปุ่มที่เพิ่งกดถูกซ่อนไปแล้ว: ย้ายโฟกัสมาที่ช่องใบระหว่างรอ
     const slip = await loadSlip(n);
@@ -190,6 +203,7 @@ function setup(root: HTMLElement) {
       return;
     }
     box.replaceChildren(slip.cloneNode(true));
+    markTopic(box);
     if (quiet) return;                          // ใบของวันตอนเปิดหน้า: ไม่ย้ายโฟกัสและไม่เลื่อนจอ
     box.focus({preventScroll: true});
     root.scrollIntoView({block: 'start', behavior: calm.matches ? 'auto' : 'smooth'});
@@ -204,15 +218,15 @@ function setup(root: HTMLElement) {
 
   q('[data-start]').addEventListener('click', begin);
   q('[data-skip]').addEventListener('click', finish);
-  const open = () => { if (state !== 'out') return; addHistory(storage, lot, new Date()); renderHistory(); void showSlip(lot, 'ใบที่คุณเสี่ยงได้'); };
+  const open = () => { if (state !== 'out') return; addHistory(storage, lot, new Date()); renderHistory(); void showSlip(lot, t.yours); };
   openBtn.addEventListener('click', open);
   q('[data-open-skip]').addEventListener('click', open);
   redrawBtn.addEventListener('click', () => void begin());
   tossBtn.addEventListener('click', toss);
   q('[data-history-clear]').addEventListener('click', () => { clearHistory(storage); renderHistory(); });
-  q('[data-again]').addEventListener('click', () => { showing++; void begin(); });
+  q('[data-again]').addEventListener('click', () => { showing++; set('ready'); q<HTMLButtonElement>('[data-start]').focus({preventScroll: true}); stage.scrollIntoView({block: 'center', behavior: calm.matches ? 'auto' : 'smooth'}); });
 
   renderHistory();
   const today = loadToday(storage, new Date(), numbers);
-  if (today) void showSlip(today, 'ใบของคุณวันนี้', true);
+  if (today) void showSlip(today, t.today, true);
 }

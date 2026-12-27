@@ -51,3 +51,24 @@ test('ใบระดับ 下 บอกให้ระมัดระวัง
 test('ไม่มีเลขไทยในทุกช่อง', () => {
   for (const l of lots) assert.ok(!/[๐-๙]/.test(JSON.stringify(l)), `ใบ ${l.n}`);
 });
+
+test('บรรทัดรายเรื่อง: ครบ 4 เรื่อง ไม่มีคำลบ ไม่สัญญาผล และใบ 下 ไม่ชวนให้เสี่ยง', () => {
+  for (const l of lots) {
+    assert.deepEqual(Object.keys(l.topics_th), ['work', 'money', 'love', 'travel'], `ใบ ${l.n}`);
+    for (const [k, v] of Object.entries(l.topics_th)) {
+      assert.ok(v.length >= 18 && v.length <= 80, `ใบ ${l.n} ${k} ยาว ${v.length}`);
+      assert.ok(!NEGATIVE.test(v), `ใบ ${l.n} ${k} มีคำลบ: ${v}`);
+      assert.ok(!/จะได้|จะสำเร็จ|แน่นอน|รับรอง|หายป่วย|ตั้งครรภ์|คดี|ลงทุน|กู้|หย่า|เลิกกัน|ลาออก/.test(v), `ใบ ${l.n} ${k}: ${v}`);
+    }
+  }
+});
+test('ข้อความจีน: ครบทุกใบ เป็นตัวเต็ม และไม่สัญญาผล', () => {
+  for (const l of lots) {
+    assert.ok(l.reading_zh.startsWith('此籤'), `ใบ ${l.n}`);
+    for (const v of [l.story_zh, l.reading_zh, l.advice_zh]) {
+      assert.ok(v.length >= 8 && v.length <= 110, `ใบ ${l.n} ยาว ${v.length}`);
+      assert.ok(!/必定|一定會|保證|痊癒|懷孕|官司|凶|禍|災|死|敗/.test(v), `ใบ ${l.n}: ${v}`);
+      assert.ok(!/[这为们来说时发问会对过还边开关东车门书长见觉让请应实现与业样机风爱亲岁亿众优伤传]/.test(v), `ใบ ${l.n} มีตัวย่อ: ${v}`);
+    }
+  }
+});

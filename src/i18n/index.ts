@@ -18,6 +18,7 @@ export const LANG_META: Record<Lang, { label: string; htmlLang: string; ogLocale
 export const TRANSLATED_ROUTES = [
   '/plan','/privacy','/driver','/new-year','/bangkok-guide',
   '/',
+  '/siamsi',
   '/33-pang',
   '/walk',
   '/daily',
@@ -46,6 +47,7 @@ export const TRANSLATED_ROUTES = [
 const TRANSLATED_PATTERNS = [
   /^\/33-pang\/[a-z0-9-]+$/,
   /^\/wish\/[a-z]+$/,
+  /^\/siamsi\/\d+$/,
   /^\/worship\/prayers\/[a-z0-9-]+$/,
   /^\/articles\/[a-z0-9-]+$/,
 ];

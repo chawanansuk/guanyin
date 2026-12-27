@@ -18,11 +18,11 @@ const picks=(await getCollection('pang')).filter(p=>[1,12,32].includes(p.data.or
   <span>{zh?'觀音影片':'ห้องชมคลิป 33 ปาง'}<small>{Object.keys(clips.clips).length} {zh?'部影片':'คลิป · เลือกตามเรื่องที่ขอพร'}</small></span>
   <span aria-hidden="true">→</span>
  </a>
- {!zh&&<a class="cinema lots" href="/siamsi">
+ <a class="cinema lots" href={zh?"/zh/siamsi":"/siamsi"}>
   <svg viewBox="5 1 22 30" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14h12l-1.5 15h-9ZM13 14 11 3M16 14V2M19 14l2-10M10.6 20h10.8"/></svg>
-  <span>เซียมซีเจ้าแม่กวนอิม<small>เขย่าติ้ว 100 ใบ พร้อมความหมาย</small></span>
+  <span>{zh?"觀音靈籤":"เซียมซีเจ้าแม่กวนอิม"}<small>{zh?"線上求籤 一百籤 附籤意":"เขย่าติ้ว 100 ใบ พร้อมความหมาย"}</small></span>
   <span aria-hidden="true">→</span>
- </a>}
+ </a>
  <div class="reading-list">
   <a href={base+'/articles/what-are-33-pang'}>{zh?'三十三觀音':'เจ้าแม่กวนอิม 33 ปาง มีความหมายอย่างไร'} →</a>
   <a href={base+'/worship/offerings'}>{zh?'供品':'ไหว้เจ้าแม่กวนอิม ใช้ของถวายอะไรบ้าง'} →</a>

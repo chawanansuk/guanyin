@@ -266,6 +266,11 @@ const siamsi = defineCollection({
     poem_th: z.array(z.string()).length(4),
     reading_th: z.string(),
     advice_th: z.string(),
+    // บรรทัดรายเรื่องและข้อความจีน: เว็บเขียนเองจากคำทำนายไทย ไม่ได้มาจากตำรา
+    topics_th: z.object({work: z.string(), money: z.string(), love: z.string(), travel: z.string()}),
+    story_zh: z.string(),
+    reading_zh: z.string(),
+    advice_zh: z.string(),
     reviewed: z.boolean().default(false),
   }),
 });

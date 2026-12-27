@@ -1,0 +1,10 @@
+---
+import SiamsiLotPage from '../../../components/SiamsiLotPage.astro';
+import {getCollection} from 'astro:content';
+export async function getStaticPaths() {
+  const lots = (await getCollection('siamsi')).map(e => e.data).sort((a, b) => a.n - b.n);
+  return lots.map((lot, i) => ({params: {n: String(lot.n)}, props: {lot, prev: lots[i - 1]?.n, next: lots[i + 1]?.n}}));
+}
+const {lot, prev, next} = Astro.props;
+---
+<SiamsiLotPage lot={lot} prev={prev} next={next} lang="zh" />
