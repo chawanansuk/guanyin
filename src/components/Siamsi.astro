@@ -1,6 +1,8 @@
 ---
 // หน้าเขย่าเซียมซีกวนอิม: ตั้งจิต → เขย่า → ติ้วออก → เปิดใบ (แบบ: docs/superpowers/specs/2026-12-26-siamsi-design.md)
 import BaseLayout from '../layouts/BaseLayout.astro';
+import OracleLamps from './OracleLamps.astro';
+import Lotus from './Lotus.astro';
 import ShareBar from './ShareBar.astro';
 import {getCollection} from 'astro:content';
 import '../styles/siamsi.css';
@@ -13,14 +15,15 @@ interface Props {
 const {base, pilot = false} = Astro.props;
 const lots = (await getCollection('siamsi')).map(e => e.data).sort((a, b) => a.n - b.n);
 // ติ้วในกระบอก: กระจายเป็นพัด ความสูงต่างกันเล็กน้อยแบบกำหนดตายตัว (ไม่สุ่ม เพื่อให้ทุกครั้งที่ build ได้หน้าเดิม)
-const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8) * 1.5, h: 128 + ((i * 37) % 7) * 5, d: (i * 53) % 9}));
+const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8) * 1.5, h: 157 + ((i * 37) % 7) * 5, d: (i * 53) % 9}));
 ---
 <BaseLayout title="เซียมซีเจ้าแม่กวนอิม" description="เขย่าติ้วเสี่ยงเซียมซีกวนอิมตามตำราดั้งเดิม พร้อมกลอนจีน ความหมายภาษาไทย และข้อแนะนำ" noindex={pilot}>
   <div class="wrap siamsi" data-siamsi data-state="ready" data-base={base} data-count={lots.length}>
+    <div class="oracle">
     <header class="siamsi__head">
       <p class="eyebrow"><span class="han" lang="zh-Hant">觀音靈籤</span></p>
       <h1>เซียมซีเจ้าแม่กวนอิม</h1>
-      <p class="lede">ตามตำราดั้งเดิม · {lots.length} ใบ</p>
+      <p class="lede">ตำรับดั้งเดิม · {lots.length} ใบ</p>
     </header>
 
     <ol class="siamsi__steps" aria-hidden="true">
@@ -28,25 +31,26 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
     </ol>
 
     <section class="stage" aria-label="กระบอกติ้ว">
+      <OracleLamps/>
       <div class="stage__glow" aria-hidden="true"></div>
       <div class="tube" data-tube aria-hidden="true">
         <div class="tube__sticks">
           {sticks.map(k => <i style={`--x:${k.x}px;--r:${k.r}deg;--h:${k.h}px;--d:${k.d}`}></i>)}
           <b class="tube__chosen" data-chosen><span data-chosen-no></span></b>
         </div>
-        <div class="tube__body"><span class="han" lang="zh-Hant">籤</span></div>
+        <div class="tube__body"><Lotus/><span class="han" lang="zh-Hant">籤</span><Lotus/></div>
       </div>
       <div class="meter" data-meter role="progressbar" aria-label="ความคืบหน้าการเขย่า" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
 
       <div class="siamsi-panel" data-show="ready">
-        <p class="siamsi-panel__lead">ตั้งจิตให้นิ่ง นึกถึงเรื่องเดียวที่อยากถาม</p>
-        <button class="btn btn--primary" type="button" data-start>เริ่มเขย่า</button>
+        <p class="siamsi-panel__lead">สงบใจ ระลึกถึงเจ้าแม่กวนอิม<br/>ตั้งจิตอธิษฐาน ถามเพียงเรื่องเดียว</p>
+        <button class="btn btn--primary" type="button" data-start>เริ่มเสี่ยงเซียมซี</button>
       </div>
       <div class="siamsi-panel" data-show="shaking">
         <p class="siamsi-panel__lead" data-hint>เขย่ามือถือ หรือกดปุ่มค้างไว้จนติ้วหล่น</p>
         <button class="btn btn--primary hold" type="button" data-shake>กดค้างเพื่อเขย่า</button>
         <p class="siamsi-panel__minor">
-          <button class="link" type="button" data-skip>ไม่สะดวกเขย่า เสี่ยงทันที</button>
+          <button class="link" type="button" data-skip>เสี่ยงเซียมซีโดยไม่เขย่า</button>
           <button class="link" type="button" data-sound aria-pressed="false">เสียง: ปิด</button>
         </p>
       </div>
@@ -57,6 +61,7 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
       <p class="sr-only" aria-live="polite" data-live></p>
     </section>
 
+    </div>
     <section class="result" data-show="slip" aria-live="off">
       <p class="result__label" data-result-label>ใบที่คุณเสี่ยงได้</p>
       <div data-slip tabindex="-1" role="group" aria-label="ใบเซียมซี"></div>
@@ -74,8 +79,8 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
     </section>
 
     <section class="lookup">
-      <h2>ดูตามเลขใบ</h2>
-      <p>ได้ใบเซียมซีกวนอิม 100 ใบจากที่อื่นมา พิมพ์เลขใบเพื่อเปิดอ่านความหมายได้ที่นี่</p>
+      <Lotus/><h2>ค้นคำทำนายตามเลขใบ</h2>
+      <p>หากมีเลขใบเซียมซีอยู่แล้ว กรอกเลขเพื่ออ่านคำทำนายได้ทันที</p>
       <form class="lookup__form" data-lookup>
         <label>เลขใบ 1–{lots.length}<input type="number" name="n" inputmode="numeric" min="1" max={lots.length} required /></label>
         <button class="btn btn--ghost" type="submit">เปิดใบนี้</button>

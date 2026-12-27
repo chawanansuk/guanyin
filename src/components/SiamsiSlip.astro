@@ -1,5 +1,6 @@
 ---
 // ใบเซียมซี 1 ใบ ใช้ทั้งในหน้าเขย่า (ฝังใน <template>) และหน้าของใบ
+import Lotus from './Lotus.astro';
 import {GRADE_TH, hanNumber} from '../lib/siamsi-text';
 interface Props {
   lot: {n:number; grade:'上'|'中'|'下'; title_zh:string; title_th:string; title_note_th:string;
@@ -11,7 +12,7 @@ const {lot, heading: Heading = 'h2'} = Astro.props;
 const grade = GRADE_TH[lot.grade];
 ---
 <article class="slip" data-grade={lot.grade} aria-labelledby={`slip-${lot.n}`}>
-  <header class="slip__head">
+  <header class="slip__head"><Lotus/>
     <p class="slip__no"><span class="han" lang="zh-Hant">第{hanNumber(lot.n)}籤</span></p>
     <Heading class="slip__title" id={`slip-${lot.n}`}>ใบที่ {lot.n}</Heading>
     <p class="slip__grade"><span class="han" lang="zh-Hant" aria-hidden="true">{lot.grade}</span>{grade}</p>
