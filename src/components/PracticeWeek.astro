@@ -1,0 +1,9 @@
+---
+// เจ็ดวันล่าสุดที่สวดหรือภาวนาบนเครื่องนี้ (เก็บในเบราว์เซอร์เท่านั้น)
+const {zh=false}=Astro.props;
+---
+<section class="practice-panel practice-week" data-week data-zh={zh?'':undefined} hidden>
+ <h2>{zh?'最近七天':'7 วันที่ผ่านมา'}</h2>
+ <ol data-week-days></ol>
+ <p class="practice-note">{zh?'記錄只存在此瀏覽器，':'เก็บไว้ในเบราว์เซอร์นี้เท่านั้น '}<a href={zh?'/zh/privacy':'/privacy'}>{zh?'可隨時刪除':'ลบได้ทุกเมื่อ'}</a></p>
+</section>

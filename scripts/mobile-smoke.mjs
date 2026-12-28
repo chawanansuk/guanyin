@@ -6,7 +6,7 @@ const {promise,resolve,reject}=Promise.withResolvers();
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,extname} from 'node:path';
-const pages=['index','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','meditation','jiaobei','prayer-journal'];
+const pages=['index','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal'];
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
  if(path==='/result'){res.end('ok');resolve(req.url);return}

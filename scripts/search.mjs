@@ -20,6 +20,8 @@ const aliases={
  '/visit':'เวลาเปิด ปิด จอดรถ แผนที่ การเดินทาง 交通 開放時間 停車 hours parking directions map',
  '/calendar':'วันพระจีน วันสำคัญ ปฏิทิน วันเกิดเจ้าแม่กวนอิม 初一 十五 農曆 佛誕 calendar festival lunar',
  '/worship/prayers':'บทสวดเจ้าแม่กวนอิม บทสวดมนต์ คาถา 經咒 觀音經',
+ '/chanting':'สวดมนต์ นำโมกวนซีอิมผู่สัก มนต์หกพยางค์ โอมมณีปัทเมหูม ไม้ปลา ลูกประคำ 聖號 念佛 誦經 木魚 念珠 chant mantra',
+ '/meditation':'นั่งสมาธิ ภาวนา ตั้งเวลา 静坐 meditation timer',
  '/daily':'สวดมนต์ประจำวัน ฟังบทสวด 每日誦經 prayers recitation chant',
  '/worship/offerings':'ของไหว้ ของถวาย ผลไม้ 供品',
  '/worship':'วิธีไหว้เจ้าแม่กวนอิม 參拜方式 worship offerings',

@@ -86,3 +86,60 @@
 @media(prefers-reduced-motion:reduce){.jiaobei-stage[data-tossing] .moon-block{animation:none!important}}html[data-still] .jiaobei-stage[data-tossing] .moon-block{animation:none!important}
 
 [data-journal-fields]{border:0;margin:0;padding:0;min-width:0}
+
+/* ห้องสวดมนต์ */
+.practice-btn[hidden],.chant-line[hidden],.chant-room__main[hidden],.meditation-room__after[hidden]{display:none}
+.practice-options--two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.chant-cover{min-height:320px;display:grid}
+.chant-cover .meditation-room__body{justify-content:center}
+.chant-line{display:flex;justify-content:center;gap:clamp(6px,2.7vw,20px);max-width:100%}
+.chant-line span{display:grid;justify-items:center;gap:4px;color:#f8e9c9}
+.chant-line b{font:500 clamp(20px,5.4vw,40px)/1.5 var(--reading)}
+.chant-line i{font:400 clamp(20px,5.2vw,34px)/1.3 var(--display);color:#e5ba72}
+html:lang(zh) .chant-line i{font-size:clamp(30px,8.4vw,58px);color:#f8e9c9}
+.chant-more{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.chant-more a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.chant-more span{display:block;font-size:var(--fs-sm);color:var(--ink-2)}
+.meditation-room__after{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 22px}
+.meditation-room__after a{display:inline-flex;align-items:center;min-height:44px;color:#f5d58a}
+.practice-week ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.practice-week li{display:grid;justify-items:center;align-content:start;gap:6px;font-size:var(--fs-sm);color:var(--ink-2)}
+.practice-week i{width:20px;height:20px;border-radius:50%;border:2px solid var(--line-strong)}
+.practice-week li[data-active] i{background:var(--gold);border-color:var(--frame-gold)}
+.practice-week small{white-space:pre-line;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.chant-room{width:100%;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;color:#f8e9c9;background:radial-gradient(ellipse at 50% 38%,#6b1d26,#2a0810 75%)}
+.chant-room[open]{display:flex;flex-direction:column}
+.chant-room::backdrop{background:#2a0810}
+.chant-room__top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(12px,env(safe-area-inset-top)) 16px 8px;color:#f4d9a1}
+.chant-room__top .practice-btn{min-height:44px;padding:6px 18px}
+.chant-room__main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,3.2vh,30px);padding:8px 14px max(20px,env(safe-area-inset-bottom));text-align:center}
+.chant-ring{position:relative;width:min(78vw,46vh,440px);aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;color:inherit;font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.chant-ring:disabled{cursor:default}
+.chant-ring:focus-visible{outline:2px solid #fff4db;outline-offset:6px}
+.chant-ring:not(:disabled):active .chant-ring__inside{transform:scale(.97)}
+.chant-ring>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.chant-ring circle{fill:#4b1720;stroke:#9a6a3a;stroke-width:.3;transition:fill .5s}
+.chant-ring circle[data-on]{fill:#e9bd6b;stroke:#ffe9b8}
+.chant-ring circle[data-now]{stroke:#ffe9b8;stroke-width:.7}
+.chant-ring__inside{position:absolute;inset:14%;display:grid;place-content:center;justify-items:center;border-radius:50%;background:radial-gradient(ellipse at top,#5a2a25,#2e1018 78%);border:1px solid #8e623b}
+.chant-ring__inside .lotus{width:64px;color:#efca85}
+.chant-ring output{font:400 clamp(48px,11vh,84px)/1.1 var(--mono);font-variant-numeric:tabular-nums;color:#fff2cf}
+.chant-ring small{font-size:16px;color:#eed4a7}
+.chant-line--room span{opacity:.62;transition:opacity .18s}
+.chant-line--room span[data-on]{opacity:1}
+.chant-line--room span[data-on] b,html:lang(zh) .chant-line--room span[data-on] i{color:#ffd98a;text-shadow:0 0 18px #ffd98a88}
+.chant-line--room b{font-size:clamp(23px,6.4vw,52px)}
+.chant-room__hint{min-height:1.7em;margin:0;color:#f4d9a1}
+.chant-room [data-finish] .lotus{width:110px;color:#efca85}
+.chant-room h2{margin:0;color:#ffe3a6;font:400 clamp(28px,7vw,44px)/1.5 var(--display);outline:none}
+.chant-room__dedicate{max-width:24em;margin:0;font:400 clamp(19px,4.6vw,25px)/1.8 var(--reading);text-wrap:balance}
+@media(max-width:560px){
+ .practice__header{margin-block:0 16px}.practice__header>.lotus{display:none}.practice__header p{margin-block:6px;font-size:var(--fs-sm)}
+ .practice[data-practice=meditation] .meditation-room__body{padding-block:18px;gap:11px}
+ .practice[data-practice=meditation] .meditation-clock{width:186px}
+ .practice[data-practice=meditation] .meditation-clock .lotus{width:48px}
+ .practice-options--two{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .chant-cover{min-height:260px}
+}
+@media(max-height:520px) and (orientation:landscape){.chant-room__main[data-live]{display:grid;grid-template-columns:auto 1fr;gap:6px 24px}.chant-room__main[data-live]>.practice-btn{justify-self:center}.chant-ring{grid-row:1/4;width:min(68vh,40vw)}.chant-ring__inside .lotus{display:none}}
+@media(prefers-reduced-motion:reduce){.chant-ring circle,.chant-line--room span{transition:none}}

@@ -1,16 +1,41 @@
 import {DURATIONS,secondsLeft,formatTime,JOURNAL_KEY,CATEGORIES,normalizeEntry,readJournal,writeJournal,thaiDate} from './practice.mjs';
 import {tossBlocks} from './siamsi.mjs';
+import {audio,freeze,ready,load,play,keepAwake,SOUNDS} from './practice-audio.js';
+import {record} from './practice-week.js';
+import {bangkokDay} from './chant.mjs';
 const root=document.querySelector('[data-practice]');
 const get=s=>root.querySelector(s);
 const all=s=>[...root.querySelectorAll(s)];
 const set=(s,v)=>{get(s).textContent=v};
 if(root?.dataset.practice==='meditation'){
- const start=get('[data-timer-start]'),reset=get('[data-timer-reset]'),bell=get('[data-bell]'),stream=get('[data-stream]'),durations=all('input[name=duration]');
+ const start=get('[data-timer-start]'),reset=get('[data-timer-reset]'),durations=all('input[name=duration]');
  const chosen=()=>Number(get('input[name=duration]:checked').value);
  const sound=()=>get('input[name=sound]:checked').value;
  let total=chosen()*60,remaining=total*1000,deadline=0,interval=0,state='idle';
- bell.volume=.65;stream.volume=.55;
- function play(audio,restart=false){if(restart)audio.currentTime=0;audio.play().catch(()=>set('[data-audio-note]','อุปกรณ์นี้ไม่อนุญาตให้เล่นเสียงในขณะนี้ ตัวจับเวลายังทำงานตามปกติ'))}
+ const note=get('[data-audio-note]').textContent,tracks=JSON.parse(get('[data-tracks]').textContent);
+ const track=tracks[Math.floor(Date.parse(bangkokDay()+'T00:00:00Z')/86400000)%tracks.length];
+ const beds={stream:SOUNDS.stream,...(track?.src&&{music:{src:track.src,gain:.7,loop:{}}})};
+ // bed = เสียงพื้น, opening/ending = ระฆังเปิดและปิด, turn กันเสียงที่โหลดเสร็จหลังเปลี่ยนใจ
+ let bed=null,opening=null,ending=null,turn=0;
+ function silence(fade=.8){turn++;for(const v of [bed,opening,ending])v?.stop(fade);bed=opening=ending=null}
+ async function sounds(ring){
+  silence();
+  const kind=sound(),mine=turn;if(kind==='off')return;
+  const context=audio();
+  try{
+   if(!context)throw Error('audio');
+   const [bell,back]=await Promise.all([load(SOUNDS.bell.src),beds[kind]&&load(beds[kind].src)]);
+   const ok=await ready();
+   if(mine!==turn||state!=='running')return;
+   if(!ok)throw Error('blocked');
+   if(ring)opening=play(bell,{gain:SOUNDS.bell.gain});
+   if(back)bed=play(back,beds[kind]);
+   const left=(deadline-Date.now())/1000;
+   ending=play(bell,{at:context.currentTime+left,gain:SOUNDS.bell.gain});
+   bed?.stop(3,context.currentTime+left);
+   set('[data-audio-note]',kind==='music'?'เพลงบรรเลงของวันนี้: '+track.name:note);
+  }catch{if(mine===turn)set('[data-audio-note]','อุปกรณ์นี้ไม่อนุญาตให้เล่นเสียงในขณะนี้ ตัวจับเวลายังทำงานตามปกติ')}
+ }
  function render(){
   const left=Math.ceil(remaining/1000);set('[data-time]',formatTime(left));
   get('[data-clock]').style.setProperty('--progress',((1-remaining/(total*1000))*100).toFixed(2)+'%');
@@ -19,21 +44,22 @@ if(root?.dataset.practice==='meditation'){
  }
  function update(){
   remaining=Math.max(0,deadline-Date.now());render();
-  if(remaining===0){clearInterval(interval);interval=0;state='finished';stream.pause();if(sound()!=='off')play(bell,true);durations.forEach(d=>d.disabled=false);start.textContent='ภาวนาอีกครั้ง';set('[data-timer-label]','จบการภาวนา');set('[data-timer-status]','ครบเวลาภาวนาแล้ว');render()}
+  if(remaining===0){clearInterval(interval);interval=0;state='finished';keepAwake(false);record({sit:total/60});get('[data-after]').hidden=false;durations.forEach(d=>d.disabled=false);start.textContent='ภาวนาอีกครั้ง';set('[data-timer-label]','จบการภาวนา');set('[data-timer-status]','ครบเวลาภาวนาแล้ว');render()}
  }
- function pause(){remaining=Math.max(0,deadline-Date.now());clearInterval(interval);interval=0;stream.pause();bell.pause();state='paused';start.textContent='ภาวนาต่อ';set('[data-timer-label]','พักชั่วคราว');set('[data-timer-status]','พักชั่วคราว');render()}
+ function pause(){remaining=Math.max(0,deadline-Date.now());clearInterval(interval);interval=0;freeze();keepAwake(false);state='paused';start.textContent='ภาวนาต่อ';set('[data-timer-label]','พักชั่วคราว');set('[data-timer-status]','พักชั่วคราว');render()}
  function begin(){
   if(state==='finished'){total=chosen()*60;remaining=total*1000}
-  if(state!=='paused'&&sound()!=='off')play(bell,true);
-  if(sound()==='stream')play(stream);
-  deadline=Date.now()+remaining;state='running';durations.forEach(d=>d.disabled=true);start.textContent='พักชั่วคราว';set('[data-timer-label]','กำลังภาวนา');set('[data-timer-status]','เริ่มนับเวลาภาวนา');clearInterval(interval);interval=setInterval(update,200);update();
+  const resumed=state==='paused';get('[data-after]').hidden=true;
+  deadline=Date.now()+remaining;state='running';keepAwake(true);
+  if(resumed&&bed)audio();else sounds(!resumed);
+  durations.forEach(d=>d.disabled=true);start.textContent='พักชั่วคราว';set('[data-timer-label]','กำลังภาวนา');set('[data-timer-status]','เริ่มนับเวลาภาวนา');clearInterval(interval);interval=setInterval(update,200);update();
  }
- function restart(){clearInterval(interval);interval=0;bell.pause();stream.pause();stream.currentTime=0;state='idle';total=chosen()*60;remaining=total*1000;durations.forEach(d=>d.disabled=false);start.textContent='เริ่มภาวนา';set('[data-timer-label]','พร้อมเริ่มภาวนา');set('[data-timer-status]','ตั้งเวลาใหม่แล้ว');render()}
+ function restart(){clearInterval(interval);interval=0;if(state==='paused')audio();silence(.3);keepAwake(false);get('[data-after]').hidden=true;state='idle';total=chosen()*60;remaining=total*1000;durations.forEach(d=>d.disabled=false);start.textContent='เริ่มภาวนา';set('[data-timer-label]','พร้อมเริ่มภาวนา');set('[data-timer-status]','ตั้งเวลาใหม่แล้ว');render()}
  start.addEventListener('click',()=>state==='running'?pause():begin());reset.addEventListener('click',restart);
  durations.forEach(d=>d.addEventListener('change',restart));
- all('input[name=sound]').forEach(d=>d.addEventListener('change',()=>{if(sound()!=='stream')stream.pause();if(sound()==='off')bell.pause();if(state==='running'&&sound()==='stream')play(stream)}));
+ all('input[name=sound]').forEach(d=>d.addEventListener('change',()=>{if(state==='running')sounds(false);else{if(state==='paused')silence(.1);set('[data-audio-note]',note)}}));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state==='running')update()});
- window.addEventListener('pagehide',()=>{if(state==='running')pause();bell.pause();stream.pause()});
+ window.addEventListener('pagehide',()=>{if(state==='running')pause()});
  render();
 }
 if(root?.dataset.practice==='jiaobei'){

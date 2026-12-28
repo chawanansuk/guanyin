@@ -1,0 +1,94 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Lotus from './Lotus.astro';
+import PracticeLinks from './PracticeLinks.astro';
+import PracticeWeek from './PracticeWeek.astro';
+import {ROUNDS} from '../lib/chant.mjs';
+import type {Lang} from '../i18n';
+import '../styles/practice.css';
+interface Props {lang:Lang}
+const {lang}=Astro.props;
+const zh=lang==='zh';
+const t=(th:string,cn:string)=>zh?cn:th;
+// ลงได้เฉพาะพระนามกับมนต์หกพยางค์ บทยาวรอตัวบทจากหนังสือสวดมนต์ของตำหนัก
+// ฉบับจีนไม่เขียนตัวมนต์หกพยางค์ตามกติกาเนื้อหาของหน้าจีน
+const chants=[
+ {id:'name',name:t('พระนามเจ้าแม่กวนอิม','觀音聖號'),han:[...'南無觀世音菩薩'],th:['นำ','โม','กวน','ซี','อิม','ผู่','สัก']},
+ ...(zh?[]:[{id:'six',name:'มนต์หกพยางค์',han:[...'唵嘛呢叭咪吽'],th:['โอม','มะ','ณี','ปัท','เม','หูม']}]),
+];
+const title=t('ห้องสวดมนต์ออนไลน์','線上誦念');
+const desc=t('สวดพระนามเจ้าแม่กวนอิมตามจังหวะไม้ปลา มีเพลงคลอและวงลูกประคำนับจบ เลือก 3 ถึง 108 จบ','隨木魚節拍誦念觀音聖號，附伴奏與念珠計數，可選 3 至 108 遍。');
+const base=zh?'/zh':'';
+---
+<BaseLayout lang={lang} title={title} description={desc} breadcrumbs={[{label:t('หน้าแรก','首頁'),href:base||'/'},{label:t('การบูชา','參拜'),href:base+'/worship'},{label:title,href:base+'/chanting'}]}>
+ <div class="wrap practice chanting" data-chanting data-zh={zh?'':undefined}>
+  <a href={base+'/worship'} class="practice__back">← {t('การบูชาและขอพร','參拜與祈願')}</a>
+  <header class="practice__header"><Lotus/><h1>{title}</h1><p>{desc}</p></header>
+  <section class="meditation-room chant-cover" aria-label={t('บทที่เลือก','所選聖號')}>
+   <img class="meditation-room__photo" src="/images/pang/shrine-altar-960.webp" alt="" width="960" height="560" loading="eager"/>
+   <div class="meditation-room__veil"></div>
+   <div class="meditation-room__body">
+    {chants.map((c,i)=><div class="chant-line" data-chant={c.id} data-count={c.han.length} hidden={i>0}>
+     {c.han.map((h,j)=><span data-syllable={j}>{!zh&&<b>{c.th[j]}</b>}<i lang="zh-Hant">{h}</i></span>)}
+    </div>)}
+    <p data-summary></p>
+    <button class="practice-btn practice-btn--gold" type="button" data-open disabled>{t('เริ่มสวด','開始誦念')}</button>
+   </div>
+  </section>
+  <section class="practice-panel practice-settings">
+   {chants.length>1&&<fieldset><legend>เลือกบท</legend><div class="practice-options practice-options--two">
+    {chants.map((c,i)=><label><input type="radio" name="chant" value={c.id} checked={i===0}/><span>{c.name}</span></label>)}
+   </div></fieldset>}
+   <fieldset><legend>{t('จำนวนจบ','遍數')}</legend><div class="practice-options">
+    {ROUNDS.map(n=><label><input type="radio" name="rounds" value={n} checked={n===21}/><span>{n} {t('จบ','遍')}</span></label>)}
+   </div></fieldset>
+   <fieldset><legend>{t('เสียงและการนับ','聲音與計數')}</legend><div class="practice-options practice-options--three">
+    <label><input type="radio" name="mode" value="music" checked/><span>{t('เพลงคลอและไม้ปลา','伴奏與木魚')}</span></label>
+    <label><input type="radio" name="mode" value="muyu"/><span>{t('ไม้ปลาอย่างเดียว','只有木魚')}</span></label>
+    <label><input type="radio" name="mode" value="tap"/><span>{t('เงียบ แตะนับเอง','靜音，自行計數')}</span></label>
+   </div></fieldset>
+   <fieldset data-pace><legend>{t('จังหวะ','速度')}</legend><div class="practice-options practice-options--two">
+    <label><input type="radio" name="pace" value="slow"/><span>{t('ช้า','慢')}</span></label>
+    <label><input type="radio" name="pace" value="normal" checked/><span>{t('ปกติ','適中')}</span></label>
+   </div></fieldset>
+   <p class="practice-note">{t('ไม้ปลาเคาะหนึ่งครั้งต่อหนึ่งพยางค์ และลากพยางค์สุดท้ายก่อนขึ้นจบใหม่ เพลงคลอเรียบเรียงด้วยโปรแกรมจากเสียงเครื่องดนตรี ไม่มีเสียงผู้สวด','木魚一字一拍，末字拉長後接下一遍。伴奏以程式編配，無人聲領誦。')}</p>
+   {!zh&&<p class="practice-note">คำอ่านเป็นแบบที่ใช้ทั่วไป หากร่วมพิธีให้ออกเสียงตามผู้นำสวด</p>}
+  </section>
+  <PracticeWeek zh={zh}/>
+  <section class="practice-panel practice-instructions">
+   <h2>{t('บทอื่น ๆ','其他課誦')}</h2>
+   <ul class="chant-more">
+    <li><a href={base+'/daily#recite'}>{t('บทสรรเสริญประจำปาง','三十三觀音讚偈')} →</a><span>{t('ตัวบทของแต่ละปางจาก 33 ปาง เลื่อนให้อ่านตามได้','逐尊讚偈，可自動捲動')}</span></li>
+    <li><a href={base+'/worship/prayers'}>{t('ที่มาของบทสวดสำคัญ','經咒出處')} →</a><span>{t('มหากรุณาธารณี บทสมันตมุข และมนต์หกพยางค์','大悲咒、普門品與六字大明咒')}</span></li>
+   </ul>
+  </section>
+  {!zh&&<PracticeLinks compact={true} current="/chanting"/>}
+  <noscript><p class="practice-note">{t('ห้องสวดมนต์ต้องเปิด JavaScript ในเบราว์เซอร์','此功能需啟用 JavaScript')}</p></noscript>
+
+  <dialog class="chant-room" data-room aria-label={title}>
+   <div class="chant-room__top">
+    <span data-room-name></span>
+    <button type="button" class="practice-btn practice-btn--outline" data-leave>{t('ออก','離開')}</button>
+   </div>
+   <div class="chant-room__main" data-live>
+    <button type="button" class="chant-ring" data-tap aria-label={t('แตะเพื่อนับหนึ่งจบ','點一下計一遍')}>
+     <svg viewBox="0 0 100 100" aria-hidden="true" data-beads></svg>
+     <span class="chant-ring__inside"><Lotus/><output data-done>0</output><small data-of></small></span>
+    </button>
+    <div class="chant-line chant-line--room" data-line></div>
+    <p class="chant-room__hint" data-hint role="status"></p>
+    <button type="button" class="practice-btn practice-btn--outline" data-pause>{t('พักชั่วคราว','暫停')}</button>
+   </div>
+   <div class="chant-room__main" data-finish hidden>
+    <Lotus/>
+    <h2 data-finish-title tabindex="-1"></h2>
+    <p class="chant-room__dedicate">{t('ขออุทิศกุศลแห่งการสวดนี้ แด่บิดามารดา ผู้มีพระคุณ และสรรพสัตว์ทั้งปวง','願以此誦念功德，迴向父母師長，及一切眾生。')}</p>
+    <div class="practice-actions">
+     <button type="button" class="practice-btn practice-btn--gold" data-again>{t('สวดอีกครั้ง','再誦一次')}</button>
+     {!zh&&<><a class="practice-btn practice-btn--outline" href="/meditation">นั่งภาวนาต่อ</a><a class="practice-btn practice-btn--outline" href="/prayer-journal">เขียนความตั้งใจ</a></>}
+    </div>
+   </div>
+  </dialog>
+ </div>
+</BaseLayout>
+<script>import '../lib/chant-ui';</script>

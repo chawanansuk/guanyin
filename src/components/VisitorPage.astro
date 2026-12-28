@@ -53,12 +53,13 @@ const plans=[
   <h2>Google Analytics 4</h2>
   <p>{t('หลังอนุญาตเท่านั้น Google จะใช้คุกกี้วัดการเปิดหน้าและการใช้งาน เช่น เปิดเส้นทาง เริ่มสวดมนต์ บันทึกปาง และสร้างการ์ด ไม่ส่งชื่อบนการ์ดหรือคำค้นให้ระบบวัดผล เปลี่ยนใจได้ที่ปุ่มตั้งค่าท้ายหน้า การถอนมีผลต่อการเก็บครั้งต่อไป ล้างคุกกี้เดิมได้ในเบราว์เซอร์','同意後才使用 Google Cookie，統計瀏覽、導航、念誦、收藏和製卡，不傳送姓名或搜尋內容。可在頁尾更改選擇。撤回後停止後續統計，既有 Cookie 可在瀏覽器清除。','Only with permission, Google uses cookies to measure page views and actions such as directions, recitation, bookmarks and card creation. We do not send card names or search terms to analytics. Change your choice in the footer to stop future collection. Existing cookies can be removed in browser settings.')}</p>
   <h2>{t('จัดการข้อมูลในเครื่อง','管理本機資料','Manage local data')}</h2>
-  <p>{t('การตั้งค่าหน้าจอ ภาษา ปางโปรด ผลเซียมซีประจำวัน และตราประทับเก็บในเบราว์เซอร์นี้ เลือกลบเฉพาะรายการที่ต้องการ การลบย้อนกลับไม่ได้','顯示設定、語言、收藏、今日籤號和參拜記錄保存在此瀏覽器。刪除後無法復原。','Display and language preferences, saved forms, today’s oracle and stamps stay in this browser. Clearing the selected items cannot be undone.')}</p>
+  <p>{t('การตั้งค่าหน้าจอ ภาษา ปางโปรด ผลเซียมซี ตราประทับ สมุดอธิษฐาน และบันทึกการสวดกับการภาวนาเก็บในเบราว์เซอร์นี้ เลือกลบเฉพาะรายการที่ต้องการ การลบย้อนกลับไม่ได้','顯示設定、語言、收藏、籤號、參拜與誦念記錄保存在此瀏覽器。刪除後無法復原。','Display and language preferences, saved forms, today’s oracle and stamps stay in this browser. Clearing the selected items cannot be undone.')}</p>
   <form data-clear-local>
    <label><input type="checkbox" value="putuo:saved:1"/> {t('ปางโปรด','收藏','Saved forms')}</label>
    <label><input type="checkbox" value="putuo:walk:1"/> {t('สมุดตราประทับ','參拜記錄','Stamp book')}</label>
    <label><input type="checkbox" value="siamsi:today"/> {t('ใบเซียมซีวันนี้','今日籤號','Today’s oracle')}</label>
    <label><input type="checkbox" value="putuo:prayer-journal:1"/> {t('สมุดตั้งจิตอธิษฐาน','Prayer journal','Prayer journal')}</label>
+   <label><input type="checkbox" value="putuo:practice-log:1"/> {t('บันทึกการสวดและภาวนา','誦念與靜坐記錄','Chanting and meditation log')}</label>
    <button class="btn btn--wine" disabled>{t('ลบรายการที่เลือก','刪除所選','Clear selected items')}</button>
    <output aria-live="polite" data-ok={t('ลบแล้ว','已刪除','Cleared')} data-error={t('เบราว์เซอร์ไม่อนุญาต','無法刪除','Storage unavailable')}></output>
   </form>

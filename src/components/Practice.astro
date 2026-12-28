@@ -2,6 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Lotus from './Lotus.astro';
 import PracticeLinks from './PracticeLinks.astro';
+import PracticeWeek from './PracticeWeek.astro';
+import {allPang,displayName} from '../lib/pang';
+import chants from '../data/pang-chant.json';
 import '../styles/practice.css';
 interface Props { page: 'meditation'|'jiaobei'|'journal' }
 const {page}=Astro.props;
@@ -10,6 +13,8 @@ const meta={
  jiaobei:{title:'ปัวะโปยออนไลน์',desc:'เรียนรู้ธรรมเนียมการโยนไม้ปวยของจีน และความหมายของผลทั้งสามรูปแบบ'},
  journal:{title:'สมุดตั้งจิตอธิษฐาน',desc:'บันทึกความตั้งใจและสิ่งที่อยากทำด้วยใจเมตตา เก็บไว้เฉพาะในอุปกรณ์ของคุณ'}
 }[page];
+// เพลงบรรเลงประจำปาง หมุนตามวันแบบเดียวกับหน้าปางประจำวัน
+const tracks=page==='meditation'?(await allPang()).map(p=>{const m=(chants as Record<string,any>)[p.data.slug]?.music;return {src:m?.src||'',name:displayName(p)}}):[];
 const choices=[
  {value:'general',label:'ความตั้งใจทั่วไป'},
  {value:'family',label:'ครอบครัวและคนที่รัก'},
@@ -40,6 +45,7 @@ const choices=[
       <button class="practice-btn practice-btn--gold" type="button" data-timer-start>เริ่มภาวนา</button>
       <button class="practice-btn practice-btn--outline" type="button" data-timer-reset>เริ่มใหม่</button>
      </div>
+     <p class="meditation-room__after" data-after hidden><a href="/chanting">สวดมนต์ต่อ</a><a href="/prayer-journal">เขียนความตั้งใจ</a></p>
      <p class="practice-sr" aria-live="polite" data-timer-status></p>
     </div>
    </section>
@@ -47,19 +53,20 @@ const choices=[
     <fieldset data-duration><legend>ระยะเวลาภาวนา</legend><div class="practice-options">
      {[3,5,10,15].map(n=><label><input type="radio" name="duration" value={n} checked={n===5}/><span>{n} นาที</span></label>)}
     </div></fieldset>
-    <fieldset data-sound><legend>เสียงประกอบ</legend><div class="practice-options practice-options--three">
+    <fieldset data-sound><legend>เสียงประกอบ</legend><div class="practice-options practice-options--two">
      <label><input type="radio" name="sound" value="off" checked/><span>เงียบสงบ</span></label>
      <label><input type="radio" name="sound" value="bell"/><span>ระฆังเริ่ม–จบ</span></label>
      <label><input type="radio" name="sound" value="stream"/><span>สายน้ำและระฆัง</span></label>
+     <label><input type="radio" name="sound" value="music"/><span>เพลงบรรเลงและระฆัง</span></label>
     </div></fieldset>
-    <p class="practice-note" data-audio-note aria-live="polite">เสียงจะเล่นเมื่อกดเริ่มเท่านั้น หากเครื่องพักหน้าจอ เสียงแจ้งเตือนอาจไม่ดังตรงเวลา</p>
-    <audio data-bell preload="none" src="/audio/practice-bell.mp3"></audio>
-    <audio data-stream preload="none" loop src="/audio/practice-stream.mp3"></audio>
+    <p class="practice-note" data-audio-note aria-live="polite">เสียงจะเล่นเมื่อกดเริ่มเท่านั้น ระหว่างภาวนาหน้าจอจะเปิดค้างไว้ถ้าเครื่องรองรับ</p>
+    <script type="application/json" data-tracks set:html={JSON.stringify(tracks)}></script>
    </section>
+   <PracticeWeek/>
    <section class="practice-panel practice-instructions">
     <h2>เตรียมใจก่อนภาวนา</h2>
     <ol><li>นั่งในท่าที่สบาย ไม่ต้องฝืนร่างกาย</li><li>ปล่อยลมหายใจตามธรรมชาติ รับรู้สิ่งที่เกิดขึ้นด้วยใจสงบ</li><li>เมื่อจบเวลา แผ่เมตตาให้ตนเองและผู้อื่น</li></ol>
-    <a href="/daily#recite">ไปยังโหมดสวดมนต์ →</a>
+    <a href="/chanting">ไปยังห้องสวดมนต์ →</a>
    </section>
   </>}
   {page==='jiaobei'&&<>
@@ -107,7 +114,7 @@ const choices=[
     <div data-journal-list></div>
    </section>
   </>}
-  <PracticeLinks compact={true}/>
+  <PracticeLinks compact={true} current={{meditation:'/meditation',jiaobei:'/jiaobei',journal:'/prayer-journal'}[page]}/>
   <noscript><p class="practice-note">ฟังก์ชันโต้ตอบต้องเปิด JavaScript ในเบราว์เซอร์</p></noscript>
  </div>
 </BaseLayout>
