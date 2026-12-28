@@ -1,0 +1,116 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Lotus from './Lotus.astro';
+import PracticeLinks from './PracticeLinks.astro';
+import '../styles/practice.css';
+interface Props { page: 'meditation'|'jiaobei'|'journal' }
+const {page}=Astro.props;
+const meta={
+ meditation:{title:'ห้องภาวนาออนไลน์',desc:'พักใจ ตั้งสติ และภาวนาอย่างสงบ เลือกเวลา 3 ถึง 15 นาที พร้อมเสียงธรรมชาติหรือระฆัง'},
+ jiaobei:{title:'ปัวะโปยออนไลน์',desc:'เรียนรู้ธรรมเนียมการโยนไม้ปวยของจีน และความหมายของผลทั้งสามรูปแบบ'},
+ journal:{title:'สมุดตั้งจิตอธิษฐาน',desc:'บันทึกความตั้งใจและสิ่งที่อยากทำด้วยใจเมตตา เก็บไว้เฉพาะในอุปกรณ์ของคุณ'}
+}[page];
+const choices=[
+ {value:'general',label:'ความตั้งใจทั่วไป'},
+ {value:'family',label:'ครอบครัวและคนที่รัก'},
+ {value:'work',label:'งานและการเรียน'},
+ {value:'gratitude',label:'ความกตัญญูและขอบคุณ'},
+ {value:'kindness',label:'ความเมตตาและการให้'},
+];
+---
+<BaseLayout title={meta.title} description={meta.desc} breadcrumbs={[{label:'หน้าแรก',href:'/'},{label:'การบูชา',href:'/worship'},{label:meta.title,href:Astro.url.pathname.replace(/\.html$/,'')}]}>
+ <div class="wrap practice" data-practice={page}>
+  <a href="/worship" class="practice__back">← การบูชาและขอพร</a>
+  <header class="practice__header">
+   <Lotus/>
+   <h1>{meta.title}</h1>
+   <p>{meta.desc}</p>
+  </header>
+  {page==='meditation'&&<>
+   <section class="meditation-room" aria-label="ตัวจับเวลาภาวนา">
+    <img class="meditation-room__photo" src="/images/pang/shrine-altar-960.webp" alt="" width="960" height="560" loading="eager"/>
+    <div class="meditation-room__veil"></div>
+    <div class="meditation-room__body">
+     <span class="meditation-room__overline">หายใจอย่างเป็นธรรมชาติ</span>
+     <div class="meditation-clock" data-clock>
+      <div class="meditation-clock__inside"><Lotus/><output data-time aria-label="เวลาคงเหลือ">05:00</output><span data-timer-label>พร้อมเริ่มภาวนา</span></div>
+     </div>
+     <p data-reflection>ให้ใจกลับมาอยู่กับปัจจุบัน</p>
+     <div class="meditation-room__controls">
+      <button class="practice-btn practice-btn--gold" type="button" data-timer-start>เริ่มภาวนา</button>
+      <button class="practice-btn practice-btn--outline" type="button" data-timer-reset>เริ่มใหม่</button>
+     </div>
+     <p class="practice-sr" aria-live="polite" data-timer-status></p>
+    </div>
+   </section>
+   <section class="practice-panel practice-settings">
+    <fieldset data-duration><legend>ระยะเวลาภาวนา</legend><div class="practice-options">
+     {[3,5,10,15].map(n=><label><input type="radio" name="duration" value={n} checked={n===5}/><span>{n} นาที</span></label>)}
+    </div></fieldset>
+    <fieldset data-sound><legend>เสียงประกอบ</legend><div class="practice-options practice-options--three">
+     <label><input type="radio" name="sound" value="off" checked/><span>เงียบสงบ</span></label>
+     <label><input type="radio" name="sound" value="bell"/><span>ระฆังเริ่ม–จบ</span></label>
+     <label><input type="radio" name="sound" value="stream"/><span>สายน้ำและระฆัง</span></label>
+    </div></fieldset>
+    <p class="practice-note" data-audio-note aria-live="polite">เสียงจะเล่นเมื่อกดเริ่มเท่านั้น หากเครื่องพักหน้าจอ เสียงแจ้งเตือนอาจไม่ดังตรงเวลา</p>
+    <audio data-bell preload="none" src="/audio/practice-bell.mp3"></audio>
+    <audio data-stream preload="none" loop src="/audio/practice-stream.mp3"></audio>
+   </section>
+   <section class="practice-panel practice-instructions">
+    <h2>เตรียมใจก่อนภาวนา</h2>
+    <ol><li>นั่งในท่าที่สบาย ไม่ต้องฝืนร่างกาย</li><li>ปล่อยลมหายใจตามธรรมชาติ รับรู้สิ่งที่เกิดขึ้นด้วยใจสงบ</li><li>เมื่อจบเวลา แผ่เมตตาให้ตนเองและผู้อื่น</li></ol>
+    <a href="/daily#recite">ไปยังโหมดสวดมนต์ →</a>
+   </section>
+  </>}
+  {page==='jiaobei'&&<>
+   <section class="practice-panel oracle-panel">
+    <p class="oracle-intro">ระลึกถึงเจ้าแม่กวนอิม ตั้งจิตในใจ และนึกถึงคำถามหนึ่งเรื่องอย่างสงบ</p>
+    <div class="jiaobei-stage" data-blocks aria-label="ไม้ปวยสองชิ้น">
+     <div class="jiaobei-pair">
+      {[0,1].map(i=><div class="jiaobei-piece"><span class="moon-block" data-piece={i} data-side="round"></span><span data-side-label={i}>ไม้ปวย {i+1}</span></div>)}
+     </div>
+     <div class="jiaobei-result" aria-live="polite" data-result>
+      <span class="jiaobei-result__label" data-result-label>พร้อมทดลอง</span>
+      <p data-result-text>การโยนแต่ละครั้งเป็นการสุ่มจำลองบนเว็บไซต์</p>
+     </div>
+    </div>
+    <div class="practice-actions"><button type="button" class="practice-btn practice-btn--wine" data-toss>โยนไม้ปวย</button><button type="button" class="practice-btn practice-btn--ghost" data-toss-reset>ตั้งจิตใหม่</button></div>
+    <p class="practice-note">ผลจากหน้านี้เป็นการจำลองเพื่อเรียนรู้ธรรมเนียม ไม่ใช่คำยืนยันจากสิ่งศักดิ์สิทธิ์หรือคำแนะนำในการตัดสินใจเรื่องสำคัญ</p>
+   </section>
+   <section class="practice-panel practice-instructions">
+    <h2>ความหมายของผลทั้ง 3 แบบ</h2>
+    <div class="jiaobei-meanings">
+     {[{a:'flat',b:'round',title:'ด้านแบนหนึ่ง ด้านโค้งหนึ่ง',desc:'ตามธรรมเนียมตีความว่าเห็นชอบ'},{a:'flat',b:'flat',title:'ด้านแบนทั้งคู่',desc:'ตามธรรมเนียมอาจหมายถึงคำถามยังไม่ชัด หรือยังไม่ได้คำตอบ'},{a:'round',b:'round',title:'ด้านโค้งทั้งคู่',desc:'ตามธรรมเนียมตีความว่าไม่เห็นชอบ'}].map(m=><article><div class="meaning-pair" aria-hidden="true"><span class="moon-block" data-side={m.a}></span><span class="moon-block" data-side={m.b}></span></div><h3>{m.title}</h3><p>{m.desc}</p></article>)}
+    </div>
+    <p class="practice-note">แต่ละศาลเจ้าอาจมีวิธีปฏิบัติแตกต่างกัน หากมาไหว้จริงให้ยึดคำแนะนำของเจ้าหน้าที่ตำหนัก</p>
+    <p class="practice-note">อ่านเพิ่มเติม: <a href="https://www.travel.taipei/en/pictorial/article/19559" target="_blank" rel="noopener noreferrer">คู่มือวัฒนธรรมศาลเจ้า Taipei Travel</a></p>
+    <a href="/siamsi">ไปยังเซียมซีเจ้าแม่กวนอิม →</a>
+   </section>
+  </>}
+  {page==='journal'&&<>
+   <section class="practice-panel journal-paper">
+    <div class="journal-paper__top"><Lotus/><h2>บันทึกความตั้งใจ</h2><p>ตั้งใจทำสิ่งที่ดีในวันนี้ แม้เพียงเรื่องเล็ก ๆ</p></div>
+    <form data-journal-form autocomplete="off">
+     <fieldset data-journal-fields disabled>
+     <label class="journal-label">เรื่องที่ตั้งใจ<select name="category" required>{choices.map(c=><option value={c.value}>{c.label}</option>)}</select></label>
+     <label class="journal-label">คำอธิษฐานหรือความตั้งใจ<textarea name="wish" rows="5" maxlength="500" required placeholder="วันนี้ขอตั้งใจให้…"></textarea></label>
+     <label class="journal-label">สิ่งหนึ่งที่ฉันจะลงมือทำ<textarea name="action" rows="3" maxlength="250" placeholder="ฉันจะเริ่มด้วย… (ไม่บังคับ)"></textarea></label>
+     <div class="practice-actions"><button type="submit" class="practice-btn practice-btn--wine">บันทึกลงสมุด</button><button type="button" class="practice-btn practice-btn--ghost" data-draft-card>บันทึกเป็นภาพ</button></div>
+     </fieldset>
+     <p class="practice-note" aria-live="polite" data-journal-status></p>
+    </form>
+    <p class="practice-note">เมื่อกดบันทึก ข้อมูลจะอยู่ในเบราว์เซอร์นี้เท่านั้น ไม่มีการส่งคำอธิษฐานไปยังตำหนัก ไม่ต้องใส่ชื่อจริงหรือข้อมูลส่วนตัว และลบได้ทุกเมื่อ</p>
+   </section>
+   <section class="practice-panel journal-history">
+    <div class="journal-history__head"><h2>สมุดของฉัน</h2><button type="button" class="practice-btn practice-btn--ghost" data-clear-journal hidden>ลบทั้งหมด</button></div>
+    <p data-empty>ยังไม่มีบันทึกในอุปกรณ์นี้</p>
+    <div data-journal-list></div>
+   </section>
+  </>}
+  <PracticeLinks compact={true}/>
+  <noscript><p class="practice-note">ฟังก์ชันโต้ตอบต้องเปิด JavaScript ในเบราว์เซอร์</p></noscript>
+ </div>
+</BaseLayout>
+<script>
+ import '../lib/practice-ui';
+</script>

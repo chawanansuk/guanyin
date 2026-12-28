@@ -1,0 +1,5 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {secondsLeft,formatTime,normalizeEntry,readJournal,writeJournal,JOURNAL_KEY} from '../src/lib/practice.mjs';
+test('timer rounds remaining seconds and clamps at zero',()=>{assert.equal(secondsLeft(5000,4999),1);assert.equal(secondsLeft(5000,5001),0);assert.equal(formatTime(65),'01:05');assert.equal(formatTime(900),'15:00')});
+test('journal validates and limits stored fields',()=>{const e=normalizeEntry({id:'a',date:'2026-12-28T00:00:00Z',category:'bad',wish:' x ',action:'a'.repeat(300)});assert.equal(e.wish,'x');assert.equal(e.category,'general');assert.equal(e.action.length,250);assert.equal(normalizeEntry({...e,wish:'  '}),null);const values=new Map();const s={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};assert.equal(writeJournal(s,[e]),true);assert.deepEqual(readJournal(s),[e]);assert.equal(writeJournal(s,[]),true);assert.equal(values.has(JOURNAL_KEY),false);assert.equal(writeJournal(null,[e]),false);values.set(JOURNAL_KEY,'invalid');assert.deepEqual(readJournal(s),[])});

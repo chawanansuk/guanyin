@@ -1,0 +1,88 @@
+/* ห้องภาวนาและเครื่องมือสำหรับการตั้งจิต — ใช้สีเดียวกับตำหนัก */
+.practice{max-width:880px;padding-block:28px 64px}
+.practice__back{display:inline-block;margin-bottom:12px;font-size:var(--fs-sm)}
+.practice__header{text-align:center;margin:8px auto 28px;max-width:660px}
+.practice__header .lotus{width:82px;margin:0 auto 8px;color:var(--gold)}
+.practice__header h1{color:var(--lacquer-deep)}
+.practice__header p{margin:12px auto;color:var(--ink-2)}
+.practice-panel{background:var(--surface);border:1px solid var(--line-strong);border-radius:8px;padding:clamp(18px,4vw,32px);margin:20px 0;box-shadow:0 5px 22px #4f0d1710;min-width:0}
+.practice-panel h2{color:var(--lacquer-deep);margin:0 0 16px}
+.practice-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.practice-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 22px;border-radius:4px;border:1px solid transparent;font:600 var(--fs-md)/1.5 var(--sans);cursor:pointer;text-decoration:none;white-space:normal;text-align:center}
+.practice-btn--wine{color:#fff4dc;background:#741b29;border-color:#b58a50}
+.practice-btn--ghost{color:var(--lacquer-deep);border-color:var(--frame-gold);background:var(--surface)}
+.practice-btn--gold{color:#3a1a0d;background:#f0d49b;border-color:#ffecb7}
+.practice-btn--outline{color:#fae7b8;border-color:#d8ad6d;background:#3a152381}
+.practice-btn:hover:not(:disabled){filter:brightness(1.06)}
+.practice-btn:disabled{opacity:.55;cursor:not-allowed}
+.practice-note{font-size:var(--fs-sm);color:var(--ink-3);margin-top:14px;line-height:1.7}
+.practice-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.practice-settings{display:grid;gap:20px}
+.practice-settings fieldset{border:0;padding:0;margin:0;min-width:0}
+.practice-settings legend{color:var(--lacquer-deep);font-weight:600;padding:0;margin-bottom:10px}
+.practice-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.practice-options--three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.practice-options label{display:block;position:relative;min-width:0}
+.practice-options input{position:absolute;opacity:0;width:1px;height:1px}
+.practice-options span{display:grid;place-items:center;text-align:center;min-height:48px;padding:7px 5px;border:1px solid var(--line-strong);border-radius:4px;color:var(--ink-2);font-size:var(--fs-sm);cursor:pointer}
+.practice-options input:checked+span{color:var(--lacquer-deep);background:var(--gold-soft);border:2px solid var(--frame-gold);font-weight:600}
+.practice-options input:focus-visible+span{outline:2px solid var(--lacquer);outline-offset:3px}
+.practice-options input:disabled+span{opacity:.6;cursor:not-allowed}
+.meditation-room{position:relative;isolation:isolate;overflow:hidden;border:3px double #b4874e;border-radius:10px;background:#2a1517;min-height:480px;color:#f8e9c9;text-align:center;box-shadow:var(--shadow-plaque)}
+.meditation-room__photo,.meditation-room__veil{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.meditation-room__photo{z-index:-2;opacity:.52}
+.meditation-room__veil{z-index:-1;background:radial-gradient(ellipse at center,#41251b9c 0%,#231014c9 65%,#260b13e8 100%),linear-gradient(0deg,#211216a9,#24131a11)}
+.meditation-room__body{padding:35px 14px 32px;display:flex;align-items:center;flex-direction:column;gap:18px}
+.meditation-room__overline{color:#f4d9a1;font-size:15px}
+.meditation-clock{--progress:0%;display:grid;place-items:center;width:min(232px,100%);aspect-ratio:1;border-radius:50%;background:conic-gradient(#e5ba72 var(--progress),#d8ab6140 0);padding:3px;box-shadow:0 0 45px #e9be6533;outline:1px solid #d9bc7b80;outline-offset:6px}
+.meditation-clock__inside{display:grid;align-content:center;justify-items:center;gap:5px;width:100%;height:100%;border-radius:50%;background:radial-gradient(ellipse at top,#5a3225,#2e1520 78%);border:1px solid #8e623b}
+.meditation-clock .lotus{width:64px;color:#efca85}
+.meditation-clock output{font:400 clamp(42px,9vw,62px)/1.15 var(--mono);font-variant-numeric:tabular-nums;color:#fff2cf}
+.meditation-clock span{font-size:14px;color:#eed4a7}
+.meditation-room__body p{max-width:100%;color:#f4e2ba}
+.meditation-room__controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.practice-instructions ol{margin:0 0 18px;padding-left:1.5em}
+.practice-instructions li{margin-bottom:8px}
+.oracle-panel{background:var(--surface);border:3px double var(--frame-gold)}
+.oracle-intro{max-width:100%;text-align:center;margin:auto;color:var(--ink-2)}
+.jiaobei-stage{margin-top:18px;border:1px solid #b58b50;border-radius:6px;background:radial-gradient(ellipse at center,#7e3830,#36151b);color:#f9e4ba;min-height:285px;display:grid;place-items:center;align-content:center;gap:22px;padding:24px 14px}
+.jiaobei-pair,.meaning-pair{display:flex;align-items:center;justify-content:center;gap:18px}
+.jiaobei-piece{display:grid;justify-items:center;gap:13px;min-width:100px}
+.jiaobei-piece>span:last-child{font-size:14px;color:#f8e5bb}
+.moon-block{display:block;position:relative;width:102px;height:66px;border-radius:8px 8px 62% 62% / 12px 12px 85% 85%;border:1px solid #7b2815;background:linear-gradient(180deg,#d88254 0%,#a43220 30%,#831d1d 68%,#47151b 100%);box-shadow:inset 0 -7px 9px #3c050855,inset 0 5px 10px #f7d29733,0 10px 12px #15090b80;transform:rotate(-11deg)}
+.moon-block::after{content:"";position:absolute;inset:8px 10px 12px;border:1px solid #f2b37644;border-radius:inherit;pointer-events:none}
+.moon-block[data-side="flat"]{background:repeating-linear-gradient(8deg,#bc7049 0px,#b16745 7px,#bd774e 11px,#b56b46 15px);border:3px solid #85251e;box-shadow:inset 0 0 8px #57241566,0 10px 12px #15090b80}
+.jiaobei-piece:nth-child(2) .moon-block,.meaning-pair .moon-block+*{transform:rotate(13deg)}
+.jiaobei-stage[data-tossing] .moon-block{animation:practice-toss .65s cubic-bezier(.2,.65,.4,1) both}
+.jiaobei-stage[data-tossing] .jiaobei-piece:nth-child(2) .moon-block{animation-delay:.08s}
+@keyframes practice-toss{0%{transform:translateY(0) rotate(-10deg)}35%{transform:translateY(-40px) rotate(130deg) scale(.9)}72%{transform:translateY(8px) rotate(340deg)}100%{transform:translateY(0) rotate(350deg)}}
+.jiaobei-result{text-align:center;max-width:100%;min-height:96px;display:flex;align-items:center;flex-direction:column;gap:6px}
+.jiaobei-result__label{font:600 clamp(21px,4vw,29px)/1.5 var(--display);color:#f5d58a}
+.jiaobei-result p{font-size:var(--fs-sm);color:#fff0d4}
+.jiaobei-meanings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.jiaobei-meanings article{border:1px solid var(--line);padding:18px 12px;text-align:center;background:var(--surface-2);border-radius:6px}
+.meaning-pair{gap:6px;margin:4px auto 20px}
+.meaning-pair .moon-block{width:48px;height:32px;box-shadow:0 4px 6px #3e171733}
+.meaning-pair .moon-block::after{inset:3px 4px 5px}
+.jiaobei-meanings h3{font-size:var(--fs-md);line-height:1.5;color:var(--lacquer-deep);font-weight:600}
+.jiaobei-meanings p{font-size:var(--fs-sm);color:var(--ink-2);margin:8px auto 0}
+.journal-paper{position:relative;border:4px double var(--frame-gold);background:linear-gradient(120deg,var(--surface),var(--surface-2));padding:clamp(20px,4vw,38px)}
+.journal-paper__top{text-align:center;margin-bottom:18px}
+.journal-paper__top .lotus{width:62px;margin:0 auto 6px;color:var(--gold)}
+.journal-paper__top h2{margin-bottom:4px}
+.journal-paper__top p{margin:auto;color:var(--ink-2)}
+.journal-label{display:grid;gap:7px;margin-bottom:16px;color:var(--lacquer-deep);font-weight:600}
+.journal-label textarea,.journal-label select{width:100%;min-width:0;padding:12px;border:1px solid var(--line-strong);border-radius:4px;font:400 var(--fs-md)/1.65 var(--sans);background:var(--surface);color:var(--ink);resize:vertical}
+.journal-history__head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:16px}
+.journal-history__head h2{margin:0}
+.journal-entry{border-top:1px solid var(--line-strong);padding:18px 0}
+.journal-entry:last-child{padding-bottom:0}
+.journal-entry__meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:var(--fs-sm);color:var(--gold);font-weight:600}
+.journal-entry__wish,.journal-entry__action{overflow-wrap:anywhere;white-space:pre-wrap;margin:8px 0;max-width:100%;color:var(--ink)}
+.journal-entry__action{font-size:var(--fs-sm);color:var(--ink-2)}
+.journal-entry .practice-actions{justify-content:flex-start;margin-top:12px}
+.journal-entry .practice-btn{min-height:44px;padding:6px 14px;font-size:var(--fs-sm)}
+@media(max-width:560px){.practice{padding-block:18px 38px}.practice-options{grid-template-columns:repeat(2,minmax(0,1fr))}.practice-options--three{grid-template-columns:1fr}.meditation-room{min-height:420px}.meditation-room__body{padding:27px 14px}.jiaobei-meanings{grid-template-columns:1fr}.jiaobei-piece{min-width:80px}.moon-block{width:86px;height:58px}.jiaobei-pair{gap:12px}.practice-btn{padding-inline:16px}}
+@media(prefers-reduced-motion:reduce){.jiaobei-stage[data-tossing] .moon-block{animation:none!important}}html[data-still] .jiaobei-stage[data-tossing] .moon-block{animation:none!important}
+
+[data-journal-fields]{border:0;margin:0;padding:0;min-width:0}
