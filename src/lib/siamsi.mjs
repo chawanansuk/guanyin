@@ -1,4 +1,4 @@
-// ตรรกะของหน้าเซียมซี: สุ่มใบ จำใบของวัน วัดแรงเขย่า
+// ตรรกะของหน้าเซียมซี: สุ่มใบ จำใบของรอบ 7 วัน วัดแรงเขย่า
 // ไม่แตะ DOM เพื่อให้ทดสอบด้วย node --test ได้ (tests/siamsi.test.mjs)
 
 const KEY = 'siamsi:today';
@@ -22,18 +22,32 @@ export function dayKey(now) {
   return new Date(now.getTime() + BANGKOK_OFFSET_MS).toISOString().slice(0, 10);
 }
 
-/** ใบที่เสี่ยงได้วันนี้ ถ้าไม่มี ข้ามวันแล้ว อ่านไม่ได้ หรือใบนั้นไม่อยู่ในชุดที่เผยแพร่ คืน null */
-export function loadToday(storage, now, numbers) {
+/** เสี่ยงได้หนึ่งครั้งในกี่วัน นับตามวันที่ของกรุงเทพฯ: เสี่ยงวันที่ 1 เสี่ยงใหม่ได้วันที่ 8 */
+export const WAIT_DAYS = 7;
+const addDays = (day, count) => new Date(Date.parse(`${day}T00:00:00Z`) + count * 864e5).toISOString().slice(0, 10);
+
+/** รอบของใบที่เสี่ยงในวันนั้น: next คือวันแรกที่เสี่ยงใหม่ได้ */
+export function makeDraw(n, now) {
+  const day = dayKey(now);
+  return {n, day, next: addDays(day, WAIT_DAYS)};
+}
+export const isWaiting = (draw, now) => !!draw && dayKey(now) >= draw.day && dayKey(now) < draw.next;
+
+/** ใบที่ยังอยู่ในรอบ 7 วัน ถ้าไม่มี ครบรอบแล้ว อ่านไม่ได้ หรือใบนั้นไม่อยู่ในชุดที่เผยแพร่ คืน null */
+export function loadDraw(storage, now, numbers) {
   try {
     const saved = JSON.parse(storage.getItem(KEY));
-    if (saved && saved.day === dayKey(now) && Number.isInteger(saved.n) && numbers.includes(saved.n)) return saved.n;
+    if (saved && /^\d{4}-\d{2}-\d{2}$/.test(saved.day) && Number.isInteger(saved.n) && numbers.includes(saved.n)) {
+      const draw = {n: saved.n, day: saved.day, next: addDays(saved.day, WAIT_DAYS)};
+      if (isWaiting(draw, now)) return draw;
+    }
   } catch {}
   return null;
 }
 
-/** จำใบของวันนี้ไว้ในเครื่อง เก็บไม่ได้ก็ไม่เป็นไร (เช่นโหมดส่วนตัว) */
-export function saveToday(storage, n, now) {
-  try { storage.setItem(KEY, JSON.stringify({day: dayKey(now), n})); } catch {}
+/** จำใบที่เสี่ยงได้ไว้ในเครื่อง คืน false ถ้าเก็บไม่ได้ (เช่นโหมดส่วนตัว) */
+export function saveDraw(storage, n, now) {
+  try { storage.setItem(KEY, JSON.stringify({day: dayKey(now), n})); return true; } catch { return false; }
 }
 
 /**

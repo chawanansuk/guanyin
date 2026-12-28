@@ -88,6 +88,7 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
         <a class="btn btn--ghost" data-save download href="">{t.save}</a>
         <button class="btn btn--ghost" type="button" data-again>{t.again}</button>
       </div>
+      <p class="result__next" data-next hidden></p>
       <p class="result__note">{t.note}</p>
       <p class="result__links">{t.links.map(([href, text], i) => <>{i > 0 && ' · '}<a href={href}>{text}</a></>)}</p>
     </section>

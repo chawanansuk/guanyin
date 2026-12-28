@@ -103,6 +103,7 @@
 
 .result__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-6); }
 .result__actions .btn { border-radius: var(--radius-pill); }
+.result__next { margin: var(--space-4) 0 0; text-align: center; font-weight: 600; color: var(--ink); }
 .result__note, .result__links { margin: var(--space-3) 0 0; text-align: center; font-size: var(--fs-sm); }
 .result__note { opacity: .8; }
 

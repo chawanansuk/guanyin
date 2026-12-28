@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {drawLot, dayKey, loadToday, saveToday, ShakeMeter} from '../src/lib/siamsi.mjs';
+import {drawLot, dayKey, loadDraw, saveDraw, makeDraw, isWaiting, ShakeMeter} from '../src/lib/siamsi.mjs';
 
 const all = Array.from({length: 100}, (_, i) => i + 1);
 function seeded(seed) { // mulberry32
@@ -28,25 +28,30 @@ test('dayKey follows Bangkok time', () => {
   assert.equal(dayKey(new Date('2026-12-26T16:59:00Z')), '2026-12-26');
   assert.equal(dayKey(new Date('2026-12-26T17:00:00Z')), '2026-12-27');
 });
-test('today’s lot is remembered for the day only', () => {
-  const s = memory(), now = new Date('2026-12-26T03:00:00Z');
-  saveToday(s, 27, now);
+test('หนึ่งใบต่อ 7 วัน นับวันที่ตามเวลากรุงเทพฯ', () => {
+  const s = memory(), now = new Date('2026-12-26T16:30:00Z');       // 23:30 น. วันที่ 26 ที่กรุงเทพฯ
+  assert.equal(saveDraw(s, 27, now), true);
   assert.equal(s.m.get('siamsi:today'), '{"day":"2026-12-26","n":27}');
-  assert.equal(loadToday(s, new Date('2026-12-26T15:00:00Z'), all), 27);
-  assert.equal(loadToday(s, new Date('2026-12-26T17:00:00Z'), all), null);
-  assert.equal(loadToday(s, now, [1, 2, 3]), null);
+  const draw = {n: 27, day: '2026-12-26', next: '2027-01-02'};
+  assert.deepEqual(loadDraw(s, now, all), draw);
+  assert.deepEqual(makeDraw(27, now), draw);
+  assert.deepEqual(loadDraw(s, new Date('2027-01-01T16:59:00Z'), all), draw);   // 23:59 น. ก่อนครบรอบ
+  assert.equal(loadDraw(s, new Date('2027-01-01T17:00:00Z'), all), null);       // เที่ยงคืนวันที่ 2: เสี่ยงใหม่ได้
+  assert.equal(loadDraw(s, new Date('2026-12-25T03:00:00Z'), all), null);       // นาฬิกาเครื่องถอยหลัง: ไม่ล็อกค้าง
+  assert.equal(loadDraw(s, now, [1, 2, 3]), null);
+  assert.equal(isWaiting(null, now), false);
 });
 test('garbage or missing storage gives no lot and no error', () => {
   const s = memory(), now = new Date('2026-12-26T03:00:00Z');
-  assert.equal(loadToday(s, now, all), null);
-  for (const junk of ['x', '{"day":"2026-12-26"}', '{"day":"2026-12-26","n":"27"}', 'null', '[]']) {
+  assert.equal(loadDraw(s, now, all), null);
+  for (const junk of ['x', '{"day":"2026-12-26"}', '{"day":"2026-12-26","n":"27"}', '{"day":"zzz","n":27}', '{"day":"2026-99-99","n":27}', 'null', '[]']) {
     s.setItem('siamsi:today', junk);
-    assert.equal(loadToday(s, now, all), null, junk);
+    assert.equal(loadDraw(s, now, all), null, junk);
   }
-  assert.equal(loadToday(broken, now, all), null);
-  assert.doesNotThrow(() => saveToday(broken, 5, now));
-  assert.equal(loadToday(undefined, now, all), null);
-  assert.doesNotThrow(() => saveToday(undefined, 5, now));
+  for (const bad of [broken, undefined]) {
+    assert.equal(loadDraw(bad, now, all), null);
+    assert.equal(saveDraw(bad, 5, now), false);
+  }
 });
 test('ShakeMeter completes after 2200 ms of strong shaking', () => {
   const m = new ShakeMeter(); let p = 0;

@@ -1,6 +1,6 @@
 // ส่วนที่ทำงานในเบราว์เซอร์ของหน้าเซียมซี: สถานะหน้า เซนเซอร์ ปุ่มกดค้าง เสียง
 // ตรรกะที่ทดสอบได้อยู่ใน siamsi.mjs
-import {drawLot, loadToday, saveToday, ShakeMeter, tossBlocks, addHistory, loadHistory, clearHistory} from './siamsi.mjs';
+import {drawLot, loadDraw, saveDraw, makeDraw, isWaiting, ShakeMeter, tossBlocks, addHistory, loadHistory, clearHistory} from './siamsi.mjs';
 import {hanNumber, SIAMSI, fill, siamsiCard, type SiamsiLang} from './siamsi-text';
 
 type State = 'ready' | 'shaking' | 'out' | 'slip';
@@ -16,6 +16,17 @@ function setup(root: HTMLElement) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const storage = (() => { try { return window.localStorage; } catch { return undefined; } })();
   let meter = new ShakeMeter(), state: State = 'ready', lot = 0, holding = false, frame = 0, lastInput = 0, starting = false;
+
+  // ---------- เสี่ยงได้หนึ่งครั้งใน 7 วัน (จำในเครื่องผู้ใช้ ถ้าเก็บไม่ได้ให้จำเท่าที่หน้ายังเปิดอยู่) ----------
+  type Draw = {n: number; day: string; next: string};
+  let unsaved: Draw | null = null, redrawing = false;   // redrawing: ไม้ปวยคว่ำคู่ ให้เขย่าใหม่ในรอบเดิมได้
+  const held = (): Draw | null => loadDraw(storage, new Date(), numbers) ?? (isWaiting(unsaved, new Date()) ? unsaved : null);
+  const dateText = (day: string) => fill(t.date, {d: Number(day.slice(8)), m: t.months[Number(day.slice(5, 7)) - 1]});
+  function showWait() {
+    const draw = held(), next = q('[data-next]');
+    q('[data-again]').hidden = !!draw; next.hidden = !draw;
+    next.textContent = draw ? fill(t.next, {date: dateText(draw.next)}) : '';
+  }
 
   function set(next: State) { state = next; root.dataset.state = next; if (next !== 'shaking') { root.removeAttribute('data-active'); cancelAnimationFrame(frame); } }
   function paint(p: number) { stage.style.setProperty('--p', p.toFixed(3)); meterBar.setAttribute('aria-valuenow', String(Math.round(p * 100))); }
@@ -48,8 +59,11 @@ function setup(root: HTMLElement) {
   // ---------- เขย่า ----------
   function finish() {
     if (state !== 'shaking') return;           // เขย่าต่อหรือกดซ้ำหลังติ้วออก: ไม่สุ่มซ้ำ
+    const now = new Date(), before = held();
+    if (before && !redrawing) return void showSlip(before.n, t.current);   // เสี่ยงไปแล้วจากอีกแท็บ
+    redrawing = false;
     lot = drawLot(numbers);
-    saveToday(storage, lot, new Date());
+    unsaved = saveDraw(storage, lot, now) ? null : makeDraw(lot, now);
     holding = false;
     void loadSlip(lot);                        // โหลดใบรอไว้ระหว่างที่ติ้วเลื่อนขึ้น
     q('[data-chosen-no]').textContent = String(lot);
@@ -84,6 +98,8 @@ function setup(root: HTMLElement) {
     try { await start(); } finally { starting = false; }
   }
   async function start() {
+    const before = held();
+    if (before && !redrawing) return void showSlip(before.n, t.current);
     // iPhone: ต้องขอสิทธิ์เซนเซอร์จากการแตะของผู้ใช้ ปฏิเสธก็ยังกดปุ่มค้างได้
     const ask = (window.DeviceMotionEvent as any)?.requestPermission;
     let sensor = 'DeviceMotionEvent' in window;
@@ -140,7 +156,7 @@ function setup(root: HTMLElement) {
     list.replaceChildren(...rows.map(({n, day}) => {
       const li = document.createElement('li'), a = document.createElement('a'), when = document.createElement('span');
       a.href = `${base}/${n}`; a.textContent = fill(t.lot, {n});
-      when.textContent = fill(t.date, {d: Number(day.slice(8)), m: t.months[Number(day.slice(5, 7)) - 1]});
+      when.textContent = dateText(day);
       li.append(a, when); return li;
     }));
   }
@@ -192,7 +208,7 @@ function setup(root: HTMLElement) {
     q<HTMLAnchorElement>('[data-permalink]').href = `${base}/${n}`;
     const save = q<HTMLAnchorElement>('[data-save]'), savedCard = siamsiCard(n, lang);
     save.href = savedCard.href; save.download = savedCard.filename;
-    set('slip');
+    showWait(); set('slip');
     if (!quiet) box.focus({preventScroll: true});   // ปุ่มที่เพิ่งกดถูกซ่อนไปแล้ว: ย้ายโฟกัสมาที่ช่องใบระหว่างรอ
     const slip = await loadSlip(n);
     if (turn !== showing) return;               // ผู้ใช้กดเสี่ยงใหม่ระหว่างรอ
@@ -204,7 +220,7 @@ function setup(root: HTMLElement) {
     }
     box.replaceChildren(slip.cloneNode(true));
     markTopic(box);
-    if (quiet) return;                          // ใบของวันตอนเปิดหน้า: ไม่ย้ายโฟกัสและไม่เลื่อนจอ
+    if (quiet) return;                          // ใบของรอบนี้ตอนเปิดหน้า: ไม่ย้ายโฟกัสและไม่เลื่อนจอ
     box.focus({preventScroll: true});
     root.scrollIntoView({block: 'start', behavior: calm.matches ? 'auto' : 'smooth'});
   }
@@ -221,12 +237,13 @@ function setup(root: HTMLElement) {
   const open = () => { if (state !== 'out') return; addHistory(storage, lot, new Date()); renderHistory(); void showSlip(lot, t.yours); };
   openBtn.addEventListener('click', open);
   q('[data-open-skip]').addEventListener('click', open);
-  redrawBtn.addEventListener('click', () => void begin());
+  redrawBtn.addEventListener('click', () => { redrawing = true; void begin(); });
   tossBtn.addEventListener('click', toss);
   q('[data-history-clear]').addEventListener('click', () => { clearHistory(storage); renderHistory(); });
   q('[data-again]').addEventListener('click', () => { showing++; set('ready'); q<HTMLButtonElement>('[data-start]').focus({preventScroll: true}); stage.scrollIntoView({block: 'center', behavior: calm.matches ? 'auto' : 'smooth'}); });
 
   renderHistory();
-  const today = loadToday(storage, new Date(), numbers);
-  if (today) void showSlip(today, t.today, true);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) showWait(); });   // เปิดหน้าค้างไว้จนครบรอบ
+  const current = held();
+  if (current) void showSlip(current.n, t.current, true);
 }
