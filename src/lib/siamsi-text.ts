@@ -1,10 +1,10 @@
 // ข้อความที่หน้าเซียมซีใช้ร่วมกัน (ไทยและจีน) — หน้า ใบ และสคริปต์ในเบราว์เซอร์อ่านจากที่นี่ที่เดียว
 export type SiamsiLang = 'th' | 'zh';
-/** รูปใบที่ใช้แสดงและบันทึก: ฉบับไทยใช้ภาพไพ่จีนโบราณแบบไม่มีตัวอักษร ฉบับจีนใช้รูปใบที่มีข้อความ */
+/** ภาพไพ่ประจำใบ (ไม่มีตัวอักษร) ที่แสดงบนหน้าใบ */
+export const siamsiArt = (n: number) => `/siamsi-ancient/${n}.webp`;
+/** รูปที่ได้จากปุ่มบันทึก: ภาพไพ่คู่กับเลขใบและข้อแนะนำ สร้างด้วย scripts/build-siamsi-cards.mjs */
 export function siamsiCard(n: number, lang: SiamsiLang) {
-  return lang === 'zh'
-    ? {href: `/siamsi-card/zh-${n}.jpg`, filename: `siamsi-${n}.jpg`}
-    : {href: `/siamsi-ancient/${n}.webp`, filename: `siamsi-${n}.webp`};
+  return {href: `/siamsi-card/${lang === 'zh' ? 'zh-' : ''}${n}.jpg`, filename: `siamsi-${n}.jpg`};
 }
 export const GRADE_TH = {'上': 'ใบดี', '中': 'ใบกลาง', '下': 'ใบให้เพิ่มความรอบคอบ'} as const;
 export const GRADE_ZH = {'上': '上籤', '中': '中籤', '下': '宜多謹慎'} as const;
