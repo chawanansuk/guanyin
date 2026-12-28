@@ -2,6 +2,8 @@
 export type SiamsiLang = 'th' | 'zh';
 /** ภาพไพ่ประจำใบ (ไม่มีตัวอักษร) ที่แสดงบนหน้าใบ */
 export const siamsiArt = (n: number) => `/siamsi-ancient/${n}.webp`;
+/** ภาพเดียวกันขนาดเล็กสำหรับแสดงในหน้า แตะแล้วจึงเปิดขนาดเต็ม */
+export const siamsiArtSmall = (n: number) => `/siamsi-ancient/sm-${n}.webp`;
 /** รูปที่ได้จากปุ่มบันทึก: ภาพไพ่คู่กับเลขใบและข้อแนะนำ สร้างด้วย scripts/build-siamsi-cards.mjs */
 export function siamsiCard(n: number, lang: SiamsiLang) {
   return {href: `/siamsi-card/${lang === 'zh' ? 'zh-' : ''}${n}.jpg`, filename: `siamsi-${n}.jpg`};
@@ -55,7 +57,7 @@ const th = {
   // บนใบ
   artOpen: 'เปิดภาพเซียมซีใบที่ {n} ขนาดเต็ม (เปิดแท็บใหม่)', artAlt: 'ภาพไพ่จีนโบราณประจำใบที่ {n} เรื่อง {title}', artHint: 'แตะภาพเพื่อเปิดขนาดเต็ม',
   poemLabel: 'กลอนภาษาจีน', meaning: 'ความหมายของกลอน', reading: 'คำทำนายโดยรวม', advice: 'ข้อแนะนำ',
-  topics: 'รายเรื่อง', picked: 'เรื่องที่คุณถาม', more: 'อ่านเรื่องขอพรตามธรรมเนียมของตำหนัก',
+  poem: 'กลอนจีนและความหมาย', topics: 'คำทำนายรายเรื่อง', topicsOther: 'เรื่องอื่น ๆ', picked: 'เรื่องที่คุณถาม', more: 'อ่านเรื่องขอพรตามธรรมเนียมของตำหนัก',
   foot: ['เซียมซีกวนอิมตามตำราดั้งเดิม', 'ใช้เป็นข้อคิดประกอบการตัดสินใจ เรื่องสุขภาพและกฎหมายควรปรึกษาผู้เชี่ยวชาญ'],
 };
 const zh: typeof th = {
@@ -88,7 +90,7 @@ const zh: typeof th = {
   saveLot: '儲存此籤圖片', lotTitle: '觀音靈籤 第 {n} 籤',
   artOpen: '開啟第 {n} 籤大圖（新分頁）', artAlt: '第 {n} 籤古風圖：{title}', artHint: '點圖片可看大圖',
   poemLabel: '籤詩', meaning: '', reading: '籤意', advice: '建議',
-  topics: '', picked: '', more: '延伸閱讀：依心願參拜',
+  poem: '籤詩', topics: '', topicsOther: '', picked: '', more: '延伸閱讀：依心願參拜',
   foot: ['觀音靈籤 傳統一百籤', '僅供參考；健康與法律事務請諮詢專業人士。'],
 };
 export const SIAMSI = {th, zh};

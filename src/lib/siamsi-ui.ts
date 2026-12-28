@@ -161,15 +161,16 @@ function setup(root: HTMLElement) {
     }));
   }
 
-  // ---------- เรื่องที่ถาม: ยกบรรทัดของเรื่องนั้นขึ้นบนสุดของ "รายเรื่อง" ----------
+  // ---------- เรื่องที่ถาม: ยกบรรทัดของเรื่องนั้นขึ้นมาไว้ใต้ภาพ ----------
   const TOPIC_KEY = 'siamsi:topic';
   const pickedTopic = () => root.querySelector<HTMLInputElement>('[data-topics] input:checked')?.value ?? '';
   function markTopic(box: HTMLElement) {
-    const list = box.querySelector('[data-topic-list]'), id = pickedTopic();
+    const list = box.querySelector('[data-topic-list]'), answer = box.querySelector<HTMLElement>('[data-answer]'), id = pickedTopic();
     const row = id && list ? list.querySelector<HTMLElement>(`[data-topic="${id}"]`) : null;
-    if (!list || !row) return;
-    row.dataset.picked = ''; row.querySelector<HTMLElement>('[data-picked-label]')!.hidden = false;
-    list.prepend(row);
+    if (!answer || !row) return;
+    answer.querySelector('[data-answer-list]')!.append(row); answer.hidden = false;
+    const rest = box.querySelector<HTMLElement>('[data-topics-title]')!;
+    rest.textContent = rest.dataset.other!;
   }
   root.querySelector('[data-topics]')?.addEventListener('change', () => { try { storage?.setItem(TOPIC_KEY, pickedTopic()); } catch {} });
   try {   // กลับมาเปิดหน้า: จำเรื่องที่เลือกไว้ล่าสุด

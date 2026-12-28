@@ -1,7 +1,7 @@
 ---
 // ใบเซียมซี 1 ใบ ใช้ทั้งในหน้าเขย่า (ดึงจากหน้าของใบ) และหน้าของใบ ทั้งไทยและจีน
 import Lotus from './Lotus.astro';
-import {GRADE_TH, GRADE_ZH, SIAMSI, TOPICS, fill, hanNumber, siamsiArt, type SiamsiLang} from '../lib/siamsi-text';
+import {GRADE_TH, GRADE_ZH, SIAMSI, TOPICS, fill, hanNumber, siamsiArt, siamsiArtSmall, type SiamsiLang} from '../lib/siamsi-text';
 interface Props {
   lot: {n:number; grade:'上'|'中'|'下'; title_zh:string; title_th:string; title_note_th:string;
         poem_zh:string[]; poem_th:string[]; reading_th:string; advice_th:string;
@@ -23,7 +23,7 @@ const artwork = siamsiArt(lot.n);
 
   <figure class="slip__artwork">
     <a href={artwork} target="_blank" rel="noopener" aria-label={fill(t.artOpen, {n: lot.n})}>
-      <img src={artwork} alt={fill(t.artAlt, {n: lot.n, title: zh ? lot.title_zh : lot.title_th})} width="864" height="1296" loading="eager" decoding="async" />
+      <img src={siamsiArtSmall(lot.n)} alt={fill(t.artAlt, {n: lot.n, title: zh ? lot.title_zh : lot.title_th})} width="600" height="900" loading="eager" decoding="async" />
     </a>
     <figcaption>{t.artHint}</figcaption>
   </figure>
@@ -33,32 +33,40 @@ const artwork = siamsiArt(lot.n);
     <p class="slip__story-th">{zh ? lot.story_zh : <><strong>{lot.title_th}</strong> · {lot.title_note_th}</>}</p>
   </div>
 
-  <div class="slip__poem han" lang="zh-Hant" aria-label={t.poemLabel}>
-    {lot.poem_zh.map(line => <p>{line}</p>)}
-  </div>
-
-  {!zh && <section class="slip__part">
-    <h3>{t.meaning}</h3>
-    <ol class="slip__lines">{lot.poem_th.map(line => <li>{line}</li>)}</ol>
-  </section>}
-  <section class="slip__part">
-    <h3>{t.reading}</h3>
-    <p>{zh ? lot.reading_zh : lot.reading_th}</p>
-  </section>
-  {!zh && <section class="slip__part slip__topics">
-    <h3>{t.topics}</h3>
-    <ul data-topic-list>
-      {TOPICS.map(k => <li data-topic={k.id}>
-        <strong>{k.th}</strong><em data-picked-label hidden>{t.picked}</em>
-        <span>{lot.topics_th[k.id]}</span>
-        <a href={`/wish/${k.wish}`} aria-label={`${t.more}: ${k.th}`}>{t.more} →</a>
-      </li>)}
-    </ul>
+  {/* คำตอบของเรื่องที่ถาม: ว่างไว้ สคริปต์ของหน้าเขย่ายกบรรทัดจาก "รายเรื่อง" มาใส่ */}
+  {!zh && <section class="slip__part slip__topics slip__answer" data-answer hidden>
+    <h3>{t.picked}</h3>
+    <ul data-answer-list></ul>
   </section>}
   <section class="slip__advice">
     <h3>{t.advice}</h3>
     <p>{zh ? lot.advice_zh : lot.advice_th}</p>
   </section>
+  <section class="slip__part">
+    <h3>{t.reading}</h3>
+    <p>{zh ? lot.reading_zh : lot.reading_th}</p>
+  </section>
+
+  {!zh && <details class="slip__more slip__topics">
+    <summary data-topics-title data-other={t.topicsOther}>{t.topics}</summary>
+    <ul data-topic-list>
+      {TOPICS.map(k => <li data-topic={k.id}>
+        <strong>{k.th}</strong>
+        <span>{lot.topics_th[k.id]}</span>
+        <a href={`/wish/${k.wish}`} aria-label={`${t.more}: ${k.th}`}>{t.more} →</a>
+      </li>)}
+    </ul>
+  </details>}
+  <details class="slip__more" open={zh}>
+    <summary>{t.poem}</summary>
+    <div class="slip__poem han" lang="zh-Hant" role="group" aria-label={t.poemLabel}>
+      {lot.poem_zh.map(line => <p>{line}</p>)}
+    </div>
+    {!zh && <section class="slip__part">
+      <h3>{t.meaning}</h3>
+      <ol class="slip__lines">{lot.poem_th.map(line => <li>{line}</li>)}</ol>
+    </section>}
+  </details>
 
   <footer class="slip__foot">
     <p>{t.foot[0]}</p>

@@ -98,7 +98,7 @@
 .slip__lines li + li { margin-top: 2px; }
 .slip__lines li::before { content: counter(line); font: 500 var(--fs-label)/1.9 var(--sans); color: var(--gold); }
 .slip__advice { padding: var(--space-4); border-left: 3px solid var(--gold-bright); background: var(--gold-soft); border-radius: 0 var(--radius) var(--radius) 0; }
-.slip__foot { margin-top: var(--space-6); padding-top: var(--space-4); border-top: 1px solid var(--line); font: 400 var(--fs-caption)/1.6 var(--sans); color: var(--ink); opacity: .8; text-align: center; }
+.slip__foot { margin-top: 0; padding-top: var(--space-4); border-top: 1px solid var(--line); font: 400 var(--fs-caption)/1.6 var(--sans); color: var(--ink); opacity: .8; text-align: center; }
 .slip__foot p { margin: 0; }
 
 .result__actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-top: var(--space-6); }
@@ -261,14 +261,24 @@ html[data-still] .oracle *{animation:none!important;transition:none!important}
 .slip__topics li { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; padding: 12px 0; border-top: 1px solid var(--line); text-align: left; }
 .slip__topics li:first-child { border-top: 0; }
 .slip__topics strong { font: 600 var(--fs-sm)/1.4 var(--sans); color: var(--lacquer-deep); }
-.slip__topics em { font: 500 var(--fs-label)/1.6 var(--sans); font-style: normal; color: var(--gold); }
 .slip__topics span { grid-column: 1 / -1; line-height: 1.65; }
 .slip__topics a { grid-column: 1 / -1; display: inline-flex; align-items: center; min-height: 32px; font: 500 var(--fs-label)/1.4 var(--sans); color: var(--lacquer-deep); }
-.slip__topics li[data-picked] { margin-inline: -12px; padding-inline: 12px; background: var(--gold-glow); border-radius: var(--radius-sm, 6px); border-top-color: transparent; }
-.slip__topics li[data-picked] + li { border-top-color: transparent; }
 
 /* ภาพใบเซียมซีฉบับโบราณ: เปิดได้เต็มขนาดและไม่บังข้อความสำหรับการอ่าน */
-.slip__artwork { margin: var(--space-6) auto 0; text-align: center; }
+.slip__artwork { max-width: 240px; margin: var(--space-6) auto 0; text-align: center; }
+/* เรื่องที่ถาม: ขึ้นก่อนทุกอย่าง · ส่วนที่พับไว้: รายเรื่องและกลอน */
+.slip__answer[hidden] { display: none; }
+.slip__answer { padding: var(--space-4); border: 1px solid var(--frame-gold, var(--gold-line)); border-radius: var(--radius); }
+.slip__answer li { padding: 0; }
+.slip__answer span { font-family: var(--reading); font-size: var(--fs-md); line-height: 1.75; }
+.slip__more { border-top: 1px solid var(--line); }
+.slip__advice ~ .slip__part { margin-bottom: var(--space-6); }
+.slip__more summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; cursor: pointer; list-style: none; font: 600 var(--fs-sm)/1.4 var(--sans); color: var(--lacquer-deep); }
+html[lang^="zh"] .slip__more summary { font-weight: 400; font-size: var(--fs-md); }
+.slip__more summary::-webkit-details-marker { display: none; }
+.slip__more summary::after { content: ""; width: 9px; height: 9px; margin-right: 6px; border: solid var(--gold); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); }
+.slip__more[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.slip__more[open] { padding-bottom: var(--space-4); }
 .slip__artwork a { display: block; border: 1px solid var(--frame-gold, var(--gold-line)); border-radius: 3px; overflow: hidden; box-shadow: 0 5px 18px #4f0d1724; }
 .slip__artwork img { display: block; width: 100%; height: auto; margin: 0; }
 .slip__artwork figcaption { margin-top: var(--space-2); color: var(--ink); font: 400 var(--fs-caption)/1.5 var(--sans); }
