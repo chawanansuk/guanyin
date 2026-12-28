@@ -4,6 +4,8 @@ import Lotus from './Lotus.astro';
 import PracticeLinks from './PracticeLinks.astro';
 import PracticeWeek from './PracticeWeek.astro';
 import {ROUNDS} from '../lib/chant.mjs';
+import {allPang,displayName} from '../lib/pang';
+import pangChants from '../data/pang-chant.json';
 import type {Lang} from '../i18n';
 import '../styles/practice.css';
 interface Props {lang:Lang}
@@ -19,6 +21,14 @@ const chants=[
 const title=t('ห้องสวดมนต์ออนไลน์','線上誦念');
 const desc=t('สวดพระนามเจ้าแม่กวนอิมตามจังหวะไม้ปลา มีเพลงคลอและวงลูกประคำนับจบ เลือก 3 ถึง 108 จบ','隨木魚節拍誦念觀音聖號，附伴奏與念珠計數，可選 3 至 108 遍。');
 const base=zh?'/zh':'';
+// เพลงยาวสร้างจาก scripts/render-long-music.py
+const songs=[
+ {src:'/audio/long-putuo-sea.m4a',seconds:495,name:t('ทะเลผู่โถว','普陀海'),desc:t('ขลุ่ย พิณ และเครื่องสาย เคล้าเสียงคลื่น','笛、豎琴與弦樂，伴海浪聲')},
+ {src:'/audio/long-moon-water.m4a',seconds:549,name:t('จันทร์ในน้ำ','水中月'),desc:t('ขลุ่ยไม้ไผ่กับพิณ ช้าและนิ่ง เคล้าเสียงสายน้ำ','竹笛與箏，緩慢安靜，伴流水聲')},
+ {src:'/audio/long-lotus-dawn.m4a',seconds:381,name:t('บัวยามเช้า','曉蓮'),desc:t('เปียโน เครื่องสาย และขลุ่ย อบอุ่น ไหวเอนเบา ๆ','鋼琴、弦樂與笛，溫暖輕柔')},
+];
+const forms=(await allPang()).flatMap(p=>{const m=(pangChants as Record<string,any>)[p.data.slug]?.music;return m?.src?[{src:m.src,seconds:m.seconds,name:zh?m.title_zh:m.title_th,of:zh?p.data.name_zh:displayName(p)}]:[]});
+const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.seconds,0)/60);
 ---
 <BaseLayout lang={lang} title={title} description={desc} breadcrumbs={[{label:t('หน้าแรก','首頁'),href:base||'/'},{label:t('การบูชา','參拜'),href:base+'/worship'},{label:title,href:base+'/chanting'}]}>
  <div class="wrap practice chanting" data-chanting data-zh={zh?'':undefined}>
@@ -53,6 +63,22 @@ const base=zh?'/zh':'';
    </div></fieldset>
    <p class="practice-note">{t('ไม้ปลาเคาะหนึ่งครั้งต่อหนึ่งพยางค์ และลากพยางค์สุดท้ายก่อนขึ้นจบใหม่ เพลงคลอเรียบเรียงด้วยโปรแกรมจากเสียงเครื่องดนตรี ไม่มีเสียงผู้สวด','木魚一字一拍，末字拉長後接下一遍。伴奏以程式編配，無人聲領誦。')}</p>
    {!zh&&<p class="practice-note">คำอ่านเป็นแบบที่ใช้ทั่วไป หากร่วมพิธีให้ออกเสียงตามผู้นำสวด</p>}
+  </section>
+  <section class="practice-panel listen" data-listen>
+   <h2>{t('เพลงบรรเลงฟังยาว','靜心長曲')}</h2>
+   <p class="listen__intro">{t('เปิดฟังสบาย ๆ หรือเปิดคลอแล้วเลือก “เงียบ แตะนับเอง” เพื่อสวดตามจังหวะของคุณ','可靜聽，或播放後選「靜音，自行計數」，依自己的節奏誦念。')}</p>
+   <ul class="listen__list">
+    {songs.map((x,i)=><li><button type="button" data-song={i} aria-pressed="false"><b>{x.name}</b><small>{x.desc}</small><span>{Math.round(x.seconds/60)} {t('นาที','分鐘')}</span></button></li>)}
+    <li><button type="button" data-song="forms" aria-pressed="false"><b>{t('เพลงประจำปางต่อเนื่อง','三十三觀音樂曲連播')}</b><small>{t(forms.length+' เพลงเรียงตามปาง',forms.length+' 首，依次播放')}</small><span>{minutes(forms)} {t('นาที','分鐘')}</span></button></li>
+   </ul>
+   <p class="listen__now" data-now aria-live="polite"></p>
+   <audio data-player controls preload="none" src={songs[0].src}></audio>
+   <div class="listen__more">
+    <label><input type="checkbox" data-repeat/> {t('เล่นเพลงเดิมซ้ำ','單曲循環')}</label>
+    <button type="button" class="practice-btn practice-btn--ghost" data-next>{t('เพลงถัดไป','下一首')}</button>
+   </div>
+   <script type="application/json" data-queue set:html={JSON.stringify({songs,forms})}></script>
+   <p class="practice-note">{t('ทุกเพลงเรียบเรียงด้วยโปรแกรมจากเสียงเครื่องดนตรี FluidR3_GM (MIT)','樂曲均以程式編配，音色取自 FluidR3_GM（MIT 授權）。')}</p>
   </section>
   <PracticeWeek zh={zh}/>
   <section class="practice-panel practice-instructions">
@@ -91,4 +117,4 @@ const base=zh?'/zh':'';
   </dialog>
  </div>
 </BaseLayout>
-<script>import '../lib/chant-ui';</script>
+<script>import '../lib/chant-ui';import '../lib/listen-ui';</script>

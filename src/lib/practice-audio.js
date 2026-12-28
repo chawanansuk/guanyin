@@ -20,21 +20,24 @@ export async function ready(){
  await Promise.race([context.resume().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);
  return context.state==='running';
 }
-export function load(src){
+const decode=src=>fetch(src).then(r=>{if(!r.ok)throw Error(src);return r.arrayBuffer()}).then(b=>context.decodeAudioData(b));
+/** keep=false: ไม่เก็บไว้ในหน่วยความจำ ใช้กับเพลงหลายท่อน (ท่อนหนึ่งกินราว 20 MB หลังถอดรหัส) */
+export function load(src,keep=true){
+ if(!keep)return decode(src);
  if(!files.has(src)){
-  const job=fetch(src).then(r=>{if(!r.ok)throw Error(src);return r.arrayBuffer()}).then(b=>context.decodeAudioData(b));
+  const job=decode(src);
   job.catch(()=>files.delete(src));
   files.set(src,job);
  }
  return files.get(src);
 }
 /** เล่น buffer ที่เวลา at (วินาทีของ context) คืนตัวหยุดที่ค่อย ๆ เบาลง */
-export function play(buffer,{at=0,gain=1,loop=null}={}){
+export function play(buffer,{at=0,gain=1,loop=null,offset=0}={}){
  const source=context.createBufferSource(),volume=context.createGain();
  source.buffer=buffer;volume.gain.value=gain;
  if(loop){source.loop=true;if(loop.end){source.loopStart=loop.start;source.loopEnd=loop.end}}
  source.connect(volume).connect(context.destination);
- source.start(Math.max(at,context.currentTime));
+ source.start(Math.max(at,context.currentTime),offset);
  let over=false;source.onended=()=>{over=true};
  return {stop(fade=.8,when=0){
   if(over)return;

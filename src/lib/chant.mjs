@@ -2,7 +2,9 @@
 export const ROUNDS=[3,7,21,108];
 // ต้องตรงกับ TEMPI และ BEATS ใน scripts/render-chant-music.py
 export const TEMPI={slow:54,normal:72};
-export const ROUND_BEATS=8,MUSIC_BEATS=64;
+export const ROUND_BEATS=8,MUSIC_BEATS=64,MUSIC_PARTS=5;
+/** เพลงคลอท่อนที่ k เล่นครบห้าท่อนแล้ววนกลับท่อนแรก */
+export const musicSrc=(pace,k)=>'/audio/chant-'+(TEMPI[pace]?pace:'normal')+'-'+(k%MUSIC_PARTS+1)+'.mp3';
 export const beatSeconds=pace=>60/(TEMPI[pace]||TEMPI.normal);
 export const totalSeconds=(rounds,pace)=>rounds*ROUND_BEATS*beatSeconds(pace);
 export const aboutMinutes=(rounds,pace)=>Math.max(1,Math.round(totalSeconds(rounds,pace)/60));
