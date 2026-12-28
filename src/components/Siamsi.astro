@@ -47,12 +47,12 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
 
       <div class="siamsi-panel" data-show="ready">
         <p class="siamsi-panel__lead">{t.lead[0]}<br/>{t.lead[1]}</p>
+        <button class="btn btn--primary" type="button" data-start>{t.start}</button>
         {!zh && <fieldset class="topic" data-topics>
           <legend>{t.topicLegend}</legend>
           <label><input type="radio" name="siamsi-topic" value="" checked /><span>{t.topicAny}</span></label>
-          {TOPICS.map(k => <label><input type="radio" name="siamsi-topic" value={k.id} /><span>{k.th}</span></label>)}
+          {TOPICS.map(k => <label><input type="radio" name="siamsi-topic" value={k.id} aria-label={k.th} /><span>{k.short}</span></label>)}
         </fieldset>}
-        <button class="btn btn--primary" type="button" data-start>{t.start}</button>
       </div>
       <div class="siamsi-panel" data-show="shaking">
         <p class="siamsi-panel__lead" data-hint>{t.hintSensor}</p>

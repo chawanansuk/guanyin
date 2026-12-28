@@ -271,3 +271,12 @@ html[data-still] .oracle *{animation:none!important;transition:none!important}
 .slip__artwork a { display: block; border: 1px solid var(--frame-gold, var(--gold-line)); border-radius: 3px; overflow: hidden; box-shadow: 0 5px 18px #4f0d1724; }
 .slip__artwork img { display: block; width: 100%; height: auto; margin: 0; }
 .slip__artwork figcaption { margin-top: var(--space-2); color: var(--ink); font: 400 var(--fs-caption)/1.5 var(--sans); }
+
+/* ตัวเลือกเรื่องอยู่ใต้ปุ่มเริ่ม แถวเดียว: ปุ่มเริ่มต้องเห็นได้โดยไม่ต้องเลื่อนบนมือถือ */
+.topic { gap: 4px; margin: var(--space-4) calc(var(--space-3) * -1) 0; }
+.topic legend { margin-bottom: 6px; }
+.topic span { padding: 0 8px; font-size: 14px; white-space: nowrap; }
+@media (min-width: 420px) { .topic { gap: 8px; } .topic span { padding: 0 14px; font-size: var(--fs-sm); } }
+/* ลิงก์ตัวหนังสือ: พื้นที่แตะอย่างน้อย 44px */
+.siamsi__back a, .siamsi__pager a:not(.btn), .result__links a, .slip__topics a { display: inline-flex; align-items: center; min-height: 44px; }
+.siamsi__pager > a:last-child { justify-content: flex-end; }
