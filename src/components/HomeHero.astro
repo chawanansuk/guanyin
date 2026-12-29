@@ -54,7 +54,17 @@ const links = [
       <div class="signature" aria-hidden="true"><Lotus/></div>
       <p class="place">{zh ? '曼谷佛城二段路 · 11 巷與 12 巷之間' : 'พุทธมณฑลสาย 2 · ระหว่างซอย 11 กับ 12'}</p>
       <div class="time"><HoursBar lang={lang} embedded /></div>
-      <div class="actions"><RouteLink lang={lang} home /><a class="quiet-action" href={withLang('/blessings',lang)}>{zh?'今日祝福 →':'รับพรวันนี้ →'}</a></div>
+      <nav class="ritual-pair" aria-label={zh?'線上參拜':'เซียมซีและรับพร'}>
+        <a href={withLang('/siamsi',lang)}>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 12h18l-2 17H9zM11 12 7 4M14 12l-1-10M18 12l1-9M22 12l3-8M8 15h16M9 26h14M16 17l3 3-3 4-3-4z"/></svg>
+          <span>{zh?'觀音靈籤':'เซียมซี'}<small>{zh?'線上求籤':'เขย่าติ้ว 100 ใบ'}</small></span>
+        </a>
+        <a href={withLang('/blessings',lang)}>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 25Q5 14 16 3Q27 14 16 25ZM16 25Q4 24 3 11Q8 11 11 14M16 25Q28 24 29 11Q24 11 21 14M3 20Q7 28 16 28Q25 28 29 20M11 30h10"/></svg>
+          <span>{zh?'今日祝福':'รับพร'}<small>{zh?'製作祝福卡':'ทำการ์ดอวยพร'}</small></span>
+        </a>
+      </nav>
+      <div class="actions"><RouteLink lang={lang} home /></div>
     </div>
   </div>
 </section>
@@ -214,4 +224,20 @@ const links = [
  .ribbon a{gap:5px 12px;font-size:max(15px,var(--fs-sm))}.ribbon time{font-size:.95em}
 }
 @media(max-width:520px){:global(html[data-large-text]) .links{grid-template-columns:1fr}:global(html[data-large-text]) .links a{display:flex;align-items:center;border:none;gap:16px}}
+
+.ritual-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,410px);margin:0 auto 18px}
+.ritual-pair a{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 4px;min-height:72px;text-decoration:none;border-radius:9px;border:1px solid #edc27e;background:linear-gradient(136deg,#942735,#651222);box-shadow:inset 0 0 0 3px #741226,inset 0 0 0 4px #eec7836b;color:#ffedc2}
+.ritual-pair a+a{background:linear-gradient(136deg,#19554f,#103839);box-shadow:inset 0 0 0 3px #113e3a,inset 0 0 0 4px #eec7836b}
+.ritual-pair a:hover{filter:brightness(1.17)}
+.ritual-pair svg{width:34px;height:34px;stroke:#ffd78c;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.6;fill:none;flex-shrink:0}
+.ritual-pair span{text-align:start;font:600 21px/1.35 var(--sans)}
+.ritual-pair small{display:block;font:400 14px/1.45 var(--sans);color:#fff7e8}
+@media(max-width:970px){
+ .ritual-pair{gap:7px;margin-bottom:12px}
+ .ritual-pair a{gap:6px}
+ .ritual-pair svg{width:28px;height:28px}
+ .ritual-pair span{font-size:19px}
+}
+@media(max-width:799px){.intro{grid-row:1}.portrait{grid-row:2}}
+@media(max-width:350px){.ritual-pair svg{width:22px;height:22px}.ritual-pair small{font-size:13px}}
 </style>

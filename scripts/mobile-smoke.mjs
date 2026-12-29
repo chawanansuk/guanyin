@@ -26,6 +26,27 @@ const server=createServer((req,res)=>{
       const page=path=>frames.find(f=>f.getAttribute('src')==='/'+path+'.html').contentDocument;
       const expect=(ok,label)=>{if(!ok)throw Error(label)};
       try {
+       for(const f of frames){
+         const doc=f.contentDocument;
+         const path=f.getAttribute('src').slice(1,-5);
+         if(!['index','zh','siamsi','blessings','zh/blessings','siamsi/100'].includes(path))continue;
+         const prefix=path==='zh'||path.startsWith('zh/')?'/zh':'';
+         for(const kind of ['siamsi','blessings']){
+           const url=prefix+'/'+kind;
+           const find=selector=>doc.querySelector(selector+' a[href="'+url+'"]');
+           const visible=link=>link&&link.offsetWidth>0&&link.offsetHeight>=42;
+           expect(visible(find('.site-nav'))&&find('.site-foot'),'navigation '+url+' '+path);
+           if(Number(f.width)<950)expect(visible(find('.dock')),'mobile menu '+url);
+           if(path==='index'||path==='zh'){
+             const link=find('.ritual-pair');
+             expect(visible(link)&&link.getBoundingClientRect().bottom<Number(f.height)-64,'homepage shortcuts '+url+' '+f.width);
+           }
+           if(('/'+path).startsWith(url)){
+             expect(find('.site-nav').getAttribute('aria-current')==='page','active '+url);
+             expect(find('.dock').getAttribute('aria-current')==='location','active mobile '+url);
+           }
+         }
+       }
        for(const lang of ['','zh/']){
          const home=page(lang?'zh':'index'),directory=page(lang+'33-pang'),cal=page(lang+'calendar');
          const $=sel=>directory.querySelector(sel), date=sel=>cal.querySelector(sel);
