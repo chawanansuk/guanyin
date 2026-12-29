@@ -1,7 +1,7 @@
 ---
 import Observance from '../../components/Observance.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHero from '../../components/PageHero.astro';
+
 import EventList from '../../components/EventList.astro';
 import { getCollection } from 'astro:content';
 import { daysFromToday, isoDate, beYear } from '../../lib/format';
@@ -30,18 +30,18 @@ const schema = upcoming.filter(e => e.data.kind === 'shrine').map((e) => ({
   schema={schema}
   breadcrumbs={[{ label: 'หน้าแรก', href: '/' }, { label: 'ปฏิทิน', href: '/calendar' }]}
 >
-  <PageHero
-    eyebrow="ปฏิทิน"
-    title="วันสำคัญ"
-    lede="สามวันสำคัญที่สุดของเจ้าแม่กวนอิมคือ วันประสูติ 誕辰 · วันตรัสรู้ 成道 · วันออกบวช 出家 ทั้งสามตรงกับวัน ๑๙ ค่ำ ของเดือนจันทรคติจีนที่ต่างกัน"
-  />
-
-  <section class="band">
+  <section class="band calendar">
     <div class="wrap">
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-block:20px">
+      <div class="cal-heading">
+       <h1>ปฏิทินวันสำคัญ</h1>
+       <a href="#events">ดูรายการวันสำคัญ ↓</a>
+      </div>
+      <Observance zh={false} planner />
+      <div id="events">
+      <div class="years">
       {[...new Set(all.filter(e=>!e.data.approx).map(e=>e.data.date.getUTCFullYear()))].sort((a,b)=>b-a).map(y=><a class="btn btn--ghost" download href={'/dates/th-year-'+y+'.ics'}>↓ บันทึกวันสำคัญทั้งปี {y+543} (.ics)</a>)}
       </div>
-      <Observance zh={false} />
+      </div>
       <h2>กำลังจะถึง</h2>
       <p class="calendar-guide">เวลาที่แสดงเป็นเวลาเปิดตำหนักในแต่ละวันสำคัญ หากมีพิธีที่ยืนยันแล้วจะระบุว่า “งานที่ตำหนักจัด” พร้อมรายละเอียด</p>
       {upcoming.length > 0
@@ -54,6 +54,7 @@ const schema = upcoming.filter(e => e.data.kind === 'shrine').map((e) => ({
         <EventList events={past} compact id="past-list" />
       </details>
 
+      <p class="calendar-guide" style="margin-top:30px">สามวันสำคัญที่สุดของเจ้าแม่กวนอิมคือ วันประสูติ 誕辰 · วันตรัสรู้ 成道 · วันออกบวช 出家 ทั้งสามตรงกับวัน ๑๙ ค่ำ ของเดือนจันทรคติจีนที่ต่างกัน</p>
       <h2 class="mt">วันพระจีนประจำเดือน</h2>
       <p>
         ชิวอิด (๑ ค่ำ) และจับโหงว (๑๕ ค่ำ) ของทุกเดือนจันทรคติ รวม ๒๔ ครั้งต่อปี
@@ -85,4 +86,13 @@ const schema = upcoming.filter(e => e.data.kind === 'shrine').map((e) => ({
   .past summary:hover { color: var(--ink); }
   .past[open] summary { margin-bottom: 8px; }
   .note { margin-top: 36px; }
+
+  section.calendar{padding-top:clamp(20px,3vw,36px)}
+  .cal-heading,.years{display:flex;justify-content:space-between;gap:6px 18px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+  .cal-heading h1{color:var(--lacquer-deep);font-size:clamp(29px,3.2vw,44px)}
+  .cal-heading a{display:flex;min-height:44px;align-items:center;color:var(--lacquer-deep);text-underline-offset:5px}
+  .years{justify-content:flex-start;margin-bottom:36px}
+  .years a{font-size:var(--fs-sm);white-space:normal}
+  #events{scroll-margin-top:96px}
+  @media(max-width:540px){.cal-heading{margin-bottom:10px;gap:0 12px}.years a{width:100%;padding-inline:8px}}
 </style>

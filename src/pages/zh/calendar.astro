@@ -3,7 +3,7 @@ import Observance from '../../components/Observance.astro';
 import AddDate from '../../components/AddDate.astro';
 import EventHours from '../../components/EventHours.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PageHero from '../../components/PageHero.astro';
+
 import { getCollection } from 'astro:content';
 import { daysFromToday, isoDate, relDays } from '../../lib/format';
 import site from '../../lib/site';
@@ -47,18 +47,18 @@ const schema = upcoming.filter(e => e.data.kind === 'shrine').map((e) => ({
   schema={schema}
   breadcrumbs={[{ label: '首頁', href: '/zh' }, { label: '節日曆', href: '/zh/calendar' }]}
 >
-  <PageHero
-    eyebrow="節日曆"
-    title="重要日子"
-    lede="觀音3大紀念日分別是：誕辰（2月19日）、成道（6月19日）、出家（9月19日），皆為農曆。"
-  />
-
-  <section class="band">
+  <section class="band calendar">
     <div class="wrap">
-      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-block:20px">
+      <div class="cal-heading">
+       <h1>節日曆</h1>
+       <a href="#events">近期 ↓</a>
+      </div>
+      <Observance zh={true} planner />
+      <div id="events">
+      <div class="years">
       {[...new Set(all.filter(e=>!e.data.approx).map(e=>e.data.date.getUTCFullYear()))].sort((a,b)=>b-a).map(y=><a class="btn btn--ghost" download href={'/dates/zh-year-'+y+'.ics'}>↓ 下載日曆 {y} (.ics)</a>)}
       </div>
-      <Observance zh={true} />
+      </div>
       <h2>近期</h2>
       <p class="calendar-guide">節日與本堂開放時間。節日不一定有法會。</p>
       {upcoming.length > 0 ? (
@@ -96,6 +96,7 @@ const schema = upcoming.filter(e => e.data.kind === 'shrine').map((e) => ({
           </ol>
         </details>
 
+      <p class="calendar-guide" style="margin-top:30px">觀音3大紀念日分別是：誕辰（2月19日）、成道（6月19日）、出家（9月19日），皆為農曆。</p>
       <h2 class="mt">每月齋日</h2>
       <p>農曆每月1日與15日，全年共24次，是信眾固定前來禮拜的日子。本堂按平日時間開放。</p>
 
@@ -131,4 +132,13 @@ const schema = upcoming.filter(e => e.data.kind === 'shrine').map((e) => ({
   .past summary { cursor: pointer; font-size: var(--fs-md); color: var(--ink-2); min-height: 44px; display: flex; align-items: center; }
   .note { margin-top: 36px; }
   .note p { line-height: 1.85; }
+
+  section.calendar{padding-top:clamp(20px,3vw,36px)}
+  .cal-heading,.years{display:flex;justify-content:space-between;gap:6px 18px;align-items:center;flex-wrap:wrap;margin-bottom:20px}
+  .cal-heading h1{color:var(--lacquer-deep);font-size:clamp(29px,3.2vw,44px)}
+  .cal-heading a{display:flex;min-height:44px;align-items:center;color:var(--lacquer-deep);text-underline-offset:5px}
+  .years{justify-content:flex-start;margin-bottom:36px}
+  .years a{font-size:var(--fs-sm);white-space:normal}
+  #events{scroll-margin-top:96px}
+  @media(max-width:540px){.cal-heading{margin-bottom:10px;gap:0 12px}.years a{width:100%;padding-inline:8px}}
 </style>

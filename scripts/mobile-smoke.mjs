@@ -7,20 +7,46 @@ const {promise,resolve,reject}=Promise.withResolvers();
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,extname} from 'node:path';
-const pages=['index','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal'];
+const pages=['index','zh','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal'];
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
  if(path==='/result'){res.end('ok');resolve(req.url);return}
  if(path==='/check'){
   res.setHeader('Content-Type','text/html;charset=utf-8');
   res.end('<body>'+pages.map(k=>'<iframe width="360" height="780" src="/'+k+'.html"></iframe>').join('')+
+  ['index','33-pang','calendar'].map(k=>'<iframe width="1366" height="900" src="/'+k+'.html"></iframe>').join('')+
   `<script>
     window.onload=async()=>{
       const frames=[...document.querySelectorAll('iframe')];
-      const errors=frames.filter(el=>{const d=el.contentDocument;return !d.querySelector('h1')||d.documentElement.scrollWidth>362}).map(el=>el.src);
+      const errors=frames.filter(el=>{const d=el.contentDocument;return !d.querySelector('h1')||d.documentElement.scrollWidth>Number(el.width)+2}).map(el=>el.src);
       const page=path=>frames.find(f=>f.getAttribute('src')==='/'+path+'.html').contentDocument;
       const expect=(ok,label)=>{if(!ok)throw Error(label)};
       try {
+       for(const lang of ['','zh/']){
+         const home=page(lang?'zh':'index'),directory=page(lang+'33-pang'),cal=page(lang+'calendar');
+         const $=sel=>directory.querySelector(sel), date=sel=>cal.querySelector(sel);
+         home.querySelector('[data-exhibit] [data-step="1"]').click();
+         expect(home.querySelector('[data-exhibit] img').src.includes('shrine-altar-960'),'home gallery');
+         expect($('[data-at]').textContent==='1 / 33','gallery init');
+         $('[data-shift="1"]').click();
+         expect($('[data-at]').textContent==='2 / 33','gallery next');
+         $('[data-size="list"]').click();
+         const input=$('#pang-query');input.value='18';input.dispatchEvent(new Event('input'));
+         expect($('[data-grid]').classList.contains('list-view')&&!$('[data-art-label]').hidden&&$('[data-at]').textContent==='1 / 1','gallery search');
+         expect(directory.documentElement.scrollWidth<=362,'gallery overflow');
+         $('[data-reset]').click();$('[data-size="tiles"]').click();
+         const sel=date('[data-observe] select');
+         sel.value='2027-02';sel.dispatchEvent(new Event('change'));
+         expect(cal.querySelectorAll('[data-month-grid] [data-day]').length===28,'calendar length');
+         date('[data-day="2027-02-06"]').click();
+         expect(date('[data-picked-links] a[download]').href.endsWith('cny-2570.ics')&&date('[data-picked-links] a').href.includes('20270206%2F20270207'),'lunisolar new year');
+         date('[data-observe] [data-next]').click();
+         expect(sel.value==='2027-03','calendar month');
+         sel.value='2027-10';sel.dispatchEvent(new Event('change'));
+         date('[data-day="2027-10-04"]').click();
+         expect(date('[data-picked-links] a').href.includes('20270930%2F20271009'),'range');
+         expect(cal.documentElement.scrollWidth<=362,'calendar overflow');
+       }
        const s=page('siamsi'),root=s.querySelector('[data-siamsi]'),q=sel=>root.querySelector(sel);
        s.defaultView.addEventListener('error',e=>errors.push(e.message+' '+e.lineno));
        s.defaultView.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
@@ -65,7 +91,7 @@ const timeout=setTimeout(()=>reject(Error('Mobile check timed out')),45000);
 try{
  const status=await promise;
  if(status!=='/result?mobile-pass')throw Error('Mobile check failed '+decodeURIComponent(status));
- console.log('360px smoke test passed for '+pages.length+' pages');
+ console.log('Mobile checks passed on '+pages.length+' pages, desktop layout on 3 pages');
 }finally{
  clearTimeout(timeout);server.close();child.kill();
  await new Promise(done=>setTimeout(done,400));

@@ -26,6 +26,7 @@ const tagline = lang === 'zh'
   href={withLang(`/33-pang/${d.slug}`, lang)}
   data-wishes={d.wishes.join(' ')}
   data-order={d.order} data-slug={d.slug}
+  data-art={searchable && illustration ? 'yes':undefined}
   data-names={searchable ? [displayName(pang), d.name_zh, d.name_pinyin, ...altNames(pang)].join('|') : undefined}
 >
   <PangArt
@@ -42,6 +43,10 @@ const tagline = lang === 'zh'
     {!d.enshrined && !illustration && <span class="line">{t('pang.pending')}</span>}
   </span>
 </a>
+  {searchable && <a class="enlarge" href={withLang('/museum',lang)+'#'+d.slug} aria-label={(lang==='zh'?'造像展':'ชมเต็มจอ')+' · '+primary}>
+   <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4"/></svg>
+   {lang==='zh'?'造像展':'ชมเต็มจอ'}
+  </a>}
   {searchable && <Bookmark slug={d.slug} name={primary} compact />}
 </div>
 
@@ -81,4 +86,12 @@ const tagline = lang === 'zh'
   }
   :global(html[data-large-text]) .pang-card__th { font-size: 26px; }
   :global(html[data-large-text]) .label { font-size: 19px; }
+
+  .piece:has(.enlarge){display:flex;flex-direction:column;border-block-end:1px solid var(--line-strong);padding:10px 0 6px}
+  .piece[hidden]:has(.enlarge){display:none}
+  .piece:has(.enlarge) .pang-card{flex:1}
+  .enlarge{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;color:var(--lacquer-deep);font-size:var(--fs-sm);text-decoration:none;align-self:center;margin-top:4px}
+  .enlarge:hover{text-decoration:underline}
+  .piece :global(button.keep.compact){top:-6px;right:-4px;border-radius:50%;background:var(--surface);box-shadow:0 1px 4px #2810001a;border:1px solid var(--line-strong)}
+  @media(max-width:550px){.piece :global(button.keep.compact){right:-6px;top:-12px}}
 </style>

@@ -1,15 +1,17 @@
 ---
+import {asEvent} from '../lib/calendar';
 import {getCollection} from 'astro:content';
 import {isoDate,thaiDate,todayBangkok} from '../lib/format';
 import {decimalDigits} from '../lib/digits.mjs';
 import {hoursOn} from '../lib/schedule.mjs';
 import site from '../lib/site';
 import {festivalNames} from '../lib/festivals';
-interface Props {zh:boolean;en?:boolean}
-const {zh,en=false}=Astro.props;
-const events=(await getCollection('events')).filter(e=>!e.data.approx).sort((a,b)=>+a.data.date-+b.data.date).map(({data:d})=>({
- start:isoDate(d.date),end:isoDate(d.end_date??d.date),label:en?festivalNames[d.title_zh||""]||d.title:decimalDigits((zh&&d.title_zh)||d.title),date:en||zh?isoDate(d.date):thaiDate(d.date)
-}));
+interface Props {zh:boolean;en?:boolean;planner?:boolean}
+const {zh,en=false,planner=false}=Astro.props;
+const events=(await getCollection('events')).filter(e=>!e.data.approx).sort((a,b)=>+a.data.date-+b.data.date).map(e=>{const d=e.data;const add=planner?asEvent(e,zh):null;return {
+ start:isoDate(d.date),end:isoDate(d.end_date??d.date),label:en?festivalNames[d.title_zh||""]||d.title:decimalDigits((zh&&d.title_zh)||d.title),date:en||zh?isoDate(d.date):thaiDate(d.date),
+ ...(add?{file:'/dates/'+add.file,google:add.google,ceremony:d.kind==='shrine'}:{})
+}});
 // First days from Hong Kong Observatory Gregorian–Lunar conversion tables.
 // December 2025 carries over. Negative months denote an intercalary month.
 const starts=[
@@ -20,28 +22,57 @@ const starts=[
 const days=starts.flatMap(([ymd,m])=>[1,15].map(n=>{
  const dt=new Date(Date.UTC(Math.floor(ymd/10000),Math.floor(ymd/100)%100-1,ymd%100+n-1));
  const date=isoDate(dt),slot=hoursOn(site.hours,date);
- return {date,title:en?'Day '+n+' · '+(m<0?'Leap month ':'Month ')+Math.abs(m):zh?((m<0?'閏':'')+Math.abs(m)+'月'+(n===1?'初一':'十五')):((n===1?'ชิวอิก · 1 ค่ำ':'จับโหงว · 15 ค่ำ')+' เดือน '+Math.abs(m)+(m<0?' (เดือนซ้ำ)':'')),
+ return {date,title:en?'Day '+n+' · '+(m<0?'Leap month ':'Month ')+Math.abs(m):zh?((m<0?'閏':'')+Math.abs(m)+'月'+(n===1?'初一':'十五')):((n===1?'ชิวอิด · 1 ค่ำ':'จับโหงว · 15 ค่ำ')+' เดือน '+Math.abs(m)+(m<0?' (เดือนซ้ำ)':'')),
  label:en||zh?date:thaiDate(dt,'short'),hours:slot?slot.open+'–'+slot.close:(en?'Closed':zh?'休堂':'ตำหนักปิด')};
 })).filter(d=>d.date>='2026-01-01');
 const months=[...new Set(days.map(d=>d.date.slice(0,7)))];
 const today=isoDate(todayBangkok());
 ---
-<section data-english={en?"yes":"no"} class="dates" data-observe data-events={JSON.stringify(events)} data-zh={zh?'yes':'no'}>
+<section data-english={en?"yes":"no"} class:list={['dates',{planner}]} data-observe data-schedule={planner?JSON.stringify(site.hours):undefined} data-events={JSON.stringify(events)} data-zh={zh?'yes':'no'}>
  <div class="clock" data-clock hidden>
-  <div><p class="eyebrow">{en?'Next observance · Bangkok time':zh?'重要日子 · 曼谷時間':'วันสำคัญ · เวลาไทย'}</p><h3 data-label></h3><p data-date></p></div>
-  <div class="remaining" role="timer" data-time></div>
+  <div><p class="eyebrow">{en?'Next observance · Bangkok time':zh?'重要日子 · 曼谷時間':'วันสำคัญ · เวลาไทย'}</p><h3 data-label></h3><p data-date></p>
+   {planner && <div class="save-next">
+    <a data-gcal target="_blank" rel="noopener noreferrer">Google Calendar ↗</a>
+    <a data-ics download>{zh?'下載日曆':'บันทึกลงมือถือ'} ↓ .ics</a>
+   </div>}
+  </div>
+  <div class="countdown">
+   <div class="remaining" role="timer" data-time></div>
+   {planner && <button type="button" data-go-event>{zh?'重要日子':'ดูวันที่ในตาราง'} →</button>}
+  </div>
  </div>
- <div class="line">
+ <div class="line" data-month-head>
   <h2>{en?'Lunar days 1 and 15':zh?'農曆初一、十五':'ปฏิทินวันพระจีน'}</h2>
+  <div class="picker">
+  {planner && <button data-prev type="button" hidden aria-label={zh?'上月':'เดือนก่อนหน้า'}>‹</button>}
   <select aria-label={en?'Choose a month':zh?'選擇月份':'เลือกเดือน'}>{months.map(m=><option value={m} selected={m===today.slice(0,7)}>{en||zh?m:thaiDate(new Date(m+'-01T00:00Z')).slice(2)}</option>)}</select>
+  {planner && <button data-next type="button" hidden aria-label={zh?'下月':'เดือนถัดไป'}>›</button>}
+  </div>
  </div>
- <ul>{days.map(d=><li data-lunar={d.date} hidden={d.date.slice(0,7)!==today.slice(0,7)}>
+ {planner && <div class="planner-body" hidden>
+  <div>
+   <div class="week" aria-hidden="true">{(zh?[...'日一二三四五六']:['อา','จ','อ','พ','พฤ','ศ','ส']).map(d=><span>{d}</span>)}</div>
+   <div data-month-grid></div>
+   <div class="key"><span>{zh?'重要日子':'วันสำคัญ'}</span><span>{zh?'初一、十五':'วันพระจีน'}</span><button type="button" data-today>{zh?'今日':'วันนี้'}</button></div>
+  </div>
+  <div class="day-info">
+   <div aria-live="polite" aria-atomic="true">
+    <p data-weekday></p><h3 data-full-date></h3>
+    <p data-festival></p><p data-lunar-label></p>
+    <strong data-open-hours></strong>
+   </div>
+   <div data-picked-links></div>
+   <a href={zh?'/zh/visit':'/visit'}>{zh?'交通':'ดูเส้นทางมาตำหนัก'} →</a>
+  </div>
+ </div>}
+ <ul>{days.map(d=><li data-lunar={d.date} data-name={d.title} hidden={d.date.slice(0,7)!==today.slice(0,7)}>
   <time datetime={d.date}>{d.label}</time><span>{d.title}</span><strong>{d.hours}</strong>
  </li>)}</ul>
  <p class="fine">{en?'Regular hours only. A lunar date does not guarantee a ceremony.':zh?'開放時間供參考，節日不一定有法會。':'เวลาเปิดตามตารางตำหนัก วันพระจีนไม่ได้มีพิธีทุกครั้ง'} <a data-source href="https://www.hko.gov.hk/en/gts/time/conversion.htm" target="_blank" rel="noopener">{en?'Lunar calendar source':zh?'農曆對照表':'ตารางเทียบวันจันทรคติจีน'} ↗</a></p>
 </section>
 <script>
- import {isoDate,todayBangkok} from '../lib/format';
+ import {initPlanner} from '../lib/planner';
+ import {isoDate,todayBangkok,thaiDate} from '../lib/format';
  for(const el of document.querySelectorAll<HTMLElement>('[data-observe]')){
   const en=el.dataset.english==='yes';
   const zh=el.dataset.zh==='yes';
@@ -54,22 +85,26 @@ const today=isoDate(todayBangkok());
     row.hidden=!row.dataset.lunar!.startsWith(select.value);
     if(row.dataset.lunar===day)row.setAttribute('aria-current','date');else row.removeAttribute('aria-current');
    }
+   if(calendar)calendar.render(day);
    el.querySelector<HTMLAnchorElement>('[data-source]')!.href='https://www.hko.gov.hk/en/gts/time/calendar/pdf/files/'+select.value.slice(0,4)+'e.pdf';
   }
-  select.onchange=()=>{chosen=true;render()};
+  const calendar=el.dataset.schedule?initPlanner(el,()=>{chosen=true;render()}):null;
+  if(!calendar)select.onchange=()=>{chosen=true;render()};
   function tick(){
    const now=new Date(),today=isoDate(todayBangkok(now));
    if(day!==today){
     day=today;
-    if(!chosen) select.value=(rows.find(r=>r.dataset.lunar!>=day)??rows[rows.length-1])!.dataset.lunar!.slice(0,7);
+    if(!chosen && calendar)calendar.start(day);
+    if(!chosen && !calendar) select.value=(rows.find(r=>r.dataset.lunar!>=day)??rows[rows.length-1])!.dataset.lunar!.slice(0,7);
     render();
    }
    const e=events.find(d=>d.end>=today);
    el.querySelector<HTMLElement>('[data-clock]')!.hidden=!e;
    if(!e)return;
+   calendar?.next(e.start);
    const min=Math.max(0,Math.ceil((Date.parse(e.start+'T00:00:00+07:00')-now.getTime())/60000));
    el.querySelector('[data-label]')!.textContent=e.label;
-   el.querySelector('[data-date]')!.textContent=e.date;
+   el.querySelector('[data-date]')!.textContent=e.date+(e.end!==e.start?' – '+(zh||en?e.end:thaiDate(new Date(e.end+'T00:00:00Z'))):'');
    el.querySelector('[data-time]')!.textContent=min===0?(en?'Today':zh?'今日':'วันนี้'):[Math.floor(min/1440),Math.floor(min/60)%24,min%60].map((v,i)=>v+(en?['d','h','m'][i]!:zh?['天','時','分'][i]! : [' วัน',' ชม.',' นาที'][i]!)).join('  ');
   }
   tick();setInterval(tick,15000);window.addEventListener('pageshow',tick);
@@ -89,4 +124,48 @@ const today=isoDate(todayBangkok());
  [aria-current=date]{background:#f8edd6;padding-inline:10px}
  .fine{color:var(--ink-2);font-size:var(--fs-sm)}
  @media(max-width:660px){li{grid-template-columns:1fr auto;font-size:16px}li span{grid-column:1/-1}li strong{grid-area:1/2}.line select{font-size:16px}.clock{gap:10px}}
+
+ .planner{margin-bottom:24px}
+ .planner .clock{background:linear-gradient(100deg,#480915ed,#69101ced 64%,#400913f0),url('/images/pang/shrine-altar-row-1600.webp') center/cover;padding:clamp(22px,3.5vw,44px);gap:12px 24px}
+ .planner .clock h3{font-size:clamp(26px,3.1vw,40px);line-height:1.45;margin:4px 0}
+ .clock>div{min-width:0}.save-next{display:flex;flex-wrap:wrap;gap:0 18px;margin-top:6px}
+ .save-next a,.countdown button{display:inline-flex;align-items:center;min-height:44px;color:#ffe4ac;font:500 var(--fs-sm)/1.55 var(--sans);text-underline-offset:4px}
+ .countdown button{padding:0;background:none;border:0;cursor:pointer;text-decoration:underline}
+ .clock :is(a,button):focus-visible{outline-color:#ffdd94}
+ .remaining{white-space:pre-wrap;text-wrap:balance}
+ .picker{display:flex;align-items:center;gap:6px;max-width:100%}
+ .picker button,.key button{cursor:pointer;border:1px solid var(--line-strong);background:var(--surface);color:var(--lacquer-deep);min-width:44px;min-height:46px;border-radius:3px;font:24px Georgia}
+ .picker button:disabled{opacity:.42;cursor:default}
+ .picker select{min-width:0;color:var(--ink);background:var(--surface)}
+ [data-month-head]{scroll-margin-top:100px}
+ .planner-body{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(14px,3vw,38px);margin:18px auto;align-items:stretch}
+ .week,[data-month-grid]{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:3px}
+ .week{border-block:1px solid var(--line-strong);padding:8px 0;color:var(--gold);margin-bottom:6px;font-size:var(--fs-sm)}
+ [data-month-grid] :global(button){color:var(--ink);border:1px solid transparent;background:var(--surface);min-width:0;min-height:48px;position:relative;border-radius:4px;font:500 var(--fs-md)/1.2 var(--sans);cursor:pointer;padding:0 0 7px}
+ [data-month-grid] :global(button[aria-current=date]){border-color:var(--frame-gold);box-shadow:inset 0 0 0 1px var(--frame-gold)}
+ [data-month-grid] :global(button:hover){background:var(--surface-2);border-color:var(--frame-gold)}
+ [data-month-grid] :global(button[aria-pressed=true]){background:#751d2a;color:#ffecbe;border-color:#85222b}
+ [data-month-grid] :global(button::before),[data-month-grid] :global(button::after),.key span::before{width:7px;height:7px;display:inline-block;position:absolute;left:50%;bottom:6px}
+ [data-month-grid] :global(.festival::before),.key span:first-child::before{content:'';background:var(--lacquer);transform:translateX(-50%) rotate(45deg)}
+ [data-month-grid] :global(.lunar::after),.key span+span::before{content:'';border-radius:50%;background:var(--celadon);transform:translateX(-50%)}
+ [data-month-grid] :global(.festival.lunar::after){margin-left:6px}
+ [data-month-grid] :global(.festival.lunar::before){margin-left:-6px}
+ [data-month-grid] :global(button[aria-pressed=true]::before){background:#ffda8d}
+ [data-month-grid] :global(button[aria-pressed=true]::after){background:#9be5cb}
+ .key{display:flex;align-items:center;flex-wrap:wrap;gap:5px 18px;margin-top:8px;font-size:var(--fs-sm)}
+ .key span::before{position:static;margin:0 6px 1px 5px}.key button{margin-left:auto;font:inherit;padding-inline:14px}
+ .day-info{display:flex;flex-direction:column;align-items:start;justify-content:center;background:var(--surface-2);border:1px solid var(--line-strong);outline:1px solid var(--frame-gold);outline-offset:-7px;padding:clamp(20px,3vw,38px);gap:10px;overflow-wrap:anywhere}
+ .day-info h3{font:500 clamp(23px,2.2vw,32px)/1.48 var(--display);margin-bottom:14px;color:var(--lacquer-deep)}
+ [data-weekday]{color:var(--gold)}[data-festival]{font-weight:600}
+ [data-open-hours]{display:block;margin-top:14px;color:var(--lacquer-deep)}
+ [data-picked-links]{display:flex;gap:0 18px;flex-wrap:wrap}[data-picked-links]:empty{display:none}
+ .day-info a,.day-info :global([data-picked-links] a){display:inline-flex;align-items:center;min-height:44px;text-underline-offset:4px;font-size:var(--fs-sm);color:var(--lacquer-deep)}
+ @media(max-width:760px){
+  .planner-body{grid-template-columns:minmax(0,1fr)}
+  .planner .picker{width:100%}.planner select{flex:1}.planner .line{gap:10px}
+  .planner .clock{margin-bottom:22px}.key{gap:4px 10px}
+  .countdown{border-top:1px solid #eac27166;width:100%;padding-top:10px}
+  .planner .remaining{font-size:23px}.day-info h3{margin-bottom:6px}
+  .week,[data-month-grid]{gap:2px}
+ }
 </style>
