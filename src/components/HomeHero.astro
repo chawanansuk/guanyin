@@ -54,7 +54,7 @@ const links = [
       <div class="signature" aria-hidden="true"><Lotus/></div>
       <p class="place">{zh ? '曼谷佛城二段路 · 11 巷與 12 巷之間' : 'พุทธมณฑลสาย 2 · ระหว่างซอย 11 กับ 12'}</p>
       <div class="time"><HoursBar lang={lang} embedded /></div>
-      <div class="actions"><RouteLink lang={lang} home /></div>
+      <div class="actions"><RouteLink lang={lang} home /><a class="quiet-action" href={withLang('/blessings',lang)}>{zh?'今日祝福 →':'รับพรวันนี้ →'}</a></div>
     </div>
   </div>
 </section>

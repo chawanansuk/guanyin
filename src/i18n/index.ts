@@ -16,7 +16,7 @@ export const LANG_META: Record<Lang, { label: string; htmlLang: string; ogLocale
 
 /** หน้าที่มีทั้งสองภาษา — path ฝั่งไทยเป็นกุญแจ */
 export const TRANSLATED_ROUTES = [
-  '/plan','/privacy','/driver','/new-year','/bangkok-guide',
+  '/blessings','/plan','/privacy','/driver','/new-year','/bangkok-guide',
   '/',
   '/siamsi',
   '/33-pang',
@@ -176,6 +176,6 @@ export function useT(lang: Lang) {
 
 export function englishPath(path: string) {
   const base = basePath(path);
-  return ['/', '/visit', '/33-pang', '/worship', '/about/history', '/first-visit', '/search','/walk','/daily','/calendar','/plan','/privacy','/driver','/new-year','/bangkok-guide'].includes(base)
+  return ['/', '/visit', '/33-pang', '/worship', '/about/history', '/first-visit', '/search','/walk','/daily','/calendar','/blessings','/plan','/privacy','/driver','/new-year','/bangkok-guide'].includes(base)
     ? (base === '/' ? '/en' : '/en'+base) : null;
 }

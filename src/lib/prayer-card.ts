@@ -1,11 +1,26 @@
 import type {Work} from './museum';
 
 const palettes={
+ ivory:{top:'#eddab9',sky:'#ffeaca',base:'#fff3dc',foot:'#f5e5c7',row:3},
+ mural:{top:'#521f17',sky:'#9d4825',base:'#692b21',foot:'#2e171b',row:4},
+ ink:{top:'#c6c1ad',sky:'#ede9db',base:'#faf5e8',foot:'#dfdfd1',row:5},
+ rose:{top:'#711736',sky:'#c66278',base:'#811f41',foot:'#390c26',row:6},
+ amber:{top:'#5a2b0c',sky:'#d88622',base:'#743509',foot:'#311602',row:7},
+ violet:{top:'#2b133b',sky:'#653974',base:'#402054',foot:'#1e0e2c',row:8},
  dawn:{top:'#490b18',sky:'#b13924',base:'#580d1c',foot:'#310712',row:0},
  pond:{top:'#022d2e',sky:'#488273',base:'#073d3b',foot:'#021f26',row:1},
  moon:{top:'#0b142f',sky:'#354e82',base:'#101f43',foot:'#070e23',row:2}
 };
 export type CardTheme=keyof typeof palettes;
+const scenes=new Map<number, Promise<HTMLImageElement|null>>();
+function painting(i:number){
+ if(i<3)return landscape();
+ if(!scenes.has(i)){
+  const img=new Image();img.src='/images/blessings/'+(i-3)+'.webp';
+  scenes.set(i,img.decode().then(()=>img).catch(()=>{scenes.delete(i);return null}));
+ }
+ return scenes.get(i)!;
+}
 let scene:Promise<HTMLImageElement|null>|undefined;
 function landscape(){
  if(!scene){
@@ -40,23 +55,29 @@ function portrait(img:HTMLImageElement){
  ctx.putImageData(pixels,0,0);
  return {layer,top,bottom};
 }
-export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en=false,recipient='',theme:CardTheme='dawn'){
- const th='"Noto Serif Thai"',tc='"Noto Serif TC", "Noto Serif CJK TC"',family=(zh?tc+', '+th:th+', '+tc)+', serif';
+export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en=false,recipient='',theme:CardTheme='dawn', extra?:{han:string;title:string;from:string;date:string;format:string;tint?:string;rawAddress?:boolean}){
+ const th='"Noto Serif Thai"',tc='"Putuo Han", "Noto Serif TC", "Noto Serif CJK TC"',family=(zh?tc+', '+th:th+', '+tc)+', serif';
  const brand=en?'Putuo Guanyin Shrine':zh?'普陀觀音堂':'ตำหนักผู่โถวเจ้าแม่กวนอิม';
- const [art]=await Promise.all([landscape(),
+ const [art]=await Promise.all([painting(palettes[theme].row),
    document.fonts.load('400 58px '+th,brand+w.th+w.prayer+recipient+'ถึง ภาพประกอบ').catch(()=>[]),
-   document.fonts.load('400 58px '+tc,w.cn+'普陀觀音堂示意圖'+w.prayer+recipient).catch(()=>[])]);
+   document.fonts.load('400 58px '+tc,w.cn+(extra?extra.han+extra.title+extra.from+extra.date:'')+'普陀觀音堂示意圖'+w.prayer+recipient).catch(()=>[])]);
  const canvas=document.createElement('canvas');
  canvas.width=1080;canvas.height=1350;
  const c=canvas.getContext('2d')!,pal=palettes[theme];
- const gold='#ffdc95',cream='#fff6dc',pi=Math.PI;
+ const light=theme==='ink'||theme==='ivory';
+ const gold=light?'#773519':'#ffdc95',cream=light?'#311d1b':'#fff6dc',pi=Math.PI;
  const gradient=(g:CanvasGradient,...stops:string[])=>{
   stops.forEach((col,i)=>g.addColorStop(i/(stops.length-1),col));return g;
  };
- const foil=gradient(c.createLinearGradient(0,0,990,1200),'#bd792f','#fff2b8','#e9b65e','#fff0ac','#bd813a','#ffe6a0');
+ const foil=light?gradient(c.createLinearGradient(0,0,990,1200),'#8e5822','#6a3c18','#9a712e'):gradient(c.createLinearGradient(0,0,990,1200),'#bd792f','#fff2b8','#e9b65e','#fff0ac','#bd813a','#ffe6a0');
  c.fillStyle=gradient(c.createLinearGradient(0,0,0,1240),pal.top,pal.sky,pal.base,pal.base,pal.foot);
  c.fillRect(0,0,1080,1350);
- if(art){
+ if(art&&pal.row>=3){
+  const end=theme==='ink'?660:726;
+  c.drawImage(art,0,0,1080,end);
+  c.fillStyle=gradient(c.createLinearGradient(0,0,0,end),pal.top+'48',pal.top+'00',pal.base+'00',pal.base+'0a',pal.base);
+  c.fillRect(0,0,1080,end);
+ }else if(art){
   const strip=art.naturalHeight/3;
   const scenery=document.createElement('canvas');scenery.width=1080;scenery.height=450;
   const sc=scenery.getContext('2d')!;
@@ -79,6 +100,8 @@ export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en
  }
  // A gilded nimbus with paired filigree petals and light rays.
  c.save();c.translate(540,349);
+ if(theme==='ink')c.scale(.86,.86);
+ if(theme==='mural')c.rotate(pi/12);
  c.fillStyle=gradient(c.createRadialGradient(0,0,15,0,0,334),'#fff8cc','#ffdf92','#ffca65aa','#ffcb5800');
  circle(0,0,334);c.fill();
  c.strokeStyle=foil;
@@ -87,7 +110,7 @@ export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en
   c.beginPath();c.moveTo(0,112);c.lineTo(0,j%4===0?291:265);c.stroke();
   c.rotate(pi/48);
  }
- c.globalAlpha=.86;
+ c.globalAlpha=theme==='ink'?.36:.86;
  for(const r of [193,200,245,249]){
   circle(0,0,r);c.lineWidth=r===245?3:1.4;c.stroke();
  }
@@ -107,6 +130,7 @@ export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en
  c.save();c.shadowColor='#240d1380';c.shadowBlur=24;c.shadowOffsetY=12;
  c.drawImage(layer,540-layer.width*k/2,366-h/2-top*k,layer.width*k,layer.height*k);c.restore();
  // Double frame, stepped meander corners and mirrored lotus tracery.
+ if(extra?.tint){c.lineWidth=18;c.strokeStyle=extra.tint;c.strokeRect(9,9,1062,1332)}
  c.strokeStyle=foil;c.lineWidth=4;c.strokeRect(26,26,1028,1298);
  c.lineWidth=1.4;c.strokeRect(41,41,998,1268);
  for(const dx of [-1,1])for(const dy of [-1,1]){
@@ -143,6 +167,80 @@ export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en
   
   font(28);c.textAlign='center';c.fillStyle=cream;
   c.fillText(en?'Illustration':zh?'示意圖':'ภาพประกอบ',873,600,232);
+ }
+ if(extra){
+  const {han,title,date,from,format}=extra;
+  const name=zh?w.cn:w.th;
+  const hasTo=!!recipient;
+  const subject=extra.rawAddress?recipient:hasTo?(zh?'致 ':en?'To ':'แด่ ')+recipient:'';
+  const signature=from?(zh?'來自 ':en?'From ':'จาก ')+from:'';
+  line(han.split('').join('  '),757,62,gold,770);
+  line(title,824,49,cream,900);
+  if(hasTo)line(subject,886,41,gold,862);
+  const segment=(s:string,granularity:'grapheme'|'word')=>typeof Intl.Segmenter==='function'?
+   Array.from(new Intl.Segmenter(zh?'zh':en?'en':'th',{granularity}).segment(s),x=>x.segment):Array.from(s);
+  const layout=(s:string,maxWidth:number)=>{
+   const rows:string[]=[];
+   for(const para of s.split(/\n/)){
+    let row='';
+    for(const token of segment(para,'word')){
+     const units=c.measureText(token).width>maxWidth?segment(token,'grapheme'):[token];
+     for(const u of units){
+      if(row&&c.measureText(row+u).width>maxWidth&&!/^[，。、！？,.!?]/.test(u)){rows.push(row.trim());row=''}
+      row+=(row?u:u.trimStart());
+     }
+    }
+    if(row.trim())rows.push(row.trim());
+   }
+   return rows;
+  };
+  const start=hasTo?905:845,end=from?1094:1145;
+  let size=zh?59:55,rows:string[]=[];
+  for(;size>12;size--){
+   font(size);rows=layout(w.prayer,880);
+   if(rows.length*size*1.47<=end-start){
+    if(rows.length===2&&!w.prayer.includes('\n')){
+     const tokens=segment(w.prayer,'word');let score=Infinity;
+     for(let n=1;n<tokens.length;n++){
+      const a=tokens.slice(0,n).join('').trim(),b=tokens.slice(n).join('').trim();
+      if(!a||!b||/^[，。、！？,.!?]/.test(b))continue;
+      const x=c.measureText(a).width,y=c.measureText(b).width;
+      const cost=Math.abs(x-y)+(/\s$|[，。]$/.test(tokens[n-1]!)?0:245);
+      if(Math.max(x,y)<=882&&cost<score){score=cost;rows=[a,b]}
+     }
+    }
+    break;
+   }
+  }
+  rows.forEach((s,i)=>line(s,(start+end)/2+size*.33+(i-(rows.length-1)/2)*size*1.47,size,cream,900));
+  if(signature)line(signature,1138,36,gold,865);
+  line([name,date].filter(Boolean).join('  ·  '),1194,30,gold,785);
+  line(brand,1240,34,gold,414);line('putuoguanyin.com',1283,26,gold,500,'Georgia,serif');
+  const out=document.createElement('canvas');
+  out.width=1080;out.height=format==='square'?1080:format==='story'?1920:1350;
+  const oc=out.getContext('2d')!;
+  if(format==='square'){
+   // Keep the statue and all lettering in proportion.
+   oc.fillStyle=gradient(oc.createLinearGradient(0,0,0,1080),pal.top,pal.foot);
+   oc.fillRect(0,0,1080,1080);oc.drawImage(canvas,108,0,864,1080);
+   oc.strokeStyle=foil;oc.lineWidth=2;
+   for(const x of [54,1026]){
+    oc.beginPath();oc.moveTo(x,130);oc.lineTo(x,950);oc.stroke();
+    oc.save();oc.translate(x,540);oc.rotate(pi/4);oc.fillStyle=foil;oc.fillRect(-12,-12,24,24);oc.restore();
+   }
+  }else{
+   oc.fillStyle=gradient(oc.createLinearGradient(0,0,0,out.height),pal.top,pal.foot);
+   oc.fillRect(0,0,1080,out.height);
+   oc.drawImage(canvas,0,(out.height-1350)/2);
+   if(format==='story'){
+    oc.strokeStyle=foil;oc.lineWidth=2;
+    for(const y of [175,1745]){
+     oc.beginPath();oc.moveTo(255,y);oc.lineTo(825,y);oc.stroke();
+     oc.save();oc.translate(540,y);oc.rotate(pi/4);oc.fillStyle=foil;oc.fillRect(-13,-13,26,26);oc.restore();
+    }
+   }
+  }
+  return new Promise<Blob>((ok,fail)=>out.toBlob(b=>b?ok(b):fail(new Error('PNG')),'image/png'));
  }
  line(zh?w.cn:w.th,763,58,foil);
  line(zh?w.th:w.cn.split('').join('  '),825,38,gold,820);

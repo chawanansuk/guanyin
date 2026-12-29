@@ -7,14 +7,18 @@ const {promise,resolve,reject}=Promise.withResolvers();
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,extname} from 'node:path';
-const pages=['index','zh','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal'];
+const catalog=JSON.parse(readFileSync('src/data/blessings.json','utf8'));
+for(const [items,count,languages] of [[catalog.verses.flat(),365,[0,1,2]],[catalog.poems,100,[1]],[catalog.han,108,[0]]]){
+ if(items.length!==count||languages.some(k=>items.some(row=>!row[k]?.trim())||new Set(items.map(row=>row[k])).size!==count))throw Error('Invalid blessings collection');
+}
+const pages=['index','zh','blessings','en/blessings','zh/blessings','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal'];
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
  if(path==='/result'){res.end('ok');resolve(req.url);return}
  if(path==='/check'){
   res.setHeader('Content-Type','text/html;charset=utf-8');
   res.end('<body>'+pages.map(k=>'<iframe width="360" height="780" src="/'+k+'.html"></iframe>').join('')+
-  ['index','33-pang','calendar'].map(k=>'<iframe width="1366" height="900" src="/'+k+'.html"></iframe>').join('')+
+  ['index','33-pang','calendar','blessings'].map(k=>'<iframe width="1366" height="900" src="/'+k+'.html"></iframe>').join('')+
   `<script>
     window.onload=async()=>{
       const frames=[...document.querySelectorAll('iframe')];
@@ -64,6 +68,36 @@ const server=createServer((req,res)=>{
          expect(card('dialog').scrollWidth<=362,'card overflow');
          card('[data-close]').click();
        }
+       for(const key of ['blessings','zh/blessings','en/blessings']){
+        const doc=page(key),el=k=>doc.querySelector('[data-'+k+']');
+        const exported=async height=>{
+         for(let i=0;i<150&&!el('save').hasAttribute('href');i++)await new Promise(resolve=>setTimeout(resolve,50));
+         expect(el('save').hasAttribute('href'),'export '+key+' '+el('wait').textContent);
+         await el('preview').decode();
+         expect(el('preview').naturalWidth===1080&&el('preview').naturalHeight===height,'resolution '+key);
+        };
+        await exported(1350);
+        expect(el('cats').children.length===12&&el('themes').children.length===9&&el('form').options.length===33,'choices');
+        expect(doc.documentElement.scrollWidth<=362,'preview overflow '+key);
+        if(key!=='blessings')continue;
+        el('bloom').click();expect(el('lotus').open,'lotus');el('skip').click();
+        expect(!el('lotus').open,'skip');
+        el('cats').children[11].click();el('occasion').children[6].click();
+        expect(el('message').textContent.includes('สงกรานต์'),'songkran');
+        el('tabs').children[1].click();el('search').value='ping an';el('search').dispatchEvent(new Event('input'));
+        expect(el('results').children.length>0,'pinyin search');el('results').children[0].click();
+        el('tabs').children[2].click();el('results').children[0].click();
+        expect(el('message').textContent.includes('ตื่นเช้า'),'poem');
+        el('recipient').value='Private name';el('custom').value='Private words';
+        el('custom').dispatchEvent(new Event('input'));
+        el('size').value='story';el('size').dispatchEvent(new Event('change'));
+        await exported(1920);el('star').click();
+        expect(!doc.defaultView.localStorage.getItem('putuo:bless:saved').includes('Private'),'private');
+        el('clear').click();
+        el('size').value='square';el('size').dispatchEvent(new Event('change'));
+        for(const b of el('themes').children){b.click();await exported(1080)}
+        expect(doc.documentElement.scrollWidth<=362,'after choices');
+       }
        const s=page('siamsi'),root=s.querySelector('[data-siamsi]'),q=sel=>root.querySelector(sel);
        s.defaultView.addEventListener('error',e=>errors.push(e.message+' '+e.lineno));
        s.defaultView.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
@@ -96,7 +130,7 @@ const server=createServer((req,res)=>{
  }
  try{
   const file=readFileSync('dist'+path+(/^\/siamsi\/\d+$/.test(path)?'.html':''));
-  res.setHeader('Content-Type',({'.css':'text/css','.html':'text/html;charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.woff2':'font/woff2','.svg':'image/svg+xml','.webp':'image/webp'})[extname(path)]||'application/octet-stream');
+  res.setHeader('Content-Type',({'.css':'text/css','.html':'text/html;charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.woff':'font/woff','.woff2':'font/woff2','.svg':'image/svg+xml','.webp':'image/webp'})[extname(path)]||'application/octet-stream');
   res.end(file)
  }catch{if(/\.m?js$/.test(path))console.error("Missing script",path);res.writeHead(404);res.end()}
 });
@@ -109,7 +143,7 @@ const timeout=setTimeout(()=>reject(Error('Mobile check timed out')),45000);
 try{
  const status=await promise;
  if(status!=='/result?mobile-pass')throw Error('Mobile check failed '+decodeURIComponent(status));
- console.log('Mobile checks passed on '+pages.length+' pages, desktop layout on 3 pages');
+ console.log('Mobile checks passed on '+pages.length+' pages, desktop layout on 4 pages');
 }finally{
  clearTimeout(timeout);server.close();child.kill();
  await new Promise(done=>setTimeout(done,400));

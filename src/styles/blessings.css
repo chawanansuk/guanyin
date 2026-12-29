@@ -1,0 +1,71 @@
+.bl,.bl-en{--red:#721928;--line:#d9c29a;--paper:#fffcf4;--text:#401e1e;--tan:#80531d;color:var(--text);background:#f7efdd;font:400 17px/1.6 var(--sans),"Putuo Han",serif}
+.bl-en{display:flex;gap:24px;padding:18px 5%;align-items:center}.bl-en a:first-child{margin-right:auto}
+.bl{padding:24px max(16px,calc((100% - 1150px)/2)) 110px;background:radial-gradient(ellipse at 20% 17%,#fffdf5,transparent 55%),#f6ecda}
+.bl [hidden]{display:none!important}
+.bl header,.bl-row,.bl-actions,.bl-top,.bl-current>div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bl header{margin:0 0 18px;flex-wrap:wrap}
+.bl h1,.bl h2,.bl summary{margin:0;color:var(--red);letter-spacing:0}
+.bl h1{font:500 clamp(25px,3vw,40px)/1.4 var(--display),"Putuo Han",serif}
+.bl h2{font:600 19px/1.5 var(--sans),"Putuo Han",serif;margin:17px 0 10px}
+.bl-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;gap:clamp(18px,3vw,50px)}
+.bl-preview{position:sticky;top:74px;scroll-margin-top:85px;text-align:center;min-width:0}
+.bl-paper{position:relative;display:grid;grid-template-columns:minmax(0,1fr);place-items:center;background:radial-gradient(ellipse,#8a4e34,#400d1a 72%);padding:16px;border-radius:16px;border:1px solid #8b5b29;box-shadow:inset 0 0 0 4px #481822,inset 0 0 0 5px #c1955c,0 8px 24px #3b16091a;min-height:280px}
+.bl-paper img{width:auto;height:clamp(320px,calc(100dvh - 373px),625px);max-width:100%;object-fit:contain;filter:drop-shadow(0 3px 9px #1a080678)}
+.bl [data-wait]:not(:empty){position:absolute;inset:auto auto 16px;padding:6px 15px;background:#410f1df2;color:white;border-radius:30px;font-size:15px;margin:0}
+.bl .bl-panel{background:var(--paper);padding:clamp(14px,2vw,25px);border:1px solid var(--line);box-shadow:0 6px 20px #5518180a;border-radius:17px;min-width:0}
+.bl :is(button,input,select,textarea,[data-save],[data-bloom]){margin:0;color:#581923;font:500 16px/1.45 var(--sans),"Putuo Han",sans-serif;min-height:46px;border:1px solid #cfb58a;border-radius:10px;box-shadow:none;cursor:pointer;background:#fffdf8;padding:9px 12px;text-align:center;text-decoration:none;max-width:100%;touch-action:manipulation}
+.bl [data-bloom]{background:#fff9e8;color:var(--red);border:1px solid #ad7e46;display:flex;align-items:center;gap:8px}
+.bl [data-bloom]::before{content:"✦";color:#b17626}
+.bl :is(button,a,summary):hover{border-color:#8d5225;background:#fff4d7}
+.bl :focus-visible{outline:3px solid #17645b;outline-offset:2px}
+.bl button[aria-pressed=true],.bl [data-today]{background:#f9ead0;box-shadow:inset 0 0 0 1px #966127;color:#661726;border-color:#9d6627}
+.bl button[aria-pressed=true]::before{content:"✓ ";font-size:14px}
+.bl :is(.bl-red,a.bl-red){background:#74182a;color:#fff8e5;border-color:#74182a;display:grid;place-items:center;font-weight:600}
+.bl .bl-red:hover{background:#8e2534}
+.bl [aria-disabled=true],.bl button:disabled{opacity:.58;pointer-events:none}
+.bl-actions{margin:16px 0 8px}
+.bl-actions>*,.bl-top>*,.bl-row>*{flex:1;padding-inline:5px;line-height:1.4}
+.bl-row [data-back],.bl-row [data-next]{font:26px/1 serif;padding:3px;flex:0 0 46px}
+.bl small{display:block;font:400 15px/1.55 var(--sans),"Putuo Han",sans-serif;margin-top:10px;color:#75502c}
+.bl-current{margin-top:14px;padding:15px 18px;background:#f7edda;border-left:3px solid #b98940;border-radius:0 12px 12px 0}
+.bl-current b{font:600 18px/1.5 var(--han),"Putuo Han",var(--sans);color:var(--red)}
+.bl-current span{white-space:nowrap;color:#735021;font-size:15px}
+.bl-current p{white-space:pre-line;margin:7px 0 0;font:400 19px/1.6 var(--display),"Putuo Han",serif;color:var(--text);overflow-wrap:anywhere}
+.bl-chips,.bl [data-themes]{display:grid;gap:7px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.bl-chips button{padding:7px 3px;overflow-wrap:anywhere}
+.bl [data-recommend]{display:flex;flex-wrap:wrap;gap:5px}
+.bl [data-recommend] button{border:0;background:transparent;color:#854717;font-size:16px;padding:6px 0 0;min-height:40px}
+.bl [data-occasion]:not(:empty){margin-top:9px;border-top:1px dashed var(--line);padding-top:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.bl-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bl label{display:block;text-align:left;font-weight:500;margin-top:11px;min-width:0}
+.bl :is(select,input,textarea){display:block;margin-top:4px;width:100%;min-width:0;text-align:left;cursor:auto;color:#422;background:white;padding-inline:8px}
+.bl select{cursor:pointer;text-overflow:ellipsis}
+.bl label.bl-date{display:flex;align-items:center;gap:9px;cursor:pointer}
+.bl input[type=checkbox]{width:21px;height:21px;min-height:0;accent-color:var(--red);flex-shrink:0;margin:0}
+.bl details{scroll-margin-top:96px;border:0;border-top:1px solid var(--line);border-radius:0;padding:0;margin:12px 0 0;background:none}
+.bl summary{font:500 18px/1.5 var(--sans),"Putuo Han",serif;cursor:pointer;min-height:48px;padding:12px 0;display:flex;justify-content:space-between;gap:4px;align-items:center}
+.bl summary::-webkit-details-marker{display:none}.bl summary::after{content:"+";color:var(--tan);font:24px/1 serif}.bl details[open] summary::after{content:"−"}
+.bl [data-themes] button{position:relative;padding:4px 4px 6px}
+.bl [data-themes] button[aria-pressed=true]::before{position:absolute;right:6px;top:6px;background:var(--red);color:white;width:26px;line-height:26px;border-radius:50%}
+.bl [data-themes] i{display:block;background:center/cover;height:56px;border-radius:7px;margin-bottom:4px}
+.bl [data-tabs]{grid-template-columns:1fr 1fr}
+.bl [data-results]{display:grid;gap:6px;margin-top:10px}.bl [data-results] button{white-space:pre-line;text-align:left;line-height:1.65;overflow-wrap:anywhere}
+.bl [data-more],.bl [data-clear]{margin:10px 0}
+.bl dialog{margin:auto;width:min(92vw,420px);max-height:92dvh;text-align:center;color:#fff3d9;background:radial-gradient(circle,#964126,#4c0b1b 70%);padding:22px;border:4px double #d8b15e;border-radius:18px}
+.bl dialog::backdrop{background:#26030ada}.bl dialog h2{color:#fff1c9;font-size:21px}
+.bl [data-flower]{display:block;margin:auto;padding:0;background:none;border:0;width:100%}
+.bl [data-flower] svg{width:100%;max-height:50dvh}.bl [data-flower] g{transform-origin:160px 214px;transform:rotate(var(--start));transition:transform .8s var(--delay) ease-in-out}
+.bl .blooming [data-flower] g{transform:rotate(var(--end))}
+.bl .blooming svg{filter:drop-shadow(0 0 16px #ffc664);transition:filter 1.2s}
+@media(max-width:800px){
+ .bl{padding:14px 11px 130px}.bl header{margin-bottom:11px;gap:6px}.bl h1{font-size:clamp(20px,5.5vw,26px)}
+ .bl [data-bloom]{padding:7px 9px;font-size:15px}.bl-layout{display:block}
+ .bl-preview{position:static;margin:0 auto 15px;max-width:510px}.bl-paper{padding:10px;min-height:228px}
+ .bl-paper img{height:clamp(235px,44dvh,510px)}
+ .bl-actions{margin:10px 0 7px}.bl .bl-panel{padding:11px}
+ .bl-actions>*,.bl-top>*,.bl-row>*{font-size:16px;padding-inline:3px}
+ .bl small{font-size:14px}.bl-current{padding:10px 13px}.bl-current p{font-size:18px}
+ .bl-chips{gap:6px}.bl [data-themes] i{height:43px}
+}
+@media(max-width:390px){.bl-chips{grid-template-columns:repeat(2,minmax(0,1fr))}.bl-row [data-back],.bl-row [data-next]{flex-basis:40px}.bl-row,.bl-actions,.bl-top{gap:5px}.bl-top button,.bl-actions>*{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.bl *{transition:none!important;scroll-behavior:auto!important}}

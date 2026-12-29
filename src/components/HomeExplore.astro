@@ -14,7 +14,7 @@ const picks=(await getCollection('pang')).filter(p=>[1,12,32].includes(p.data.or
  <p>{zh?'普陀觀音堂位於曼谷佛城二段路。請對照台座上的中文名號與33法相圖錄，尋找想參拜的法相。':'ตำหนักผู่โถวเจ้าแม่กวนอิม สายสอง อยู่ในเขตบางแค ฝั่งธนบุรี กรุงเทพฯ แต่ละปางสื่อความหมายต่างกัน เมื่อมาถึงให้เทียบชื่อจีนในหน้ารวม 33 ปางกับป้ายที่ฐานองค์พระ'}</p>
  <div class="picks">{picks.map(({data:f})=><a href={base+'/33-pang/'+f.slug}><img src={'/images/pang/'+f.photo+'-480.webp'} alt="" loading="lazy" width="480" height="580"/>{zh?f.name_zh:f.name_th}</a>)}</div>
  <a class="btn btn--wine" href={base+'/33-pang'}>{zh?'全部 33 法相':'ดูครบทั้ง 33 ปาง'} →</a>
- <a class="btn" href="#greeting">{zh?'製作祝福卡':'ทำการ์ดอวยพร'} →</a>
+ <a class="btn" href={base+'/blessings'}>{zh?'製作祝福卡':'ทำการ์ดอวยพร'} →</a>
  <a class="cinema" href={base+'/clips'}>
   <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="16" cy="16" r="14"/><path d="m13 10 9 6-9 6Z" fill="currentColor"/></svg>
   <span>{zh?'觀音影片':'ห้องชมคลิป 33 ปาง'}<small>{Object.keys(clips.clips).length} {zh?'部影片':'คลิป · เลือกตามเรื่องที่ขอพร'}</small></span>
