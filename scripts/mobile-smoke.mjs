@@ -47,9 +47,27 @@ const server=createServer((req,res)=>{
          expect(date('[data-picked-links] a').href.includes('20270930%2F20271009'),'range');
          expect(cal.documentElement.scrollWidth<=362,'calendar overflow');
        }
+       for(const lang of ['index','zh']){
+         const home=page(lang),card=sel=>home.querySelector('[data-reflect] '+sel);
+         card('[data-create]').click();
+         const form=card('[data-card-form]'),preview=card('[data-proof]'),save=card('[data-download]');
+         expect(form.options.length===33,'form count');
+         form.selectedIndex=lang==='zh'?17:0;form.dispatchEvent(new Event('change'));
+         const theme=lang==='zh'?'moon':'pond';
+         card('[data-card-theme='+theme+']').click();
+         const input=card('[data-recipient]');input.value=lang==='zh'?'家人':'คุณแม่';
+         input.dispatchEvent(new Event('input'));
+         for(let i=0;i<120&&save.hidden;i++)await new Promise(resolve=>setTimeout(resolve,60));
+         expect(!save.hidden&&save.download.includes(theme),'card export '+lang+' '+card('[data-status]').textContent);
+         await preview.decode();
+         expect(preview.naturalWidth===1080&&preview.naturalHeight===1350&&save.href===preview.src,'PNG');
+         expect(card('dialog').scrollWidth<=362,'card overflow');
+         card('[data-close]').click();
+       }
        const s=page('siamsi'),root=s.querySelector('[data-siamsi]'),q=sel=>root.querySelector(sel);
        s.defaultView.addEventListener('error',e=>errors.push(e.message+' '+e.lineno));
        s.defaultView.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
+       q('.tube-image').loading='eager';await q('.tube-image').decode();
        expect(q('.tube-image').naturalWidth>0,'tube');
        q('[data-start]').click();
        for(let i=0;i<50&&root.dataset.state==='ready';i++)await new Promise(resolve=>setTimeout(resolve,40));

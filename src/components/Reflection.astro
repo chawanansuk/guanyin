@@ -3,6 +3,7 @@ import {getCollection} from 'astro:content';
 import {allPang,displayName} from '../lib/pang';
 import {todayBangkok} from '../lib/format';
 import {decimalDigits} from '../lib/digits.mjs';
+import photos from '../data/photos.json';
 import meta from '../data/photo-meta.json';
 import notes from '../data/english-forms.json';
 import Lotus from './Lotus.astro';
@@ -15,11 +16,12 @@ const translations=zh?await getCollection('pangZh'):[];
 const works=(await allPang()).map(p=>{
  const d=p.data;
  const [name,reflection]=notes[d.slug as keyof typeof notes];
+ const wide=photos.images[d.photo as keyof typeof photos.images]?.widths.find(n=>n>=700)??480;
  const th=decimalDigits(displayName(p));
  return {slug:d.slug,no:String(d.order).padStart(2,'0'),th:en?name:th,cn:d.name_zh,py:d.name_pinyin,
   name:tr(th,d.name_zh,name),art:(meta.illustrations as string[]).includes(d.photo),
   prayer:'',idea:decimalDigits(tr(d.essence,translations.find(t=>t.data.slug===d.slug)?.data.essence??'',reflection)),
-  image:'/images/pang/'+d.photo+'-480.webp',path:en?'/en/33-pang#'+d.slug:(zh?'/zh':'')+'/33-pang/'+d.slug};
+  large:'/images/pang/'+d.photo+'-'+wide+'.webp',image:'/images/pang/'+d.photo+'-480.webp',path:en?'/en/33-pang#'+d.slug:(zh?'/zh':'')+'/33-pang/'+d.slug};
 });
 const index=Math.floor(+todayBangkok()/86400000)%works.length;
 const active=works[index]!;
@@ -46,7 +48,7 @@ const art=tr('ภาพประกอบ','示意圖','Illustration');
     </div>
     <div class="tools" hidden>
      <button data-draw><Lotus/>{tr('สุ่มข้อคิด','隨機心語','Shuffle')}</button>
-     <button class="wine" data-create>{tr('ทำการ์ดอวยพร','製作祝福卡','Make a card')}</button>
+     <button class="wine" id="greeting" data-create>{tr('ทำการ์ดอวยพร','製作祝福卡','Make a card')}</button>
      <Bookmark slug={active.slug} name={active.name}/>
     </div>
    </div>
@@ -62,17 +64,36 @@ const art=tr('ภาพประกอบ','示意圖','Illustration');
  </div>
  <dialog aria-labelledby="card-title">
   <div class="dialog-top"><h3 id="card-title">{tr('การ์ดอวยพร','祝福卡','Greeting card')}</h3><button data-close>{tr('ปิด','關閉','Close')}</button></div>
-  <label class="recipient">{tr('ถึงใคร (เว้นว่างได้)','姓名','Recipient (optional)')}<input data-recipient maxlength="42" autocomplete="off" /></label>
+  <div class="studio">
+   <div class="lightbox">
+    <img data-proof loading="eager" hidden alt={tr('ตัวอย่างการ์ด','祝福卡預覽','Card preview')} width="1080" height="1350"/>
+    <p role="status" data-status></p>
+   </div>
+   <div class="settings">
+    <fieldset><legend>{tr('เลือกบรรยากาศ','選擇背景','Choose a setting')}</legend>
+     <div class="tones">{['dawn','pond','moon'].map((key,i)=>
+      <button data-card-theme={key} type="button" aria-pressed={i===0?'true':'false'}>
+       <i aria-hidden="true"></i>{[tr('อรุณ','晨曦','Dawn'),tr('สระบัว','蓮池','Lotus'),tr('แสงจันทร์','月夜','Moon')][i]}
+      </button>)}</div>
+    </fieldset>
+    <label>{tr('ปางเจ้าแม่กวนอิม','選擇法相','Guanyin form')}
+     <select data-card-form>{works.map((w,i)=><option value={w.slug} selected={i===index}>{w.no} · {w.name}</option>)}</select>
+    </label>
+    <label>{tr('คำอวยพร','祝福語','Greeting')}
   <select data-greeting aria-label={tr('เลือกคำอวยพร','選擇祝福語','Choose a greeting')}>
    {greetings.map((g,i)=><option value={g}>{[...(Astro.props.festival?[tr('ตรุษจีน','春節','New Year')]:[]),tr('ความสงบ','平安','Peace'),tr('ครอบครัว','家人','Family'),tr('กำลังใจ','鼓勵','Encouragement'),tr('เดินทางปลอดภัย','旅途平安','Safe travels')][i]}</option>)}
   </select>
-  <p>{tr('ชื่อใช้ทำภาพในเครื่องนี้เท่านั้น','僅在此裝置記錄。','Your name stays on this device.')}</p>
-  <p role="status" data-status></p>
-  <img data-proof hidden alt={tr('ตัวอย่างการ์ด','祝福卡預覽','Card preview')} width="1080" height="1350"/>
+    </label>
+    <label>{tr('ชื่อผู้รับ (เว้นว่างได้)','收件人（選填）','Recipient (optional)')}
+     <input data-recipient maxlength="42" autocomplete="off" placeholder={tr('เช่น คุณแม่','例如 媽媽','e.g. Mom')} />
+    </label>
+    <p class="privacy">{tr('ชื่อใช้สร้างภาพในเครื่องนี้เท่านั้น','僅在此裝置製作圖片。','The name stays on this device.')}</p>
   <div class="tools"><a data-download hidden class="wine">{tr('บันทึกภาพ','下載圖片','Download PNG')}</a><button data-share hidden>{tr('แชร์ภาพ','分享圖片','Share image')}</button></div>
   <p>{tr('เลือก LINE จากเมนูแชร์ หรือบันทึกภาพแล้วแนบในแชต LINE','在分享選單選擇 LINE，或下載圖片後在 LINE 傳送。','Choose LINE from the share menu or download the image and attach it in LINE.')}</p>
+   </div>
+  </div>
  </dialog>
- <template>{works.map(w=>w.cn+' '+w.idea).join(' ')} {greetings.join(' ')} 普陀觀音堂 示意圖</template>
+ <template>{works.map(w=>w.cn+' '+w.idea).join(' ')} {greetings.join(' ')} 普陀觀音堂 示意圖 致</template>
 </section>
 <script>import '../lib/reflection';</script>
 <style>
@@ -99,15 +120,40 @@ details{flex:1;min-width:min(100%,250px)}
 summary{background:none;border-color:transparent}
 details p,dialog p{font-size:15px;line-height:1.55;margin:8px 0;color:#654c31}
 [data-shelf] :global(button){cursor:pointer;font:inherit;color:#631222;background:transparent;border:0;border-bottom:1px solid #a27339;padding:8px 2px}
-dialog{margin:auto;background:#fff9ed;color:#4b1418;width:min(94vw,490px);border:3px double #926028;padding:16px;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
-dialog::backdrop{background:#260712bf}
-.dialog-top{justify-content:space-between;margin-bottom:8px}
-dialog select{width:100%}
-dialog img{display:block;width:auto;height:auto;max-height:49dvh;max-width:100%;margin:auto}
-dialog .tools{justify-content:center;margin-top:10px}
+dialog{margin:auto;background:#fffbf1;color:#4b1418;width:min(95vw,910px);max-width:none;border:3px double #af8741;padding:0;max-height:96dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 90px #1e050988;border-radius:16px}
+dialog::backdrop{background:#1f080dd9;backdrop-filter:blur(6px)}
+.dialog-top{position:sticky;top:0;z-index:2;justify-content:space-between;background:#fff9ec;border-bottom:1px solid #dcc298;padding:9px 19px}
+.dialog-top h3{font:500 1.4rem/1.4 var(--display);margin:0;color:#651627}
+.dialog-top button[data-close]{min-height:42px;border:0;background:transparent;padding:6px}
+.studio{display:grid;grid-template-columns:1.23fr 1fr}
+.lightbox{min-width:0;grid-template-columns:minmax(0,1fr);display:grid;place-items:center;position:relative;background:radial-gradient(ellipse,#7f4b36,#321319);padding:24px}
+.lightbox img{width:min(100%,56dvh);height:auto;max-width:100%;display:block;box-shadow:0 12px 22px #16070877;aspect-ratio:4/5}
+.lightbox p{position:absolute;inset:auto 12px 8px;background:#310713e6;color:#fff6e1;text-align:center;padding:6px 14px;border-radius:8px}
+.lightbox p:empty{display:none}
+.settings{min-width:0;align-self:center;padding:20px 24px}
+.settings fieldset{border:0;min-width:0;margin:0;padding:0}
+.settings label,.settings legend{display:block;font:500 16px/1.5 var(--sans);color:#602029;padding:0}
+.settings label{margin-top:13px}
+.settings select,.settings input{display:block;margin-top:4px;box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:8px 10px;font:400 16px/1.5 var(--sans);border:1px solid #bca175;background:#fffefa;color:#3a151d;min-height:44px;border-radius:8px}
+.tones{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:5px}
+.tones button[data-card-theme]{background:white;color:#572020;display:grid;place-items:center;gap:4px;font-size:15px;line-height:1.4;padding:5px;border:1px solid #d6c4a2;border-radius:9px}
+.tones button[aria-pressed=true]{border-color:#79212b;box-shadow:inset 0 0 0 1px #79212b;background:#fbedd5}
+.tones i{display:block;width:100%;height:46px;border-radius:6px;background:#711229 url('/images/ritual/landscapes.webp') center top/100% 306% no-repeat}
+[data-card-theme=pond] i{background-position:center center;background-color:#134943}
+[data-card-theme=moon] i{background-position:center bottom;background-color:#122750}
+.settings p{font-size:14px;line-height:1.55;margin:8px 0 0}
+dialog .tools{justify-content:center;margin:16px auto 0;gap:8px;min-height:46px}
+dialog .tools>*{text-align:center;flex:1;border-radius:9px}
+@media(max-width:740px){
+ dialog{width:min(96vw,490px)}
+ .dialog-top{padding:3px 13px}.dialog-top h3{font-size:1.15rem}
+ .studio{display:block}.lightbox{padding:10px;min-height:35dvh}.lightbox img{width:min(100%,32dvh)}
+ .settings{padding:10px 14px 16px}.settings label{margin-top:8px}.tones i{height:30px}
+ .settings label,.settings legend{font-size:14px}.settings p{font-size:13px}
+ .settings select,.settings input{margin-top:2px;min-height:42px}
+ dialog .tools{margin-top:9px}
+}
 @media(max-width:670px){.piece{display:block;text-align:center}figure{width:132px;margin:0 auto 24px}h2,.tools{justify-content:center}.bar select,.bar details{width:100%}.tools{gap:8px}.bar{gap:5px}summary{text-align:center}.thought{font-size:22px}.tools button,.tools .wine{padding-inline:11px}}
 .practice{color:var(--ink-2);border-inline-start:2px solid var(--frame-gold);padding-inline-start:14px;margin-block:16px;text-align:start;font-size:var(--fs-sm)}
 [data-draw] :global(svg){width:42px;height:28px;color:var(--gold)}
-.recipient{display:grid;gap:4px;margin-block:14px;text-align:start}
-.recipient input{background:var(--surface);color:var(--ink);border:1px solid var(--frame-gold);padding:8px;font:inherit;min-width:0;width:100%;border-radius:6px}
 </style>

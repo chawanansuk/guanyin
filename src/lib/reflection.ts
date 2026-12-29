@@ -4,7 +4,7 @@ import {todayBangkok} from './format';
 import type {Work} from './museum';
 const root=document.querySelector<HTMLElement>('[data-reflect]')!;
 const q=<T extends HTMLElement=HTMLElement>(k:string)=>root.querySelector<T>('[data-'+k+']')!;
-const works:(Work&{name:string;idea:string})[]=JSON.parse(root.dataset.items!);
+const works:(Work&{name:string;large:string;idea:string})[]=JSON.parse(root.dataset.items!);
 const en=root.dataset.locale==='en',zh=root.dataset.locale==='zh';
 const dialog=root.querySelector('dialog')!,select=q<HTMLSelectElement>('select');
 const day=()=>Math.floor(+todayBangkok()/86400000)%works.length;
@@ -54,28 +54,35 @@ q('draw').onclick=()=>{
 const proof=q<HTMLImageElement>('proof'),greeting=q<HTMLSelectElement>('greeting');
 const download=q<HTMLAnchorElement>('download'),share=q<HTMLButtonElement>('share');
 const recipient=q<HTMLInputElement>('recipient');
+const form=q<HTMLSelectElement>('card-form');
+const themes=dialog.querySelectorAll<HTMLButtonElement>('[data-card-theme]');
+let theme:import('./prayer-card').CardTheme='dawn';
 let timer=0;
 let version=0,uri='',file:File|undefined;
-function clear(){
+function clear(keep=false){
  version++;
+ file=undefined;
+ download.hidden=share.hidden=true;download.removeAttribute('href');
+ if(keep)return;
  if(uri)URL.revokeObjectURL(uri);
- uri='';file=undefined;
- proof.hidden=download.hidden=share.hidden=true;
- proof.removeAttribute('src');download.removeAttribute('href');
+ uri='';proof.hidden=true;proof.removeAttribute('src');
 }
 async function draw(){
- clear();
+ clear(true);
  window.clearTimeout(timer);
  const id=version,w=works[index]!,message=greeting.value;
  q('status').textContent=en?'Preparing image…':zh?'製作中…':'กำลังสร้างภาพ…';
  try{
-  const photo=new Image();photo.src=w.image;await photo.decode();
-  const {makePrayerCard}=await import('./prayer-card');
-  const blob=await makePrayerCard({...w,prayer:message},photo,zh,en,recipient.value.trim());
+  const photo=new Image();photo.src=w.large;
+  try{await photo.decode()}catch{photo.src=w.image;await photo.decode()}
   if(id!==version||!dialog.open)return;
+  const {makePrayerCard}=await import('./prayer-card');
+  const blob=await makePrayerCard({...w,prayer:message},photo,zh,en,recipient.value.trim(),theme);
+  if(id!==version||!dialog.open)return;
+  if(uri)URL.revokeObjectURL(uri);
   uri=URL.createObjectURL(blob);
   proof.src=download.href=uri;proof.alt=w.name+' · '+message;
-  download.download='Putuo-'+w.slug+'-'+(greeting.selectedIndex+1)+'.png';
+  download.download='Putuo-'+w.slug+'-'+theme+'-'+(greeting.selectedIndex+1)+'.png';
   proof.hidden=download.hidden=false;if(!counted){document.dispatchEvent(new Event('putuo:card'));counted=true;}q('status').textContent='';
   if(typeof File!=='undefined'&&navigator.canShare&&navigator.share){
    file=new File([blob],download.download,{type:'image/png'});
@@ -91,13 +98,27 @@ share.onclick=async()=>{
  catch(e){if((e as Error).name!=='AbortError')q('status').textContent=en?'Please download the image instead.':zh?'請下載圖片。':'โปรดกดบันทึกภาพแล้วแนบในแชต'}
 };
 let counted=false;
-q('create').onclick=()=>{counted=false;dialog.showModal();dialog.scrollTop=0;draw()};
+function openCard(){
+ if(dialog.open)return;
+ form.selectedIndex=index;counted=false;dialog.showModal();dialog.scrollTop=0;draw();
+}
+q('create').onclick=openCard;
+form.onchange=()=>{manual=true;show(form.selectedIndex);draw()};
+themes.forEach(button=>button.onclick=()=>{
+ theme=button.dataset.cardTheme as typeof theme;
+ themes.forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+ draw();
+});
 q('close').onclick=()=>dialog.close();
-dialog.onclose=()=>{window.clearTimeout(timer);recipient.value="";clear();refresh()};
+dialog.onclose=()=>{window.clearTimeout(timer);recipient.value="";clear();refresh();if(location.hash==="#greeting")history.replaceState(history.state,"","#reflection")};
 greeting.onchange=draw;
-recipient.oninput=()=>{clear();window.clearTimeout(timer);timer=window.setTimeout(draw,280)};
+recipient.oninput=()=>{clear(true);window.clearTimeout(timer);timer=window.setTimeout(draw,180)};
 function refresh(){if(!manual&&!dialog.open&&day()!==index)show(day())}
 window.addEventListener('pageshow',refresh);
 setInterval(refresh,30000);
 root.querySelectorAll<HTMLElement>('.bar,.reading .tools').forEach(el=>el.hidden=false);
 show(index);
+
+function openFromLink(){if(location.hash==='#greeting')openCard()}
+window.addEventListener('hashchange',openFromLink);
+openFromLink();
