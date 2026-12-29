@@ -72,6 +72,7 @@ const description=t('รับพรประจำวัน เลือกค�
       <label>{t('จาก','來自','From')}<input autocomplete="off" data-sender maxlength="42"/></label>
      </div>
      <label>{t('คำอวยพรของคุณ (เว้นว่างเพื่อใช้คำที่เลือก)','自訂內容（留白使用原文）','Your text (leave blank for selected wish)')}<textarea data-custom maxlength="120" rows="3"></textarea></label>
+     <label class="bl-date" hidden data-draft><input data-use type="checkbox"/>{t('ใช้ข้อความที่เขียนไว้','使用自訂內容','Use my text')}</label>
      <button data-clear>{t('ล้างข้อความส่วนตัว','清除個人內容','Clear personal text')}</button>
      <small>{t('ชื่อและข้อความที่พิมพ์ใช้สร้างภาพในเครื่องเท่านั้น ไม่บันทึกลงรายการโปรด','姓名和自訂內容僅在本機製圖，不加入收藏。','Names and personal text stay on this device and are excluded from favourites.')}</small>
     </details>
@@ -85,7 +86,7 @@ const description=t('รับพรประจำวัน เลือกค�
      <label class="bl-date"><input data-date type="checkbox"/>{t('ใส่วันที่','顯示日期','Show date')}</label></div>
      <label class="bl-date"><input data-lock type="checkbox"/>{t('ใช้ฉากและปางนี้กับพรอื่นด้วย','保留背景與法相','Keep this scene and form')}</label>
     </details>
-    <details data-shelf><summary>{t('ค้นคลังพรและคำจีน','搜尋祝福與吉語','Browse all collections')}</summary>
+    <details data-shelf><summary>{t('ค้นคำพร 365 ข้อ · คำจีน 108 คำ · กลอน 100 บท','搜尋祝福與吉語','Browse all collections')}</summary>
      <div class="bl-chips" data-tabs></div>
      <input type="search" data-search autocomplete="off" placeholder={t('ค้นคำ เช่น เมตตา หรือ ping an','搜尋中文或拼音','Search words or pinyin')} aria-label={t('ค้นคำ','搜尋','Search')}/>
      <div data-results></div><button data-more>{t('ดูเพิ่มเติม','更多','Show more')}</button>

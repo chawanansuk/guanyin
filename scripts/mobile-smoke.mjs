@@ -93,7 +93,11 @@ const server=createServer((req,res)=>{
         el('size').value='story';el('size').dispatchEvent(new Event('change'));
         await exported(1920);el('star').click();
         expect(!doc.defaultView.localStorage.getItem('putuo:bless:saved').includes('Private'),'private');
+        el('cats').children[0].click();
+        expect(!el('use').checked&&el('custom').value==='Private words','draft retained');
+        el('use').click();expect(el('message').textContent==='Private words','draft restored');
         el('clear').click();
+        expect(!el('custom').value&&!el('recipient').value&&el('draft').hidden,'draft cleared');
         el('size').value='square';el('size').dispatchEvent(new Event('change'));
         for(const b of el('themes').children){b.click();await exported(1080)}
         expect(doc.documentElement.scrollWidth<=362,'after choices');

@@ -205,7 +205,8 @@ export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en
       const a=tokens.slice(0,n).join('').trim(),b=tokens.slice(n).join('').trim();
       if(!a||!b||/^[，。、！？,.!?]/.test(b))continue;
       const x=c.measureText(a).width,y=c.measureText(b).width;
-      const cost=Math.abs(x-y)+(/\s$|[，。]$/.test(tokens[n-1]!)?0:245);
+      const joined=/ความ$|การ$|ขอ$|และ$|ให้$|มี$|ของ$|ได้$|ทุก$|เป็น$|ที่$|ใน$|ด้วย$|ดั่ง$|อย่าง$|แข็ง$|สบาย$|เสมอ$/.test(a);
+      const cost=Math.abs(x-y)+(joined?1100:0)+(/\s$|[，。]$/.test(tokens[n-1]!)?0:245)+(/^(คือ|และ|ขอให้|ให้|มี)/.test(b)?0:145);
       if(Math.max(x,y)<=882&&cost<score){score=cost;rows=[a,b]}
      }
     }

@@ -33,6 +33,7 @@ const isNight=()=>{const hour=(new Date().getUTCHours()+7)%24;return hour>=18||h
 const niceDate=(date:Date)=>new Intl.DateTimeFormat(zh?'zh-Hant':en?'en-GB':'th-TH-u-nu-latn',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(date);
 const fresh=()=>({cat:7,pos:0,word:-1,poem:-1,theme:0,form:0,tone:0,role:0,daily:false,thanks:false});
 type Design=ReturnType<typeof fresh>;
+let manualCategory=false;
 let state=fresh(),tab=0,limit=8,revision=0,timer=0,uri='',file:File|undefined,plain='',flowerTimer=0;
 const read=(key:string)=>{try{return JSON.parse(localStorage.getItem('putuo:bless:'+key)||'null')}catch{return null}};
 function write(key:string,value:unknown){try{localStorage.setItem('putuo:bless:'+key,JSON.stringify(value));return true}catch{return false}}
@@ -60,12 +61,12 @@ function choose(cat:number,pos=0,auto=true){
   state.theme=cat===11?specialThemes[Math.floor(pos/4)]!:cat===10&&pos>=20?2:backdrops[cat]!;
   state.form=chooseForm();
  }
- q<HTMLTextAreaElement>('custom').value='';
+ input('use').checked=false;
 }
 function resetDaily(greeting=false){
  const [cat,pos]=dailyPick(today);
  state={...fresh(),form:state.form,theme:state.theme};
- choose(greeting?10:cat!,greeting?(isNight()?20:0)+day()%20:pos!);
+ manualCategory=false;choose(greeting?10:cat!,greeting?(isNight()?20:0)+day()%20:pos!);
  if(!input('lock').checked)state.theme=greeting&&isNight()?2:[0,7,6,1,4,2,8][today.getUTCDay()]!;
  state.daily=greeting;render();
 }
@@ -74,7 +75,8 @@ function occasion(){
 }
 function hanFor(s:Design){
  if(s.word>=0)return s.word;
- if(s.cat===11)return s.pos===39?106:s.pos===36?39:s.pos===37?75:specialHan[Math.floor(s.pos/4)]!;
+ if(s.cat===11)return s.pos===38?106:s.pos===36?39:s.pos===37?75:s.pos===39?107:specialHan[Math.floor(s.pos/4)]!;
+ if(s.thanks)return 68;
  if(s.cat===10)return s.pos>=20?96:90;
  return chinese[s.cat]!;
 }
@@ -85,27 +87,31 @@ function greeting(s:Design){
  let msg=row[lang]!;
  if(s.poem>=0)return String(poems[s.poem]![1]);
  if(s.thanks)return T('ขอบคุณที่อยู่เคียงข้างกัน ขอให้ความดีที่มอบให้ย้อนกลับไปเป็นความสุข','謝謝你的陪伴，願你給的善意化為幸福。','Thank you for being there. May the kindness you give return as joy.');
- if(s.tone===1)return zh?row[1]!.split('，')[0]!:en?wordTitle(h):row[0]!.split(' ')[0]!;
- if(s.tone===2)return T('ด้วยความปรารถนาดี\n'+msg.replace(/^ขอให้(คุณ)?/,'ขอให้ท่าน'), '謹致誠摯祝福\n'+msg.replace(/你/g,'您'),'With warmest regards\n'+msg);
+ if(s.tone===1){
+  const brief=T('สุขกาย สบายใจ|มีใช้ มีเก็บ มีแบ่งปัน|สำเร็จทุกงาน|ขายดี มีกำไร|รักกันทุกวัน|ราบรื่นตลอดทาง|เชื่อในตัวเองนะ|ใจเบาในทุกก้าว|เรียนรู้ด้วยความสุข|สุขสันต์วันเกิด|สุขใจทุกยาม|สมหวังดังใจ','日日康健|財富豐盈|工作順心|買賣皆歡|相伴有愛|平安到家|相信自己|心中安穩|學習愉快|歲歲歡喜|日日有福|美夢成真','Be well|Live abundantly|Wishing you success|Happy trading|Love always|Travel safely|Believe in yourself|Stay at ease|Enjoy learning|Many happy returns|Be happy|Wishes fulfilled').split('|');
+  const part=row[lang]!.split(zh?'，':en?' and ':' ')[0]!;
+  return part.length>=8&&part.length<=28&&part!==row[lang]&&!en?part:brief[s.cat]!;
+ }
+ if(s.tone===2)return T('ด้วยความปรารถนาดี\n'+msg.replace(/^ขอให้คุณ(?!พ่อ|แม่)/,'ขอให้ท่าน'), '謹致誠摯祝福\n'+msg.replace(/你/g,'您'),'With warmest regards\n'+msg);
  if(s.tone===3)return zh?han[h]![0]+'，'+msg:row[1]+'\n'+msg;
  if(s.tone===4)return [T('ขอให้มีสติในทุกก้าว','願步步正念','Walk with awareness'),T('ขอให้เมตตานำใจ','願慈悲引路','Let compassion guide you'),T('ขอให้เห็นสุขในความพอดี','願知足常樂','Find joy in enough')][s.pos%3]+'\n'+msg;
  if(s.role===7)return T(msg.replace(/^ขอให้คุณ/,'ขอให้ฉัน'),msg.replaceAll('你','我'),msg);
- if(s.role===3||s.role===6)return T(msg.replace(/^ขอให้(คุณ)?/,'ขอให้ท่าน'),msg.replaceAll('你','您'),msg);
+ if(s.role===3||s.role===6)return T(msg.replace(/^ขอให้คุณ(?!พ่อ|แม่)/,'ขอให้ท่าน'),msg.replaceAll('你','您'),msg);
  return msg;
 }
 function body(){
  const h=hanFor(state),phrase=han[h]![0]!;
  const title=state.daily?(state.pos>=20?T('ราตรีสวัสดิ์','晚安','Good night'):T('สวัสดีวัน','星期','Happy '))+ (state.pos>=20?'':byDay[today.getUTCDay()]):
- state.word!==-1?(zh?han[h]![1]!:wordTitle(h)):state.cat===11?moments[occasion()]!:state.cat===10?(state.pos>=20?T('ฝันดี','晚安','Sweet dreams'):T('อรุณสวัสดิ์','早安','Good morning')):zh?cats[state.cat]!:wordTitle(h);
+ state.thanks?T('ขอบคุณจากใจ','感恩','With gratitude'):state.cat===11&&state.pos>=36&&state.word===-1?T('แต่งงาน|เรียนจบ|ขึ้นบ้านใหม่|ต้อนรับสมาชิกใหม่','新婚|畢業|新居|新生','Wedding|Graduation|New home|New arrival').split('|')[state.pos-36]:state.word!==-1?(zh?han[h]![1]!:wordTitle(h)):state.cat===11?moments[occasion()]!:state.cat===10?(state.pos>=20?T('ฝันดี','晚安','Sweet dreams'):T('อรุณสวัสดิ์','早安','Good morning')):zh?cats[state.cat]!:wordTitle(h);
  const personal=input('recipient').value.trim();
  const address=personal||intros[state.role]!;
- const message=q<HTMLTextAreaElement>('custom').value.trim().replace(/\s*\n\s*/g,'\n').split('\n').reduce((a,b,i)=>a+(i===0?'':i<4?'\n':' ')+b,'')||greeting(state);
+ const message=(input('use').checked?input('custom').value:'').trim().replace(/\s*\n\s*/g,'\n').split('\n').reduce((a,b,i)=>a+(i===0?'':i<4?'\n':' ')+b,'')||greeting(state);
  return {title:title!,phrase,address,message,personal};
 }
 function actions(){
  const fav=favourites.some(x=>JSON.stringify(x)===JSON.stringify(state));
  q('star').setAttribute('aria-pressed',String(fav));q('star').textContent=fav?T('♥ เก็บแล้ว','♥ 已收藏','♥ Saved'):T('♡ เก็บไว้','♡ 收藏','♡ Save');
- q('saved').textContent=tabs[3]+' ('+favourites.length+')';
+ q('saved').textContent=T('ที่เก็บไว้','已收藏','Saved')+' ('+favourites.length+')';
 }
 function prefsSave(){write('style',{theme:state.theme,form:state.form,lock:input('lock').checked,size:select('size').value,date:input('date').checked})}
 function sync(){
@@ -121,7 +127,7 @@ function sync(){
 }
 function invalidate(){
  revision++;clearTimeout(timer);save.removeAttribute('href');save.setAttribute('aria-disabled','true');
- share.disabled=true;file=undefined;q('copybox').hidden=true;tip('');
+ share.disabled=true;file=undefined;q('copybox').hidden=true;q<HTMLTextAreaElement>('copybox').value='';tip('');
 }
 let loaded=new Map<string,Promise<HTMLImageElement>>();
 function photo(src:string){
@@ -137,6 +143,7 @@ async function render(){
  const id=revision,{title,address,personal,phrase,message}=body(),w=forms[state.form]!;
  const from=input('sender').value.trim(),date=input('date').checked?niceDate(today):'';
  const format=select('size').value,theme=keys[state.theme]!;
+ q('draft').hidden=!input('custom').value.trim();
  q('summary').textContent=phrase+' · '+title;q('message').textContent=message;
  plain=[phrase,title,personal?T('แด่ ','致 ','To ')+personal:address,message,from?T('จาก ','來自 ','From ')+from:'',date].filter(Boolean).join('\n');
  q('wait').textContent=T('กำลังสร้างภาพ…','製作中…','Preparing…');
@@ -167,7 +174,7 @@ function focusCard(){
 function setRecommendations(){
  const list=occasions(today,JSON.parse(root.dataset.events!));
  q('recommend').replaceChildren(...list.map(e=>button(moments[e.key]+' · '+niceDate(new Date(e.start))+' →',()=>{
-  choose(11,e.key*4+day()%4);render();focusCard();
+  choose(11,e.key*4+day()%4);state.tone=0;render();focusCard();
  })));
 }
 function browse(){
@@ -178,17 +185,23 @@ function browse(){
  if(tab===0)verses.forEach((arr,i)=>arr.forEach((v,j)=>add(cats[i]+' · '+v[lang],()=>{choose(i,j);state.tone=0},v.join(' '))));
  if(tab===1)han.forEach(([cn,py,th,eng],i)=>add(cn+'   '+py+'\n'+(en?eng:th),()=>{
   let cat=Math.floor(i/9);
-  const specific:Record<number,number>={99:1,100:6,101:0,102:1,103:2,104:12,105:28,106:39,107:36};
+  const specific:Record<number,number>={99:1,100:6,101:0,102:1,103:2,104:12,105:28,106:38,107:36};
   if(i===99||i===100||i===103)cat=6;
-  const pos=cat===11?specific[i]!:cat===10?(i>=94&&i<=97?20:0):cat===4&&[39,40].includes(i)?14:cat===4&&i===41?4:cat===0&&[3,4,8].includes(i)?21:0;
+  const pairing=[
+   [0,6,2,21,21,10,4,14,21],[0,10,20,16,23,10,0,22,11],[0,17,22,25,16,13,12,9,27],
+   [0,18,1,4,19,7,10,9,29],[0,5,1,14,29,4,6,15,2],[0,4,7,20,10,23,13,0,2],
+   [2,5,16,11,23,14,18,20,19],[0,7,14,2,15,3,18,13,1],[14,5,16,17,12,10,9,7,15],
+   [0,12,12,5,19,13,12,11,6],[0,11,6,17,24,22,20,25,4]
+  ];
+  const pos=cat===11?specific[i]!:pairing[cat]![i%9]!;
   choose(cat,pos);state.word=i;state.tone=0;
  },[cn,py,th,eng].join(' ')));
  if(tab===2)poems.forEach(([cat,v],i)=>add(cats[Number(cat)]+' · '+v,()=>{
-  const pos=cat===11?[0,4,8,12,16,20,24,28,32,39][i-90]!:cat===10&&i>=87?20:0;
+  const pos=cat===11?[0,4,8,12,16,20,24,28,32,38][i-90]!:cat===10&&i>=87?20:0;
   choose(Number(cat),pos);state.poem=i;state.tone=0;
  }));
  if(tab===3)favourites.forEach(s=>add(themes[s.theme]+' · '+han[hanFor(s)]![0]+'\n'+greeting(s),()=>{
-  state={...s};q<HTMLTextAreaElement>('custom').value='';
+  state={...s};input('use').checked=false;
  }));
  const found=results.filter(v=>clean(v.text+' '+v.index).includes(needle));
  q('results').replaceChildren(...found.slice(0,limit).map(v=>button(v.text,()=>{
@@ -207,21 +220,21 @@ function move(delta:number,random=false){
   const ids=poems.flatMap(([k],i)=>k===cat?[i]:[]);
   const idx=ids.indexOf(state.poem);
   const n=ids[(idx+(random?1+Math.floor(Math.random()*(ids.length-1)):delta)+ids.length)%ids.length]!;
-  const pos=cat===11?[0,4,8,12,16,20,24,28,32,39][n-90]!:cat===10&&n>=87?20:0;
+  const pos=cat===11?[0,4,8,12,16,20,24,28,32,38][n-90]!:cat===10&&n>=87?20:0;
   choose(cat,pos);state.poem=n;
  }else{
   const count=cat===11?4:cat===10?20:verses[cat]!.length;
   const jump=random?1+Math.floor(Math.random()*(count-1)):delta;
   const pos=state.pos-state.pos%count+(state.pos+jump+count)%count;
-  const {daily,word}=state;choose(cat,pos,false);state.daily=daily;state.word=word;
-  if(state.tone===1)state.tone=0;
+  const previous=greeting(state),{daily,word}=state;choose(cat,pos,false);state.daily=daily;state.word=cat===11&&pos>=36?-1:word;
+  if(state.tone===1&&greeting(state)===previous)state.tone=0;
  }
  render();
 }
 function initialise(){
  optionList('form',forms.map(w=>w.no+' · '+(zh?w.cn:w.th)+(w.art?T(' (ภาพประกอบ)',' (示意圖)',' (illustration)'):'')));
  optionList('tone',tones);optionList('to',roles);
- chips('cats',cats,i=>{choose(i,i===10&&isNight()?20:0);render();focusCard()});
+ chips('cats',cats,i=>{manualCategory=true;choose(i,i===10&&isNight()?20:0);render();focusCard()});
  chips('mood',moods,i=>{
   const [cat,pos]=[[0,11],[7,4],[6,28],[0,5],[1,6],[7,16],[6,11],[7,1],[7,23]][i]!;
   choose(cat!,pos!);state.thanks=i===5;state.tone=0;render();focusCard();
@@ -235,18 +248,19 @@ function initialise(){
  });
  select('to').onchange=()=>{
   const role=select('to').selectedIndex;state.role=role;
-  if(role&&state.cat!==11&&state.cat!==9&&state.word<0&&state.poem<0&&!input('custom').value){
+  if(role&&!manualCategory&&state.cat!==11&&state.cat!==9&&!state.thanks&&state.word<0&&state.poem<0&&!input('custom').value){
    const [cat,pos]=[[7,0],[4,5],[8,5],[0,21],[4,29],[6,11],[3,5],[7,18]][role]!;
    choose(cat!,pos!);
   }
   render();focusCard();
  };
- select('tone').onchange=()=>{state.tone=select('tone').selectedIndex;state.poem=-1;state.thanks=false;input('custom').value='';render();focusCard()};
+ select('tone').onchange=()=>{state.tone=select('tone').selectedIndex;state.poem=-1;state.thanks=false;input('use').checked=false;render();focusCard()};
  select('form').onchange=()=>{state.form=select('form').selectedIndex;prefsSave();render();focusCard()};
  select('size').onchange=input('date').onchange=()=>{prefsSave();render();focusCard()};
  input('lock').onchange=prefsSave;
- for(const key of ['custom','recipient','sender'])input(key).oninput=()=>{invalidate();timer=window.setTimeout(render,200)};
- q('clear').onclick=()=>{for(const k of ['custom','recipient','sender'])input(k).value='';render()};
+ for(const key of ['custom','recipient','sender'])input(key).oninput=()=>{if(key==='custom'){input('use').checked=!!input('custom').value.trim();q('draft').hidden=!input('use').checked}invalidate();timer=window.setTimeout(render,200)};
+ input('use').onchange=()=>render();
+ q('clear').onclick=()=>{q('draft').hidden=true;input('use').checked=false;for(const k of ['custom','recipient','sender'])input(k).value='';render()};
  q('today').onclick=()=>{resetDaily();focusCard()};
  q('pickday').onclick=()=>{resetDaily(true);focusCard()};
  q('back').onclick=()=>move(-1);q('next').onclick=()=>move(1);q('random').onclick=()=>move(1,true);
