@@ -39,6 +39,7 @@ const description=t('รับพรประจำวัน เลือกค�
     <div class="bl-actions">
      <button data-share hidden class="bl-red">{t('แชร์ภาพ','分享圖片','Share')}</button>
      <a data-save class="bl-red" aria-disabled="true">{t('บันทึกภาพ','儲存圖片','Save image')}</a>
+     <button data-line-save class="bl-red" hidden disabled aria-haspopup="dialog">{t('บันทึกภาพ','儲存圖片','Save image')}</button>
      <button data-copy>{t('คัดลอกคำพร','複製文字','Copy text')}</button>
     </div>
     <div class="bl-row">
@@ -48,6 +49,7 @@ const description=t('รับพรประจำวัน เลือกค�
      <button data-next aria-label={t('พรถัดไป','下一則','Next')}>›</button>
     </div>
     <small data-tip role="status"></small>
+    <button data-save-help disabled aria-haspopup="dialog">{t('บันทึกภาพไม่ได้?','無法儲存？','Trouble saving?')}</button>
     <textarea data-copybox hidden readonly aria-label={t('คำพร','祝福語','Blessing')}></textarea>
    </section>
    <div class="bl-panel">
@@ -94,6 +96,17 @@ const description=t('รับพรประจำวัน เลือกค�
     <small>{t('คำอวยพรและกลอนไทยเรียบเรียงเพื่อส่งความปรารถนาดี ไม่ใช่คำอ้างจากพระสูตร • ภาพปาง 18 และ 23 เป็นภาพประกอบ','祝福語及泰文短詩為原創，並非佛經引文。第 18、23 尊為示意圖。','Original wishes and Thai couplets, not scripture quotations. Forms 18 and 23 are illustrations.')}</small>
    </div>
   </div>
+  <dialog data-export aria-labelledby="export-title">
+   <div class="bl-export-bar">
+    <h2 id="export-title">{t('กดค้างที่รูปเพื่อบันทึก','長按圖片儲存','Hold the image to save')}</h2>
+    <button data-dismiss autofocus>{t('ปิด','關閉','Close')}</button>
+   </div>
+   <img data-full-card loading="eager" alt={title}/>
+   <p data-export-tip role="status"></p>
+   <button data-copy-image hidden>{t('คัดลอกรูปไปวางในแชต','複製圖片到聊天室','Copy image for chat')}</button>
+   <a data-external class="bl-red" rel="noreferrer">{t('เปิดในเบราว์เซอร์ภายนอก','在外部瀏覽器開啟','Open in external browser')}</a>
+   <small data-personal-note hidden>{t('ลิงก์นี้เปิดเฉพาะแบบการ์ด ต้องใส่ชื่อและข้อความส่วนตัวอีกครั้ง','連結只含卡片樣式，請重新填寫姓名和自訂內容。','The link carries only the design. Re-enter names and custom text in the browser.')}</small>
+  </dialog>
   <dialog data-lotus aria-labelledby="lotus-title">
    <h2 id="lotus-title">{t('ตั้งจิตให้สงบ แล้วแตะดอกบัว','靜心，輕觸蓮花','Take a breath and touch the lotus')}</h2>
    <button data-flower aria-label={t('เปิดดอกบัวรับพร','開蓮花','Bloom')}>

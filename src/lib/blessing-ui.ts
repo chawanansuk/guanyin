@@ -125,7 +125,76 @@ function sync(){
  q('position').textContent=state.poem>=0?T('กลอนไทย','泰文詩','Thai verse'):state.thanks?T('คำขอบคุณ','感謝','Thanks'):((group<0?pos:pos%(cat===10?20:4))+1)+' / '+(group<0?verses[cat]!.length:cat===10?20:4);
  actions();
 }
+// Embedded browsers can reject blob: downloads without firing a page error.
+const ua=navigator.userAgent;
+const inLine=/\bLine\b/i.test(ua);
+const embedded=inLine||/;\s*wv\)|FBAN|FBAV|Instagram/i.test(ua);
+const viewer=q<HTMLDialogElement>('export'),full=q<HTMLImageElement>('full-card');
+const lineSave=q<HTMLButtonElement>('line-save'),help=q<HTMLButtonElement>('save-help');
+const external=q<HTMLAnchorElement>('external'),copyImage=q<HTMLButtonElement>('copy-image');
+const formats=['portrait','square','story'];
+let png:Blob|undefined;
+
+// Transfer only public catalogue indices. Never put typed text or names in a URL.
+function designLink(){
+ const {cat,pos,word,poem,theme,form,tone,role,daily,thanks}=state;
+ const url=new URL(location.pathname,location.origin);
+ url.searchParams.set('openExternalBrowser','1');
+ url.hash='card1='+[cat,pos,word,poem,theme,form,tone,role,+daily,+thanks,formats.indexOf(select('size').value),+input('date').checked].join('.');
+ return url.href;
+}
+function restoreDesign(){
+ const raw=location.hash.slice(1);
+ if(!/^card1=[.\d-]{23,60}$/.test(raw))return false;
+ const parts=raw.slice(6).split('.');
+ if(parts.length!==12||!parts.every(v=>/^(?:-1|\d{1,3})$/.test(v)))return false;
+ const [cat,pos,word,poem,theme,form,tone,role,daily,thanks,size,date]=parts.map(Number) as [number,number,number,number,number,number,number,number,number,number,number,number];
+ if(!verses[cat]?.[pos]||!keys[theme]||!forms[form]||!tones[tone]||!roles[role]||!formats[size]||
+  (word!==-1&&!han[word])||(poem!==-1&&Number(poems[poem]?.[0])!==cat)||
+  ![daily,thanks,date].every(n=>n===0||n===1)||(daily&&cat!==10))return false;
+ state={cat,pos,word,poem,theme,form,tone,role,daily:!!daily,thanks:!!thanks};
+ select('size').value=formats[size]!;input('date').checked=!!date;
+ manualCategory=true;
+ try{history.replaceState(history.state,'',location.pathname)}catch{}
+ return true;
+}
+function showImage(){
+ if(!png||lineSave.disabled)return;
+ const current=png;
+ external.href=designLink();
+ q('personal-note').hidden=!(input('recipient').value.trim()||input('sender').value.trim()||input('use').checked);
+ q('export-tip').textContent=inLine?
+  T('ถ้าไม่มีเมนูบันทึก ให้เปิดใน Chrome หรือ Safari แล้วกด “บันทึกภาพ”','若沒有儲存選項，請用 Chrome 或 Safari 開啟後按「儲存圖片」。','No save option? Open in Chrome or Safari, then tap Save image.'):
+  T('บนคอมพิวเตอร์ คลิกขวาที่รูปแล้วเลือกบันทึกรูปภาพ','電腦請按右鍵另存圖片。','On desktop, right-click the image and choose Save image as.');
+ copyImage.hidden=!(typeof ClipboardItem!=='undefined'&&navigator.clipboard?.write);
+ full.alt=preview.alt;full.src=preview.src;
+ if(!viewer.open)viewer.showModal();
+ viewer.scrollTop=0;
+ // Give the system image menu a self-contained PNG instead of a temporary blob link.
+ const reader=new FileReader();
+ reader.onload=()=>{if(viewer.open&&png===current&&typeof reader.result==='string')full.src=reader.result};
+ reader.readAsDataURL(current);
+}
+function setupExport(){
+ save.hidden=embedded;lineSave.hidden=!embedded;help.hidden=embedded;
+ lineSave.onclick=help.onclick=showImage;
+ q('dismiss').onclick=()=>viewer.close();
+ viewer.onclose=()=>{if(!viewer.open){full.removeAttribute('src');full.alt='';external.removeAttribute('href')}};
+ copyImage.onclick=async()=>{
+  if(!png)return;
+  const current=png;
+  try{
+   await navigator.clipboard.write([new ClipboardItem({'image/png':current})]);
+   if(current===png)q('export-tip').textContent=T('คัดลอกภาพแล้ว กดค้างในช่องแชตแล้วเลือก “วาง”','圖片已複製，請在聊天框長按貼上。','Image copied. Paste it in your chat.');
+  }catch{
+   if(current===png)q('export-tip').textContent=T('คัดลอกไม่ได้ ลองกดค้างบนรูปหรือเปิดในเบราว์เซอร์','複製失敗，請長按圖片或在瀏覽器開啟。','Could not copy. Hold the image or open in a browser.');
+  }
+ };
+}
+
 function invalidate(){
+ if(viewer.open)viewer.close();
+ lineSave.disabled=help.disabled=true;png=undefined;
  revision++;clearTimeout(timer);save.removeAttribute('href');save.setAttribute('aria-disabled','true');
  share.disabled=true;file=undefined;q('copybox').hidden=true;q<HTMLTextAreaElement>('copybox').value='';tip('');
 }
@@ -155,13 +224,19 @@ async function render(){
   preview.src=next;preview.alt=[zh?w.cn:w.th,plain].join(' · ');preview.hidden=false;
   preview.style.aspectRatio=format==='story'?'9/16':format==='square'?'1':'4/5';
   if(old)URL.revokeObjectURL(old);
+  png=blob;lineSave.disabled=help.disabled=false;
   save.download='Putuo-'+isoDate(today)+'-'+w.no+'-'+theme+'-'+format+'.png';
-  save.href=next;save.removeAttribute('aria-disabled');q('wait').textContent='';
-  tip(T('ส่ง LINE ได้จากเมนูแชร์ หรือบันทึกภาพแล้วแนบในแชต','請從分享選單選 LINE，或儲存圖片後傳送。','Choose LINE in Share or attach the saved image.'));
-  if(typeof File!=='undefined'&&navigator.canShare&&navigator.share){
-   file=new File([blob],save.download,{type:'image/png'});
-   share.hidden=!navigator.canShare({files:[file]});share.disabled=false;
-  }
+  if(!embedded){save.href=next;save.removeAttribute('aria-disabled')}
+  q('wait').textContent='';
+  share.hidden=true;
+  try{
+   if(typeof File!=='undefined'&&typeof navigator.canShare==='function'&&typeof navigator.share==='function'){
+    const f=new File([blob],save.download,{type:'image/png'});
+    if(navigator.canShare({files:[f]})){file=f;share.hidden=false;share.disabled=false}
+   }
+  }catch{ /* Some webviews expose the share API but disallow file checks. */ }
+  tip(embedded?T('แตะ “บันทึกภาพ” แล้วกดค้างที่รูป','點「儲存圖片」後長按圖片','Tap Save image, then hold the picture.'):
+   T('ส่ง LINE ได้จากเมนูแชร์ หรือบันทึกภาพแล้วแนบในแชต','請從分享選單選 LINE，或儲存圖片後傳送。','Choose LINE in Share or attach the saved image.'));
  }catch{
   if(id!==revision)return;
   preview.hidden=true;q('wait').replaceChildren(button(T('ลองสร้างภาพอีกครั้ง','重試','Try again'),render));
@@ -280,7 +355,8 @@ function initialise(){
  };
  share.onclick=async()=>{
   if(!file||share.disabled)return;
-  try{await navigator.share({files:[file]})}catch(e){if((e as Error).name!=='AbortError')tip(T('บันทึกรูปแล้วแนบในแชตได้เลย','請儲存後傳送','Save the image and attach it in chat.'))}
+  const outgoing=file;
+  try{await navigator.share({files:[file]})}catch(e){if(outgoing===file&&(e as Error)?.name!=='AbortError')showImage()}
  };
  q('bloom').onclick=e=>{e.preventDefault();lotus.classList.remove('blooming');lotus.showModal()};
  const reveal=()=>{
@@ -303,8 +379,12 @@ function initialise(){
   if(['portrait','square','story'].includes(prefs.size))select('size').value=prefs.size;
   input('date').checked=!!prefs.date;input('lock').checked=!!prefs.lock;
  }
- resetDaily();
- if(prefs&&!prefs.lock&&keys[prefs.theme]){state.theme=prefs.theme;render()}
+ setupExport();
+ if(restoreDesign()){render();focusCard()}
+ else{
+  resetDaily();
+  if(prefs&&!prefs.lock&&keys[prefs.theme]){state.theme=prefs.theme;render()}
+ }
  const refresh=()=>{
   const date=todayBangkok();
   if(+date!==+today){today=date;setRecommendations();if(!input('custom').value&&!input('recipient').value&&!input('sender').value)resetDaily(state.daily)}

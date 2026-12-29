@@ -98,6 +98,9 @@ const server=createServer((req,res)=>{
          expect(el('preview').naturalWidth===1080&&el('preview').naturalHeight===height,'resolution '+key);
         };
         await exported(1350);
+        el('save-help').click();
+        expect(el('export').open&&el('personal-note').hidden,'manual image save '+key);
+        el('dismiss').click();
         expect(el('cats').children.length===12&&el('themes').children.length===9&&el('form').options.length===33,'choices');
         expect(doc.documentElement.scrollWidth<=362,'preview overflow '+key);
         if(key!=='blessings')continue;
@@ -113,6 +116,33 @@ const server=createServer((req,res)=>{
         el('custom').dispatchEvent(new Event('input'));
         el('size').value='story';el('size').dispatchEvent(new Event('change'));
         await exported(1920);el('star').click();
+        el('save-help').click();
+        expect(!el('personal-note').hidden&&/^#card1=[0-9.-]+$/.test(el('external').hash),'private data excluded');
+        const copyLink=el('external').href;
+        el('dismiss').click();
+        // Reopen a catalogue design in an embedded browser and then a normal browser.
+        const frame=document.createElement('iframe');
+        frame.width='360';frame.height='690';document.body.append(frame);
+        async function visit(href){
+          await new Promise(done=>{frame.onload=done;frame.src=href});
+          const get=k=>frame.contentDocument.querySelector('[data-'+k+']');
+          for(let n=0;n<150&&get('line-save').disabled;n++)await new Promise(resolve=>setTimeout(resolve,50));
+          await get('preview').decode();
+          expect(get('preview').naturalHeight===1920&&!get('preview').alt.includes('Private')&&get('message').textContent.includes('ตื่นเช้า'),'restore non-personal design');
+          return get;
+        }
+        const simulated=new URL(copyLink);
+        simulated.search='?test-line=1';
+        const app=await visit(simulated.href);
+        expect(!app('line-save').hidden&&app('save').hidden&&!app('save').hasAttribute('href'),'no blob download in LINE');
+        app('line-save').click();
+        for(let n=0;n<60&&!app('full-card').src.startsWith('data:image/png;');n++)await new Promise(resolve=>setTimeout(resolve,30));
+        await app('full-card').decode();
+        expect(app('export').open&&app('export').scrollWidth<=362&&app('full-card').src.startsWith('data:image/png;')&&app('full-card').naturalWidth===1080,'full PNG in LINE');
+        expect(app('external').href===copyLink&&app('external').search==='?openExternalBrowser=1','LINE browser link');
+        const browser=await visit(copyLink);
+        expect(!browser('save').hidden&&browser('save').href===browser('preview').src&&browser('save').download.endsWith('.png'),'normal download after LINE');
+        frame.remove();
         expect(!doc.defaultView.localStorage.getItem('putuo:bless:saved').includes('Private'),'private');
         el('cats').children[0].click();
         expect(!el('use').checked&&el('custom').value==='Private words','draft retained');
@@ -156,6 +186,10 @@ const server=createServer((req,res)=>{
  try{
   const file=readFileSync('dist'+path+(/^\/siamsi\/\d+$/.test(path)?'.html':''));
   res.setHeader('Content-Type',({'.css':'text/css','.html':'text/html;charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.woff':'font/woff','.woff2':'font/woff2','.svg':'image/svg+xml','.webp':'image/webp'})[extname(path)]||'application/octet-stream');
+  if(path==='/blessings.html'&&req.url.includes('?test-line=1')){
+    const mock='<script>Object.defineProperty(navigator,"userAgent",{value:"Android; wv) Mobile Line/15.0.0"});navigator.canShare=()=>{throw Error("unavailable")};navigator.share=async()=>{};</script>';
+    res.end(file.toString().replace('</head>',mock+'</head>'));return;
+  }
   res.end(file)
  }catch{if(/\.m?js$/.test(path))console.error("Missing script",path);res.writeHead(404);res.end()}
 });
