@@ -3,6 +3,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import OracleLamps from './OracleLamps.astro';
 import Lotus from './Lotus.astro';
+import ArtViewer from './ArtViewer.astro';
 import ShareBar from './ShareBar.astro';
 import {getCollection} from 'astro:content';
 import {SIAMSI, TOPICS, fill, type SiamsiLang} from '../lib/siamsi-text';
@@ -17,12 +18,19 @@ interface Props {
 const {base, pilot = false, lang = 'th'} = Astro.props;
 const t = SIAMSI[lang], zh = lang === 'zh';
 const lots = (await getCollection('siamsi')).map(e => e.data).sort((a, b) => a.n - b.n);
-// ติ้วในกระบอก: กระจายเป็นพัด ความสูงต่างกันเล็กน้อยแบบกำหนดตายตัว (ไม่สุ่ม เพื่อให้ทุกครั้งที่ build ได้หน้าเดิม)
-const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8) * 1.5, h: 157 + ((i * 37) % 7) * 5, d: (i * 53) % 9}));
 ---
 <BaseLayout title={t.title} description={t.description} noindex={pilot} lang={lang}>
   <div class="wrap siamsi" data-siamsi data-state="ready" data-base={base} data-count={lots.length} data-lang={lang}>
     <div class="oracle">
+    <div class="oracle-scene" aria-hidden="true">
+      <OracleLamps/>
+      <div class="altar-table"></div>
+      <div class="tube" data-tube>
+       <img class="tube-image" src="/images/ritual/fortune.webp" alt="" width="600" height="900" fetchpriority="high" />
+       <b class="tube__chosen" data-chosen><span data-chosen-no></span></b>
+      </div>
+    </div>
+    <div class="oracle-copy">
     <header class="siamsi__head">
       {!zh && <p class="eyebrow"><span class="han" lang="zh-Hant">觀音靈籤</span></p>}
       <h1>{t.title}</h1>
@@ -34,25 +42,16 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
     </ol>
 
     <section class="stage" aria-label={t.stage}>
-      <OracleLamps/>
-      <div class="stage__glow" aria-hidden="true"></div>
-      <div class="tube" data-tube aria-hidden="true">
-        <div class="tube__sticks">
-          {sticks.map(k => <i style={`--x:${k.x}px;--r:${k.r}deg;--h:${k.h}px;--d:${k.d}`}></i>)}
-          <b class="tube__chosen" data-chosen><span data-chosen-no></span></b>
-        </div>
-        <div class="tube__body"><Lotus/><span class="han" lang="zh-Hant">籤</span><Lotus/></div>
-      </div>
       <div class="meter" data-meter role="progressbar" aria-label={t.meter} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
 
       <div class="siamsi-panel" data-show="ready">
         <p class="siamsi-panel__lead">{t.lead[0]}<br/>{t.lead[1]}</p>
-        <button class="btn btn--primary" type="button" data-start>{t.start}</button>
         {!zh && <fieldset class="topic" data-topics>
           <legend>{t.topicLegend}</legend>
           <label><input type="radio" name="siamsi-topic" value="" checked /><span>{t.topicAny}</span></label>
           {TOPICS.map(k => <label><input type="radio" name="siamsi-topic" value={k.id} aria-label={k.th} /><span>{k.short}</span></label>)}
         </fieldset>}
+        <button class="btn btn--primary" type="button" data-start>{t.start}</button>
       </div>
       <div class="siamsi-panel" data-show="shaking">
         <p class="siamsi-panel__lead" data-hint>{t.hintSensor}</p>
@@ -74,9 +73,14 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
       <p class="sr-only" aria-live="polite" data-live></p>
     </section>
 
+      <div data-show="slip" class="returning">
+        <p class="result__label" data-result-label>{t.yours}</p>
+        <a href="#fortune" data-result-number></a>
+        <p class="result__next" data-next hidden></p>
+      </div>
     </div>
-    <section class="result" data-show="slip" aria-live="off">
-      <p class="result__label" data-result-label>{t.yours}</p>
+    </div>
+    <section id="fortune" class="result" data-show="slip" aria-live="off">
       <div data-slip tabindex="-1" role="group" aria-label={t.slip}></div>
       <p class="result__wait" data-wait role="status" hidden>{t.wait}</p>
       <div class="result__wait" data-fail role="alert" hidden>
@@ -88,9 +92,8 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
         <a class="btn btn--ghost" data-save download href="">{t.save}</a>
         <button class="btn btn--ghost" type="button" data-again>{t.again}</button>
       </div>
-      <p class="result__next" data-next hidden></p>
       <p class="result__note">{t.note}</p>
-      <p class="result__links">{t.links.map(([href, text], i) => <>{i > 0 && ' · '}<a href={href}>{text}</a></>)}</p>
+      <p class="result__links"><a href={zh?'/zh/chanting':'/chanting'}>{zh?'誦念觀音聖號':'สวดมนต์ต่อ'}</a> · {!zh&&<><a href="/prayer-journal">เขียนความตั้งใจ</a> · </>}{t.links.map(([href, text], i) => <>{i > 0 && ' · '}<a href={href}>{text}</a></>)}</p>
     </section>
 
     <section class="history" data-history hidden>
@@ -115,6 +118,7 @@ const sticks = Array.from({length: 17}, (_, i) => ({x: (i - 8) * 4.4, r: (i - 8)
       </details>
     </section>
 
+    <ArtViewer zh={zh}/>
     <ShareBar title={t.title} path={base} lang={lang} />
   </div>
 </BaseLayout>

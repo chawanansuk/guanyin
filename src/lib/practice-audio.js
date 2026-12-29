@@ -1,5 +1,6 @@
 // เสียงของห้องภาวนาและห้องสวดมนต์: ใช้นาฬิกาเสียงของเบราว์เซอร์ ระฆังและไม้ปลาจึงตรงเวลาแม้หน้าเว็บถูกพักบางช่วง
-let context=null;
+let context=null,master=null,muted=false;
+export function muteChant(value){muted=value;if(master)master.gain.value=value?0:1}
 const files=new Map();
 /** เรียกจากการแตะปุ่มเท่านั้น (เบราว์เซอร์มือถือไม่ยอมให้เริ่มเสียงเอง) คืน null ถ้าเครื่องไม่รองรับ */
 export function audio(){
@@ -7,6 +8,7 @@ export function audio(){
  if(!Context)return null;
  if(!context){
   context=new Context();
+  master=context.createGain();master.gain.value=muted?0:1;master.connect(context.destination);
   // iPhone: ให้ดังแม้เปิดสวิตช์ปิดเสียงเรียกเข้า เหมือนแอปเพลง
   try{navigator.audioSession.type='playback'}catch{}
  }
@@ -36,7 +38,7 @@ export function play(buffer,{at=0,gain=1,loop=null,offset=0}={}){
  const source=context.createBufferSource(),volume=context.createGain();
  source.buffer=buffer;volume.gain.value=gain;
  if(loop){source.loop=true;if(loop.end){source.loopStart=loop.start;source.loopEnd=loop.end}}
- source.connect(volume).connect(context.destination);
+ source.connect(volume).connect(master);
  source.start(Math.max(at,context.currentTime),offset);
  let over=false;source.onended=()=>{over=true};
  return {stop(fade=.8,when=0){

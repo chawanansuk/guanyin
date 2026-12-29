@@ -1,7 +1,7 @@
 // ส่วนที่ทำงานในเบราว์เซอร์ของหน้าเซียมซี: สถานะหน้า เซนเซอร์ ปุ่มกดค้าง เสียง
 // ตรรกะที่ทดสอบได้อยู่ใน siamsi.mjs
 import {drawLot, loadDraw, saveDraw, makeDraw, isWaiting, ShakeMeter, tossBlocks, addHistory, loadHistory, clearHistory} from './siamsi.mjs';
-import {hanNumber, SIAMSI, fill, siamsiCard, type SiamsiLang} from './siamsi-text';
+import {siamsiArtSmall, hanNumber, SIAMSI, fill, siamsiCard, type SiamsiLang} from './siamsi-text';
 
 type State = 'ready' | 'shaking' | 'out' | 'slip';
 const root = document.querySelector<HTMLElement>('[data-siamsi]');
@@ -71,6 +71,8 @@ function setup(root: HTMLElement) {
     q('[data-out-no]').textContent = fill(t.lot, {n: lot});
     live.textContent = fill(t.out, {n: lot});
     paint(1); resetToss(); set('out');
+    window.removeEventListener('devicemotion',onMotion);
+    if(soundOn)window.setTimeout(()=>{if(state==='out')clack(performance.now())},calm.matches?0:710);
     try { navigator.vibrate?.(30); } catch {}
     tossBtn.focus({preventScroll: true});
   }
@@ -156,6 +158,9 @@ function setup(root: HTMLElement) {
     list.replaceChildren(...rows.map(({n, day}) => {
       const li = document.createElement('li'), a = document.createElement('a'), when = document.createElement('span');
       a.href = `${base}/${n}`; a.textContent = fill(t.lot, {n});
+      const thumb=document.createElement('img');
+      thumb.alt=''; thumb.loading='lazy'; thumb.width=42; thumb.height=63;
+      thumb.src=siamsiArtSmall(n); a.prepend(thumb);
       when.textContent = dateText(day);
       li.append(a, when); return li;
     }));
@@ -209,6 +214,7 @@ function setup(root: HTMLElement) {
     q<HTMLAnchorElement>('[data-permalink]').href = `${base}/${n}`;
     const save = q<HTMLAnchorElement>('[data-save]'), savedCard = siamsiCard(n, lang);
     save.href = savedCard.href; save.download = savedCard.filename;
+    q('[data-result-number]').textContent=fill(t.lot,{n})+' ↓';
     showWait(); set('slip');
     if (!quiet) box.focus({preventScroll: true});   // ปุ่มที่เพิ่งกดถูกซ่อนไปแล้ว: ย้ายโฟกัสมาที่ช่องใบระหว่างรอ
     const slip = await loadSlip(n);
@@ -223,7 +229,7 @@ function setup(root: HTMLElement) {
     markTopic(box);
     if (quiet) return;                          // ใบของรอบนี้ตอนเปิดหน้า: ไม่ย้ายโฟกัสและไม่เลื่อนจอ
     box.focus({preventScroll: true});
-    root.scrollIntoView({block: 'start', behavior: calm.matches ? 'auto' : 'smooth'});
+    box.scrollIntoView({block: 'start', behavior: calm.matches ? 'auto' : 'smooth'});
   }
 
   q('[data-retry]').addEventListener('click', () => void showSlip(lot || Number(q<HTMLAnchorElement>('[data-permalink]').href.split('/').pop()), q('[data-result-label]').textContent ?? ''));

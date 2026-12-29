@@ -13,10 +13,40 @@ const server=createServer((req,res)=>{
  if(path==='/check'){
   res.setHeader('Content-Type','text/html;charset=utf-8');
   res.end('<body>'+pages.map(k=>'<iframe width="360" height="780" src="/'+k+'.html"></iframe>').join('')+
-  '<script>window.onload=()=>{const frames=Array.from(document.querySelectorAll("iframe"));const errors=frames.filter(el=>{const d=el.contentDocument;return !d.querySelector("h1")||d.documentElement.scrollWidth>362}).map(el=>el.src);fetch("/result?"+(errors.length?errors.join(","):"mobile-pass"))}</script></body>');return;
+  `<script>
+    window.onload=async()=>{
+      const frames=[...document.querySelectorAll('iframe')];
+      const errors=frames.filter(el=>{const d=el.contentDocument;return !d.querySelector('h1')||d.documentElement.scrollWidth>362}).map(el=>el.src);
+      const page=path=>frames.find(f=>f.getAttribute('src')==='/'+path+'.html').contentDocument;
+      const expect=(ok,label)=>{if(!ok)throw Error(label)};
+      try {
+       const s=page('siamsi'),q=sel=>s.querySelector(sel);
+       expect(q('.tube-image').naturalWidth>0,'tube');
+       q('[data-start]').click();
+       if(q('[data-siamsi]').dataset.state==='shaking')q('[data-skip]').click();
+       expect(q('[data-siamsi]').dataset.state==='out','draw');
+       expect(s.documentElement.scrollWidth<=362,'draw overflow');
+       q('[data-open-skip]').click();
+       for(let i=0;i<100&&!q('[data-slip] .slip');i++)await new Promise(resolve=>setTimeout(resolve,50));
+       expect(q('[data-slip] .slip'),'open slip');
+       expect(s.documentElement.scrollWidth<=362,'slip overflow');
+       q('[data-enlarge]').click();
+       expect(q('[data-art-view]').open,'zoom');q('[data-art-view]').close();
+       const c=page('chanting'),choose=val=>c.querySelector('input[value="'+val+'"]').click();
+       choose('moon');choose('tap');choose('3');c.querySelector('[data-open]').click();
+       expect(c.querySelector('[data-room]').open,'chant');
+       expect(c.querySelector('[data-beads]').children.length===3,'beads');
+       for(let i=0;i<3;i++){await new Promise(resolve=>setTimeout(resolve,320));c.querySelector('[data-tap]').click()}
+       expect(!c.querySelector('[data-finish]').hidden,'dedication');
+       expect(c.querySelector('[data-room]').scrollWidth<=362,'chant overflow');
+       c.querySelector('[data-leave]').click();
+      }catch(e){errors.push(e.message)}
+      fetch('/result?'+(errors.length?encodeURIComponent(errors.join(',')):'mobile-pass'))
+    }
+  </script></body>`);return;
  }
  try{
-  const file=readFileSync('dist'+path);
+  const file=readFileSync('dist'+path+(/^\/siamsi\/\d+$/.test(path)?'.html':''));
   res.setHeader('Content-Type',({'.css':'text/css','.html':'text/html;charset=utf-8','.js':'text/javascript','.woff2':'font/woff2','.svg':'image/svg+xml','.webp':'image/webp'})[extname(path)]||'application/octet-stream');
   res.end(file)
  }catch{res.writeHead(404);res.end()}

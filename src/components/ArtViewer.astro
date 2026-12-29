@@ -1,0 +1,22 @@
+---
+interface Props {zh:boolean}
+const {zh}=Astro.props;
+---
+<dialog class="art-view" data-art-view aria-label={zh?'籤圖':'ภาพใบเซียมซี'}>
+  <form method="dialog"><button autofocus type="submit">{zh?'回到籤詩':'ปิดภาพ'} ×</button></form>
+  <img alt="" data-full-art/>
+</dialog>
+<script>
+ const viewer=document.querySelector<HTMLDialogElement>('[data-art-view]');
+ if(viewer?.showModal){
+  const full=viewer.querySelector<HTMLImageElement>('[data-full-art]')!;
+  document.addEventListener('click',e=>{
+   const a=e.target instanceof Element?e.target.closest<HTMLAnchorElement>('a[data-enlarge]'):null;
+   if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
+   e.preventDefault();full.src=a.href;full.alt=a.querySelector('img')?.alt||'';
+   viewer.showModal();
+  });
+  viewer.addEventListener('click',e=>{if(e.target===viewer)viewer.close()});
+  viewer.addEventListener('close',()=>full.removeAttribute('src'));
+ }
+</script>

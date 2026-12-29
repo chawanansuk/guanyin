@@ -1,0 +1,115 @@
+/* One artwork selection for the setup screen, full-screen room and souvenir. */
+.wrap.chanting{max-width:1150px;padding-top:18px}
+.chanting .practice__header{margin:0 auto 24px;max-width:900px}
+.chanting .practice__header h1{font-size:clamp(30px,3.7vw,46px);line-height:1.4}
+.chanting .practice__header p{margin:8px auto;max-width:none;text-wrap:balance}
+.chanting .practice__header>.lotus{display:none}
+.chant-prep{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);background:var(--surface);border:1px solid var(--frame-gold);border-radius:8px;overflow:hidden;box-shadow:0 12px 36px -20px #52161562}
+.chant-prep .practice-settings{padding:clamp(18px,2.4vw,30px);gap:16px;margin:0;border:none;border-radius:0;box-shadow:none}
+.chant-prep .practice-settings legend{margin-bottom:6px;font-size:var(--fs-md)}
+.chant-prep .practice-options span{padding:7px 5px;min-height:45px;line-height:1.4;font-size:15px}
+.chant-prep .practice-options input:checked+span{border:1px solid var(--frame-gold);box-shadow:inset 0 0 0 1px var(--frame-gold)}
+.chant-prep .chant-cover{border:0;border-radius:0;min-width:0;position:relative;align-items:end;background:#32101a}
+.chant-cover:after{content:"";position:absolute;inset:10px;border:1px solid #ffdd8f94;outline:1px solid #ffdd8f52;outline-offset:4px;border-radius:36px 2px;pointer-events:none}
+.chanting .chant-cover .meditation-room__body{padding:42px 16px 54px;gap:20px;position:relative;min-width:0}
+.chant-cover .lotus{display:block;width:80px;height:auto;color:#f8d58b}
+.chant-cover .chant-title{font:500 clamp(18px,1.8vw,24px)/1.5 var(--display);color:#ffdf9b;margin:0}
+.chant-cover .chant-line{gap:clamp(6px,1.2vw,16px)}
+.chant-cover .chant-line b{font-size:clamp(24px,2.35vw,31px)}
+.chant-cover .chant-line i{font-size:clamp(21px,2.1vw,28px)}
+.chant-cover .chant-line{text-shadow:0 2px 14px #1d0606}
+.chanting [data-scene],.chanting [data-land],.chanting{--shade:#2c0712;--pic:url('/images/pang/shrine-altar-960.webp');--focus:50%;--strip:50%}
+.chanting[data-scene=mountain],.chanting [data-land=mountain]{--shade:#361610;--focus:17%;--strip:0%}
+.chanting[data-scene=pond],.chanting [data-land=pond]{--shade:#09251e;--focus:18%;--strip:50%}
+.chanting[data-scene=moon],.chanting [data-land=moon]{--shade:#08152b;--focus:85%;--strip:100%}
+.chant-scenery,.scene-thumb{display:block;position:relative;overflow:hidden;container-type:size;background:var(--shade);pointer-events:none}
+.chant-scenery{position:absolute;inset:0;z-index:-1}
+.chant-scenery:before,.scene-thumb:before{content:"";position:absolute;inset:0;background:var(--pic) center 50%/cover no-repeat}
+.chanting:not([data-scene=hall]) .chant-scenery:before,.scene-thumb:not([data-land=hall]):before{inset:auto;top:50%;left:var(--focus);width:max(100%,300cqh);height:max(100%,33.333cqw);transform:translate(calc(0% - var(--focus)),-50%);background:url('/images/ritual/landscapes.webp') 50% var(--strip)/100% 303% no-repeat}
+.chant-scenery:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#12050421,transparent 26%,color-mix(in srgb,var(--shade) 80%,transparent) 62%,var(--shade))}
+.scene-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.scene-options label{position:relative;cursor:pointer;min-width:0}
+.scene-options input{position:absolute;width:1px;height:1px;opacity:0}
+.scene-options span{display:flex;flex-direction:column;gap:6px;align-items:center;border:1px solid var(--line-strong);border-radius:5px;overflow:hidden;font:500 14px/1.5 var(--sans);color:var(--ink-2);padding-bottom:6px;text-align:center;height:100%}
+.scene-thumb{height:clamp(48px,5vw,65px);width:100%}
+.scene-options input:checked+span{border-color:var(--frame-gold);box-shadow:0 0 0 1px var(--frame-gold);background:var(--gold-soft);color:var(--lacquer-deep)}
+.scene-options input:checked+span i:after{content:'✓';position:absolute;inset:4px 4px auto auto;width:21px;height:21px;border-radius:50%;background:#6b1522;color:#fff5d1;line-height:21px}
+.scene-options input:focus-visible+span{outline:2px solid var(--lacquer);outline-offset:3px}
+.chant-launch{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid var(--line-strong);padding-top:16px}
+.chant-launch p{margin:0;font-size:var(--fs-sm);color:var(--ink-2)}
+.chant-launch .practice-btn{min-width:37%;font-size:19px;box-shadow:inset 0 0 0 3px #721423,inset 0 0 0 4px #c69855;flex-shrink:0}
+.chant-guide{margin:10px 0 22px;padding:0 4px}
+.chant-guide summary{color:var(--lacquer-deep);cursor:pointer;line-height:2.6;font-size:var(--fs-sm)}
+.chant-guide p{margin:5px 0}
+.chanting .chant-room{isolation:isolate;background:var(--shade);overflow-y:auto;overscroll-behavior:contain}
+.chant-room .chant-scenery{position:fixed}
+.chant-room .chant-scenery:after{background:linear-gradient(180deg,#080408a1 0%,#02031230 17%,color-mix(in srgb,var(--shade) 58%,transparent) 50%,color-mix(in srgb,var(--shade) 90%,transparent) 76%,var(--shade))}
+.chant-room .chant-room__top{padding: max(13px,env(safe-area-inset-top)) clamp(14px,3vw,42px) 10px;font:500 clamp(15px,2vw,21px)/1.5 var(--display);color:#ffefcb}
+.room-tools{display:flex;gap:8px;flex-shrink:0}
+.room-tools .practice-btn,.chant-room .practice-btn--outline{font-size:16px;background:#180b0c8c;color:#fff1cc;border-color:#dcb877}
+.room-tools .practice-btn[aria-pressed=true]{background:#ffe4ae;color:#49101b}
+.chant-room .chant-ring{width:min(72vw,43dvh,384px);flex-shrink:0}
+.chant-ring>svg{filter:drop-shadow(0 4px 3px #16041099)}
+.chant-ring .chant-cord{fill:none;stroke:#e0b779;stroke-width:.6}
+.chant-ring [data-beads] circle{fill:url(#bead-wood);stroke:#e3ae68;stroke-width:.18}
+.chant-ring [data-beads] circle[data-on]{fill:url(#bead-gold);stroke:#ffe6a2}
+.chant-ring [data-beads] circle[data-now]{stroke:#fff6cf;stroke-width:.7;filter:drop-shadow(0 0 1.3px #ffdf8d)}
+.chanting .chant-ring__inside{inset:15%;border:1px solid #f4cd8e;outline:1px solid #ffe3ac80;outline-offset:5px;background:radial-gradient(ellipse at top,#61301780,transparent 75%),color-mix(in srgb,var(--shade) 85%,transparent);box-shadow:0 16px 58px #10040647,inset 0 0 30px #14090773}
+.chant-room .chant-line--room{gap:clamp(7px,1.8vw,26px);text-shadow:0 2px 10px #0d0605}
+.chant-room .chant-line--room span{opacity:.87}
+.chant-room .chant-line--room span[data-on]{opacity:1}
+.chant-room .chant-line--room span[data-on] :is(b,i){color:#ffe290;text-shadow:0 0 17px #ffbe5573}
+.chant-room .chant-line--room span[data-on] i{box-shadow:0 2px #f7cd77}
+.chant-room[data-big] .chant-line--room{gap:clamp(5px,1.4vw,22px);flex-wrap:wrap}
+.chant-room[data-big] .chant-line--room b{font-size:clamp(25px,7.5vw,69px)}
+.chant-room[data-big] .chant-line--room i{font-size:clamp(24px,6.4vw,44px)}
+.chant-room [data-finish]{text-shadow:0 2px 12px #180602;background:linear-gradient(180deg,transparent,#10091269 22% 65%,transparent);gap:18px}
+.chant-room [data-finish] .lotus{height:auto;animation:chant-bloom 1.15s ease-out both;transform-origin:50% 86%}
+@keyframes chant-bloom{from{opacity:0;transform:scale(.55,.8)}to{opacity:1;transform:scale(1)}}
+.chant-room .chant-stats,.chant-room .chant-export-status{margin:0;font-size:var(--fs-md);color:#fff1ca}
+.chant-room .chant-room__dedicate{color:#fff6e1;margin:14px auto}
+.chant-room .chant-export-status:empty{display:none}
+html:has(.chant-room[open]){overflow:hidden}
+@media(max-width:920px){
+ .chant-prep{grid-template-columns:minmax(0,1fr)}
+ .chant-prep .chant-cover{min-height:245px}
+ .chanting .chant-cover .meditation-room__body{gap:10px;padding:50px 12px 28px}
+ .chant-cover .lotus{width:62px}
+ .chant-prep .practice-settings{padding:18px;gap:13px}
+ .chanting .practice__header{margin-bottom:15px}
+ .chant-cover .chant-line{gap:clamp(6px,2vw,17px)}
+}
+@media(max-width:560px){
+ .wrap.chanting{padding-inline:12px;padding-top:10px}
+ .chanting .practice__back{margin:0 0 5px;font-size:14px}
+ .chanting .practice__header h1{font-size:27px}
+ .chanting .practice__header p{font-size:15px}
+ .chant-prep .chant-cover{min-height:204px}
+ .chant-cover .lotus{display:none}
+ .chant-cover .chant-line b{font-size:clamp(19px,5.8vw,27px)}
+ .chant-prep .practice-settings{padding:14px 12px;gap:14px}
+ .chant-prep .practice-options--three{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .chant-prep .practice-options span,.scene-options span{font-size:14px}
+ .chant-prep .practice-options,.scene-options{gap:6px}
+ .chant-launch .practice-btn{padding-inline:15px}
+ .chant-room .chant-room__top{gap:8px;padding-inline:12px}
+ .room-tools{gap:5px}
+ .room-tools .practice-btn{font-size:14px;padding-inline:10px;min-width:42px}
+ .chant-room .chant-line--room{gap:1.7vw}
+ .chant-room .chant-line--room b{font-size:6.4vw}
+ .chant-room .chant-room__main{padding-inline:10px;gap:clamp(15px,3.2dvh,24px)}
+ .chant-room .chant-room__dedicate{font-size:20px}
+ .chant-room [data-finish] .practice-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .chant-room [data-finish] .practice-btn{padding-inline:12px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ .chant-room .chant-ring{width:min(53dvh,36vw)}
+ .chant-room .chant-ring output{font-size:36px}
+ .chant-room .chant-line--room b{font-size:4vw}
+ .chant-room .chant-line--room i{font-size:3vw}
+ .chant-room .chant-room__main{gap:9px}
+}
+@media(max-height:640px){
+ .chant-room .chant-ring__inside .lotus{display:none}
+}
+html[data-large-text] .chant-prep :is(.practice-options,.scene-options) span{font-size:var(--fs-sm);overflow-wrap:anywhere}

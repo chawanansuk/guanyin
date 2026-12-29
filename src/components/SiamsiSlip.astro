@@ -15,19 +15,20 @@ const t = SIAMSI[lang], zh = lang === 'zh';
 const artwork = siamsiArt(lot.n);
 ---
 <article class="slip" data-grade={lot.grade} aria-labelledby={`slip-${lot.n}`}>
-  <header class="slip__head"><Lotus/>
+  <header class="slip__head">
     {!zh && <p class="slip__no"><span class="han" lang="zh-Hant">第{hanNumber(lot.n)}籤</span></p>}
     <Heading class="slip__title" id={`slip-${lot.n}`}>{zh ? `第${hanNumber(lot.n)}籤` : fill(t.lot, {n: lot.n})}</Heading>
     <p class="slip__grade">{zh ? GRADE_ZH[lot.grade] : <><span class="han" lang="zh-Hant" aria-hidden="true">{lot.grade}</span>{GRADE_TH[lot.grade]}</>}</p>
   </header>
 
   <figure class="slip__artwork">
-    <a href={artwork} target="_blank" rel="noopener" aria-label={fill(t.artOpen, {n: lot.n})}>
+    <a href={artwork} data-enlarge aria-label={fill(t.artOpen, {n: lot.n})}>
       <img src={siamsiArtSmall(lot.n)} alt={fill(t.artAlt, {n: lot.n, title: zh ? lot.title_zh : lot.title_th})} width="600" height="900" loading="eager" decoding="async" />
     </a>
     <figcaption>{t.artHint}</figcaption>
   </figure>
 
+  <div class="slip__body">
   <div class="slip__story">
     <p class="han slip__story-zh" lang="zh-Hant">{lot.title_zh}</p>
     <p class="slip__story-th">{zh ? lot.story_zh : <><strong>{lot.title_th}</strong> · {lot.title_note_th}</>}</p>
@@ -68,7 +69,8 @@ const artwork = siamsiArt(lot.n);
     </section>}
   </details>
 
-  <footer class="slip__foot">
+  </div>
+  <footer class="slip__foot"><Lotus/>
     <p>{t.foot[0]}</p>
     <p>{t.foot[1]}</p>
   </footer>

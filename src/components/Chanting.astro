@@ -8,6 +8,7 @@ import {allPang,displayName} from '../lib/pang';
 import pangChants from '../data/pang-chant.json';
 import type {Lang} from '../i18n';
 import '../styles/practice.css';
+import '../styles/chant-hall.css';
 interface Props {lang:Lang}
 const {lang}=Astro.props;
 const zh=lang==='zh';
@@ -18,8 +19,9 @@ const chants=[
  {id:'name',name:t('พระนามเจ้าแม่กวนอิม','觀音聖號'),han:[...'南無觀世音菩薩'],th:['นำ','โม','กวน','ซี','อิม','ผู่','สัก']},
  ...(zh?[]:[{id:'six',name:'มนต์หกพยางค์',han:[...'唵嘛呢叭咪吽'],th:['โอม','มะ','ณี','ปัท','เม','หูม']}]),
 ];
-const title=t('ห้องสวดมนต์ออนไลน์','線上誦念');
+const title=t('ห้องสวดมนต์ออนไลน์','誦念觀音聖號');
 const desc=t('สวดพระนามเจ้าแม่กวนอิมตามจังหวะไม้ปลา มีเพลงคลอและวงลูกประคำนับจบ เลือก 3 ถึง 108 จบ','隨木魚節拍誦念觀音聖號，附伴奏與念珠計數，可選 3 至 108 遍。');
+const scenes=[['hall',t('ตำหนักผู่โถว','普陀觀音堂')],['mountain',t('เขาผู่โถวซาน','普陀山')],['pond',t('สระบัว','蓮花')],['moon',t('จันทร์ในน้ำ','水中月')]];
 const base=zh?'/zh':'';
 // เพลงยาวสร้างจาก scripts/render-long-music.py
 const songs=[
@@ -31,18 +33,19 @@ const forms=(await allPang()).flatMap(p=>{const m=(pangChants as Record<string,a
 const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.seconds,0)/60);
 ---
 <BaseLayout lang={lang} title={title} description={desc} breadcrumbs={[{label:t('หน้าแรก','首頁'),href:base||'/'},{label:t('การบูชา','參拜'),href:base+'/worship'},{label:title,href:base+'/chanting'}]}>
- <div class="wrap practice chanting" data-chanting data-zh={zh?'':undefined}>
+ <div class="wrap practice chanting" data-chanting data-scene="hall" data-zh={zh?'':undefined}>
   <a href={base+'/worship'} class="practice__back">← {t('การบูชาและขอพร','參拜與祈願')}</a>
   <header class="practice__header"><Lotus/><h1>{title}</h1><p>{desc}</p></header>
+  <div class="chant-prep">
   <section class="meditation-room chant-cover" aria-label={t('บทที่เลือก','所選聖號')}>
-   <img class="meditation-room__photo" src="/images/pang/shrine-altar-960.webp" alt="" width="960" height="560" loading="eager"/>
-   <div class="meditation-room__veil"></div>
+   <div class="chant-scenery" aria-hidden="true"></div>
    <div class="meditation-room__body">
-    {chants.map((c,i)=><div class="chant-line" data-chant={c.id} data-count={c.han.length} hidden={i>0}>
+    <Lotus/>
+    <p class="chant-title" data-chant-title>{chants[0].name}</p>
+    {chants.map((c,i)=><div class="chant-line" data-chant={c.id} data-count={c.han.length} data-label={c.name} hidden={i>0}>
      {c.han.map((h,j)=><span data-syllable={j}>{!zh&&<b>{c.th[j]}</b>}<i lang="zh-Hant">{h}</i></span>)}
     </div>)}
-    <p data-summary></p>
-    <button class="practice-btn practice-btn--gold" type="button" data-open disabled>{t('เริ่มสวด','開始誦念')}</button>
+
    </div>
   </section>
   <section class="practice-panel practice-settings">
@@ -52,6 +55,11 @@ const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.secon
    <fieldset><legend>{t('จำนวนจบ','遍數')}</legend><div class="practice-options">
     {ROUNDS.map(n=><label><input type="radio" name="rounds" value={n} checked={n===21}/><span>{n} {t('จบ','遍')}</span></label>)}
    </div></fieldset>
+   <fieldset class="scene-choice"><legend>{t('บรรยากาศ','畫面')}</legend>
+    <div class="scene-options">
+     {scenes.map(([id,name],i)=><label><input type="radio" name="scene" value={id} checked={i===0}/><span><i class="scene-thumb" data-land={id} aria-hidden="true"></i>{name}</span></label>)}
+    </div>
+   </fieldset>
    <fieldset><legend>{t('เสียงและการนับ','聲音與計數')}</legend><div class="practice-options practice-options--three">
     <label><input type="radio" name="mode" value="music" checked/><span>{t('เพลงคลอและไม้ปลา','伴奏與木魚')}</span></label>
     <label><input type="radio" name="mode" value="muyu"/><span>{t('ไม้ปลาอย่างเดียว','只有木魚')}</span></label>
@@ -61,9 +69,17 @@ const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.secon
     <label><input type="radio" name="pace" value="slow"/><span>{t('ช้า','慢')}</span></label>
     <label><input type="radio" name="pace" value="normal" checked/><span>{t('ปกติ','適中')}</span></label>
    </div></fieldset>
+   <div class="chant-launch">
+    <p data-summary aria-live="polite"></p>
+    <button class="practice-btn practice-btn--wine" type="button" data-open disabled>{t('เริ่มสวด','開始誦念')}</button>
+   </div>
+  </section>
+  </div>
+  <details class="chant-guide">
+   <summary>{t('วิธีสวดตามจังหวะไม้ปลา','木魚節拍')}</summary>
    <p class="practice-note">{t('ไม้ปลาเคาะหนึ่งครั้งต่อหนึ่งพยางค์ และลากพยางค์สุดท้ายก่อนขึ้นจบใหม่ เพลงคลอเรียบเรียงด้วยโปรแกรมจากเสียงเครื่องดนตรี ไม่มีเสียงผู้สวด','木魚一字一拍，末字拉長後接下一遍。伴奏以程式編配，無人聲領誦。')}</p>
    {!zh&&<p class="practice-note">คำอ่านเป็นแบบที่ใช้ทั่วไป หากร่วมพิธีให้ออกเสียงตามผู้นำสวด</p>}
-  </section>
+  </details>
   <section class="practice-panel listen" data-listen>
    <h2>{t('เพลงบรรเลงฟังยาว','靜心長曲')}</h2>
    <p class="listen__intro">{t('เปิดฟังสบาย ๆ หรือเปิดคลอแล้วเลือก “เงียบ แตะนับเอง” เพื่อสวดตามจังหวะของคุณ','可靜聽，或播放後選「靜音，自行計數」，依自己的節奏誦念。')}</p>
@@ -92,13 +108,25 @@ const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.secon
   <noscript><p class="practice-note">{t('ห้องสวดมนต์ต้องเปิด JavaScript ในเบราว์เซอร์','此功能需啟用 JavaScript')}</p></noscript>
 
   <dialog class="chant-room" data-room aria-label={title}>
+   <div class="chant-scenery" aria-hidden="true"></div>
    <div class="chant-room__top">
     <span data-room-name></span>
-    <button type="button" class="practice-btn practice-btn--outline" data-leave>{t('ออก','離開')}</button>
+    <div class="room-tools">
+     <button type="button" class="practice-btn practice-btn--outline" data-font aria-label={t('ขยายคำอ่าน','放大')} aria-pressed="false">{t('ก+','字+')}</button>
+     <button type="button" class="practice-btn practice-btn--outline" data-mute aria-pressed="false">{t('ปิดเสียง','靜音')}</button>
+     <button type="button" class="practice-btn practice-btn--outline" data-leave>{t('ออก','離開')}</button>
+    </div>
    </div>
    <div class="chant-room__main" data-live>
     <button type="button" class="chant-ring" data-tap aria-label={t('แตะเพื่อนับหนึ่งจบ','點一下計一遍')}>
-     <svg viewBox="0 0 100 100" aria-hidden="true" data-beads></svg>
+     <svg viewBox="0 0 100 100" aria-hidden="true">
+       <defs>
+        <radialGradient id="bead-wood" cx=".33" cy=".25" r=".76"><stop stop-color="#ffd191"/><stop offset=".2" stop-color="#b66935"/><stop offset=".6" stop-color="#76321b"/><stop offset=".91" stop-color="#36120c"/><stop offset="1" stop-color="#88461d"/></radialGradient>
+        <radialGradient id="bead-gold" cx=".34" cy=".28" r=".77"><stop stop-color="#fffde3"/><stop offset=".24" stop-color="#ffe396"/><stop offset=".7" stop-color="#d2902d"/><stop offset=".9" stop-color="#94541a"/><stop offset="1" stop-color="#f2c465"/></radialGradient>
+       </defs>
+       <circle cx="50" cy="50" r="46" class="chant-cord"/>
+       <g data-beads></g>
+     </svg>
      <span class="chant-ring__inside"><Lotus/><output data-done>0</output><small data-of></small></span>
     </button>
     <div class="chant-line chant-line--room" data-line></div>
@@ -108,11 +136,14 @@ const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.secon
    <div class="chant-room__main" data-finish hidden>
     <Lotus/>
     <h2 data-finish-title tabindex="-1"></h2>
+    <p class="chant-stats" data-finish-stats></p>
     <p class="chant-room__dedicate">{t('ขออุทิศกุศลแห่งการสวดนี้ แด่บิดามารดา ผู้มีพระคุณ และสรรพสัตว์ทั้งปวง','願以此誦念功德，迴向父母師長，及一切眾生。')}</p>
     <div class="practice-actions">
      <button type="button" class="practice-btn practice-btn--gold" data-again>{t('สวดอีกครั้ง','再誦一次')}</button>
+     <button type="button" class="practice-btn practice-btn--outline" data-keepsake>{t('บันทึกเป็นภาพ','儲存圖片')}</button>
      {!zh&&<><a class="practice-btn practice-btn--outline" href="/meditation">นั่งภาวนาต่อ</a><a class="practice-btn practice-btn--outline" href="/prayer-journal">เขียนความตั้งใจ</a></>}
     </div>
+    <p class="chant-export-status" role="status"></p>
    </div>
   </dialog>
  </div>

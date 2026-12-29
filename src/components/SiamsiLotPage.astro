@@ -2,6 +2,7 @@
 // หน้าของเซียมซีแต่ละใบ (ไทยและจีนใช้ร่วมกัน)
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SiamsiSlip from './SiamsiSlip.astro';
+import ArtViewer from './ArtViewer.astro';
 import ShareBar from './ShareBar.astro';
 import {GRADE_TH, GRADE_ZH, SIAMSI, fill, siamsiCard, type SiamsiLang} from '../lib/siamsi-text';
 import '../styles/siamsi.css';
@@ -24,6 +25,8 @@ const description = zh ? `${GRADE_ZH[lot.grade]} · ${lot.reading_zh}` : `${GRAD
       {next ? <a href={`${base}/${next}`}>{fill(t.lot, {n: next})} →</a> : <span></span>}
     </nav>
     <p class="siamsi__save"><a class="btn btn--ghost" download={savedCard.filename} href={savedCard.href}>{t.saveLot}</a></p>
+    <p class="result__links"><a href={zh?'/zh/chanting':'/chanting'}>{zh?'誦念觀音聖號':'สวดมนต์ต่อ'}</a>{!zh && <> · <a href="/prayer-journal">เขียนความตั้งใจ</a></>}</p>
+    <ArtViewer zh={zh}/>
     <ShareBar title={fill(t.lotTitle, {n: lot.n})} path={`${base}/${lot.n}`} label={t.shareLot} lang={lang} />
   </div>
 </BaseLayout>
