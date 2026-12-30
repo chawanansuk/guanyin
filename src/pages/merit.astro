@@ -9,6 +9,7 @@ const title='สมุดสะสมบุญของฉัน';
   <header><p class="eyebrow">วันนี้ได้ทำอะไรดี ๆ บ้าง</p><h1>{title}</h1>
    <p>บันทึกไว้เฉพาะเบราว์เซอร์นี้ เมื่อล้างข้อมูลเว็บ บันทึกจะหายไป</p></header>
   <div class="totals" id="merit-summary" aria-live="polite"></div>
+  <div class="row"><a class="act wine" href="/kindness" id="mission-link">ภารกิจความดี 21 วัน</a></div>
   <form class="paper" id="merit-form" autocomplete="off">
    <h2>บันทึกความดี</h2>
    <div class="fields"><label>วันที่<input id="merit-day" type="date" required/></label><label>สิ่งที่ทำ<select id="merit-kind">{kinds.map(k=><option>{k}</option>)}</select></label></div>
@@ -37,6 +38,7 @@ form button{width:100%}
 @media(max-width:520px){.fields{grid-template-columns:1fr;gap:0}.totals{font-size:.9rem}}
 </style>
 <script>
+ import {progress} from '../lib/quiet.mjs';
  import {readMerit,addMerit,removeMerit} from '../lib/merit.mjs';
  import {bangkokDay,readLog} from '../lib/chant.mjs';
  const form=document.querySelector<HTMLFormElement>('#merit-form')!;
@@ -51,6 +53,7 @@ form button{width:100%}
    day.max=bangkokDay();
    const rows=readMerit(),log=readLog(localStorage) as Record<string,{chant:number,sit:number}>;
    const days=new Set([...Object.keys(log),...rows.map(r=>r.day)]);
+   document.getElementById('mission-link')!.textContent='ภารกิจความดี · '+progress(rows).count+' / 21 วัน →';
    const logs=Object.values(log);
    summary.replaceChildren();
    for(const [n,label] of [[rows.length,'รายการที่จด'],[logs.filter(v=>v.chant).length,'วันที่สวด'],[logs.reduce((n,v)=>n+v.chant,0),'จบที่สวด']] as const){

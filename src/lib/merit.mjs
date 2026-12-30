@@ -1,7 +1,7 @@
 import {bangkokDay} from './chant.mjs';
 export const KEY='putuo:merit:1';
-export const kinds=['ทำบุญ','แบ่งปัน','ช่วยเหลือผู้อื่น','รักษาศีล','สวดมนต์','จุดธูปออนไลน์','ถวายดอกบัวออนไลน์','จุดธูปและถวายดอกบัวออนไลน์','อื่น ๆ'];
-const valid=row=>row&&typeof row.id==='string'&&kinds.includes(row.kind)&&typeof row.note==='string'&&/^\d{4}-\d\d-\d\d$/.test(row.day)&&Number.isFinite(Date.parse(row.day))&&new Date(row.day).toISOString().slice(0,10)===row.day;
+export const kinds=['ทำบุญ','แบ่งปัน','ช่วยเหลือผู้อื่น','รักษาศีล','สวดมนต์','จุดประทีปออนไลน์','แผ่เมตตา','จุดธูปออนไลน์','ถวายดอกบัวออนไลน์','จุดธูปและถวายดอกบัวออนไลน์','อื่น ๆ'];
+const valid=row=>row&&typeof row.id==='string'&&(kinds.includes(row.kind)||row.kind==='ภารกิจความดี 21 วัน')&&typeof row.note==='string'&&/^\d{4}-\d\d-\d\d$/.test(row.day)&&Number.isFinite(Date.parse(row.day))&&new Date(row.day).toISOString().slice(0,10)===row.day;
 export function readMerit(storage=localStorage){
  const rows=JSON.parse(storage.getItem(KEY)||'[]');
  if(!Array.isArray(rows)||!rows.every(valid))throw Error('invalid journal');

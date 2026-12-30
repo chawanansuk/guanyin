@@ -64,6 +64,7 @@ const links = [
           <span>{zh?'今日祝福':'รับพร'}<small>{zh?'製作祝福卡':'ทำการ์ดอวยพร'}</small></span>
         </a>
       </nav>
+      {!zh&&<a href="#practice" class="home-practice">จุดประทีป · ลูกประคำ · กิจกรรมออนไลน์ ↓</a>}
       <div class="actions"><RouteLink lang={lang} home /></div>
     </div>
   </div>
@@ -225,6 +226,7 @@ const links = [
 }
 @media(max-width:520px){:global(html[data-large-text]) .links{grid-template-columns:1fr}:global(html[data-large-text]) .links a{display:flex;align-items:center;border:none;gap:16px}}
 
+.home-practice{color:#ffe6b1;display:flex;justify-content:center;align-items:center;min-height:44px;margin:-9px auto 10px;font-size:max(15px,var(--fs-sm));text-underline-offset:5px;text-decoration-color:#e7c48c80}
 .ritual-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,410px);margin:0 auto 18px}
 .ritual-pair a{display:flex;align-items:center;justify-content:center;gap:10px;padding:10px 4px;min-height:72px;text-decoration:none;border-radius:9px;border:1px solid #edc27e;background:linear-gradient(136deg,#942735,#651222);box-shadow:inset 0 0 0 3px #741226,inset 0 0 0 4px #eec7836b;color:#ffedc2}
 .ritual-pair a+a{background:linear-gradient(136deg,#19554f,#103839);box-shadow:inset 0 0 0 3px #113e3a,inset 0 0 0 4px #eec7836b}

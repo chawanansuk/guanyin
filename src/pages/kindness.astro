@@ -1,0 +1,67 @@
+---
+import QuietRoom from '../components/QuietRoom.astro';
+import {missions} from '../lib/quiet.mjs';
+---
+<QuietRoom title="21 วันแห่งความดี" intro="วันละหนึ่งเรื่องเล็ก ๆ ตามกำลัง ข้ามวันได้ แล้วกลับมาทำต่อจากวันที่ค้างไว้" next="/merit" label="เปิดสมุดสะสมบุญ">
+ <div class="scene">
+  <p id="step-title"></p>
+  <h2 id="step-text"></h2>
+  <button class="gold" id="step-save" disabled>ทำแล้ว บันทึกลงสมุดบุญ</button>
+  <p role="status" id="step-status"></p>
+ </div>
+ <section class="paper">
+  <h2 id="step-progress">สะสมแล้ว 0 จาก 21 วัน</h2>
+  <ol id="garden" aria-label="ความคืบหน้าของฉัน">
+   {missions.map((task,i)=><li title={task}><span>{i+1}</span><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M24 33Q7 21 24 3Q41 21 24 33M24 33Q7 34 4 14Q12 14 16 19M24 33Q41 34 44 14Q36 14 32 19M3 25Q9 39 24 35Q39 39 45 25"/></svg></li>)}
+  </ol>
+  <p class="hint">ดอกบัวแต่ละดอกแทนหนึ่งวันที่บันทึกไว้ในเครื่องนี้ หากลบรายการภารกิจในสมุด ยอดสะสมจะลดลงด้วย</p>
+ </section>
+ <details class="paper"><summary>ดูภารกิจทั้ง 21 ข้อ</summary><ol>{missions.map(task=><li>{task}</li>)}</ol></details>
+</QuietRoom>
+<style>
+.scene::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(#082c32a6,#082c32ed),url(/images/ritual/landscapes.webp) center/cover}
+#step-text{max-width:18em;margin:18px auto 24px;font-size:clamp(21px,4.7vw,29px);line-height:1.65;text-wrap:balance;color:#fff7d9}
+#garden{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0;list-style:none;gap:8px 4px}
+#garden li{background:#ae895012;border:1px solid #ae895055;border-radius:45% 45% 10px 10px;display:grid;place-items:center;aspect-ratio:.83;font-size:clamp(14px,3.6vw,19px)}
+#garden svg{display:none;width:92%;stroke:#ffdb86;stroke-width:1.8;fill:#fff4bc35}
+#garden .complete{background:#124945}
+#garden .complete svg{display:block}
+#garden .complete span{display:none}
+#garden [aria-current=step]{outline:2px solid #b9883d;outline-offset:-2px;font-weight:bold}
+details{text-align:left}summary{cursor:pointer;font-weight:600}details li{margin:10px auto}
+</style>
+<script>
+ import {completeMission,progress,missions} from '../lib/quiet.mjs';
+ import {readMerit} from '../lib/merit.mjs';
+ import {bangkokDay} from '../lib/chant.mjs';
+ const cells=[...document.querySelectorAll<HTMLElement>('#garden li')];
+ const status=document.getElementById('step-status')!,save=document.querySelector<HTMLButtonElement>('#step-save')!;
+ let day='',view=-1;
+ function fail(){status.textContent='เปิดสมุดบุญไม่ได้ โปรดตรวจการอนุญาตเก็บข้อมูลของเบราว์เซอร์'}
+ function show(){
+  day=bangkokDay();save.disabled=true;
+  try{
+   const {count,done,next,current}=progress(readMerit(),day),finished=count>=missions.length;
+   view=count;
+   const index=done?current:next;
+   document.getElementById('step-progress')!.textContent='สะสมแล้ว '+count+' จาก 21 วัน';
+   document.getElementById('step-title')!.textContent=finished?'ครบ 21 วันแล้ว':(done?'วันนี้ทำสำเร็จแล้ว':'ภารกิจวันที่ '+(count+1));
+   document.getElementById('step-text')!.textContent=finished?'ขอบคุณที่ส่งต่อความเมตตาให้ตัวเองและคนรอบข้าง':missions[index]!;
+   save.hidden=save.disabled=done||finished;
+   status.textContent=finished?'กลับไปเปิดอ่านความดีทั้ง 21 วันได้ในสมุดบุญ':done?'บันทึกแล้ว พบภารกิจถัดไปพรุ่งนี้ตามเวลาไทย':'เมื่อทำเสร็จแล้ว กดบันทึกได้วันละครั้ง';
+   cells.forEach((cell,i)=>{
+    cell.classList.toggle('complete',i<count);cell.removeAttribute('title');
+    cell.setAttribute('aria-label','วันที่ '+(i+1)+(i<count?' บันทึกแล้ว':''));
+    if(!finished&&i===(done?count-1:count))cell.setAttribute('aria-current','step');else cell.removeAttribute('aria-current');
+   });
+  }catch{document.getElementById('step-text')!.textContent=missions[0]!;fail()}
+ }
+ save.onclick=()=>{
+  try{
+   if(day!==bangkokDay()||view!==progress(readMerit()).count){show();return}
+   completeMission();show();
+  }catch{fail()}
+ };
+ show();window.addEventListener('pageshow',show);window.addEventListener('storage',show);
+ setInterval(()=>{if(day!==bangkokDay())show()},10000);
+</script>

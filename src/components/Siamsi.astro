@@ -35,6 +35,7 @@ const lots = (await getCollection('siamsi')).map(e => e.data).sort((a, b) => a.n
       {!zh && <p class="eyebrow"><span class="han" lang="zh-Hant">觀音靈籤</span></p>}
       <h1>{t.title}</h1>
       <p class="lede">{fill(t.lede, {count: lots.length})}</p>
+      {!zh&&!pilot&&<a class="btn btn--ghost" href="/daily-siamsi">เซียมซีประจำวัน · อ่านข้อคิดวันนี้ →</a>}
     </header>
 
     <ol class="siamsi__steps" aria-hidden="true">

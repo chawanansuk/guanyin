@@ -1,0 +1,50 @@
+---
+import QuietRoom from '../components/QuietRoom.astro';
+const texts=[
+ ['ตนเอง','ขอให้ข้าพเจ้ามีความสุข','รู้จักให้อภัยตนเองในวันที่ผิดพลาด','มีสติและกำลังใจเริ่มต้นใหม่'],
+ ['พ่อแม่','ขอให้คุณพ่อคุณแม่เป็นสุข','ขอให้ท่านเบากาย สบายใจ','ขอน้อมระลึกถึงพระคุณด้วยความกตัญญู'],
+ ['ครอบครัว','ขอให้ทุกคนในครอบครัวเป็นสุข','เข้าใจกันแม้ในวันที่เห็นต่าง','ขอให้บ้านเป็นที่พักใจของเราทุกคน'],
+ ['สรรพสัตว์','ขอให้สรรพสัตว์ทั้งหลายเป็นสุข','ปลอดจากภัยและความเบียดเบียน','ขอให้ทุกชีวิตได้พบความสงบเย็น']
+];
+---
+<QuietRoom title="แผ่เมตตา" intro="เลือกผู้ที่อยากส่งความปรารถนาดีให้ แล้วค่อย ๆ อ่านในใจ" next="/blessings#chant" label="ทำการ์ดแผ่เมตตา">
+ <div id="recipients" class="choices" role="group" aria-label="แผ่เมตตาให้">{texts.map(([role],i)=><button aria-pressed={i===0?'true':'false'}>{role}</button>)}</div>
+ <div class="scene" id="kind-water">
+  <div class="pool" aria-hidden="true"></div>
+  {texts.map(([role,...lines],i)=><section hidden={i!==0} data-verse>
+   <h2>แผ่เมตตาให้{role}</h2>
+   {lines.map(line=><p>{line}</p>)}
+  </section>)}
+  <button class="gold" id="metta-end">แผ่เมตตาแล้ว</button>
+  <p role="status" id="metta-note"></p>
+ </div>
+ <div class="row" id="metta-tools" hidden><button id="metta-save" class="wine">บันทึกลงสมุดบุญ</button><button id="metta-copy">คัดลอกบทแผ่เมตตา</button></div>
+ <p class="hint">ถ้อยคำสำหรับตั้งจิต เรียบเรียงขึ้นเพื่อใช้ในหน้านี้</p>
+</QuietRoom>
+<style>
+#kind-water{padding-top:0;background:#092f32}
+.pool{height:clamp(125px,31vw,225px);margin:0 -18px 12px;background:linear-gradient(transparent 54%,#092f32),url(/images/ritual/landscapes.webp) center/100% 300%;position:relative}
+.sent .pool::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff6bacc,transparent 60%);animation:release 3s ease both}
+@keyframes release{0%{opacity:0;transform:scale(.35)}35%{opacity:1}100%{opacity:0;transform:scale(1.7)}}
+#kind-water section{margin-bottom:24px}
+#kind-water section p{font-size:clamp(18px,4vw,23px);margin:6px auto;line-height:1.65;text-wrap:balance}
+#kind-water h2{color:#f3cc81;font-size:1.05rem;margin-bottom:20px}
+#metta-note:empty{display:none}
+</style>
+<script>
+ import {addMerit} from '../lib/merit.mjs';
+ const roles=[...document.querySelectorAll<HTMLButtonElement>('#recipients button')],verses=[...document.querySelectorAll<HTMLElement>('[data-verse]')];
+ const end=document.getElementById('metta-end')!,tools=document.getElementById('metta-tools')!,status=document.getElementById('metta-note')!;
+ const save=document.querySelector<HTMLButtonElement>('#metta-save')!,pond=document.getElementById('kind-water')!;
+ let selected=0;
+ roles.forEach((b,i)=>b.onclick=()=>{
+  if(i===selected)return;
+  selected=i;roles.forEach((r,j)=>{r.setAttribute('aria-pressed',String(i===j));verses[j]!.hidden=i!==j});
+  pond.classList.remove('sent');end.hidden=save.disabled=false;tools.hidden=true;status.textContent='';
+ });
+ end.onclick=()=>{end.hidden=true;tools.hidden=false;pond.classList.add('sent');status.textContent='ขอให้ความเมตตานี้เกื้อกูลทุกชีวิต'};
+ save.onclick=()=>{try{addMerit('แผ่เมตตา',roles[selected]!.textContent||'');save.disabled=true;status.textContent='บันทึกลงสมุดบุญแล้ว'}catch{status.textContent='บันทึกไม่ได้ โปรดตรวจการเก็บข้อมูลในเบราว์เซอร์'}};
+ document.getElementById('metta-copy')!.onclick=async()=>{
+  try{await navigator.clipboard.writeText(verses[selected]!.innerText);status.textContent='คัดลอกแล้ว'}catch{status.textContent='แตะข้อความค้างเพื่อเลือกและคัดลอก'}
+ };
+</script>

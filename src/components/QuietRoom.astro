@@ -1,0 +1,37 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/shrine-tools.css';
+import Lotus from './Lotus.astro';
+interface Props {title:string; intro:string; next:string; label:string}
+const {title,intro,next,label}=Astro.props;
+---
+<BaseLayout title={title} description={intro}>
+ <article class="shrine-tool quiet">
+  <nav class="return"><a href="/#practice">‹ กิจกรรมออนไลน์</a><a href="/merit">สมุดสะสมบุญ ›</a></nav>
+  <header><h1>{title}</h1><p>{intro}</p></header>
+  <slot/>
+  <footer><Lotus/><a href={next}>{label} →</a></footer>
+ </article>
+</BaseLayout>
+<style is:global>
+.quiet{max-width:680px;text-align:center;padding-top:16px}
+.quiet .return{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.quiet .return a,.quiet footer a{display:inline-flex;align-items:center;min-height:44px;font-size:.98rem}
+.quiet header{margin:10px auto 20px}
+.quiet .scene{position:relative;isolation:isolate;border-radius:26px;padding:24px 18px;background:radial-gradient(ellipse at 50% 45%,#2a615b,#092f35 64%,#061e24);color:#ffedc3;outline:1px solid #edce865e;outline-offset:-7px;box-shadow:0 10px 40px #351e0f22;margin:16px 0;overflow:hidden}
+.quiet .scene :is(h2,strong,p,output){color:inherit}
+.quiet .scene p{line-height:1.8;margin:.6em auto}
+.quiet .scene .gold{background:linear-gradient(135deg,#ffefbe,#f2c87a);color:#53231e;font-weight:600;border-color:#fbd481;padding-inline:26px;box-shadow:0 3px 14px #06192744}
+.quiet .choices{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.quiet .choices button{flex:1 0 auto;padding:8px 12px}
+.quiet .choices button[aria-pressed=true]{background:#174945;color:#fff3d1;box-shadow:inset 0 0 0 3px #174945,inset 0 0 0 4px #c6a86b}
+.quiet .choices button[aria-pressed=true]::before{content:"✓";font-size:.8em}
+.quiet .scene .choices button{flex:0 1 auto}
+.quiet .scene a{color:#ffdf98}
+.quiet [role=status]{line-height:1.6;margin:12px auto;font-size:.97em}
+.quiet .row{margin-block:16px}
+.quiet button:focus-visible,.quiet a:focus-visible{outline:3px solid #c58229;outline-offset:3px}
+.quiet footer{display:flex;align-items:center;gap:8px;justify-content:center;margin-top:24px;border-top:1px solid #bd9e5a55;padding-top:16px}
+.quiet footer svg{width:32px;color:#b99350}
+@media(prefers-reduced-motion:reduce){.shrine-tool.quiet *,.shrine-tool.quiet *:after,.shrine-tool.quiet *:before{animation:none!important;transition:none!important}}
+</style>

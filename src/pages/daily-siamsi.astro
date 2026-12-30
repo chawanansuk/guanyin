@@ -1,0 +1,88 @@
+---
+import QuietRoom from '../components/QuietRoom.astro';
+import {getCollection} from 'astro:content';
+import {siamsiArtSmall} from '../lib/siamsi-text';
+const lots=(await getCollection('siamsi')).map(({data:d})=>({n:d.n,name:d.title_th,thought:d.advice_th,src:siamsiArtSmall(d.n)})).sort((a,b)=>a.n-b.n);
+---
+<QuietRoom title="เซียมซีประจำวัน" intro="วันละหนึ่งใบไว้ชวนคิด เปลี่ยนตอนเที่ยงคืนตามเวลาไทย ทุกคนได้ใบเดียวกันในแต่ละวัน" next="/siamsi" label="ไปหน้าเขย่าติ้ว 7 วัน">
+ <div class="scene" id="today-slip" data-lots={JSON.stringify(lots)}>
+  <p id="lot-date"></p>
+  <div id="cover">
+   <div class="tube-art" aria-hidden="true"></div>
+   <button class="gold" id="unfold">เปิดใบวันนี้</button>
+  </div>
+  <section id="reveal" hidden>
+   <img width="600" height="900" alt="" id="daily-art"/>
+   <h2 id="lot-heading"></h2>
+   <p id="lot-thought"></p>
+   <div class="row"><a id="read-lot" class="act gold">อ่านคำทำนายเต็มใบ</a><a id="wish-lot">ทำการ์ดจากข้อคิด</a></div>
+  </section>
+ </div>
+ <p role="status" id="daily-state">การเปิดใบนี้ไม่กระทบรอบเขย่าติ้ว 7 วัน</p>
+ <section class="paper" id="lot-book" hidden>
+  <h2>ใบที่เคยเปิด</h2><p class="hint">เก็บในเครื่องนี้สูงสุด 30 วันที่เปิดอ่าน</p>
+  <div id="lot-past"></div>
+  <button id="clear-lots">ล้างประวัติรายวัน</button>
+ </section>
+ <p class="hint">ใช้เป็นข้อคิดประกอบการตัดสินใจ เรื่องสุขภาพหรือกฎหมายควรปรึกษาผู้เชี่ยวชาญ</p>
+</QuietRoom>
+<style>
+#today-slip{background:radial-gradient(ellipse at 50% 32%,#913526,#561122 58%,#330e1c)}
+.tube-art{width:min(240px,82%);aspect-ratio:1;margin:0 auto 15px;background:url(/images/ritual/fortune.webp) no-repeat center/contain}
+#daily-art{width:min(56%,210px);height:auto;margin:10px auto 22px;display:block;border:2px solid #f4d793;box-shadow:0 9px 18px #22061090;animation:open-slip .55s ease-out}
+#lot-heading{font-size:clamp(22px,5vw,28px);color:#ffe29d}
+#lot-thought{max-width:27em;line-height:1.8;text-wrap:balance}
+#lot-past{margin-bottom:18px}
+#lot-past :global(a){display:block;padding:12px 0;border-bottom:1px solid #bb94684f;text-align:left;text-decoration:none}
+@keyframes open-slip{from{opacity:0;transform:translateY(14px) rotate(-3deg)}}
+</style>
+<script>
+ import {bangkokDay} from '../lib/chant.mjs';
+ import {dailyIndex,dailyKey,rememberDay,lotDays} from '../lib/quiet.mjs';
+ const el=(id:string)=>document.getElementById(id)!;
+ const lots=JSON.parse(el('today-slip').dataset.lots!) as {n:number;name:string;thought:string;src:string}[];
+ const date=new Intl.DateTimeFormat('th-TH-u-nu-latn',{dateStyle:'long',timeZone:'UTC'});
+ let day='';
+ const pick=(d:string)=>lots[dailyIndex(d,lots.length)]!;
+ const note=el('daily-state');
+ function historyList(){
+  const past=el('lot-past');past.replaceChildren();el('lot-book').hidden=true;
+  try{
+   const days=lotDays(localStorage);
+   el('lot-book').hidden=!days.length;
+   days.forEach(d=>{
+    const lot=pick(d),link=document.createElement('a');link.href='/siamsi/'+lot.n;
+    link.textContent=date.format(new Date(d))+' · ใบที่ '+lot.n+' '+lot.name+' ›';past.append(link);
+   });
+   return days.includes(day);
+  }catch{return false}
+ }
+ function reveal(){
+  const lot=pick(day),img=el('daily-art') as HTMLImageElement;
+  img.src=lot.src;img.alt='ภาพเซียมซีใบที่ '+lot.n;
+  el('lot-heading').textContent='ใบที่ '+lot.n+' · '+lot.name;
+  el('lot-thought').textContent=lot.thought;
+  (el('read-lot') as HTMLAnchorElement).href='/siamsi/'+lot.n;
+  (el('wish-lot') as HTMLAnchorElement).href='/blessings#lot-'+lot.n;
+  el('cover').hidden=true;el('reveal').hidden=false;
+ }
+ function update(){
+  day=bangkokDay();el('lot-date').textContent=date.format(new Date(day));
+  el('cover').hidden=false;el('reveal').hidden=true;
+  note.textContent='การเปิดใบนี้ไม่กระทบรอบเขย่าติ้ว 7 วัน';
+  if(historyList())reveal();
+ }
+ el('unfold').onclick=()=>{
+  if(day!==bangkokDay())update();
+  reveal();try{rememberDay(localStorage);historyList();note.textContent='เก็บใบวันนี้ไว้ในประวัติบนเครื่องแล้ว'}
+  catch{note.textContent='เปิดอ่านได้ แต่เครื่องนี้ไม่อนุญาตให้บันทึกประวัติ'}
+ };
+ el('clear-lots').onclick=()=>{
+  if(!confirm('ล้างประวัติเซียมซีประจำวันทั้งหมดบนเครื่องนี้หรือไม่'))return;
+  try{localStorage.removeItem(dailyKey);update();note.textContent='ล้างประวัติแล้ว ใบของวันนี้ยังเป็นใบเดิม'}catch{note.textContent='ล้างประวัติไม่ได้'}
+ };
+ update();window.addEventListener('pageshow',update);
+ window.addEventListener('storage',e=>{if(!e.key||e.key===dailyKey)update()});
+ const check=()=>{if(day!==bangkokDay())update()};
+ document.addEventListener('visibilitychange',check);setInterval(check,10000);
+</script>

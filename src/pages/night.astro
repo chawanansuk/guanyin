@@ -1,0 +1,38 @@
+---
+import QuietRoom from '../components/QuietRoom.astro';
+const tracks=[
+ ['สายน้ำ','เสียงธรรมชาติ','practice-stream.mp3'],
+ ['ทะเลผู่โถว','ขลุ่ย พิณ และคลื่น','long-putuo-sea.m4a'],
+ ['จันทร์ในน้ำ','ขลุ่ยไม้ไผ่กับพิณ','long-moon-water.m4a'],
+ ['บัวยามเช้า','เปียโนและเสียงนก','long-lotus-dawn.m4a']
+];
+---
+<QuietRoom title="ห้องสงบใจก่อนนอน" intro="เลือกเสียงที่ชอบ ตั้งเวลาปิด แล้วค่อย ๆ ผ่อนลมหายใจ" next="/metta" label="แผ่เมตตาก่อนพักผ่อน">
+ <div id="dream" class="scene">
+  <div class="lake" aria-hidden="true"></div>
+  <h2 id="track-name">สายน้ำ</h2>
+  <output id="clock" aria-live="off" aria-label="เวลาที่เหลือ">15:00</output>
+  <div class="row"><button id="sound-start" class="gold">เริ่มฟัง</button><button id="sound-stop" hidden>หยุด</button></div>
+  <p id="sound-msg" role="status">เสียงจะหยุดเองเมื่อครบเวลา</p>
+  <audio id="night-track" loop preload="none"></audio>
+ </div>
+ <h2>ตั้งเวลาปิด</h2>
+ <div class="choices" id="durations" role="group" aria-label="เวลาปิด">{[5,15,30,45,60].map(n=><button data-min={n} aria-pressed={n===15?'true':'false'}>{n} นาที</button>)}</div>
+ <div class="choices" id="sounds" role="group" aria-label="เสียงก่อนนอน">
+  {tracks.map(([name,desc,file],i)=><button data-file={'/audio/'+file} aria-pressed={i===0?'true':'false'}><span><b>{name}</b><small>{desc}</small></span></button>)}
+ </div>
+ <p class="hint">ปรับเสียงที่เครื่องก่อนฟัง การเลือกเวลาใหม่จะเริ่มนับถอยหลังใหม่<br/>แนะนำให้เปิดหน้านี้ไว้ บางเครื่องอาจพักเสียงหรือตัวจับเวลาเมื่อล็อกจอ</p>
+</QuietRoom>
+<style>
+#dream{background:#09182d;padding-top:0}
+.lake{height:clamp(130px,38vw,220px);margin:0 -18px 8px;background:linear-gradient(transparent 55%,#09182d),url(/images/ritual/landscapes.webp) center bottom/100% 300%}
+.playing .lake{animation:breathe 9s ease-in-out infinite alternate}
+@keyframes breathe{to{transform:scale(1.06);filter:brightness(1.14)}}
+#dream h2{font-weight:400;letter-spacing:.08em;color:#f8dc9d;margin:8px 0}
+#clock{font:400 clamp(56px,12vw,82px)/1.1 Georgia,serif;color:#fff7e4;font-variant-numeric:tabular-nums}
+#sounds{display:grid;grid-template-columns:1fr 1fr;margin:18px 0}
+#sounds button{min-width:0;gap:4px;padding:14px 5px}
+#sounds small{display:block;font-size:.86em;margin-top:4px}
+#durations button{font-size:.97rem;padding:8px}
+</style>
+<script>import '../lib/night.js';</script>

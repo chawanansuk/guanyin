@@ -1,0 +1,114 @@
+---
+import QuietRoom from '../components/QuietRoom.astro';
+import {goals} from '../lib/quiet.mjs';
+---
+<QuietRoom title="ลูกประคำออนไลน์" intro="สวดหนึ่งจบ แล้วแตะหรือปัดลูกประคำไปทางซ้ายหรือขวาหนึ่งครั้ง" next="/metta" label="แผ่เมตตาหลังสวด">
+ <div class="choices" id="goals" role="group" aria-label="จำนวนจบ">{goals.map(g=><button data-goal={g} aria-pressed={g===108?'true':'false'}>{g} จบ</button>)}</div>
+ <div class="scene">
+  <p>นำ โม กวน ซี อิม ผู่ สัก</p>
+  <button id="strand" type="button" aria-label="นับลูกประคำเพิ่มหนึ่งจบ">
+   <svg viewBox="0 0 340 340" aria-hidden="true">
+    <defs>
+     <radialGradient id="wood" cx=".31" cy=".21" r=".8"><stop stop-color="#ffd48c"/><stop offset=".22" stop-color="#bb6d32"/><stop offset=".64" stop-color="#742e17"/><stop offset="1" stop-color="#321411"/></radialGradient>
+     <radialGradient id="jade" cx=".31" cy=".21" r=".8"><stop stop-color="#fff6c6"/><stop offset=".32" stop-color="#a3e4b4"/><stop offset="1" stop-color="#268672"/></radialGradient>
+    </defs>
+    <circle cx="170" cy="170" r="146" stroke="#97652c" fill="none" stroke-width="3"/>
+    <circle cx="170" cy="170" r="120" stroke="#ebc98455" fill="none"/>
+    <circle id="arc" cx="170" cy="170" r="120" stroke="#ffdf91" fill="none" stroke-width="3" pathLength="108" stroke-dasharray="0 108" transform="rotate(-90 170 170)"/>
+    <g id="ring">{Array.from({length:27},(_,i)=><g transform={'rotate('+i*360/27+' 170 170)'}>
+      <circle class="pearl" cx="170" cy="24" r="15.7" fill="url(#wood)" stroke="#dfb975" stroke-width=".7"/>
+      <ellipse cx="165" cy="18" rx="4" ry="2.8" fill="#fff7d3" opacity=".48"/>
+    </g>)}</g>
+    <path d="M162 46H178L170 56Z" fill="#ffe298"/>
+   </svg>
+   <span class="center"><span>นับได้</span><b id="bead-count">0</b><span id="bead-goal">จาก 108 จบ</span></span>
+  </button>
+  <p id="bead-msg" role="status" aria-live="polite"></p>
+  <button class="gold" id="bead-log" hidden>บันทึกการสวด</button>
+ </div>
+ <div class="row">
+  <button id="undo-bead">ลด 1 จบ</button><button id="reset-bead">เริ่มใหม่</button>
+ </div>
+ <div class="row">
+  <label><input id="bead-audio" type="checkbox"/> เสียงไม้ปลาและระฆัง</label>
+  <label hidden id="buzz-label"><input id="bead-buzz" type="checkbox"/> สั่นเมื่อครบ</label>
+ </div>
+ <p class="hint">วงประคำมี 27 เม็ด หมุนต่อได้จนครบเป้าหมาย บันทึกยอดลงสมุดเมื่อกดบันทึกการสวด</p>
+</QuietRoom>
+<style>
+#strand{position:relative;display:block;width:min(100%,355px);padding:0;margin:8px auto;border:none;border-radius:50%;background:transparent;touch-action:pan-y;user-select:none;-webkit-tap-highlight-color:transparent;color:#ffe9b1}
+svg{width:100%;display:block}
+#ring{transform-origin:170px 170px;transition:transform .26s cubic-bezier(.15,.72,.34,1)}
+.center{position:absolute;inset:22%;display:flex;flex-direction:column;justify-content:center;align-items:center;line-height:1.25}
+.center b{font:500 clamp(50px,15vw,84px)/1.15 Georgia,serif;color:#fff9e3;font-variant-numeric:tabular-nums}
+#bead-msg:empty{display:none}
+label{display:inline-flex;align-items:center;min-height:44px;gap:6px}
+input{width:21px;height:21px;accent-color:#782232}
+</style>
+<script>
+ import {readBeads,beadKey} from '../lib/quiet.mjs';
+ import {bangkokDay,addLog} from '../lib/chant.mjs';
+ import {audio,load,play,SOUNDS} from '../lib/practice-audio.js';
+ const byId=(id:string)=>document.getElementById(id)!;
+ const buttons=[...document.querySelectorAll<HTMLButtonElement>('#goals button')],strand=byId('strand'),note=byId('bead-msg');
+ const sound=byId('bead-audio') as HTMLInputElement,buzz=byId('bead-buzz') as HTMLInputElement;
+ const log=byId('bead-log'),undo=byId('undo-bead') as HTMLButtonElement,reset=byId('reset-bead') as HTMLButtonElement;
+ const pearls=[...document.querySelectorAll('#ring .pearl')];
+ const store=()=>{try{return localStorage}catch{return null}};
+ let {n,goal}=readBeads(store()),rotation=-n;
+ byId('buzz-label').hidden=typeof navigator.vibrate!=='function';
+ function draw(message=''){
+  buttons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.goal)===goal)));
+  byId('bead-count').textContent=String(n);
+  byId('bead-goal').textContent='จาก '+goal+' จบ';
+  byId('ring').style.transform='rotate('+(rotation*360/27)+'deg)';
+  byId('arc').setAttribute('stroke-dasharray',(108*n/goal)+' 108');
+  pearls.forEach((p,i)=>p.setAttribute('fill',n===goal||(i<(n%27||((n>0)?27:0)))?'url(#jade)':'url(#wood)'));
+  undo.disabled=reset.disabled=!n;log.hidden=n!==goal;
+  note.textContent=message||(n===goal?'สวดครบ '+goal+' จบแล้ว':'');
+  strand.setAttribute('aria-label','นับได้ '+n+' จาก '+goal+' จบ'+(n===goal?'':' แตะเพิ่มหนึ่งจบ'));
+ }
+ function sync(){
+  draw();try{localStorage.setItem(beadKey,JSON.stringify({goal,n}))}catch{note.textContent+=' จำยอดได้เฉพาะหน้านี้'}
+ }
+ function count(){
+  if(n>=goal)return;
+  n++;rotation--;sync();
+  if(n===goal&&buzz.checked)try{navigator.vibrate?.([90,80,140])}catch{}
+  if(sound.checked){
+   try{
+    if(!audio())throw Error();
+    const src=n===goal?SOUNDS.bell.src:SOUNDS.muyu.src;
+    load(src).then((b:AudioBuffer)=>play(b,{gain:.65})).catch(unavailable);
+   }catch{unavailable()}
+  }
+ }
+ function unavailable(){sound.checked=false;note.textContent='เสียงไม่พร้อม แต่ยังนับต่อได้'}
+ let point:{x:number;y:number;id:number}|undefined,suppress=0;
+ strand.onpointerdown=e=>{if(e.isPrimary&&e.button===0){point={x:e.clientX,y:e.clientY,id:e.pointerId};strand.setPointerCapture(e.pointerId)}};
+ strand.onpointercancel=()=>{point=undefined};
+ strand.onpointerup=e=>{
+  if(!point||point.id!==e.pointerId)return;
+  const {x,y}=point;point=undefined;
+  if(Math.abs(e.clientX-x)>26&&Math.abs(e.clientX-x)>Math.abs(e.clientY-y)){
+   count();suppress=performance.now()+450;
+  }else suppress=0;
+ };
+ strand.onclick=e=>{if(!e.detail||performance.now()>=suppress)count()};
+ buttons.forEach(b=>b.onclick=()=>{
+  const g=Number(b.dataset.goal);
+  if(goal===g||n&&!confirm('เปลี่ยนจำนวนจบและเริ่มนับใหม่หรือไม่'))return;
+  goal=g;rotation=n=0;sync();
+ });
+ undo.onclick=()=>{if(n){n--;rotation++;sync()}};
+ reset.onclick=()=>{if(confirm('ล้างยอดที่กำลังนับอยู่หรือไม่')){rotation=n=0;sync()}};
+ log.onclick=()=>{
+  if(n!==goal)return;
+  if(!addLog(store(),bangkokDay(),{chant:n})){note.textContent='บันทึกไม่ได้ ยังเก็บยอดไว้ให้ลองอีกครั้ง';return}
+  const total=n;rotation=n=0;sync();draw('บันทึก '+total+' จบในสมุดแล้ว');strand.focus();
+ };
+ function restore(){({n,goal}=readBeads(store()));rotation=-n;draw()}
+ window.addEventListener('storage',e=>{if(!e.key||e.key===beadKey)restore()});
+ window.addEventListener('pageshow',e=>{if(e.persisted&&store())restore()});
+ draw();
+</script>

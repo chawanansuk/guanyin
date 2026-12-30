@@ -2,7 +2,7 @@
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {spawn,execFileSync} from 'node:child_process';
-execFileSync(process.execPath,['--experimental-strip-types','--test','tests/shrine.test.mjs','tests/chant.test.mjs','tests/siamsi.test.mjs','tests/siamsi-text.test.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['--experimental-strip-types','--test','tests/quiet.test.mjs','tests/shrine.test.mjs','tests/chant.test.mjs','tests/siamsi.test.mjs','tests/siamsi-text.test.mjs'],{stdio:'inherit'});
 const {promise,resolve,reject}=Promise.withResolvers();
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -19,7 +19,7 @@ for(let i=0;i<8;i++){
  if(i<7&&greetings.filter(x=>x.day===i).length!==30)throw Error('Weekday '+i);
 }
 console.log('Checked 910 greeting cards and 465 original wishes and poems');
-const pages=['index','zh','blessings','en/blessings','zh/blessings','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal','merit','offerings','stats','wallpapers'];
+const pages=['index','zh','blessings','en/blessings','zh/blessings','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal','merit','offerings','stats','wallpapers','lamp','beads','metta','night','kindness','daily-siamsi'];
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
  if(path==='/result'){res.end('ok');resolve(req.url);return}
@@ -222,6 +222,22 @@ const server=createServer((req,res)=>{
        q('[data-enlarge]').click();
        expect(q('[data-art-view]').open,'zoom');q('[data-art-view]').close();
        const c=page('chanting').querySelector('[data-chanting]'),choose=val=>c.querySelector('input[value="'+val+'"]').click();
+       const ui=(p,id)=>page(p).getElementById(id);
+       expect(page('index').querySelectorAll('#practice .tiles a').length===8,'practice links');
+       ui('lamp','ignite').click();
+       expect(ui('lamp','lamp-scene').classList.contains('lit'),'light lamp');
+       ui('metta','metta-end').click();
+       expect(!ui('metta','metta-tools').hidden,'metta');
+       ui('beads','goals').children[0].click();
+       for(let i=0;i<9;i++)ui('beads','strand').click();
+       expect(!ui('beads','bead-log').hidden,'bead goal');
+       ui('beads','bead-log').click();
+       ui('night','durations').children[0].click();
+       expect(ui('night','clock').value==='05:00','sleep timer');
+       ui('daily-siamsi','unfold').click();
+       expect(ui('daily-siamsi','lot-thought').textContent.length>0,'daily lot');
+       ui('kindness','step-save').click();
+       expect(ui('kindness','step-save').hidden&&page('kindness').querySelectorAll('#garden .complete').length===1,'good deed');
        const gallery=page('wallpapers'),tiles=gallery.querySelectorAll('[data-wall]');
        expect(tiles.length===33,'33 wallpapers');
        tiles[0].click();
