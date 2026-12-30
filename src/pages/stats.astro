@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/shrine-tools.css';
+const title='สรุปสถิติเข้าชมและการ์ดอวยพร';
+---
+<BaseLayout title={title} description="อ่านไฟล์รายงานจาก Google Analytics 4 ในเครื่อง เพื่อสรุปหน้าเว็บและธีมการ์ดที่ได้รับความนิยม" noindex={true}>
+ <article class="shrine-tool">
+  <header><p class="eyebrow">สำหรับผู้ดูแลเว็บไซต์</p><h1>{title}</h1>
+   <p>อ่านรายงานที่ส่งออกจากบัญชี Google Analytics 4 ของตำหนักในเครื่องนี้เท่านั้น ไม่มีการอัปโหลดไฟล์</p></header>
+  <section class="paper">
+   <h2>นำเข้ารายงาน</h2>
+   <ol>
+    <li>เปิด <a href="https://analytics.google.com/" target="_blank" rel="noopener noreferrer">Google Analytics</a> แล้วเลือกช่วงวันที่เดียวกันทั้งสองรายงาน</li>
+    <li>ส่งออกรายงานเหตุการณ์เป็น CSV โดยใช้ชื่อเหตุการณ์และจำนวนเหตุการณ์</li>
+    <li>ส่งออกรายงานหน้าเว็บและหน้าจอเป็น CSV โดยใช้เส้นทางหน้าและยอดดู</li>
+   </ol>
+   <label for="reports">เลือกได้พร้อมกันทั้ง 2 ไฟล์ ครั้งละหนึ่งไฟล์ต่อรายงาน</label>
+   <input id="reports" type="file" accept=".csv,text/csv" multiple/>
+   <p id="result" role="status">ยังไม่ได้เลือกไฟล์</p>
+  </section>
+  <div id="rankings"></div>
+  <p>นับเฉพาะผู้อนุญาต Google Analytics และข้อมูลที่อยู่ในไฟล์ การกดเก็บนับเมื่อเพิ่มแบบโปรด ยอดแชร์รวมการแตะส่งผ่าน LINE การเปิดเมนูแชร์รูป และการคัดลอกลิงก์สำเร็จ ยอดบันทึกนับการกดปุ่ม ทั้งหมดเป็นจำนวนครั้ง ไม่ยืนยันว่าปลายทางได้รับรูป</p>
+ </article>
+</BaseLayout>
+<style>
+.shrine-tool{max-width:750px}
+input{max-width:100%;padding:15px 0;font:inherit}
+li{margin:8px auto}
+#rankings :global(p){margin-bottom:4px;display:flex;justify-content:space-between;gap:12px}
+#rankings :global(i){display:block;background:linear-gradient(90deg,#116662,#cfad5b);height:10px;border-radius:10px}
+</style>
+<script>
+ import {report} from '../lib/report.mjs';
+ const input=document.querySelector<HTMLInputElement>('#reports')!,result=document.getElementById('result')!,rank=document.getElementById('rankings')!;
+ const labels={pages:'หน้าเว็บที่มีผู้เข้าชมมากที่สุด',like:'ธีมที่กดเก็บ',share:'ธีมที่กดแชร์',channels:'ช่องทางแชร์',save:'ธีมที่กดบันทึกภาพ'};
+ input.onchange=async()=>{
+  rank.replaceChildren();
+  const files=Array.from(input.files||[]);
+  if(!files.length){result.textContent='ยังไม่ได้เลือกไฟล์';return}
+  if(files.length>2||files.some(f=>f.size>8e6)){result.textContent='เลือกไม่เกิน 2 ไฟล์ ขนาดไฟล์ละไม่เกิน 8 MB';return}
+  try{
+   const stats=report(await Promise.all(files.map(f=>f.text()))) as Record<string,[string,number][]>;
+   for(const [key,label] of Object.entries(labels)){
+    const data=stats[key]!;if(!data.length)continue;
+    const box=document.createElement('section'),h=document.createElement('h2');box.className='paper';h.textContent=label;box.append(h);
+    for(const [name,n] of data.slice(0,20)){
+     const p=document.createElement('p'),b=document.createElement('b'),bar=document.createElement('i');
+     b.textContent=n.toLocaleString('th-TH');p.append(name,b);bar.style.width=(n/data[0]![1]*100)+'%';box.append(p,bar);
+    }
+    rank.append(box);
+   }
+   result.textContent=rank.childElementCount?'แสดงสูงสุด 20 อันดับต่อหมวดที่มีข้อมูล':'ไม่พบข้อมูลที่ตรงกัน ตรวจชื่อคอลัมน์และช่วงวันที่ในรายงาน';
+  }catch{result.textContent='อ่านไฟล์ไม่ได้ กรุณาเลือก CSV ที่ส่งออกจาก Google Analytics'}
+ };
+</script>

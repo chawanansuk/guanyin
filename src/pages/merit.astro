@@ -1,0 +1,75 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {kinds} from '../lib/merit.mjs';
+import '../styles/shrine-tools.css';
+const title='สมุดสะสมบุญของฉัน';
+---
+<BaseLayout title={title} description="บันทึกสิ่งดี ๆ ที่ทำในแต่ละวัน พร้อมดูประวัติสวดมนต์และนั่งภาวนาเฉพาะในเครื่องนี้">
+ <article class="shrine-tool">
+  <header><p class="eyebrow">วันนี้ได้ทำอะไรดี ๆ บ้าง</p><h1>{title}</h1>
+   <p>บันทึกไว้เฉพาะเบราว์เซอร์นี้ เมื่อล้างข้อมูลเว็บ บันทึกจะหายไป</p></header>
+  <div class="totals" id="merit-summary" aria-live="polite"></div>
+  <form class="paper" id="merit-form" autocomplete="off">
+   <h2>บันทึกความดี</h2>
+   <div class="fields"><label>วันที่<input id="merit-day" type="date" required/></label><label>สิ่งที่ทำ<select id="merit-kind">{kinds.map(k=><option>{k}</option>)}</select></label></div>
+   <label>บันทึกสั้น ๆ (ไม่บังคับ)<textarea id="merit-note" rows="2" maxlength="250" placeholder="เช่น แบ่งอาหารให้เพื่อนบ้าน"></textarea></label>
+   <button class="wine" disabled>บันทึกลงสมุด</button>
+  </form>
+  <p id="merit-status" role="status"></p>
+  <div class="row"><a href="/chanting">สวดมนต์</a> · <a href="/offerings">ถวายดอกบัว</a> · <a href="/prayer-journal">สมุดตั้งจิต</a></div>
+  <section class="paper"><h2>ประวัติของฉัน</h2>
+   <p>รวมผลจากห้องสวดมนต์และนั่งภาวนา 60 วันที่ฝึกล่าสุด แยกจากรายการที่จดเอง</p>
+   <div id="merit-list"></div>
+  </section>
+ </article>
+</BaseLayout>
+<style>
+.shrine-tool{max-width:720px}
+.totals{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;background:linear-gradient(135deg,#103f42,#062728);color:#ffedbf;border-radius:20px;padding:18px 5px;line-height:1.5}
+.totals :global(b){display:block;font-size:1.65rem;color:#fff}
+label{display:grid;gap:6px;margin-bottom:14px;min-width:0}
+input,select,textarea{min-width:0;width:100%;padding:10px;border:1px solid #bb9764;border-radius:10px;font:inherit;background:#fffdf5;color:#34251c;box-sizing:border-box}
+.fields{display:grid;grid-template-columns:2fr 3fr;gap:12px}
+form button{width:100%}
+#merit-list :global(h3){margin:22px 0 4px;font-size:1.1rem}
+#merit-list :global(div){display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 0;border-bottom:1px solid #ad8a5a55;white-space:pre-wrap}
+#merit-list :global(button){flex-shrink:0}
+@media(max-width:520px){.fields{grid-template-columns:1fr;gap:0}.totals{font-size:.9rem}}
+</style>
+<script>
+ import {readMerit,addMerit,removeMerit} from '../lib/merit.mjs';
+ import {bangkokDay,readLog} from '../lib/chant.mjs';
+ const form=document.querySelector<HTMLFormElement>('#merit-form')!;
+ const day=form.querySelector<HTMLInputElement>('input')!,kind=form.querySelector('select')!,note=form.querySelector('textarea')!;
+ const status=document.getElementById('merit-status')!,list=document.getElementById('merit-list')!,summary=document.getElementById('merit-summary')!;
+ const fail=()=>{status.textContent='เข้าถึงสมุดไม่ได้ โปรดตรวจพื้นที่ว่างและการอนุญาตบันทึกข้อมูลของเบราว์เซอร์'};
+ day.value=day.max=bangkokDay();
+ const fmt=new Intl.DateTimeFormat('th-TH-u-nu-latn',{dateStyle:'long',timeZone:'UTC'});
+ function render(){
+  try{
+   day.max=bangkokDay();
+   const rows=readMerit(),log=readLog(localStorage) as Record<string,{chant:number,sit:number}>;
+   const days=new Set([...Object.keys(log),...rows.map(r=>r.day)]);
+   const logs=Object.values(log);
+   summary.replaceChildren();
+   for(const [n,label] of [[rows.length,'รายการที่จด'],[logs.filter(v=>v.chant).length,'วันที่สวด'],[logs.reduce((n,v)=>n+v.chant,0),'จบที่สวด']] as const){
+    const cell=document.createElement('div'),b=document.createElement('b');b.textContent=String(n);cell.append(b,label);summary.append(cell);
+   }
+   list.replaceChildren();
+   if(!days.size)list.textContent='เริ่มจดสิ่งดี ๆ เรื่องแรกได้ที่ช่องด้านบน';
+   for(const d of [...days].sort().reverse()){
+    const h=document.createElement('h3');h.textContent=fmt.format(new Date(d));list.append(h);
+    const v=log[d];
+    if(v){const p=document.createElement('div');p.textContent=[v.chant&&'สวดมนต์ '+v.chant+' จบ',v.sit&&'ภาวนา '+v.sit+' นาที'].filter(Boolean).join(' · ');list.append(p)}
+    for(const row of rows.filter(r=>r.day===d)){
+     const p=document.createElement('div'),del=document.createElement('button');del.textContent='ลบ';
+     del.onclick=()=>{if(confirm('ลบรายการนี้จากสมุดหรือไม่'))try{removeMerit(row.id);status.textContent='ลบรายการแล้ว';render()}catch{fail()}};
+     p.append(row.kind+(row.note?'\n'+row.note:''),del);list.append(p);
+    }
+   }
+   form.querySelector('button')!.disabled=false;
+  }catch{fail()}
+ }
+ form.onsubmit=e=>{e.preventDefault();try{addMerit(kind.value,note.value,day.value);note.value='';status.textContent='บันทึกแล้ว';render()}catch{fail()}};
+ render();window.addEventListener('pageshow',render);window.addEventListener('storage',render);
+</script>

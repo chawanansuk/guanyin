@@ -8,7 +8,7 @@ const zh = lang === 'zh';
 ---
 <div data-directory data-lang={lang}>
   <div class="controls" id="pang-search">
-    <div class="heading"><slot name="heading" /></div>
+    <div class="heading"><slot name="heading" />{!zh&&<a class="btn" href="/wallpapers">วอลเปเปอร์มือถือ 33 ปาง →</a>}</div>
     <section class="exhibit" data-feature hidden aria-label={zh?'造像展':'ชมปางที่เลือก'}>
       <a class="portrait" data-large><img data-image width="480" height="640" alt="" decoding="async"/></a>
       <div class="caption" aria-live="polite" aria-atomic="true">

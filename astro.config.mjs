@@ -52,7 +52,7 @@ export default defineConfig({
       // หน้าที่ตั้ง noindex ต้องไม่อยู่ใน sitemap ไม่งั้น Search Console เตือนว่าสัญญาณขัดกัน
       // บทสวดยังรอผู้รู้ตรวจ (verified_by ว่าง) จึง noindex — ตรวจแล้วค่อยลบออกจากรายการนี้
       filter: (page) =>
-        !page.includes('/admin') &&
+        !page.includes('/admin') && !page.endsWith('/stats') &&
         // หน้าให้ตำหนักตรวจร่างบทสวดและเพลง ไม่ใช่หน้าสำหรับผู้มาไหว้
         !page.includes('/review/') &&
         // หน้าเซียมซีรอบนำร่อง: ที่อยู่ชั่วคราว รอเจ้าของเว็บตรวจสำนวน

@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {allPang,displayName} from '../lib/pang';
+import meta from '../data/photo-meta.json';
+import '../styles/shrine-tools.css';
+const forms=await allPang();
+const title='วอลเปเปอร์เจ้าแม่กวนอิม 33 ปาง';
+---
+<BaseLayout title={title} description="เลือกภาพพื้นหลังมือถือจาก 33 ปางของตำหนักผู่โถว พร้อมพื้นที่สำหรับนาฬิกาหน้าจอล็อก">
+ <article class="shrine-tool">
+  <header><p class="eyebrow">ภาพพื้นหลังมือถือ · 1080 × 2400</p><h1>{title}</h1>
+   <p>แตะภาพเพื่อดูขนาดเต็มและบันทึกลงเครื่อง</p></header>
+  <div class="gallery">
+  {forms.map((p,i)=>{
+   const id=p.data.photo,art=(meta.illustrations as string[]).includes(id);
+   return <a class="tile" href={'/wallpapers/'+id+'.jpg'} data-wall data-slug={p.data.slug}>
+    <img src={'/wallpapers/'+id+'-sm.jpg'} alt="" width="270" height="600" loading={i<3?'eager':'lazy'}/>
+    <span>{String(p.data.order).padStart(2,'0')} · {displayName(p)}</span>{art&&<small>ภาพประกอบ</small>}
+   </a>
+  })}
+  </div>
+  <dialog aria-labelledby="wall-name" id="wall-view">
+   <div class="row"><strong id="wall-name"></strong><button id="wall-close" autofocus>ปิด</button></div>
+   <img id="wall-full" width="1080" height="2400" alt=""/>
+   <div class="row"><button aria-label="ภาพก่อนหน้า" id="wall-prev">‹</button><a class="act wine" id="wall-save" download>บันทึกภาพ</a><button aria-label="ภาพถัดไป" id="wall-next">›</button></div>
+   <p class="hint">ใน LINE ให้แตะภาพค้างเพื่อบันทึก<br/><a id="wall-direct" target="_blank" rel="noopener">เปิดภาพเต็ม</a> · <a id="wall-detail">อ่านความหมายของปาง</a></p>
+  </dialog>
+ </article>
+</BaseLayout>
+<style>
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(142px,44%),1fr));gap:22px 12px}
+.tile{display:flex;flex-direction:column;text-align:center;text-decoration:none;gap:6px;color:inherit;line-height:1.45}
+.tile img{width:100%;height:auto;border-radius:18px;box-shadow:0 6px 18px #30221126;outline:1px solid #fae3ac80;outline-offset:-5px}
+.tile small{font-size:.88em}
+dialog{width:min(96vw,440px);max-height:96dvh;text-align:center;padding:14px 8px;border:1px solid #c29652;border-radius:24px;background:#fffaed;color:#552133}
+dialog::backdrop{background:#160f14cc}
+#wall-full{display:block;width:auto;height:58vh;height:58dvh;max-width:100%;object-fit:contain;margin:10px auto;-webkit-touch-callout:default;user-select:auto;border-radius:12px}
+#wall-close{min-height:40px}
+</style>
+<script>
+ const tiles=Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-wall]'));
+ const dlg=document.querySelector<HTMLDialogElement>('#wall-view')!;
+ const img=dlg.querySelector('img')!,save=dlg.querySelector<HTMLAnchorElement>('#wall-save')!;
+ let current=0;
+ function show(index:number){
+  current=(index+tiles.length)%tiles.length;
+  const tile=tiles[current]!;
+  img.alt=tile.innerText.replaceAll('\n',' ');
+  dlg.querySelector('strong')!.textContent=img.alt;
+  img.src=save.href=dlg.querySelector<HTMLAnchorElement>('#wall-direct')!.href=tile.href;
+  save.download='Putuo-'+tile.pathname.split('/').pop();
+  dlg.querySelector<HTMLAnchorElement>('#wall-detail')!.href='/33-pang/'+tile.dataset.slug;
+  const embedded=/Line\//i.test(navigator.userAgent);
+  if(embedded){save.removeAttribute('download');save.textContent='เปิดภาพเต็ม'}
+  if(!dlg.open)dlg.showModal();
+ }
+ tiles.forEach((t,i)=>t.onclick=e=>{if(typeof dlg.showModal==="function"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();show(i)}});
+ dlg.querySelector<HTMLButtonElement>('#wall-close')!.onclick=()=>dlg.close();
+ dlg.querySelector<HTMLButtonElement>('#wall-prev')!.onclick=()=>show(current-1);
+ dlg.querySelector<HTMLButtonElement>('#wall-next')!.onclick=()=>show(current+1);
+ dlg.onkeydown=e=>{if(e.key==='ArrowRight')show(current+1);if(e.key==='ArrowLeft')show(current-1)};
+</script>

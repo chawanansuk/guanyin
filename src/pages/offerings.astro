@@ -1,0 +1,81 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/shrine-tools.css';
+const title='จุดธูปและถวายดอกบัวออนไลน์';
+---
+<BaseLayout title={title} description="ตั้งจิตระลึกถึงพระเมตตาของเจ้าแม่กวนอิม จุดธูปและถวายดอกบัวบนหน้าจอ แล้วเลือกบันทึกลงสมุดสะสมบุญ">
+ <article class="shrine-tool">
+  <header><h1>{title}</h1><p>หายใจช้า ๆ แล้วตั้งจิตระลึกถึงพระเมตตาของเจ้าแม่กวนอิม</p></header>
+  <div id="altar">
+   <img src="/wallpapers/pang-01.jpg" width="1080" height="2400" alt="เจ้าแม่กวนอิม ปางกิ่งหลิว" loading="eager"/>
+   <svg viewBox="0 0 440 290" aria-hidden="true">
+    <defs>
+     <linearGradient id="bronze"><stop stop-color="#733819"/><stop offset=".25" stop-color="#ffcf76"/><stop offset=".62" stop-color="#bd7337"/><stop offset=".88" stop-color="#804019"/><stop offset="1" stop-color="#f8be69"/></linearGradient>
+     <linearGradient id="petal" x2="0" y2="1"><stop stop-color="#ea638e"/><stop offset=".38" stop-color="#ffced4"/><stop offset="1" stop-color="#fff4c3"/></linearGradient>
+     <radialGradient id="coal"><stop stop-color="white"/><stop offset=".24" stop-color="#ff7831"/><stop offset="1" stop-color="#ff3010" stop-opacity="0"/></radialGradient>
+     <g id="flower">
+      <ellipse rx="76" ry="10" fill="#021c25" opacity=".7"/>
+      {[-65,65,-42,42,-19,19,0].map((a,i)=><path transform={'rotate('+a+') scale('+(i===6 ? .76 : 1)+')'} d="M0 0Q-37 -26 0 -73Q37 -26 0 0Z" fill="url(#petal)" stroke="#fff4d8" stroke-width="1"/>)}
+      <ellipse cy="-12" rx="19" ry="6" fill="#edaa48"/>
+      {[-65,65,-35,35,0].map(a=><path transform={'rotate('+a+') scale(.8 .42)'} d="M0 0Q-38 -22 0 -60Q38 -22 0 0Z" fill="url(#petal)" stroke="#fff4d8"/>)}
+     </g>
+    </defs>
+    <ellipse cx="220" cy="263" rx="175" ry="12" fill="#03181e" opacity=".6"/>
+    <g class="flowers"><use href="#flower" x="92" y="258"/><use href="#flower" x="348" y="258"/></g>
+    <ellipse cx="220" cy="215" rx="63" ry="10" fill="#c39c70" stroke="#ffcc7e" stroke-width="4"/>
+    <g class="sticks">{[-1,0,1].map((i)=><g transform={'translate('+(220+13*i)+' 214) rotate('+(i*3)+')'}>
+     <path d="M0 0V-98" stroke="#eeb06d" stroke-width="3.2"/><path d="M0 0V-35" stroke="#c63521" stroke-width="3.2"/>
+     <path d="M0 -98V-104" stroke="#d8d1c3" stroke-width="3"/><circle cy="-99" r="10" fill="url(#coal)" class="ember"/>
+     <path class="smoke" style={'animation-delay:'+i*1.2+'s'} d="M0 -105C-16 -130 17 -143 3 -162S-12 -192 8 -212" stroke="#fffde6" stroke-width="2" fill="none"/>
+    </g>)}</g>
+    <g fill="url(#bronze)" stroke="#fed085">
+     <path d="M182 246L177 264H188L199 246M258 246L263 264H252L241 246"/>
+     <path d="M163 216Q220 229 277 216Q284 258 220 257Q156 258 163 216Z"/>
+     <path d="M162 236Q135 231 143 208L156 205Q142 222 166 224M278 236Q305 231 297 208L284 205Q298 222 274 224"/>
+     <path d="M155 212Q220 230 285 212L284 220Q220 237 156 220Z"/>
+     {[-59,-30,0,30,59].map(a=><path transform={'translate(220 250) rotate('+a+')'} d="M0 0Q-9 -8 0 -20Q9 -8 0 0" fill="#74291a"/>)}
+    </g>
+   </svg>
+  </div>
+  <p role="status" id="offer-status">เลือกจุดธูป ถวายดอกบัว หรือทำทั้งสองอย่าง</p>
+  <div class="row"><button id="light" class="wine" aria-pressed="false">จุดธูป 3 ดอก</button><button id="lotus" class="wine" aria-pressed="false">ถวายดอกบัว</button></div>
+  <div class="row" id="offered" hidden><button id="record-offer">บันทึกลงสมุดบุญ</button><button id="again">เริ่มใหม่</button></div>
+  <p class="hint">การถวายนี้เป็นสัญลักษณ์บนหน้าจอเท่านั้น<br/>เมื่อมาตำหนัก กรุณาพนมมือไหว้โดยไม่จุดธูปหรือเทียน</p>
+  <div class="row"><a href="/chanting#voice">ฟังเสียงสวด</a> · <a href="/merit">สมุดสะสมบุญ</a> · <a href="/blessings">รับพร</a></div>
+ </article>
+</BaseLayout>
+<style>
+.shrine-tool{max-width:540px;text-align:center}
+#altar{width:min(100%,43vh,420px);margin:auto;aspect-ratio:440/636;position:relative;isolation:isolate;overflow:hidden;border-radius:48% 48% 18px 18px / 24% 24% 18px 18px;outline:1px solid #ffe7b1;outline-offset:-6px;box-shadow:0 10px 25px #140f0b30;background:#0b3035}
+#altar img{position:absolute;left:0;top:-32%;width:100%;height:auto}
+svg{position:absolute;width:100%;left:0;bottom:0;background:linear-gradient(transparent 38%,#082b3099 66%,#042024 90%)}
+.flowers,.sticks{opacity:0;transition:opacity .8s,transform 1.2s;transform:translateY(22px)}
+.flowers{transform-origin:220px 260px;transform:scale(.55,.2)}
+.lit .sticks,.bloom .flowers{opacity:1;transform:none}
+.lit .smoke{animation:curl 4s ease-in-out infinite alternate;filter:blur(1.3px);transform-origin:0 -105px}
+.lit .ember{animation:glow 1.7s ease-in-out infinite alternate}
+@keyframes curl{from{transform:skewX(-8deg) scaleY(.7);opacity:.35}to{transform:skewX(10deg);opacity:.88}}
+@keyframes glow{from{opacity:.55}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){#altar *{animation:none;transition:none}}
+.row{margin:12px auto}.row button{flex:1;padding-inline:5px}
+</style>
+<script>
+ import {addMerit} from '../lib/merit.mjs';
+ const altar=document.getElementById('altar')!,notice=document.getElementById('offer-status')!;
+ const btn=(id:string)=>document.getElementById(id) as HTMLButtonElement;
+ const light=btn('light'),lotus=btn('lotus'),save=btn('record-offer');
+ function update(){
+  altar.classList.toggle('lit',light.disabled);altar.classList.toggle('bloom',lotus.disabled);
+  for(const el of [light,lotus])el.setAttribute('aria-pressed',String(el.disabled));
+  document.getElementById('offered')!.hidden=!light.disabled&&!lotus.disabled;
+  notice.textContent=light.disabled&&lotus.disabled?'จุดธูปและถวายดอกบัวแล้ว ขอให้ใจพบความสงบ':light.disabled?'จุดธูปแล้ว':lotus.disabled?'ถวายดอกบัวแล้ว':'เลือกจุดธูป ถวายดอกบัว หรือทำทั้งสองอย่าง';
+ }
+ for(const b of [light,lotus])b.onclick=()=>{b.disabled=true;update()};
+ btn('again').onclick=()=>{light.disabled=lotus.disabled=save.disabled=false;update()};
+ save.onclick=()=>{
+  try{
+   addMerit(light.disabled&&lotus.disabled?'จุดธูปและถวายดอกบัวออนไลน์':light.disabled?'จุดธูปออนไลน์':'ถวายดอกบัวออนไลน์');
+   light.disabled=lotus.disabled=save.disabled=true;notice.textContent='บันทึกลงสมุดสะสมบุญในเครื่องแล้ว';
+  }catch{notice.textContent='บันทึกไม่ได้ โปรดตรวจการอนุญาตเก็บข้อมูลในเครื่อง'}
+ };
+</script>

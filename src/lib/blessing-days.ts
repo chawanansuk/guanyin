@@ -1,4 +1,4 @@
-import {starts} from './lunar-starts';
+import {starts} from './lunar-starts.ts';
 const DAY=86400000;
 type Occasion={key:number;start:string;end:string};
 export function occasions(today:Date,events:Occasion[]){
@@ -20,6 +20,10 @@ export function occasions(today:Date,events:Occasion[]){
  }
  return list.filter(e=>e.end>=iso(day)&&e.start<=iso(day+7*DAY))
   .sort((a,b)=>a.key===8&&b.key!==8?1:b.key===8&&a.key!==8?-1:a.start.localeCompare(b.start));
+}
+export function currentOccasion(today:Date,events:Occasion[]){
+ const iso=today.toISOString().slice(0,10);
+ return occasions(today,events).find(e=>e.start<=iso&&iso<=e.end)?.key;
 }
 export function dailyPick(day:Date){
  // Only general wishes belong in the default daily draw.

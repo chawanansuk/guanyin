@@ -1,0 +1,84 @@
+<details id="voice">
+ <summary>ฟังเสียงสวดผู้หญิง · Imee Ooi</summary>
+ <div class="inside">
+  <strong>สวดพระนามเจ้าแม่กวนอิม ภาษาจีน</strong>
+  <p>นำ โม กวน ซี อิม ผู่ สัก</p>
+  <div id="voice-embed"></div>
+  <div class="links">
+   <button id="voice-play" type="button" class="practice-btn practice-btn--wine">ฟังผ่าน YouTube</button>
+   <a href="https://www.youtube.com/watch?v=tLYtbe6GBv8" target="_blank" rel="noopener">เปิดใน YouTube ↗</a>
+  </div>
+  <p>เมื่อกดฟัง เครื่องจะเชื่อมต่อกับ YouTube หากเล่นที่นี่ไม่ได้ ให้กดเปิดใน YouTube</p>
+  <div class="counter">
+   <output id="voice-rounds" aria-live="polite">0 จบ</output>
+   <button type="button" id="voice-add" class="practice-btn practice-btn--wine">นับเพิ่ม 1 จบ</button>
+   <button type="button" id="voice-done" class="practice-btn" disabled>จบและบันทึก</button>
+  </div>
+  <p id="voice-notice" role="status">แตะนับตามเสียงที่ได้ยิน ตัวนับนี้แยกจากโหมดสวดตามจังหวะ</p>
+  <label>หรือเลือกไฟล์เสียงในเครื่องของคุณ ฟังวนซ้ำโดยไม่อัปโหลด
+   <input type="file" id="voice-file" accept="audio/*"/>
+  </label>
+  <audio id="voice-local" aria-label="เสียงในเครื่อง" controls loop hidden></audio>
+  <button id="voice-clear" class="practice-btn" type="button" hidden>เอาไฟล์ออก</button>
+  <p><a href="/merit">ดูสมุดสะสมบุญ</a></p>
+ </div>
+</details>
+<style>
+#voice{max-width:740px;margin:0 auto 18px;border:1px solid #bc9958;border-radius:18px;overflow:hidden;background:var(--surface);text-align:center;scroll-margin-top:90px}
+summary{padding:14px 8px;background:linear-gradient(105deg,#073639,#1d5350);color:#ffedbe;font-weight:600;cursor:pointer}
+.inside{padding:16px}
+.inside p{margin:10px auto;line-height:1.6;font-size:.95rem}
+.links,.counter{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.counter{border-top:1px solid #b7915144;padding-top:16px}
+input,audio{display:block;max-width:100%;margin:10px auto}
+#voice-embed :global(iframe){width:100%;aspect-ratio:16/9;border:none;background:#162629;border-radius:12px}
+#voice [hidden]{display:none}
+</style>
+<script>
+ import {addLog,bangkokDay} from '../lib/chant.mjs';
+ import {renderWeek} from '../lib/practice-week.js';
+ const panel=document.querySelector<HTMLDetailsElement>('#voice')!;
+ const audio=panel.querySelector('audio')!,input=panel.querySelector('input')!;
+ const embed=document.getElementById('voice-embed')!;
+ const button=(k:string)=>document.querySelector<HTMLButtonElement>('#voice-'+k)!;
+ const notice=document.getElementById('voice-notice')!,out=panel.querySelector('output')!;
+ const music=document.querySelector<HTMLAudioElement>('[data-player]')!;
+ let src='',n=0;
+ function endEmbed(){embed.replaceChildren();button('play').textContent='ฟังผ่าน YouTube'}
+ function stop(){endEmbed();audio.pause()}
+ function clear(){
+  audio.pause();audio.removeAttribute('src');audio.load();audio.hidden=button('clear').hidden=true;
+  if(src)URL.revokeObjectURL(src);src='';
+ }
+ button('play').onclick=()=>{
+  if(embed.childElementCount){endEmbed();return}
+  music.pause();audio.pause();
+  const f=document.createElement('iframe');
+  f.title='Imee Ooi · สวดพระนามเจ้าแม่กวนอิม';
+  f.referrerPolicy='strict-origin-when-cross-origin';
+  f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';
+  f.src='https://www.youtube-nocookie.com/embed/tLYtbe6GBv8?autoplay=1&playsinline=1&rel=0';
+  embed.append(f);button('play').textContent='หยุดวิดีโอ';
+ };
+ input.onchange=()=>{
+  const file=input.files?.[0];if(!file)return;
+  clear();endEmbed();
+  audio.src=src=URL.createObjectURL(file);audio.hidden=button('clear').hidden=false;
+ };
+ audio.onerror=()=>{if(src)notice.textContent='เล่นไฟล์นี้ไม่ได้ ลองเลือกไฟล์เสียงอื่น'};
+ button('clear').onclick=()=>{clear();input.value=''};
+ audio.onplay=()=>{music.pause();endEmbed()};
+ music.addEventListener('play',stop);
+ document.querySelector('[data-open]')!.addEventListener('click',stop);
+ panel.ontoggle=()=>{if(!panel.open)stop()};
+ button('add').onclick=()=>{out.value=++n+' จบ';button('done').disabled=false;notice.textContent='กดจบและบันทึกเมื่อสวดครบ'};
+ button('done').onclick=()=>{
+  try{
+   if(!n||!addLog(localStorage,bangkokDay(),{chant:n}))throw Error();
+   stop();notice.textContent='บันทึกการสวด '+n+' จบแล้ว';n=0;out.value='0 จบ';button('done').disabled=true;renderWeek();
+  }catch{notice.textContent='บันทึกไม่ได้ โปรดตรวจการอนุญาตเก็บข้อมูลในเครื่อง'}
+ };
+ const checkHash=()=>{if(location.hash==='#voice')panel.open=true};
+ checkHash();window.addEventListener('hashchange',checkHash);
+ window.addEventListener('pagehide',e=>{stop();if(!e.persisted)clear()});
+</script>

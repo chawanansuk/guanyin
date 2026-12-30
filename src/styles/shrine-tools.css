@@ -1,0 +1,13 @@
+.shrine-tool{max-width:960px;margin:auto;padding:clamp(20px,4vw,46px) 16px 60px;overflow-wrap:anywhere}
+.shrine-tool header{text-align:center;margin-bottom:20px}
+.shrine-tool header p{margin:6px auto;max-width:40em;line-height:1.75}
+.shrine-tool h1{font-size:clamp(1.65rem,5vw,2.5rem);line-height:1.45;margin:6px auto}
+.shrine-tool :is(button,.act){display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:46px;border:1px solid #ba985d;border-radius:14px;padding:8px 14px;background:#fffaed;color:#632134;font:inherit;text-decoration:none;cursor:pointer;line-height:1.45}
+.shrine-tool :is(button,.act):disabled{opacity:.65;cursor:default}
+.shrine-tool .wine{background:linear-gradient(120deg,#942d44,#67152d);color:#fff8e5;border-color:#89223a}
+.shrine-tool .row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.shrine-tool [hidden]{display:none!important}
+.shrine-tool .paper{padding:clamp(16px,4vw,30px);border:1px solid #b791516e;border-radius:22px;background:var(--surface);box-shadow:0 8px 36px #54220a0d;margin:16px 0}
+.shrine-tool .eyebrow{font-size:.92rem;font-weight:600;letter-spacing:.06em}
+.shrine-tool .hint{font-size:.94rem;line-height:1.65;text-align:center;margin:10px auto}
+.shrine-tool h2{font-size:1.32rem;margin:0 0 10px}

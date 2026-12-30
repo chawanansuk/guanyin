@@ -45,3 +45,13 @@ function media(event) {
   else if (!done && node.matches('audio')) track('Audio start');
 }
 for (const type of ['playing','ended']) document.addEventListener(type, media, true);
+
+import {eventName} from './report.mjs';
+// Only whitelisted catalogue identifiers. No typed text, personal records or URLs.
+document.addEventListener('putuo:card-action',event=>{
+ if(!document.documentElement.hasAttribute('data-ga-ready')||typeof window.gtag!=='function')return;
+ const {action,theme,category}=event.detail||{};
+ const name=eventName(action,theme);
+ if(!name||!Number.isInteger(category)||category<0||category>11)return;
+ window.gtag('event',name,{language,card_theme:theme,card_category:category,card_action:action});
+});

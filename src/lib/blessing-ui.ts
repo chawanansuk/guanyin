@@ -1,7 +1,7 @@
 import {greetings,groups,occasionsTH} from './greeting-collection.mjs';
 import {animateCard,ringBell} from './blessing-effects';
 import {todayBangkok,isoDate} from './format';
-import {dailyPick,occasions} from './blessing-days';
+import {dailyPick,occasions,currentOccasion} from './blessing-days';
 import {makePrayerCard,type CardTheme} from './prayer-card';
 import type {Work} from './museum';
 import {verses,poems,han} from '../data/blessings.json';
@@ -68,8 +68,13 @@ function choose(cat:number,pos=0,auto=true){
 }
 function resetDaily(greeting=false){
  const [cat,pos]=dailyPick(today);
+ const active=greeting?undefined:currentOccasion(today,JSON.parse(root.dataset.events!));
  state={...fresh(),form:state.form,theme:state.theme};
- manualCategory=false;choose(greeting?10:cat!,greeting?(isNight()?20:0)+day()%20:pos!);
+ manualCategory=false;
+ if(active!==undefined){
+  choose(11,active*4+day()%4);render();return;
+ }
+ choose(greeting?10:cat!,greeting?(isNight()?20:0)+day()%20:pos!);
  if(!input('lock').checked)state.theme=greeting&&isNight()?2:[0,7,6,1,4,2,8][today.getUTCDay()]!;
  state.daily=greeting;render();
 }
@@ -118,6 +123,9 @@ function body(){
  const address=personal||intros[state.role]!;
  const message=(input('use').checked?input('custom').value:'').trim().replace(/\s*\n\s*/g,'\n').split('\n').reduce((a,b,i)=>a+(i===0?'':i<4?'\n':' ')+b,'')||greeting(state);
  return {title:title!,phrase,address,message,personal};
+}
+function cardMetric(action:'like'|'line'|'native'|'link'|'save'){
+ document.dispatchEvent(new CustomEvent('putuo:card-action',{detail:{action,theme:keys[state.theme],category:state.cat}}));
 }
 function actions(){
  const fav=favourites.some(x=>JSON.stringify(x)===JSON.stringify(state));
@@ -274,7 +282,7 @@ function openShare(){
  q<HTMLAnchorElement>('send-link').href='https://line.me/R/share?text='+encodeURIComponent(T('เปิดการ์ดรับพรและส่งพรตอบกลับ','開啟祝福卡','Open your blessing card')+'\n'+url);
  q('send-status').textContent='';input('link-box').hidden=true;
  q('copy-link').onclick=async()=>{
-  try{await navigator.clipboard.writeText(url);q('send-status').textContent=T('คัดลอกลิงก์แล้ว','已複製','Link copied')}
+  try{await navigator.clipboard.writeText(url);cardMetric('link');q('send-status').textContent=T('คัดลอกลิงก์แล้ว','已複製','Link copied')}
   catch{const field=input('link-box');field.value=url;field.hidden=false;field.select()}
  };
  send.showModal();
@@ -325,6 +333,9 @@ function wireStudio(){
   }
  },{passive:true});
  lineButton.onclick=openShare;
+ q('send-link').onclick=()=>cardMetric('line');
+ save.onclick=()=>{if(save.hasAttribute('href'))cardMetric('save')};
+ lineSave.addEventListener('click',()=>cardMetric('save'));
  q('send-close').onclick=()=>send.close();
  q('send-image').onclick=()=>{send.close();if(embedded)showImage();else save.click()};
 }
@@ -453,8 +464,8 @@ function focusCard(){
 }
 function setRecommendations(){
  const list=occasions(today,JSON.parse(root.dataset.events!));
- q('recommend').replaceChildren(...list.map(e=>button(moments[e.key]+' · '+niceDate(new Date(e.start))+' →',()=>{
-  choose(11,e.key*4+day()%4);state.tone=0;render();focusCard();
+ q('recommend').replaceChildren(...list.map(e=>button(moments[e.key]+' · '+(e.start<=isoDate(today)?T('วันนี้','今日','Today'):niceDate(new Date(e.start)))+' →',()=>{
+  manualCategory=true;choose(11,e.key*4+day()%4);state.tone=0;render();focusCard();
  })));
 }
 function browse(){
@@ -561,6 +572,7 @@ function initialise(){
  q('star').onclick=()=>{
   const key=JSON.stringify(state);
   const next=favourites.some(s=>JSON.stringify(s)===key)?favourites.filter(s=>JSON.stringify(s)!==key):[{...state},...favourites];
+  if(next.length>favourites.length)cardMetric('like');
   favourites=next;const ok=write('saved',next);actions();if(tab===3)browse();
   tip(ok?T('เก็บเฉพาะแบบการ์ดในเครื่องนี้ ไม่เก็บชื่อหรือข้อความที่พิมพ์','僅在本機收藏樣式，不含個人內容。','Only designs are saved here, without names or typed text.'):T('เก็บได้เฉพาะครั้งนี้','僅本次有效','Saved for this session only.'));
  };
@@ -572,7 +584,7 @@ function initialise(){
  share.onclick=async()=>{
   if(!file||share.disabled)return;
   send.close();
-  const outgoing=file;
+  const outgoing=file;cardMetric('native');
   try{await navigator.share({files:[file]})}catch(e){if(outgoing===file&&(e as Error)?.name!=='AbortError')showImage()}
  };
  q('bloom').onclick=e=>{e.preventDefault();lotus.classList.remove('blooming');lotus.showModal()};
@@ -601,7 +613,7 @@ function initialise(){
  if(incoming()){render();if(q('arrival').hidden)focusCard()}
  else{
   resetDaily();
-  if(prefs&&!prefs.lock&&keys[prefs.theme]){state.theme=prefs.theme;render()}
+  if(state.cat!==11&&prefs&&!prefs.lock&&keys[prefs.theme]){state.theme=prefs.theme;render()}
  }
  const refresh=()=>{
   const date=todayBangkok();

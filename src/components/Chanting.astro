@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Lotus from './Lotus.astro';
+import Voice from './Voice.astro';
 import PracticeLinks from './PracticeLinks.astro';
 import PracticeWeek from './PracticeWeek.astro';
 import {ROUNDS} from '../lib/chant.mjs';
@@ -36,6 +37,7 @@ const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.secon
  <div class="wrap practice chanting" data-chanting data-scene="hall" data-zh={zh?'':undefined}>
   <a href={base+'/worship'} class="practice__back">← {t('การบูชาและขอพร','參拜與祈願')}</a>
   <header class="practice__header"><Lotus/><h1>{title}</h1><p>{desc}</p></header>
+  {!zh&&<Voice/>}
   <div class="chant-prep">
   <section class="meditation-room chant-cover" aria-label={t('บทที่เลือก','所選聖號')}>
    <div class="chant-scenery" aria-hidden="true"></div>
@@ -142,7 +144,7 @@ const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.secon
      <button type="button" class="practice-btn practice-btn--gold" data-again>{t('สวดอีกครั้ง','再誦一次')}</button>
      <a class="practice-btn practice-btn--gold" data-chant-card href={base+'/blessings#chant'}>{t('ทำการ์ดแผ่เมตตา','製作祝福卡')}</a>
      <button type="button" class="practice-btn practice-btn--outline" data-keepsake>{t('บันทึกเป็นภาพ','儲存圖片')}</button>
-     {!zh&&<><a class="practice-btn practice-btn--outline" href="/meditation">นั่งภาวนาต่อ</a><a class="practice-btn practice-btn--outline" href="/prayer-journal">เขียนความตั้งใจ</a></>}
+     {!zh&&<><a class="practice-btn practice-btn--outline" href="/merit">ดูสมุดสะสมบุญ</a><a class="practice-btn practice-btn--outline" href="/meditation">นั่งภาวนาต่อ</a><a class="practice-btn practice-btn--outline" href="/prayer-journal">เขียนความตั้งใจ</a></>}
     </div>
     <p class="chant-export-status" role="status"></p>
    </div>

@@ -2,7 +2,7 @@
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {spawn,execFileSync} from 'node:child_process';
-execFileSync(process.execPath,['--experimental-strip-types','--test','tests/chant.test.mjs','tests/siamsi.test.mjs','tests/siamsi-text.test.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['--experimental-strip-types','--test','tests/shrine.test.mjs','tests/chant.test.mjs','tests/siamsi.test.mjs','tests/siamsi-text.test.mjs'],{stdio:'inherit'});
 const {promise,resolve,reject}=Promise.withResolvers();
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -19,7 +19,7 @@ for(let i=0;i<8;i++){
  if(i<7&&greetings.filter(x=>x.day===i).length!==30)throw Error('Weekday '+i);
 }
 console.log('Checked 910 greeting cards and 465 original wishes and poems');
-const pages=['index','zh','blessings','en/blessings','zh/blessings','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal'];
+const pages=['index','zh','blessings','en/blessings','zh/blessings','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal','merit','offerings','stats','wallpapers'];
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
  if(path==='/result'){res.end('ok');resolve(req.url);return}
@@ -222,6 +222,22 @@ const server=createServer((req,res)=>{
        q('[data-enlarge]').click();
        expect(q('[data-art-view]').open,'zoom');q('[data-art-view]').close();
        const c=page('chanting').querySelector('[data-chanting]'),choose=val=>c.querySelector('input[value="'+val+'"]').click();
+       const gallery=page('wallpapers'),tiles=gallery.querySelectorAll('[data-wall]');
+       expect(tiles.length===33,'33 wallpapers');
+       tiles[0].click();
+       expect(gallery.querySelector('#wall-view').open,'wallpaper preview');
+       gallery.querySelector('#wall-prev').click();
+       expect(gallery.querySelector('#wall-save').href===tiles[32].href,'wallpaper wrapping');
+       gallery.querySelector('#wall-close').click();
+       const altar=page('offerings');
+       for(const name of ['light','lotus','record-offer'])altar.getElementById(name).click();
+       expect(altar.getElementById('record-offer').disabled,'offerings recorded');
+       expect(!c.querySelector('#voice iframe'),'voice privacy');
+       c.querySelector('#voice-add').click();c.querySelector('#voice-done').click();
+       expect(c.querySelector('#voice-notice').textContent.includes('1 จบ'),'voice count');
+       const merit=page('merit');
+       merit.getElementById('merit-form').querySelector('button').click();
+       expect(merit.getElementById('merit-list').textContent.includes('ถวายดอกบัวออนไลน์'),'merit book');
        choose('moon');choose('tap');choose('3');c.querySelector('[data-open]').click();
        expect(c.querySelector('[data-room]').open,'chant');
        expect(c.querySelector('[data-beads]').children.length===3,'beads');

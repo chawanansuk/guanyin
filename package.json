@@ -9,7 +9,8 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "node scripts/build-og.mjs",
+    "predev": "node scripts/build-wallpapers.mjs",
+    "prebuild": "node scripts/build-og.mjs && node scripts/build-wallpapers.mjs",
     "build": "astro build && node scripts/postbuild-html.mjs && node scripts/check-site.mjs && node scripts/visitor-health.mjs",
     "preview": "astro preview",
     "check": "astro check",
