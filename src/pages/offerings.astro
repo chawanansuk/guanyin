@@ -71,11 +71,13 @@ svg{position:absolute;width:100%;left:0;bottom:0;background:linear-gradient(tran
   notice.textContent=light.disabled&&lotus.disabled?'จุดธูปและถวายดอกบัวแล้ว ขอให้ใจพบความสงบ':light.disabled?'จุดธูปแล้ว':lotus.disabled?'ถวายดอกบัวแล้ว':'เลือกจุดธูป ถวายดอกบัว หรือทำทั้งสองอย่าง';
  }
  for(const b of [light,lotus])b.onclick=()=>{b.disabled=true;update()};
- btn('again').onclick=()=>{light.disabled=lotus.disabled=save.disabled=false;update()};
+ btn('again').onclick=()=>{light.hidden=lotus.hidden=false;light.disabled=lotus.disabled=save.disabled=false;update()};
  save.onclick=()=>{
   try{
    addMerit(light.disabled&&lotus.disabled?'จุดธูปและถวายดอกบัวออนไลน์':light.disabled?'จุดธูปออนไลน์':'ถวายดอกบัวออนไลน์');
-   light.disabled=lotus.disabled=save.disabled=true;notice.textContent='บันทึกลงสมุดสะสมบุญในเครื่องแล้ว';
+   save.disabled=true;
+   for(const button of [light,lotus])if(!button.disabled)button.hidden=true;
+   notice.textContent='บันทึกลงสมุดสะสมบุญในเครื่องแล้ว';
   }catch{notice.textContent='บันทึกไม่ได้ โปรดตรวจการอนุญาตเก็บข้อมูลในเครื่อง'}
  };
 </script>

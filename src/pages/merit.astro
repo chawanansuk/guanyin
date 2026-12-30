@@ -44,6 +44,7 @@ form button{width:100%}
  const status=document.getElementById('merit-status')!,list=document.getElementById('merit-list')!,summary=document.getElementById('merit-summary')!;
  const fail=()=>{status.textContent='เข้าถึงสมุดไม่ได้ โปรดตรวจพื้นที่ว่างและการอนุญาตบันทึกข้อมูลของเบราว์เซอร์'};
  day.value=day.max=bangkokDay();
+ day.addEventListener('focus',()=>{day.max=bangkokDay()});
  const fmt=new Intl.DateTimeFormat('th-TH-u-nu-latn',{dateStyle:'long',timeZone:'UTC'});
  function render(){
   try{

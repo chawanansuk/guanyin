@@ -7,8 +7,9 @@
   <div class="links">
    <button id="voice-play" type="button" class="practice-btn practice-btn--wine">ฟังผ่าน YouTube</button>
    <a href="https://www.youtube.com/watch?v=tLYtbe6GBv8" target="_blank" rel="noopener">เปิดใน YouTube ↗</a>
+   <a href="https://music.apple.com/th/album/%E5%8D%97%E7%84%A1%E8%A7%80%E4%B8%96%E9%9F%B3%E8%8F%A9%E8%96%A9%E8%81%96%E8%99%9F/1598949935" target="_blank" rel="noopener noreferrer">ฟังใน Apple Music ↗</a>
   </div>
-  <p>เมื่อกดฟัง เครื่องจะเชื่อมต่อกับ YouTube หากเล่นที่นี่ไม่ได้ ให้กดเปิดใน YouTube</p>
+  <p>กดฟังเพื่อเชื่อมต่อกับ YouTube หากเสียงไม่เริ่ม ให้กดเล่นในวิดีโอ หรือเลือกเปิดในแอปด้านบน</p>
   <div class="counter">
    <output id="voice-rounds" aria-live="polite">0 จบ</output>
    <button type="button" id="voice-add" class="practice-btn practice-btn--wine">นับเพิ่ม 1 จบ</button>
@@ -69,6 +70,7 @@ input,audio{display:block;max-width:100%;margin:10px auto}
  button('clear').onclick=()=>{clear();input.value=''};
  audio.onplay=()=>{music.pause();endEmbed()};
  music.addEventListener('play',stop);
+ panel.querySelectorAll('a[target]').forEach(a=>a.addEventListener('click',stop));
  document.querySelector('[data-open]')!.addEventListener('click',stop);
  panel.ontoggle=()=>{if(!panel.open)stop()};
  button('add').onclick=()=>{out.value=++n+' จบ';button('done').disabled=false;notice.textContent='กดจบและบันทึกเมื่อสวดครบ'};
