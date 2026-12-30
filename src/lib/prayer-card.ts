@@ -55,7 +55,7 @@ function portrait(img:HTMLImageElement){
  ctx.putImageData(pixels,0,0);
  return {layer,top,bottom};
 }
-export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en=false,recipient='',theme:CardTheme='dawn', extra?:{han:string;title:string;from:string;date:string;format:string;tint?:string;rawAddress?:boolean}){
+export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en=false,recipient='',theme:CardTheme='dawn', extra?:{han:string;title:string;from:string;date:string;format:string;tint?:string;rawAddress?:boolean;large?:boolean}){
  const th='"Noto Serif Thai"',tc='"Putuo Han", "Noto Serif TC", "Noto Serif CJK TC"',family=(zh?tc+', '+th:th+', '+tc)+', serif';
  const brand=en?'Putuo Guanyin Shrine':zh?'普陀觀音堂':'ตำหนักผู่โถวเจ้าแม่กวนอิม';
  const [art]=await Promise.all([painting(palettes[theme].row),
@@ -126,9 +126,14 @@ export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en
  }
  c.globalAlpha=1;
  const {layer,top,bottom}=portrait(photo);
- const k=Math.min(1.25,515/Math.max(1,bottom-top),500/layer.width),h=(bottom-top)*k;
- c.save();c.shadowColor='#240d1380';c.shadowBlur=24;c.shadowOffsetY=12;
- c.drawImage(layer,540-layer.width*k/2,366-h/2-top*k,layer.width*k,layer.height*k);c.restore();
+ const k=Math.min(1.4,(extra?563:515)/Math.max(1,bottom-top),(extra?545:500)/layer.width),h=(bottom-top)*k;
+ c.save();if(extra){
+  c.save();c.globalCompositeOperation='screen';
+  c.fillStyle=gradient(c.createRadialGradient(540,265,4,540,265,223),'#fffad5bf','#ffe88f60','#ffcf6a00');
+  c.fillRect(312,39,456,452);c.restore();
+ }
+ c.shadowColor='#240d1380';c.shadowBlur=24;c.shadowOffsetY=12;
+ c.drawImage(layer,540-layer.width*k/2,(extra?348:366)-h/2-top*k,layer.width*k,layer.height*k);c.restore();
  // Double frame, stepped meander corners and mirrored lotus tracery.
  if(extra?.tint){c.lineWidth=18;c.strokeStyle=extra.tint;c.strokeRect(9,9,1062,1332)}
  c.strokeStyle=foil;c.lineWidth=4;c.strokeRect(26,26,1028,1298);
@@ -175,7 +180,7 @@ export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en
   const subject=extra.rawAddress?recipient:hasTo?(zh?'致 ':en?'To ':'แด่ ')+recipient:'';
   const signature=from?(zh?'來自 ':en?'From ':'จาก ')+from:'';
   line(han.split('').join('  '),757,62,gold,770);
-  line(title,824,49,cream,900);
+  line(title,824,extra.large?58:52,cream,900);
   if(hasTo)line(subject,886,41,gold,862);
   const segment=(s:string,granularity:'grapheme'|'word')=>typeof Intl.Segmenter==='function'?
    Array.from(new Intl.Segmenter(zh?'zh':en?'en':'th',{granularity}).segment(s),x=>x.segment):Array.from(s);
@@ -194,8 +199,8 @@ export async function makePrayerCard(w:Work,photo:HTMLImageElement,zh:boolean,en
    }
    return rows;
   };
-  const start=hasTo?905:845,end=from?1094:1145;
-  let size=zh?59:55,rows:string[]=[];
+  const start=hasTo?905:844,end=from?1098:1156;
+  let size=extra.large?84:zh?65:63,rows:string[]=[];
   for(;size>12;size--){
    font(size);rows=layout(w.prayer,880);
    if(rows.length*size*1.47<=end-start){

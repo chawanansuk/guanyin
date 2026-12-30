@@ -11,6 +11,14 @@ const catalog=JSON.parse(readFileSync('src/data/blessings.json','utf8'));
 for(const [items,count,languages] of [[catalog.verses.flat(),365,[0,1,2]],[catalog.poems,100,[1]],[catalog.han,108,[0]]]){
  if(items.length!==count||languages.some(k=>items.some(row=>!row[k]?.trim())||new Set(items.map(row=>row[k])).size!==count))throw Error('Invalid blessings collection');
 }
+const {greetings}=await import('../src/lib/greeting-collection.mjs');
+const unique=[...catalog.verses.flat().map(r=>r[0]),...catalog.poems.map(r=>r[1]),...greetings.map(r=>r.text)].map(s=>s.normalize().replace(/\s/g,''));
+if(new Set(unique).size!==unique.length||greetings.length!==910||greetings.some(g=>!catalog.han[g.han]||!catalog.verses[g.cat]||!g.text.trim()||g.text.includes('undefined')))throw Error('Greeting catalogue');
+for(let i=0;i<8;i++){
+ if(greetings.filter(x=>x.group===i).length!==(i?100:210))throw Error('Collection '+i);
+ if(i<7&&greetings.filter(x=>x.day===i).length!==30)throw Error('Weekday '+i);
+}
+console.log('Checked 910 greeting cards and 465 original wishes and poems');
 const pages=['index','zh','blessings','en/blessings','zh/blessings','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal'];
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
@@ -104,6 +112,45 @@ const server=createServer((req,res)=>{
         expect(el('cats').children.length===12&&el('themes').children.length===9&&el('form').options.length===33,'choices');
         expect(doc.documentElement.scrollWidth<=362,'preview overflow '+key);
         if(key!=='blessings')continue;
+        expect(el('bundles').children.length===8,'8 collections');
+        const source=JSON.parse(el('blessings').dataset.guidance);
+        expect(source.length===100&&source.every(a=>a.length>0),'lot advice');
+        el('year').click();await exported(1350);
+        expect(el('summary').textContent.includes('2570'),'year 2570');
+        const sentiment=el('message').textContent;
+        const art=el('form').selectedIndex;
+        el('random').click();await exported(1350);
+        expect(el('message').textContent!==sentiment&&el('form').selectedIndex!==art,'new art and message');
+        el('undo').click();await exported(1350);
+        expect(el('message').textContent===sentiment&&el('form').selectedIndex===art,'undo');
+        el('bundles').children[0].click();el('variants').children[1].click();await exported(1350);
+        expect(el('summary').textContent.includes('วันจันทร์'),'weekday');
+        el('birthdays').children[5].click();await exported(1350);
+        expect(el('summary').textContent.includes('วันศุกร์'),'birthday');
+        el('type').click();await exported(1350);
+        expect(el('type').getAttribute('aria-pressed')==='true'&&doc.documentElement.scrollWidth<=362,'large text');
+        el('type').click();await exported(1350);
+        el('motion').click();expect(!el('fx').hidden,'animation');
+        el('zoom').click();expect(el('screen').open&&!el('screen-fx').hidden,'large image');el('shrink').click();
+        el('line').click();expect(el('send').open,'line menu');
+        const gift=new URL(el('send-link').href).searchParams.get('text').split('\\n').pop();
+        expect(gift.includes('#gift2='),'share design');
+        el('send-close').click();el('motion').click();
+        const other=document.createElement('iframe');other.width='360';other.height='780';document.body.append(other);
+        async function openDesign(link){
+         await new Promise(done=>{other.onload=done;other.src=link});
+         const el=k=>other.contentDocument.querySelector('[data-'+k+']');
+         for(let i=0;i<120&&el('line').disabled;i++)await new Promise(done=>setTimeout(done,50));
+         expect(!el('line').disabled,'render deep link');
+         return el;
+        }
+        const inbox=await openDesign(gift);
+        expect(!inbox('arrival').hidden&&!inbox('fx').hidden&&inbox('summary').textContent.includes('วันศุกร์'),'gift delivered');
+        inbox('reply').click();expect(inbox('summary').textContent.includes('ขอบคุณ'),'reply');
+        const lotView=await openDesign('/blessings.html?from=lot#lot-87');
+        expect(lotView('message').textContent===source[86],'actual lot');
+        const chantView=await openDesign('/blessings.html?from=chant#chant');
+        expect(chantView('summary').textContent.includes('แผ่เมตตา'),'chant card');other.remove();
         el('bloom').click();expect(el('lotus').open,'lotus');el('skip').click();
         expect(!el('lotus').open,'skip');
         el('cats').children[11].click();el('occasion').children[6].click();
@@ -119,6 +166,7 @@ const server=createServer((req,res)=>{
         el('save-help').click();
         expect(!el('personal-note').hidden&&/^#card1=[0-9.-]+$/.test(el('external').hash),'private data excluded');
         const copyLink=el('external').href;
+        expect(!doc.defaultView.localStorage.getItem('putuo:bless:recent-th').includes('Private'),'history privacy');
         el('dismiss').click();
         // Reopen a catalogue design in an embedded browser and then a normal browser.
         const frame=document.createElement('iframe');
@@ -151,6 +199,8 @@ const server=createServer((req,res)=>{
         expect(!el('custom').value&&!el('recipient').value&&el('draft').hidden,'draft cleared');
         el('size').value='square';el('size').dispatchEvent(new Event('change'));
         for(const b of el('themes').children){b.click();await exported(1080)}
+        expect(el('recents').children.length===10,'10 recent designs');
+        el('forget').click();expect(el('recents').children.length===0,'clear recent');
         expect(doc.documentElement.scrollWidth<=362,'after choices');
        }
        const s=page('siamsi'),root=s.querySelector('[data-siamsi]'),q=sel=>root.querySelector(sel);
@@ -167,6 +217,7 @@ const server=createServer((req,res)=>{
        q('[data-open-skip]').click();
        for(let i=0;i<100&&!q('[data-slip] .slip');i++)await new Promise(resolve=>setTimeout(resolve,50));
        expect(q('[data-slip] .slip'),'open slip');
+       expect(q('[data-lot-card]').hash==='#lot-'+q('[data-permalink]').pathname.split('/').pop(),'lot card link');
        expect(s.documentElement.scrollWidth<=362,'slip overflow');
        q('[data-enlarge]').click();
        expect(q('[data-art-view]').open,'zoom');q('[data-art-view]').close();
@@ -175,7 +226,7 @@ const server=createServer((req,res)=>{
        expect(c.querySelector('[data-room]').open,'chant');
        expect(c.querySelector('[data-beads]').children.length===3,'beads');
        for(let i=0;i<3;i++){await new Promise(resolve=>setTimeout(resolve,320));c.querySelector('[data-tap]').click()}
-       expect(!c.querySelector('[data-finish]').hidden,'dedication');
+       expect(!c.querySelector('[data-finish]').hidden&&c.querySelector('[data-chant-card]').hash==='#chant','dedication');
        expect(c.querySelector('[data-room]').scrollWidth<=362,'chant overflow');
        c.querySelector('[data-leave]').click();
       }catch(e){errors.push(e.message)}

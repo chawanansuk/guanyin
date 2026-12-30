@@ -21,26 +21,32 @@ const forms=(await allPang()).map(p=>{
 const events=(await getCollection('events')).filter(e=>!e.data.approx).map(({data:d})=>({
  key:d.kind==='guanyin'?1:d.id.startsWith('cny-')?0:d.id.startsWith('vegetarian-')?2:-1,start:isoDate(d.date),end:isoDate(d.end_date??d.date)
 })).filter(e=>e.key>=0);
+const guidance=(await getCollection('siamsi')).map(e=>e.data).sort((a,b)=>a.n-b.n).map(l=>zh?l.advice_zh:l.advice_th);
 const title=t('การ์ดอวยพรเจ้าแม่กวนอิม','觀音祝福卡','Guanyin blessing cards');
 const description=t('รับพรประจำวัน เลือกคำอวยพรและภาพเจ้าแม่กวนอิม 33 ปาง ใส่ชื่อและบันทึกภาพส่งให้คนที่รัก','每日祝福，自選三十三觀音與祝福語，製作圖片分享心意。','Create a daily blessing with one of 33 forms of Guanyin. Personalise a card and share it with someone you love.');
 ---
 <BaseLayout title={title} description={description} lang={zh?'zh':'th'}>
  <Fragment slot="head"><link rel="preload" as="font" type="font/woff" crossorigin="anonymous" href="/fonts/blessing-tc.woff" /><style is:inline>@font-face{font-family:'Putuo Han';src:url(/fonts/blessing-tc.woff) format('woff');font-weight:400;font-display:swap;unicode-range:U+4e45,U+4e92,U+4e9b,U+4ea8,U+4eae,U+4ecd,U+4ed8,U+4ef6,U+4f34,U+4f38,U+4f3c,U+4f60,U+4fb6,U+4fdd,U+4fee,U+4ff1,U+5011,U+5019,U+5026,U+502b,U+503c,U+5047,U+5099,U+50b2,U+50b5,U+50be,U+50f9,U+5145,U+5152,U+516c,U+5171,U+51e1,U+51f6,U+5203,U+5229,U+525b,U+5275,U+52a0,U+52a9,U+52aa,U+52c7,U+52de,U+52e4,U+52f5,U+5316,U+5347,U+5361,U+5371,U+539f,U+53c8,U+53cb,U+53cd,U+53e3,U+53e5,U+53e6,U+5403,U+5409,U+5427,U+542b,U+5438,U+5439,U+5448,U+544a,U+5468,U+5473,U+547c,U+547d,U+5496,U+552e,U+5546,U+5561,U+5584,U+559a,U+559c,U+55a7,U+55ac,U+56ae,U+56fa,U+5718,U+57fa,U+5805,U+5831,U+5834,U+589e,U+58a8,U+58d3,U+58fd,U+5916,U+5920,U+5922,U+5925,U+592b,U+5947,U+5951,U+596e,U+59d3,U+5a01,U+5a5a,U+5a66,U+5abd,U+5b63,U+5b64,U+5b69,U+5b6b,U+5b88,U+5b8c,U+5b8f,U+5ba2,U+5ba4,U+5bcc,U+5bdf,U+5be7,U+5c0e,U+5c0f,U+5c3a,U+5c45,U+5c55,U+5c65,U+5c94,U+5ca9,U+5cb8,U+5d17,U+5de5,U+5df2,U+5e06,U+5e0c,U+5e2b,U+5e33,U+5e55,U+5e78,U+5e7e,U+5e95,U+5e97,U+5ead,U+5ee3,U+5ef6,U+5f37,U+5f4e,U+5f69,U+5f70,U+5f7c,U+5f80,U+5f88,U+5fa9,U+5fae,U+5fd9,U+6012,U+601d,U+6069,U+606d,U+606f,U+6085,U+6089,U+60a0,U+60a8,U+60dc,U+60f1,U+6101,U+6109,U+611b,U+611f,U+614b,U+614e,U+6162,U+6167,U+616e,U+6176,U+6182,U+618a,U+61c2,U+61f7,U+6211,U+6212,U+6230,U+6232,U+6236,U+6247,U+624d,U+6253,U+6276,U+627e,U+6280,U+6295,U+62b1,U+62b5,U+62d3,U+62db,U+62fc,U+6309,U+6311,U+633a,U+634e,U+6368,U+6377,U+639b,U+63a2,U+63a8,U+63e1,U+646f,U+64c1,U+64c5,U+64d4,U+652f,U+6536,U+6548,U+654f,U+655e,U+6562,U+6563,U+6566,U+656c,U+6578,U+6597,U+65b7,U+65bd,U+65c1,U+65c5,U+65e9,U+65fa,U+661f,U+6620,U+665a,U+6668,U+666f,U+6674,U+667a,U+6696,U+6697,U+66a2,U+66fe,U+670b,U+670d,U+6717,U+671b,U+671d,U+671f,U+674e,U+675f,U+676f,U+6771,U+677e,U+6795,U+679c,U+67d4,U+6839,U+683c,U+684c,U+6975,U+699c,U+6a21,U+6a23,U+6a38,U+6b23,U+6b47,U+6b4c,U+6b61,U+6b65,U+6b67,U+6b72,U+6bcd,U+6bd4,U+6c23,U+6c38,U+6c96,U+6c9b,U+6cb9,U+6ce8,U+6d0b,U+6d17,U+6d3b,U+6d3d,U+6d41,U+6d6a,U+6d77,U+6d88,U+6dbc,U+6dda,U+6de1,U+6de8,U+6df1,U+6dfb,U+6e1b,U+6e34,U+6e90,U+6e96,U+6ea2,U+6eab,U+6ecb,U+6eff,U+6f38,U+6f51,U+6fdf,U+7027,U+7051,U+714c,U+7169,U+7184,U+719f,U+71ac,U+71c8,U+7236,U+7238,U+723d,U+724c,U+727d,U+7336,U+7368,U+7372,U+7389,U+73cd,U+73ed,U+7409,U+7483,U+7518,U+751c,U+754c,U+7559,U+7562,U+7570,U+7586,U+758f,U+75b2,U+767b,U+767c,U+7686,U+76c8,U+76ca,U+76e1,U+76ea,U+76ee,U+76f4,U+771f,U+7720,U+773c,U+7761,U+7766,U+77ed,U+788c,U+7891,U+78a7,U+78ba,U+795d,U+795e,U+7965,U+798f,U+79aa,U+79cb,U+7a0b,U+7a40,U+7a4d,U+7a69,U+7a7a,U+7a97,U+7b11,U+7b46,U+7b97,U+7ba1,U+7c21,U+7c43,U+7c89,U+7cbe,U+7cd5,U+7d00,U+7d04,U+7d0d,U+7d20,U+7d2b,U+7d2f,U+7d42,U+7d66,U+7dbb,U+7dbf,U+7dd2,U+7dda,U+7df4,U+7e3d,U+7e3e,U+7e7c,U+7e8c,U+7f8e,U+7fa4,U+7fd2,U+8001,U+8010,U+8028,U+804a,U+805a,U+805e,U+8072,U+8077,U+80a9,U+80c3,U+80cc,U+8173,U+8180,U+81c9,U+81e5,U+81f4,U+8208,U+8209,U+820a,U+8212,U+822a,U+822c,U+8239,U+826f,U+82e6,U+8336,U+8339,U+842c,U+843d,U+84b8,U+84c4,U+85a6,U+85dd,U+85e4,U+85e5,U+86cb,U+86e4,U+870a,U+881f,U+8840,U+8877,U+88ab,U+88d5,U+88fd,U+8907,U+8996,U+89aa,U+89ba,U+89f8,U+8a08,U+8a0a,U+8a55,U+8a66,U+8a71,U+8aa0,U+8aa4,U+8ab0,U+8abc,U+8abf,U+8ac7,U+8ad2,U+8ad6,U+8b1d,U+8b39,U+8b80,U+8b8a,U+8c50,U+8c61,U+8c6a,U+8c6b,U+8ca0,U+8ca1,U+8ca8,U+8cac,U+8cb4,U+8cb7,U+8cbc,U+8cde,U+8ce3,U+8cea,U+8d0f,U+8d70,U+8d74,U+8d9f,U+8db3,U+8ddd,U+8eca,U+8f03,U+8f09,U+8f15,U+8f29,U+8f2a,U+8f49,U+8f9b,U+8fad,U+8fce,U+8fd1,U+8fd4,U+8ffd,U+9001,U+9010,U+9014,U+9017,U+9020,U+9022,U+9032,U+9042,U+904a,U+904b,U+9054,U+9069,U+9077,U+907f,U+908a,U+90ce,U+9109,U+9192,U+91ab,U+91ce,U+91cf,U+92b7,U+9322,U+9326,U+932f,U+9418,U+9592,U+95d4,U+963f,U+9650,U+9664,U+966a,U+967d,U+9686,U+968a,U+96a8,U+96aa,U+96d6,U+96d9,U+96dc,U+96e2,U+96e8,U+96f2,U+9700,U+971e,U+9752,U+9760,U+9806,U+9818,U+9838,U+984d,U+9867,U+986f,U+98c4,U+98df,U+98ef,U+98fd,U+9905,U+990a,U+9910,U+9918,U+99d0,U+99d5,U+99db,U+9a55,U+9a5a,U+9ad4,U+9ad8,U+9b06,U+9b27,U+9d6c,U+9db4,U+9f13,U+9f4a,U+9f4b}</style></Fragment>
  <div slot="englishHeader" class="bl-en"><a href="/en">Putuo Guanyin Shrine</a><a href="/blessings">ไทย</a><a href="/zh/blessings">中文</a></div>
- <section class="bl" data-blessings data-lang={locale} data-forms={JSON.stringify(forms)} data-events={JSON.stringify(events)}>
+ <section class="bl" data-blessings data-lang={locale} data-guidance={JSON.stringify(guidance)} data-forms={JSON.stringify(forms)} data-events={JSON.stringify(events)}>
   <header><h1>{title}</h1><a href="#open" data-bloom>{t('แตะบัวรับพร','蓮花祈福','Open a lotus')}</a></header>
   <noscript>{t('กรุณาเปิด JavaScript เพื่อทำการ์ด','請開啟 JavaScript','Enable JavaScript to make a card.')}</noscript>
+  <div data-arrival hidden><span data-arrival-title></span><button data-reply>{t('ส่งพรตอบกลับ','回送祝福','Send a blessing back')}</button></div>
   <div class="bl-layout">
    <section class="bl-preview">
-    <div class="bl-paper">
+    <div class="bl-paper" data-swipe>
+     <button data-zoom disabled aria-haspopup="dialog" aria-label={t('ดูการ์ดเต็มจอ','放大圖片','View full screen')}>
      <img data-preview width="1080" height="1350" hidden alt={title} loading="eager"/>
+      <canvas data-fx hidden aria-hidden="true"></canvas>
+      <span class="bl-zoom-icon" aria-hidden="true">⤢</span>
+     </button>
      <p data-wait role="status">{t('กำลังเตรียมการ์ด…','準備中…','Preparing card…')}</p>
     </div>
     <div class="bl-actions">
-     <button data-share hidden class="bl-red">{t('แชร์ภาพ','分享圖片','Share')}</button>
+     <button data-line disabled aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"><path d="M21 11a9 8 0 1 0-10 8v3q10-5 10-11Z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg>{t('ส่งผ่าน LINE','傳送到 LINE','Send via LINE')}</button>
      <a data-save class="bl-red" aria-disabled="true">{t('บันทึกภาพ','儲存圖片','Save image')}</a>
      <button data-line-save class="bl-red" hidden disabled aria-haspopup="dialog">{t('บันทึกภาพ','儲存圖片','Save image')}</button>
-     <button data-copy>{t('คัดลอกคำพร','複製文字','Copy text')}</button>
+
     </div>
     <div class="bl-row">
      <button data-back aria-label={t('พรก่อนหน้า','上一則','Previous')}>‹</button>
@@ -48,8 +54,16 @@ const description=t('รับพรประจำวัน เลือกค�
      <button data-star aria-pressed="false">{t('♡ เก็บไว้','♡ 收藏','♡ Save')}</button>
      <button data-next aria-label={t('พรถัดไป','下一則','Next')}>›</button>
     </div>
+    <div class="bl-tools">
+     <button data-undo disabled>{t('↶ ย้อนกลับ','復原','Undo')}</button>
+     <button data-type aria-pressed="false">{t('ก+ ตัวใหญ่','大字','Large type')}</button>
+     <button data-motion aria-pressed="false">{t('✧ เคลื่อนไหว','動態','Motion')}</button>
+    </div>
     <small data-tip role="status"></small>
+    <div class="bl-tools bl-extra">
+     <button data-copy>{t('คัดลอกคำพร','複製文字','Copy text')}</button>
     <button data-save-help disabled aria-haspopup="dialog">{t('บันทึกภาพไม่ได้?','無法儲存？','Trouble saving?')}</button>
+    </div>
     <textarea data-copybox hidden readonly aria-label={t('คำพร','祝福語','Blessing')}></textarea>
    </section>
    <div class="bl-panel">
@@ -60,6 +74,16 @@ const description=t('รับพรประจำวัน เลือกค�
     </div>
     <div data-recommend></div>
     <div class="bl-current"><div><b data-summary></b><span data-position></span></div><p data-message></p></div>
+    {locale==='th'&&<section class="bl-selection">
+     <h2>เลือกคำพร <span>910 แบบ</span></h2>
+     <div data-bundles class="bl-chips"></div>
+     <div data-variants class="bl-chips"></div>
+     <div data-season><button data-year>ปีใหม่ 2570</button><button data-cny>ตรุษจีน</button></div>
+    </section>}
+    <details data-birthday><summary>{t('รับพรตามสีวันเกิด','生日祝福','Birth weekday colours')}</summary>
+     <div class="bl-chips" data-birthdays></div>
+    </details>
+    <details data-classic open><summary>{t('คำพรเดิมและการปรับแต่ง','選擇祝福','More wishes and options')}</summary>
     <h2>{t('อยากส่งพรเรื่องอะไร','選擇心願','Choose a wish')}</h2>
     <div data-cats class="bl-chips"></div>
     <div data-occasion class="bl-chips"></div>
@@ -68,6 +92,7 @@ const description=t('รับพรประจำวัน เลือกค�
      <label>{t('สำนวน','語氣','Style')}<select data-tone></select></label>
     </div>
     <details data-moods><summary>{t('เลือกตามความรู้สึก','依心情選擇','Choose by feeling')}</summary><div class="bl-chips" data-mood></div></details>
+    </details>
     <details data-personal><summary>{t('ใส่ชื่อหรือเขียนคำอวยพรเอง','姓名與自訂祝福','Names and personal message')}</summary>
      <div class="bl-pair">
       <label>{t('ถึง','致','To')}<input autocomplete="off" data-recipient maxlength="42"/></label>
@@ -88,7 +113,11 @@ const description=t('รับพรประจำวัน เลือกค�
      <label class="bl-date"><input data-date type="checkbox"/>{t('ใส่วันที่','顯示日期','Show date')}</label></div>
      <label class="bl-date"><input data-lock type="checkbox"/>{t('ใช้ฉากและปางนี้กับพรอื่นด้วย','保留背景與法相','Keep this scene and form')}</label>
     </details>
-    <details data-shelf><summary>{t('ค้นคำพร 365 ข้อ · คำจีน 108 คำ · กลอน 100 บท','搜尋祝福與吉語','Browse all collections')}</summary>
+    <details data-history><summary>{t('การ์ดล่าสุด 10 ใบ','最近 10 張','Last 10 cards')}</summary>
+     <small>{t('จำเฉพาะแบบการ์ดในเครื่องนี้ ไม่เก็บชื่อและข้อความที่พิมพ์','僅保留樣式，不含姓名及自訂內容。','Only designs on this device. Names and typed messages are excluded.')}</small>
+     <div data-recents></div><button data-forget>{t('ล้างประวัติการ์ด','清除記錄','Clear history')}</button>
+    </details>
+    <details data-shelf><summary>{t('ค้นคำพรทั้งหมด · คำจีน 108 คำ · กลอน 100 บท','搜尋祝福與吉語','Browse all collections')}</summary>
      <div class="bl-chips" data-tabs></div>
      <input type="search" data-search autocomplete="off" placeholder={t('ค้นคำ เช่น เมตตา หรือ ping an','搜尋中文或拼音','Search words or pinyin')} aria-label={t('ค้นคำ','搜尋','Search')}/>
      <div data-results></div><button data-more>{t('ดูเพิ่มเติม','更多','Show more')}</button>
@@ -96,6 +125,23 @@ const description=t('รับพรประจำวัน เลือกค�
     <small>{t('คำอวยพรและกลอนไทยเรียบเรียงเพื่อส่งความปรารถนาดี ไม่ใช่คำอ้างจากพระสูตร • ภาพปาง 18 และ 23 เป็นภาพประกอบ','祝福語及泰文短詩為原創，並非佛經引文。第 18、23 尊為示意圖。','Original wishes and Thai couplets, not scripture quotations. Forms 18 and 23 are illustrations.')}</small>
    </div>
   </div>
+  <dialog data-screen aria-label={t('ภาพการ์ดเต็มจอ','放大圖片','Full screen card')}>
+   <button data-shrink autofocus>{t('ปิด','關閉','Close')} ×</button>
+   <div class="bl-stage"><img loading="eager" data-screen-image alt={title}/><canvas data-screen-fx hidden aria-hidden="true"></canvas></div>
+  </dialog>
+  <dialog data-send aria-labelledby="send-title">
+   <div class="bl-export-bar"><h2 id="send-title">{t('ส่งพรผ่าน LINE','傳送到 LINE','Send via LINE')}</h2><button data-send-close>{t('ปิด','關閉','Close')}</button></div>
+   <p data-send-tip></p>
+   <button data-share hidden>{t('แชร์รูปภาพ แล้วเลือก LINE','分享圖片至 LINE','Share image → LINE')}</button>
+   <button data-send-image>{t('บันทึกภาพไว้ส่งเอง','儲存圖片','Save a copy')}</button>
+   <hr/>
+   <p>{t('ส่งลิงก์ให้ผู้รับเปิดดูการ์ดและส่งพรตอบกลับได้','分享連結，讓對方回送祝福。','Recipients can open the card and send a blessing back.')}</p>
+   <strong data-warning hidden>{t('ลิงก์จะใช้คำพรสำเร็จรูป ไม่รวมชื่อและข้อความที่คุณพิมพ์ หากต้องการส่งครบให้แชร์รูปภาพ','連結不含姓名和自訂內容，請分享圖片。','Links omit names and custom text. Share the image for the full message.')}</strong>
+   <a data-send-link rel="noreferrer" target="_blank">{t('ส่งลิงก์การ์ดผ่าน LINE','用 LINE 分享連結','Send link via LINE')}</a>
+   <button data-copy-link>{t('คัดลอกลิงก์การ์ด','複製連結','Copy card link')}</button>
+   <input readonly data-link-box hidden aria-label={t('ลิงก์การ์ด','連結','Card link')}/>
+   <small role="status" data-send-status></small>
+  </dialog>
   <dialog data-export aria-labelledby="export-title">
    <div class="bl-export-bar">
     <h2 id="export-title">{t('กดค้างที่รูปเพื่อบันทึก','長按圖片儲存','Hold the image to save')}</h2>
@@ -117,6 +163,7 @@ const description=t('รับพรประจำวัน เลือกค�
      <path d="M85 220Q160 235 235 220M108 232Q160 240 212 232" stroke="#e9ba71" fill="none"/>
     </svg>
    </button>
+   <button data-bell aria-pressed="false">{t('เสียงระฆัง','鐘聲','Bell')}</button>
    <button data-skip>{t('ดูการ์ดทันที','直接看卡','Show card now')}</button>
   </dialog>
  </section>

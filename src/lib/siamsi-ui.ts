@@ -211,6 +211,7 @@ function setup(root: HTMLElement) {
     const turn = ++showing, box = q('[data-slip]'), wait = q('[data-wait]'), fail = q('[data-fail]');
     box.replaceChildren(); wait.hidden = false; fail.hidden = true;
     q('[data-result-label]').textContent = label;
+    q<HTMLAnchorElement>('[data-lot-card]').href = (lang==='zh'?'/zh':'')+'/blessings#lot-'+n;
     q<HTMLAnchorElement>('[data-permalink]').href = `${base}/${n}`;
     const save = q<HTMLAnchorElement>('[data-save]'), savedCard = siamsiCard(n, lang);
     save.href = savedCard.href; save.download = savedCard.filename;

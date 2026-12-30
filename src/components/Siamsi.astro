@@ -88,6 +88,7 @@ const lots = (await getCollection('siamsi')).map(e => e.data).sort((a, b) => a.n
         <button class="btn btn--primary" type="button" data-retry>{t.retry}</button>
       </div>
       <div class="result__actions">
+        <a class="btn btn--primary" data-lot-card href={zh?'/zh/blessings':'/blessings'}>{zh?'製作祝福卡':'ทำการ์ดจากข้อแนะนำ'}</a>
         <a class="btn btn--ghost" data-permalink href={base}>{t.permalink}</a>
         <a class="btn btn--ghost" data-save download href="">{t.save}</a>
         <button class="btn btn--ghost" type="button" data-again>{t.again}</button>

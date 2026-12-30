@@ -1,3 +1,5 @@
+import {greetings,groups,occasionsTH} from './greeting-collection.mjs';
+import {animateCard,ringBell} from './blessing-effects';
 import {todayBangkok,isoDate} from './format';
 import {dailyPick,occasions} from './blessing-days';
 import {makePrayerCard,type CardTheme} from './prayer-card';
@@ -31,7 +33,7 @@ const lotus=q<HTMLDialogElement>('lotus'),shelf=q<HTMLDetailsElement>('shelf');
 let today=todayBangkok(),day=()=>Math.floor(+today/86400000);
 const isNight=()=>{const hour=(new Date().getUTCHours()+7)%24;return hour>=18||hour<5};
 const niceDate=(date:Date)=>new Intl.DateTimeFormat(zh?'zh-Hant':en?'en-GB':'th-TH-u-nu-latn',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'}).format(date);
-const fresh=()=>({cat:7,pos:0,word:-1,poem:-1,theme:0,form:0,tone:0,role:0,daily:false,thanks:false});
+const fresh=()=>({cat:7,pos:0,word:-1,poem:-1,theme:0,form:0,tone:0,role:0,daily:false,thanks:false,gid:-1,birth:-1,lot:0,chant:false});
 type Design=ReturnType<typeof fresh>;
 let manualCategory=false;
 let state=fresh(),tab=0,limit=8,revision=0,timer=0,uri='',file:File|undefined,plain='',flowerTimer=0;
@@ -39,7 +41,8 @@ const read=(key:string)=>{try{return JSON.parse(localStorage.getItem('putuo:bles
 function write(key:string,value:unknown){try{localStorage.setItem('putuo:bless:'+key,JSON.stringify(value));return true}catch{return false}}
 const prefs=read('style');
 const saved=read('saved');
-let favourites:Design[]=Array.isArray(saved)?saved.filter(s=>s&&verses[s.cat]?.[s.pos]&&keys[s.theme]&&forms[s.form]&&(s.word===-1||han[s.word])&&(s.poem===-1||poems[s.poem])&&tones[s.tone]&&roles[s.role]):[];
+const guidance:string[]=JSON.parse(root.dataset.guidance||'[]');
+let favourites:Design[]=Array.isArray(saved)?saved.map(s=>({...fresh(),...s})).filter(s=>s&&validDesign(s)&&verses[s.cat]?.[s.pos]&&keys[s.theme]&&forms[s.form]&&(s.word===-1||han[s.word])&&(s.poem===-1||poems[s.poem])&&tones[s.tone]&&roles[s.role]):[];
 const tip=(s:string)=>q('tip').textContent=s;
 function optionList(k:string,items:string[]){
  select(k).replaceChildren(...items.map((s,i)=>new Option(s,String(i))));
@@ -56,7 +59,7 @@ function chooseForm(){
  return (matches.length?matches:forms.map((_,i)=>i))[(day()+state.pos)%(matches.length||forms.length)]!;
 }
 function choose(cat:number,pos=0,auto=true){
- Object.assign(state,{cat,pos,word:-1,poem:-1,daily:false,thanks:false});
+ Object.assign(state,{cat,pos,word:-1,poem:-1,daily:false,thanks:false,gid:-1,birth:-1,lot:0,chant:false});
  if(auto&&!input('lock').checked){
   state.theme=cat===11?specialThemes[Math.floor(pos/4)]!:cat===10&&pos>=20?2:backdrops[cat]!;
   state.form=chooseForm();
@@ -82,6 +85,14 @@ function hanFor(s:Design){
 }
 const wordTitle=(i:number)=>han[i]![en?3:2] as string;
 function greeting(s:Design){
+ const special=canned(s);
+ if(special){
+  if(s.tone===1&&s.gid>=0)return special.split('\n')[0]!;
+  if(s.tone===2)return T('ด้วยความปรารถนาดี','謹致祝福','With best wishes')+'\n'+special;
+  if(s.tone===3)return han[hanFor(s)]![0]+'\n'+special;
+  if(s.tone===4)return T('ขอให้มีสติในทุกก้าว','願步步正念','Walk with awareness')+'\n'+special;
+  return special;
+ }
  const row=verses[s.cat]![s.pos]!;
  const h=hanFor(s);
  let msg=row[lang]!;
@@ -101,8 +112,8 @@ function greeting(s:Design){
 }
 function body(){
  const h=hanFor(state),phrase=han[h]![0]!;
- const title=state.daily?(state.pos>=20?T('ราตรีสวัสดิ์','晚安','Good night'):T('สวัสดีวัน','星期','Happy '))+ (state.pos>=20?'':byDay[today.getUTCDay()]):
- state.thanks?T('ขอบคุณจากใจ','感恩','With gratitude'):state.cat===11&&state.pos>=36&&state.word===-1?T('แต่งงาน|เรียนจบ|ขึ้นบ้านใหม่|ต้อนรับสมาชิกใหม่','新婚|畢業|新居|新生','Wedding|Graduation|New home|New arrival').split('|')[state.pos-36]:state.word!==-1?(zh?han[h]![1]!:wordTitle(h)):state.cat===11?moments[occasion()]!:state.cat===10?(state.pos>=20?T('ฝันดี','晚安','Sweet dreams'):T('อรุณสวัสดิ์','早安','Good morning')):zh?cats[state.cat]!:wordTitle(h);
+ const title=specialTitle(state)||(state.daily?(state.pos>=20?T('ราตรีสวัสดิ์','晚安','Good night'):T('สวัสดีวัน','星期','Happy '))+ (state.pos>=20?'':byDay[today.getUTCDay()]):
+ state.thanks?T('ขอบคุณจากใจ','感恩','With gratitude'):state.cat===11&&state.pos>=36&&state.word===-1?T('แต่งงาน|เรียนจบ|ขึ้นบ้านใหม่|ต้อนรับสมาชิกใหม่','新婚|畢業|新居|新生','Wedding|Graduation|New home|New arrival').split('|')[state.pos-36]:state.word!==-1?(zh?han[h]![1]!:wordTitle(h)):state.cat===11?moments[occasion()]!:state.cat===10?(state.pos>=20?T('ฝันดี','晚安','Sweet dreams'):T('อรุณสวัสดิ์','早安','Good morning')):zh?cats[state.cat]!:wordTitle(h));
  const personal=input('recipient').value.trim();
  const address=personal||intros[state.role]!;
  const message=(input('use').checked?input('custom').value:'').trim().replace(/\s*\n\s*/g,'\n').split('\n').reduce((a,b,i)=>a+(i===0?'':i<4?'\n':' ')+b,'')||greeting(state);
@@ -119,10 +130,16 @@ function sync(){
  const group=occasion();
  [...q('cats').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===cat)));
  [...q('themes').children].forEach((el,i)=>el.setAttribute('aria-pressed',String(i===theme)));
- const variants=cat===11?moments:cat===10?T('เช้า|ก่อนนอน','早上|晚上','Morning|Night').split('|'):[];
+ const variants=state.gid>=0?[]:cat===11?moments:cat===10?T('เช้า|ก่อนนอน','早上|晚上','Morning|Night').split('|'):[];
  chips('occasion',variants,i=>{choose(cat,i*(cat===10?20:4));render()},group);
  select('to').selectedIndex=role;select('tone').selectedIndex=tone;select('form').selectedIndex=form;
  q('position').textContent=state.poem>=0?T('กลอนไทย','泰文詩','Thai verse'):state.thanks?T('คำขอบคุณ','感謝','Thanks'):((group<0?pos:pos%(cat===10?20:4))+1)+' / '+(group<0?verses[cat]!.length:cat===10?20:4);
+ if(state.gid>=0){
+  const ids=groupIds(state.gid);q('position').textContent=(ids.indexOf(state.gid)+1)+' / '+ids.length;
+ }
+ if(state.lot||state.chant)q('position').textContent='';
+ groupMenu();
+ [...q('birthdays').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===state.birth)));
  actions();
 }
 // Embedded browsers can reject blob: downloads without firing a page error.
@@ -134,28 +151,212 @@ const lineSave=q<HTMLButtonElement>('line-save'),help=q<HTMLButtonElement>('save
 const external=q<HTMLAnchorElement>('external'),copyImage=q<HTMLButtonElement>('copy-image');
 const formats=['portrait','square','story'];
 let png:Blob|undefined;
+const screenCard=q<HTMLDialogElement>('screen'),send=q<HTMLDialogElement>('send');
+const largeButton=q('type'),motionButton=q('motion'),lineButton=q<HTMLButtonElement>('line'),zoom=q<HTMLButtonElement>('zoom');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const weekdayArt=[0,7,6,1,4,2,8];
+const isThai=!zh&&!en;
+let large=read('large')===true,motion=false,ring=read('bell')===true;
+let stopFx=()=>{},gesture:{x:number;y:number}|undefined,blockUntil=0;
+function updateEffects(){
+ stopFx();
+ const canvas=q<HTMLCanvasElement>('fx'),big=q<HTMLCanvasElement>('screen-fx');
+ canvas.hidden=big.hidden=true;
+ motionButton.setAttribute('aria-pressed',String(motion));
+ largeButton.setAttribute('aria-pressed',String(large));
+ root.classList.toggle('bl-large',large);
+ if(!motion||!png||document.hidden)return;
+ const target=screenCard.open?big:canvas;
+ target.hidden=false;
+ stopFx=animateCard(target,select('size').value);
+}
+function chosen(s:Design){return s.gid>=0?greetings[s.gid]:undefined}
+function canned(s:Design){
+ if(s.lot)return guidance[s.lot-1]!;
+ if(s.chant)return T('ขอแบ่งปันกุศลจากการสวดมนต์ครั้งนี้\nขอให้ทุกชีวิตพ้นทุกข์และมีความสุข','願以此誦念功德，迴向一切眾生。\n願眾生離苦得樂。','May the merit of this recitation bring peace and relief to all beings.');
+ return chosen(s)?.text;
+}
+function specialTitle(s:Design){
+ if(s.lot)return T('ข้อแนะนำจากเซียมซีใบที่ ','觀音靈籤 第 ','Guidance from lot ')+s.lot;
+ if(s.chant)return T('แผ่เมตตาหลังสวดมนต์','誦念迴向','After chanting');
+ if(s.birth>=0)return T('พรสำหรับผู้เกิดวัน','星期','Born on ')+byDay[s.birth]+(zh?'出生的祝福':'');
+ return chosen(s)?.title;
+}
+function groupIds(id:number){
+ const entry=greetings[id]!;
+ return greetings.flatMap((it,i)=>it.group===entry.group&&(entry.group===4||it.title===entry.title)?[i]:[]);
+}
+function pick(id:number,changeImage=true){
+ const v=greetings[id]!;
+ choose(v.cat,0,changeImage);
+ state.gid=id;state.tone=0;state.word=v.han;
+ if(changeImage&&!input('lock').checked){state.theme=v.theme;state.form=chooseForm()}
+ manualCategory=true;
+}
+function firstIn(group:number,variant=0){
+ const list=greetings.flatMap((v,i)=>v.group===group&&(group===0?v.day===variant:group===6?v.title===occasionsTH[variant]:true)?[i]:[]);
+ pick(list[group===0?Math.floor(day()/7)%list.length:0]!);render();focusCard();
+}
+function groupMenu(){
+ if(!isThai)return;
+ const v=chosen(state);
+ [...q('bundles').children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===v?.group)));
+ const special=v?.group===6;
+ const variants=v?.group===0?byDay:special?occasionsTH:[];
+ chips('variants',variants,i=>firstIn(v!.group,i),special?occasionsTH.indexOf(v!.title):v?.day);
+}
+function linkedDetails(){
+ if(state.birth>=0)return state.birth;
+ const weekday=chosen(state)?.day;
+ return weekday!==undefined&&weekday>=0?weekday:state.daily?today.getUTCDay():-1;
+}
+function incoming(){
+ const key=location.hash.slice(1);
+ const n=/^lot-([1-9]\d?|100)$/.exec(key);
+ if(n&&guidance[Number(n[1])-1]){
+  choose(7);state.lot=Number(n[1]);state.theme=4;state.word=76;
+ }else if(key==='chant'){
+  choose(7);state.chant=true;state.theme=6;state.word=68;
+ }else if(isThai&&['newyear-2570','cny','morning','night'].includes(key)){
+  const title=key==='newyear-2570'?occasionsTH[1]:key==='cny'?occasionsTH[2]:key==='morning'?'อรุณสวัสดิ์':'ราตรีสวัสดิ์';
+  pick(greetings.findIndex(v=>v.title===title));
+ }else if(!restoreDesign())return false;
+ else if(key.startsWith('gift')){
+  q('arrival').hidden=false;q('arrival-title').textContent=T('มีคนส่งพรมาให้คุณ','收到一份祝福','Someone sent you a blessing');
+ }
+ try{history.replaceState(history.state,'',location.pathname)}catch{}
+ manualCategory=true;return true;
+}
+type Snapshot={s:Design;size:string;date:boolean;large:boolean;motion:boolean};
+const snapshot=():Snapshot=>({s:{...state},size:select('size').value,date:input('date').checked,large,motion});
+function validDesign(s:Design){
+ return s&&verses[s.cat]?.[s.pos]&&forms[s.form]&&keys[s.theme]&&roles[s.role]&&tones[s.tone]&&
+  (s.word===-1||han[s.word])&&(s.poem===-1||poems[s.poem])&&
+  (s.gid===-1||greetings[s.gid])&&(s.birth===-1||byDay[s.birth])&&(!s.lot||guidance[s.lot-1]);
+}
+const historyKey='recent-'+locale;
+let stored=read(historyKey);
+let recents:Snapshot[]=Array.isArray(stored)?stored.filter(x=>x&&validDesign(x.s)&&formats.includes(x.size)).slice(0,10):[];
+let lastShown:Snapshot|undefined,undo:Snapshot[]=[];
+let replay=false;
+function applySnapshot(x:Snapshot){
+ state={...x.s};select('size').value=x.size;input('date').checked=x.date;
+ large=x.large;motion=x.motion&&!reduce.matches;
+ input('use').checked=false;manualCategory=true;render();focusCard();
+}
+function showRecents(){
+ const buttons=recents.map((x,i)=>{
+  const s=x.s,heading=specialTitle(s)||themes[s.theme];
+  const b=button((i+1)+' · '+heading+' · '+themes[s.theme]+'\n'+greeting(s),()=>{
+   q<HTMLDetailsElement>('history').open=false;applySnapshot(x);
+  });
+  b.style.borderInlineStart='6px solid '+['#962132','#076255','#374a84','#d7af7a','#a7572b','#53787b','#cb778a','#dc8c25','#7e588f'][s.theme];
+  return b;
+ });
+ q('recents').replaceChildren(...buttons);
+ if(!buttons.length)q('recents').textContent=T('ยังไม่มีการ์ด','尚無卡片','No recent cards');
+ q('forget').hidden=!buttons.length;
+}
+function remember(){
+ const current=snapshot(),id=JSON.stringify(current);
+ if(lastShown&&JSON.stringify(lastShown)!==id&&!replay)undo=[lastShown,...undo].slice(0,10);
+ lastShown=current;replay=false;
+ q<HTMLButtonElement>('undo').disabled=!undo.length;
+ recents=[current,...recents.filter(x=>JSON.stringify(x)!==id)].slice(0,10);
+ write(historyKey,recents);showRecents();
+}
+function openShare(){
+ if(!png)return;
+ const url=designLink(true);
+ q('warning').hidden=!(input('recipient').value.trim()||input('sender').value.trim()||input('use').checked);
+ q('send-tip').textContent=motion?T('ส่งลิงก์เพื่อดูภาพเคลื่อนไหว ภาพที่บันทึกเป็นภาพนิ่ง','動態卡請分享連結。儲存的是靜態圖片。','Share the link for motion. Saved images are still.'):
+  share.hidden?T('ส่งลิงก์ได้ทันที หรือบันทึกรูปแล้วแนบในแชต','可分享連結或先儲存圖片。','Send a link or save the picture for chat.'):T('เลือก LINE ในเมนูแชร์รูปภาพ','請在分享選單選 LINE','Choose LINE in the share sheet.');
+ q<HTMLAnchorElement>('send-link').href='https://line.me/R/share?text='+encodeURIComponent(T('เปิดการ์ดรับพรและส่งพรตอบกลับ','開啟祝福卡','Open your blessing card')+'\n'+url);
+ q('send-status').textContent='';input('link-box').hidden=true;
+ q('copy-link').onclick=async()=>{
+  try{await navigator.clipboard.writeText(url);q('send-status').textContent=T('คัดลอกลิงก์แล้ว','已複製','Link copied')}
+  catch{const field=input('link-box');field.value=url;field.hidden=false;field.select()}
+ };
+ send.showModal();
+}
+function wireStudio(){
+ if(isThai){
+  tabs.push('ชุดใหม่ 910');
+  chips('bundles',groups.map((s,i)=>s+' · '+(i?100:210)),i=>firstIn(i,i===0?today.getUTCDay():0));
+  q('year').onclick=()=>firstIn(6,1);q('cny').onclick=()=>firstIn(6,2);
+ }
+ chips('birthdays',byDay,i=>{
+  choose(9,(day()+i)%verses[9]!.length);state.tone=0;state.birth=i;state.theme=weekdayArt[i]!;
+  render();focusCard();
+ });
+ [...q('birthdays').children].forEach((b,i)=>(b as HTMLElement).style.borderBottom='5px solid '+tint[i]);
+ q('undo').onclick=()=>{const x=undo.shift();if(x){replay=true;applySnapshot(x)}};
+ q('forget').onclick=()=>{undo=[];recents=[];write(historyKey,[]);showRecents();q<HTMLButtonElement>('undo').disabled=true};
+ q('reply').onclick=()=>{
+  q('arrival').hidden=true;motion=false;choose(7,16);state.tone=0;state.role=0;state.thanks=true;
+  render();focusCard();tip(T('แตะ “ส่งผ่าน LINE” แล้วเลือกผู้ส่งเดิม','請選擇要回送的朋友','Choose the original sender in LINE.'));
+ };
+ q('bell').setAttribute('aria-pressed',String(ring));
+ q('bell').onclick=()=>{ring=!ring;write('bell',ring);q('bell').setAttribute('aria-pressed',String(ring));if(ring)ringBell()};
+ largeButton.onclick=()=>{large=!large;write('large',large);render()};
+ motionButton.onclick=()=>{if(!png)return;motion=!motion;updateEffects();remember();
+  tip(motion?T('ส่งลิงก์เพื่อดูภาพเคลื่อนไหว','請分享動態連結','Share the link to see motion.'):T('ภาพนิ่ง','靜態','Still image'))};
+ zoom.onclick=()=>{
+  if(!png||performance.now()<blockUntil)return;
+  const img=q<HTMLImageElement>('screen-image');img.src=preview.src;img.alt=preview.alt;
+  screenCard.showModal();updateEffects();
+ };
+ screenCard.onclick=e=>{if(e.target===screenCard)screenCard.close()};
+ q('shrink').onclick=()=>screenCard.close();
+ screenCard.onclose=()=>{q('screen-image').removeAttribute('src');updateEffects()};
+ document.addEventListener('visibilitychange',updateEffects);
+ reduce.addEventListener?.('change',()=>{if(reduce.matches){motion=false;updateEffects()}});
+ const area=q('swipe');
+ area.addEventListener('touchstart',e=>{
+  const t=e.touches[0];gesture=e.touches.length===1&&t?{x:t.clientX,y:t.clientY}:undefined;
+ },{passive:true});
+ area.addEventListener('touchcancel',()=>{gesture=undefined});
+ area.addEventListener('touchend',e=>{
+  const t=e.changedTouches[0],start=gesture;gesture=undefined;
+  if(!start||!t)return;
+  const dx=t.clientX-start.x,dy=t.clientY-start.y;
+  if(Math.abs(dx)>48&&Math.abs(dx)>1.6*Math.abs(dy)){
+   blockUntil=performance.now()+500;move(dx<0?1:-1);
+  }
+ },{passive:true});
+ lineButton.onclick=openShare;
+ q('send-close').onclick=()=>send.close();
+ q('send-image').onclick=()=>{send.close();if(embedded)showImage();else save.click()};
+}
+
 
 // Transfer only public catalogue indices. Never put typed text or names in a URL.
-function designLink(){
+function designLink(gift=false){
  const {cat,pos,word,poem,theme,form,tone,role,daily,thanks}=state;
  const url=new URL(location.pathname,location.origin);
- url.searchParams.set('openExternalBrowser','1');
+ if(!gift)url.searchParams.set('openExternalBrowser','1');
  url.hash='card1='+[cat,pos,word,poem,theme,form,tone,role,+daily,+thanks,formats.indexOf(select('size').value),+input('date').checked].join('.');
+ if(gift||state.gid>=0||state.birth>=0||state.chant||state.lot||large||motion){
+  url.hash=(gift?'gift2=':'card2=')+url.hash.slice(7)+'.'+[state.gid,state.birth,state.lot,+state.chant,+large,+motion].join('.');
+ }
  return url.href;
 }
 function restoreDesign(){
  const raw=location.hash.slice(1);
- if(!/^card1=[.\d-]{23,60}$/.test(raw))return false;
+ const second=/^(card2|gift2)=/.test(raw);
+ if(!/^(card1|card2|gift2)=[.\d-]{23,85}$/.test(raw))return false;
  const parts=raw.slice(6).split('.');
- if(parts.length!==12||!parts.every(v=>/^(?:-1|\d{1,3})$/.test(v)))return false;
+ if(parts.length!==(second?18:12)||!parts.every(v=>/^(?:-1|\d{1,3})$/.test(v)))return false;
  const [cat,pos,word,poem,theme,form,tone,role,daily,thanks,size,date]=parts.map(Number) as [number,number,number,number,number,number,number,number,number,number,number,number];
  if(!verses[cat]?.[pos]||!keys[theme]||!forms[form]||!tones[tone]||!roles[role]||!formats[size]||
   (word!==-1&&!han[word])||(poem!==-1&&Number(poems[poem]?.[0])!==cat)||
   ![daily,thanks,date].every(n=>n===0||n===1)||(daily&&cat!==10))return false;
- state={cat,pos,word,poem,theme,form,tone,role,daily:!!daily,thanks:!!thanks};
+ const [gid,birth,lot,chant,big,animated]=(second?parts.slice(12).map(Number):[-1,-1,0,0,+large,0]) as [number,number,number,number,number,number];
+ const restored={...fresh(),cat,pos,word,poem,theme,form,tone,role,daily:!!daily,thanks:!!thanks,gid,birth,lot,chant:!!chant};
+ if(!validDesign(restored)||![chant,big,animated].every(n=>n===0||n===1)||gid>=0&&greetings[gid]?.cat!==cat)return false;
+ state=restored;large=!!big;motion=!!animated&&!reduce.matches;
  select('size').value=formats[size]!;input('date').checked=!!date;
  manualCategory=true;
- try{history.replaceState(history.state,'',location.pathname)}catch{}
  return true;
 }
 function showImage(){
@@ -193,6 +394,9 @@ function setupExport(){
 }
 
 function invalidate(){
+ if(screenCard.open)screenCard.close();
+ if(send.open)send.close();
+ stopFx();lineButton.disabled=zoom.disabled=true;
  if(viewer.open)viewer.close();
  lineSave.disabled=help.disabled=true;png=undefined;
  revision++;clearTimeout(timer);save.removeAttribute('href');save.setAttribute('aria-disabled','true');
@@ -218,13 +422,14 @@ async function render(){
  q('wait').textContent=T('กำลังสร้างภาพ…','製作中…','Preparing…');
  try{
   const img=await photo(w.large).catch(()=>photo(w.image));if(id!==revision)return;
-  const blob=await makePrayerCard({...w,prayer:message},img,zh,en,address,theme,{han:phrase,title,date,from,format,tint:state.daily?tint[today.getUTCDay()]:undefined,rawAddress:!personal});
+  const blob=await makePrayerCard({...w,prayer:message},img,zh,en,address,theme,{han:phrase,title,date,from,format,large,tint:tint[linkedDetails()],rawAddress:!personal});
   if(id!==revision)return;
   const next=URL.createObjectURL(blob),old=uri;uri=next;
   preview.src=next;preview.alt=[zh?w.cn:w.th,plain].join(' · ');preview.hidden=false;
   preview.style.aspectRatio=format==='story'?'9/16':format==='square'?'1':'4/5';
   if(old)URL.revokeObjectURL(old);
-  png=blob;lineSave.disabled=help.disabled=false;
+  png=blob;lineSave.disabled=help.disabled=lineButton.disabled=zoom.disabled=false;
+  updateEffects();remember();
   save.download='Putuo-'+isoDate(today)+'-'+w.no+'-'+theme+'-'+format+'.png';
   if(!embedded){save.href=next;save.removeAttribute('aria-disabled')}
   q('wait').textContent='';
@@ -236,7 +441,7 @@ async function render(){
    }
   }catch{ /* Some webviews expose the share API but disallow file checks. */ }
   tip(embedded?T('แตะ “บันทึกภาพ” แล้วกดค้างที่รูป','點「儲存圖片」後長按圖片','Tap Save image, then hold the picture.'):
-   T('ส่ง LINE ได้จากเมนูแชร์ หรือบันทึกภาพแล้วแนบในแชต','請從分享選單選 LINE，或儲存圖片後傳送。','Choose LINE in Share or attach the saved image.'));
+   T('แตะรูปเพื่อขยาย · ปัดซ้ายขวาเพื่อเปลี่ยนพร','點圖放大，左右換卡','Tap to enlarge · Swipe to change cards'));
  }catch{
   if(id!==revision)return;
   preview.hidden=true;q('wait').replaceChildren(button(T('ลองสร้างภาพอีกครั้ง','重試','Try again'),render));
@@ -275,8 +480,9 @@ function browse(){
   const pos=cat===11?[0,4,8,12,16,20,24,28,32,38][i-90]!:cat===10&&i>=87?20:0;
   choose(Number(cat),pos);state.poem=i;state.tone=0;
  }));
+ if(tab===4)greetings.forEach((v,i)=>add(v.title+' · '+v.text,()=>pick(i),groups[v.group]+' '+v.title+' '+v.text));
  if(tab===3)favourites.forEach(s=>add(themes[s.theme]+' · '+han[hanFor(s)]![0]+'\n'+greeting(s),()=>{
-  state={...s};input('use').checked=false;
+  state={...fresh(),...s};input('use').checked=false;
  }));
  const found=results.filter(v=>clean(v.text+' '+v.index).includes(needle));
  q('results').replaceChildren(...found.slice(0,limit).map(v=>button(v.text,()=>{
@@ -291,7 +497,12 @@ function showTab(i:number){
 }
 function move(delta:number,random=false){
  const cat=state.cat;
- if(state.poem>=0){
+ const oldTheme=state.theme,oldForm=state.form;
+ if(state.gid>=0){
+  const ids=groupIds(state.gid),i=ids.indexOf(state.gid),tone=state.tone;
+  pick(ids[(i+(random?1+Math.floor(Math.random()*(ids.length-1)):delta)+ids.length)%ids.length]!,false);
+  state.tone=tone===1?0:tone;
+ }else if(state.poem>=0){
   const ids=poems.flatMap(([k],i)=>k===cat?[i]:[]);
   const idx=ids.indexOf(state.poem);
   const n=ids[(idx+(random?1+Math.floor(Math.random()*(ids.length-1)):delta)+ids.length)%ids.length]!;
@@ -301,12 +512,17 @@ function move(delta:number,random=false){
   const count=cat===11?4:cat===10?20:verses[cat]!.length;
   const jump=random?1+Math.floor(Math.random()*(count-1)):delta;
   const pos=state.pos-state.pos%count+(state.pos+jump+count)%count;
-  const previous=greeting(state),{daily,word}=state;choose(cat,pos,false);state.daily=daily;state.word=cat===11&&pos>=36?-1:word;
+  const previous=greeting(state),{daily,word,birth}=state;choose(cat,pos,false);state.daily=daily;state.birth=birth;state.word=cat===11&&pos>=36?-1:word;
   if(state.tone===1&&greeting(state)===previous)state.tone=0;
+ }
+ if(random&&!input('lock').checked){
+  state.theme=(oldTheme+1+Math.floor(Math.random()*(keys.length-1)))%keys.length;
+  state.form=(oldForm+1+Math.floor(Math.random()*(forms.length-1)))%forms.length;
  }
  render();
 }
 function initialise(){
+ wireStudio();
  optionList('form',forms.map(w=>w.no+' · '+(zh?w.cn:w.th)+(w.art?T(' (ภาพประกอบ)',' (示意圖)',' (illustration)'):'')));
  optionList('tone',tones);optionList('to',roles);
  chips('cats',cats,i=>{manualCategory=true;choose(i,i===10&&isNight()?20:0);render();focusCard()});
@@ -323,7 +539,7 @@ function initialise(){
  });
  select('to').onchange=()=>{
   const role=select('to').selectedIndex;state.role=role;
-  if(role&&!manualCategory&&state.cat!==11&&state.cat!==9&&!state.thanks&&state.word<0&&state.poem<0&&!input('custom').value){
+  if(role&&state.gid===-1&&!manualCategory&&state.cat!==11&&state.cat!==9&&!state.thanks&&state.word<0&&state.poem<0&&!input('custom').value){
    const [cat,pos]=[[7,0],[4,5],[8,5],[0,21],[4,29],[6,11],[3,5],[7,18]][role]!;
    choose(cat!,pos!);
   }
@@ -337,7 +553,7 @@ function initialise(){
  input('use').onchange=()=>render();
  q('clear').onclick=()=>{q('draft').hidden=true;input('use').checked=false;for(const k of ['custom','recipient','sender'])input(k).value='';render()};
  q('today').onclick=()=>{resetDaily();focusCard()};
- q('pickday').onclick=()=>{resetDaily(true);focusCard()};
+ q('pickday').onclick=()=>{if(isThai)firstIn(0,today.getUTCDay());else{resetDaily(true);focusCard()}};
  q('back').onclick=()=>move(-1);q('next').onclick=()=>move(1);q('random').onclick=()=>move(1,true);
  q('more').onclick=()=>{limit+=12;browse()};
  input('search').oninput=()=>{limit=8;browse()};showTab(0);
@@ -355,6 +571,7 @@ function initialise(){
  };
  share.onclick=async()=>{
   if(!file||share.disabled)return;
+  send.close();
   const outgoing=file;
   try{await navigator.share({files:[file]})}catch(e){if(outgoing===file&&(e as Error)?.name!=='AbortError')showImage()}
  };
@@ -369,6 +586,7 @@ function initialise(){
  q('skip').onclick=reveal;
  q('flower').onclick=()=>{
   if(lotus.classList.contains('blooming'))return;
+  if(ring)ringBell();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){reveal();return}
   lotus.classList.add('blooming');flowerTimer=window.setTimeout(reveal,1400);
  };
@@ -380,14 +598,14 @@ function initialise(){
   input('date').checked=!!prefs.date;input('lock').checked=!!prefs.lock;
  }
  setupExport();
- if(restoreDesign()){render();focusCard()}
+ if(incoming()){render();if(q('arrival').hidden)focusCard()}
  else{
   resetDaily();
   if(prefs&&!prefs.lock&&keys[prefs.theme]){state.theme=prefs.theme;render()}
  }
  const refresh=()=>{
   const date=todayBangkok();
-  if(+date!==+today){today=date;setRecommendations();if(!input('custom').value&&!input('recipient').value&&!input('sender').value)resetDaily(state.daily)}
+  if(+date!==+today){today=date;setRecommendations();if(!manualCategory&&!state.lot&&!state.chant&&state.birth<0&&!input('custom').value&&!input('recipient').value&&!input('sender').value)resetDaily(state.daily)}
  };
  window.addEventListener('pageshow',refresh);setInterval(refresh,30000);
 }
