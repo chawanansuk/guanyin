@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {allPang,displayName} from '../lib/pang';
+import photos from '../data/photos.json';
+import meta from '../data/photo-meta.json';
+const all=await allPang();
+const tracks=[['','สงบเงียบ'],['practice-stream.mp3','สายน้ำ'],['long-putuo-sea.m4a','ทะเลผู่โถว'],['long-moon-water.m4a','จันทร์ในน้ำ'],['long-lotus-dawn.m4a','บัวยามเช้า']];
+---
+<BaseLayout title="ห้องพระของฉัน" description="เลือกภาพเจ้าแม่กวนอิมจาก 33 ปาง เลือกฉากและเสียง แล้วนั่งสงบใจหรือเริ่มสวดมนต์">
+ <article class="garden" id="sanctuary">
+  <header><p class="eyeline">ตำหนักผู่โถวเจ้าแม่กวนอิม</p><h1>ห้องพระของฉัน</h1></header>
+  <div class="columns">
+   <div id="room-view" data-scene="pond">
+    <div class="niche"><img id="room-image" width="480" height="640" src={'/images/pang/'+all[0]!.data.photo+'-480.webp'} alt={displayName(all[0]!)}/></div>
+    <h2 id="room-name" aria-live="polite">{displayName(all[0]!)}</h2>
+    <p id="room-art" hidden>ภาพประกอบ</p>
+    <p id="room-meaning">{all[0]!.data.essence}</p>
+    <a id="room-more" href={'/33-pang/'+all[0]!.data.slug}>อ่านความหมายและฟังคำบรรยาย</a>
+   </div>
+   <section class="panel">
+    <h2>จัดห้องพระ</h2>
+    <label>ปางที่ศรัทธา<select id="room-form">
+     {all.map(p=>{
+      const d=p.data,ws=photos.images[d.photo as keyof typeof photos.images].widths;
+      return <option value={d.slug} data-name={displayName(p)} data-meaning={d.essence} data-img={'/images/pang/'+d.photo+'-'+ws.at(-1)+'.webp'} data-art={meta.illustrations.includes(d.photo)?'1':'0'}>{d.order} · {displayName(p)}</option>
+     })}
+    </select></label>
+    <label>บรรยากาศ<select id="room-scene"><option value="pond">สระบัว</option><option value="peak">ภูเขายามเช้า</option><option value="moon">แสงจันทร์</option><option value="hall">ภายในตำหนัก</option></select></label>
+    <label>เสียงคลอ<select id="room-audio">{tracks.map(([url,label])=><option value={url}>{label}</option>)}</select></label>
+    <audio controls loop preload="none" hidden id="room-sound"></audio>
+    <output id="room-note" class="hint"></output>
+    <div class="actions"><a class="action wine" href="/chanting">สวดมนต์</a><a class="action jade" href="/ritual">ไหว้ตามลำดับ</a></div>
+    <button id="room-focus" aria-pressed="false">นั่งสงบใจ · ซ่อนตัวเลือก</button>
+   </section>
+  </div>
+ </article>
+</BaseLayout>
+<style>
+#room-view{isolation:isolate;position:relative;overflow:hidden;background:#103932;color:#fff2cd;text-align:center;border-radius:24px;padding:28px 20px 22px;box-shadow:0 10px 24px #30061921}
+#room-view:before,#room-view:after{content:"";position:absolute;inset:0;z-index:-2;background:url(/images/ritual/landscapes.webp) center center/auto 300% no-repeat}
+#room-view[data-scene=moon]:before{background-position:center bottom}
+#room-view[data-scene=peak]:before{background-position:center top}
+#room-view[data-scene=hall]:before{background:url(/images/pang/shrine-altar-960.webp) center/cover}
+#room-view:after{z-index:-1;background:linear-gradient(#14050a33,#0e09054a 42%,#100d12f5 90%)}
+.niche{width:min(80%,275px);margin:auto;border-radius:160px 160px 14px 14px;overflow:hidden;outline:1px solid #ffdc8d;outline-offset:5px;box-shadow:0 0 56px #ffd38b8a;background:#511624}
+.niche img{display:block;width:100%;height:auto;max-height:48vh;object-fit:contain}
+#room-view h2{margin:24px auto 8px;color:#ffdfa2}
+#room-more{display:inline-flex;align-items:center;min-height:46px;color:inherit}
+audio{width:100%}#room-focus{width:100%}
+#sanctuary.focus .panel>:not(#room-focus){display:none}
+#sanctuary.focus .columns{grid-template-columns:1fr;max-width:660px;margin:auto}
+#sanctuary.focus>header{display:none}
+</style>
+<script>
+ import {keyRoom,stored,remember} from '../lib/daily-life.mjs';
+ const byId=(id:string)=>document.getElementById('room-'+id)!;
+ const form=byId('form') as HTMLSelectElement,scene=byId('scene') as HTMLSelectElement,track=byId('audio') as HTMLSelectElement;
+ const sound=byId('sound') as HTMLAudioElement,image=byId('image') as HTMLImageElement,room=byId('view'),note=byId('note');
+ function update(save:boolean){
+  const item=form.selectedOptions[0]!;
+  image.alt=byId('name').textContent=item.dataset.name!;
+  byId('meaning').textContent=item.dataset.meaning||'';
+  byId('art').hidden=item.dataset.art!=='1';image.src=item.dataset.img!;
+  (byId('more') as HTMLAnchorElement).href='/33-pang/'+form.value;
+  room.dataset.scene=scene.value;
+  if((sound.dataset.file||'')!==track.value){
+   sound.pause();sound.dataset.file=track.value;
+   if(track.value)sound.src='/audio/'+track.value;else sound.removeAttribute('src');
+   sound.hidden=!track.value;sound.load()
+  }
+  const ok=!save||remember(keyRoom,[form.value,scene.value,track.value]);
+  note.textContent=ok?'จำตัวเลือกในเบราว์เซอร์นี้'+(track.value?' · แตะเล่นเมื่อต้องการฟัง':''):'เบราว์เซอร์ไม่อนุญาตให้จำตัวเลือก'
+ }
+ const config=stored(keyRoom);
+ [form,scene,track].forEach((select,i)=>{
+  if(Array.isArray(config)&&Array.from(select.options).some(o=>o.value===config[i]))select.value=config[i];
+  select.onchange=()=>update(true)
+ });
+ update(false);
+ sound.onerror=()=>{if(track.value)note.textContent='เล่นเสียงนี้ไม่ได้ ลองเลือกเสียงอื่น'};
+ byId('focus').onclick=()=>{
+  const focused=document.getElementById('sanctuary')!.classList.toggle('focus');
+  byId('focus').textContent=focused?'กลับไปจัดห้องพระ':'นั่งสงบใจ · ซ่อนตัวเลือก';
+  byId('focus').setAttribute('aria-pressed',String(focused));
+  room.scrollIntoView({block:'start'})
+ };
+ addEventListener('pagehide',()=>sound.pause())
+</script>

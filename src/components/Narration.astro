@@ -1,0 +1,50 @@
+---
+const {intro}=Astro.props;
+---
+<section class="story-reader" id="listen" data-intro={intro}>
+ <a href="#story">อ่านความหมายและเรื่องเล่า ↓</a>
+ <button id="story-play" hidden>ฟังคำบรรยาย</button>
+ <button id="story-stop" hidden>หยุดอ่าน</button>
+ <small id="story-info" aria-live="polite">เสียงอ่านภาษาไทยขึ้นอยู่กับการรองรับของอุปกรณ์</small>
+</section>
+<style>
+.story-reader{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0;scroll-margin-top:110px;padding:16px;background:var(--surface-2);border-radius:14px}
+.story-reader a{display:flex;align-items:center;min-height:46px}
+.story-reader small{flex-basis:100%}
+</style>
+<script>
+ const reader=document.getElementById('listen')!,play=document.getElementById('story-play')!,stop=document.getElementById('story-stop')!,info=document.getElementById('story-info')!;
+ const missing='อุปกรณ์นี้ยังไม่มีเสียงอ่านภาษาไทยในเครื่อง แตะอ่านเรื่องราวด้านบนได้เลย';
+ if('speechSynthesis' in window&&'SpeechSynthesisUtterance' in window){
+  const engine=speechSynthesis;
+  const voice=()=>engine.getVoices().find(v=>v.localService&&/^th(-|_|$)/i.test(v.lang));
+  function init(){play.hidden=!voice();if(stop.hidden)info.textContent=play.hidden?missing:'ใช้เสียงอ่านภาษาไทยในเครื่อง'}
+  engine.addEventListener?.('voiceschanged',init);init();
+  let run=0,part=0;
+  const sections=[reader.dataset.intro,...Array.from(document.querySelectorAll<HTMLElement>('#story .pang__story :is(h3,p,li:not(:has(p)))')).map(p=>p.innerText.trim())].filter(Boolean);
+  const pieces=sections.flatMap(p=>p!.match(/.{1,145}(?:\s+|$)|.{1,145}/gu)||[]);
+  function end(reset=false){
+   run++;if(!stop.hidden)engine.cancel();
+   if(reset)part=0;
+   stop.hidden=true;play.textContent=part?'ฟังต่อ':'ฟังคำบรรยาย';
+   info.textContent=part?'หยุดที่ช่วง '+(part+1):'ใช้เสียงอ่านภาษาไทยในเครื่อง'
+  }
+  play.onclick=()=>{
+   if(!stop.hidden){end();return}
+   const speaker=voice();if(!speaker)return init();
+   for(const a of document.querySelectorAll('audio'))a.pause();
+   const seq=++run;stop.hidden=false;play.textContent='พักเสียง';
+   function read(){
+    if(seq!==run)return;
+    if(part>=pieces.length){end(true);info.textContent='อ่านจบแล้ว';return}
+    info.textContent='กำลังอ่านช่วง '+(part+1)+' จาก '+pieces.length;
+    const msg=new SpeechSynthesisUtterance(pieces[part]);msg.lang='th-TH';msg.voice=speaker!;msg.rate=.9;
+    msg.onend=()=>{if(seq===run){part++;read()}};
+    msg.onerror=()=>{if(seq===run){end();info.textContent='เล่นเสียงไม่ได้ ลองแตะอีกครั้ง'}};
+    engine.speak(msg)
+   }
+   read()
+  };
+  stop.onclick=()=>end(true);addEventListener('pagehide',()=>end(true));document.addEventListener('play',()=>{if(!stop.hidden)end()},true)
+ }else info.textContent=missing;
+</script>

@@ -1,0 +1,30 @@
+---
+import {steps} from '../lib/daily-life.mjs';
+const {path}=Astro.props;
+const index=steps.findIndex(s=>'/'+s[0]===path);
+const next=steps[index+1];
+---
+{index>0&&<nav class="stepper" hidden aria-label="ไหว้ตามลำดับ" data-stepper={path}>
+ <progress value={index+1} max={steps.length}></progress>
+ <strong>{index+1} / 6 · {steps[index]![1]}</strong>
+ <a href={index===1?'/ritual':'/'+steps[index-1]![0]+'?ritual=1'}>‹ ย้อนกลับ</a>
+ {next&&<a class="wine" data-next-stage href={'/'+next[0]+'?ritual=1'}>ต่อไป · {next[1]} ›</a>}
+ <a href={path}>{next?'ออกจากลำดับ':'จบการไหว้'}</a>
+</nav>}
+<script>
+ const bar=document.querySelector<HTMLElement>('[data-stepper]');
+ if(bar&&new URLSearchParams(location.search).get('ritual')==='1'){
+  bar.hidden=false;
+  const path=bar.dataset.stepper!;
+  const target:Record<string,string>={'/offerings':'#offered','/lamp':'#lamp-tools','/chanting':'[data-finish] .practice-actions','/blessings':'.bl-preview','/metta':'#metta-tools'};
+  const spot=document.querySelector(target[path]!);
+  const link=bar.querySelector<HTMLAnchorElement>('[data-next-stage]');
+  if(link&&spot){
+   const btn=link.cloneNode(true) as HTMLAnchorElement;
+   btn.removeAttribute('data-next-stage');btn.className=path==='/chanting'?'practice-btn practice-btn--gold':'btn btn--wine';
+   spot.append(btn)
+  }else if(spot&&path==='/metta'){
+   const done=document.createElement('a');done.className='btn btn--wine';done.href='/my#lotus-calendar';done.textContent='จบการไหว้ · ดูปฏิทินความดี';spot.append(done)
+  }
+ }
+</script>

@@ -1,4 +1,5 @@
 import {statusAt} from './schedule.mjs';
+import {themes,paths} from './daily-life.mjs';
 import {intent,normalizeQuery as norm} from './visitor-search.mjs';
  (()=>{
  const box=document.querySelector('.finder'),input=box.querySelector('input'),hits=box.querySelector('#hits'),more=box.querySelector('#nextHits');
@@ -31,6 +32,20 @@ import {intent,normalizeQuery as norm} from './visitor-search.mjs';
  let missTimer;
  function update(){
   const {q,route,answer,topic}=intent(input.value,box.dataset.lang);
+  const related=box.querySelector('#topic-links');
+  if(related){
+   related.replaceChildren();
+   const add=(href,name)=>{const a=document.createElement('a');a.href=href;a.textContent=name;related.append(a)};
+   if(topic&&Object.hasOwn(themes,topic)){
+    add('/wish/'+topic,'ดูปางที่เกี่ยวข้อง');
+    add('/blessings#wish-'+topic,'เลือกการ์ดคำพร');
+    add('/chanting','สวดพระนาม');
+    add('/worship/prayers','อ่านบทสวด')
+   }else if(q){
+    for(const [path,name] of paths)if(norm(name).includes(q))add('/'+path,name)
+   }
+   related.hidden=!related.children.length
+  }
   quick.hidden=!answer;
   quick.querySelectorAll('[data-answer]').forEach(el=>el.hidden=el.dataset.answer!==answer);
   refresh();
@@ -47,13 +62,20 @@ import {intent,normalizeQuery as norm} from './visitor-search.mjs';
   }
   list=q?docs.map(d=>({d,s:score(d)})).filter(x=>x.s).sort((a,b)=>b.s-a.s).map(x=>x.d):[];
   clearTimeout(missTimer);
-  if(q && !list.length && !answer)missTimer=setTimeout(()=>document.dispatchEvent(new Event('putuo:no-results')),1200);
-  box.querySelector('[role=status]').textContent=!q?'':list.length?t('พบ ','結果 ','Results ')+list.length:t('ไม่พบผลลัพธ์ ลองใช้คำสั้นลงหรือเลือกหัวข้อด้านบน','找不到結果，請試試上方關鍵字','No results. Try a shorter term or a topic above.');
+  if(q && !list.length && !answer && (!related||related.hidden))missTimer=setTimeout(()=>document.dispatchEvent(new Event('putuo:no-results')),1200);
+  box.querySelector('[role=status]').textContent=!q?'':related&&!related.hidden&&!list.length?'กิจกรรมที่เกี่ยวข้อง':list.length?t('พบ ','結果 ','Results ')+list.length:t('ไม่พบผลลัพธ์ ลองใช้คำสั้นลงหรือเลือกหัวข้อด้านบน','找不到結果，請試試上方關鍵字','No results. Try a shorter term or a topic above.');
   offset=0;hits.replaceChildren();append()
  }
  input.addEventListener('input',update);
  input.addEventListener('keydown',e=>{if(e.key==='Enter')input.blur()});
  box.querySelectorAll('.topics button').forEach(btn=>btn.onclick=()=>{input.value=btn.textContent;update()});
  more.onclick=()=>{const index=offset;append();hits.children[index]?.focus()};
- window.addEventListener('pageshow',update);update()
+ function start(){
+  if(location.hash.startsWith('#find=')){
+   try{input.value=decodeURIComponent(location.hash.slice(6)).slice(0,90)}catch{}
+   history.replaceState(history.state,'',location.pathname+location.search)
+  }
+  update()
+ }
+ window.addEventListener('hashchange',start);window.addEventListener('pageshow',update);start()
 })();

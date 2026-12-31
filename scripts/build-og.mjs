@@ -216,7 +216,10 @@ for (const w of wishes) {
   og.pages[`/wish/${w.id}`] = `/og/wish-${w.id}.jpg`;
   made++;
 }
+const {invitations}=await import('../src/lib/daily-life.mjs');
 const PAGES = {
+  ...Object.fromEntries(invitations.map(([slug,title])=>['/'+slug,[title,'普陀觀音堂']])),
+  '/share':['ส่งให้คนที่คิดถึง','普陀觀音堂'],
   '/first-visit': ['มาครั้งแรก เตรียมอะไรบ้าง', '初次參拜指南'],
   '/walk': ['เดินไหว้เจ้าแม่กวนอิม', '依序參拜'],
   '/daily': ['บทสรรเสริญ 33 ปาง', '每日觀音'],
@@ -241,7 +244,15 @@ const PAGES = {
 };
 for (const [path, [th, zh]] of Object.entries(PAGES)) {
   const file = `page-${path.slice(1).replace(/\//g, '-')}.jpg`;
-  await render(card({ th, zh, py: '', footer: FOOT, photo: facadeUri }), file);
+  const idx=invitations.findIndex(([slug])=>'/'+slug===path);
+  const pictures=['shrine-altar','pang-01','pang-06','pang-12','pang-32','shrine-exterior'];
+  const key=pictures[idx%pictures.length];
+  let picture=facadeUri;
+  if(idx>=0&&photoW[key]){
+    const input=join(root,'public','images','pang',key+'-'+photoW[key].at(-1)+'.webp');
+    if(existsSync(input))picture='data:image/jpeg;base64,'+(await sharp(input).resize({width:850}).jpeg({quality:90}).toBuffer()).toString('base64');
+  }
+  await render(card({ th, zh, py: '', footer: FOOT, photo: picture,portrait:!!key?.startsWith('pang-') }), file);
   og.pages[path] = `/og/${file}`;
   made++;
 }

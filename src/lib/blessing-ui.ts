@@ -1,3 +1,4 @@
+import {themes as wishMap} from './daily-life.mjs';
 import {greetings,groups,occasionsTH} from './greeting-collection.mjs';
 import {animateCard,ringBell} from './blessing-effects';
 import {todayBangkok,isoDate} from './format';
@@ -236,11 +237,16 @@ function linkedDetails(){
 function incoming(){
  const key=location.hash.slice(1);
  const n=/^lot-([1-9]\d?|100)$/.exec(key);
- if(n&&guidance[Number(n[1])-1]){
+ if(isThai&&key.startsWith('wish-')&&Object.hasOwn(wishMap,key.slice(5))){
+  const cat=wishMap[key.slice(5) as keyof typeof wishMap];choose(cat,day()%verses[cat]!.length);manualCategory=true;
+ }else if(n&&guidance[Number(n[1])-1]){
   choose(7);state.lot=Number(n[1]);state.theme=4;state.word=76;
  }else if(key==='chant'){
   choose(7);state.chant=true;state.theme=6;state.word=68;
- }else if(isThai&&['newyear-2570','cny','morning','night'].includes(key)){
+ }else if(isThai&&(key==='morning'||key==='night')){
+  const dark=key==='night';choose(10,(dark?20:0)+day()%20);state.daily=true;
+  if(!input('lock').checked)state.theme=dark?2:0;
+ }else if(isThai&&['newyear-2570','cny'].includes(key)){
   const title=key==='newyear-2570'?occasionsTH[1]:key==='cny'?occasionsTH[2]:key==='morning'?'อรุณสวัสดิ์':'ราตรีสวัสดิ์';
   pick(greetings.findIndex(v=>v.title===title));
  }else if(!restoreDesign())return false;

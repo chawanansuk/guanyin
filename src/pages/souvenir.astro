@@ -1,0 +1,95 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {allPang,displayName} from '../lib/pang';
+import meta from '../data/photo-meta.json';
+import photos from '../data/photos.json';
+import {todayBangkok,isoDate} from '../lib/format';
+const all=await allPang();
+---
+<BaseLayout title="การ์ดที่ระลึกจากตำหนักผู่โถว" description="เก็บความทรงจำจากวันที่เดินทางมาไหว้ พร้อมภาพตำหนักและปางที่คุณเลือก">
+ <article class="garden">
+  <header><p class="eyeline">ความทรงจำจากผู่โถว</p><h1>การ์ดที่ระลึกหลังมาไหว้</h1></header>
+  <div class="columns">
+   <div id="print-view"><img hidden alt="ภาพที่ระลึก" width="1080" height="1350" id="memory-card" loading="eager"/></div>
+   <div class="panel">
+    <label>เลือกปาง<select id="memory-form">{all.map(p=>{
+      const d=p.data,ws=photos.images[d.photo as keyof typeof photos.images].widths;
+      return <option value={d.slug} data-src={'/images/pang/'+d.photo+'-'+ws.at(-1)+'.webp'} data-name={displayName(p)} data-art={meta.illustrations.includes(d.photo)?'1':'0'}>{d.order} · {displayName(p)}</option>
+    })}</select></label>
+    <label>วันที่มาไหว้<input id="memory-date" type="date" required value={isoDate(todayBangkok())}/></label>
+    <output id="memory-msg" role="status">กำลังจัดภาพ…</output>
+    <div class="actions">
+     <a class="action wine" hidden id="memory-save" download="Putuo-visit.png">บันทึกภาพ</a>
+     <button id="memory-share" hidden class="jade">แชร์รูปภาพ</button>
+     <button id="memory-retry" hidden>ลองอีกครั้ง</button>
+    </div>
+    <p class="hint">ใน LINE แตะรูปค้างไว้เพื่อบันทึก ภาพสร้างบนเครื่องของคุณ วันที่จะปรากฏบนการ์ดที่ส่ง</p>
+    <a href="/here">กลับไปดูผังตำหนัก</a>
+   </div>
+  </div>
+ </article>
+</BaseLayout>
+<style>
+#print-view{background:#3a111c;border-radius:22px;min-height:220px;padding:10px}
+#memory-card{width:100%;height:auto;display:block;border-radius:15px;-webkit-touch-callout:default;user-select:auto}
+</style>
+<script>
+ import {stored} from '../lib/daily-life.mjs';
+ import {bangkokDay} from '../lib/chant.mjs';
+ const el=(id:string)=>document.getElementById('memory-'+id)!;
+ const form=el('form') as HTMLSelectElement,when=el('date') as HTMLInputElement,msg=el('msg'),card=el('card') as HTMLImageElement,save=el('save') as HTMLAnchorElement,share=el('share'),retry=el('retry');
+ const last=stored('putuo:walk:1'),preferred=location.hash.slice(1)||last?.last;
+ if(Array.from(form.options).some(o=>o.value===preferred))form.value=preferred;
+ when.value=when.max=bangkokDay();
+ function dateOfVisit(){
+  const d=last?.dates?.[form.value];
+  when.value=typeof d==='string'&&/^20\d\d-\d\d-\d\d$/.test(d)&&d<=when.max?d:when.max;
+ }
+ dateOfVisit();
+ let job=0;
+ async function generate(){
+  const id=++job,option=form.selectedOptions[0]!,day=when.value;
+  save.hidden=share.hidden=retry.hidden=card.hidden=true;
+  if(!when.validity.valid||!day){msg.textContent='เลือกวันที่มาไหว้ไม่เกินวันนี้';return}
+  msg.textContent='กำลังจัดภาพ…';
+  try{
+   const facade=new Image(),pang=new Image();facade.src='/images/pang/shrine-exterior-1086.webp';pang.src=option.dataset.src!;
+   const font=getComputedStyle(document.querySelector('main h1')!).fontFamily;
+   const label=option.dataset.name!,date=new Date(day).toLocaleDateString('th-TH',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'});
+   await Promise.all([facade.decode(),pang.decode(),document.fonts.load('500 52px '+font,label+date+'ที่ระลึกจากตำหนักผู่โถวเจ้าแม่กวนอิม ขอให้กายใจสงบสุขทุกเส้นทาง').catch(()=>[])]);
+   if(job!==id)return;
+   const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+   const c=canvas.getContext('2d')!;c.fillStyle='#390e1c';c.fillRect(0,0,1080,1350);
+   c.drawImage(facade,0,0,1080,768);
+   const shade=c.createLinearGradient(0,180,0,1120);shade.addColorStop(0,'#390e1c00');shade.addColorStop(.61,'#390e1c');shade.addColorStop(1,'#631e2b');c.fillStyle=shade;c.fillRect(0,180,1080,1170);
+   c.strokeStyle='#dfbf7d';c.lineWidth=3;c.strokeRect(28,28,1024,1294);c.lineWidth=1;c.strokeRect(41,41,998,1268);
+   c.save();c.beginPath();c.arc(540,628,186,0,Math.PI*2);c.fillStyle='#711727';c.fill();c.clip();
+   const s=Math.min(362/pang.width,362/pang.height);
+   c.drawImage(pang,540-pang.width*s/2,628-pang.height*s/2,pang.width*s,pang.height*s);c.restore();
+   c.beginPath();c.arc(540,628,191,0,Math.PI*2);c.lineWidth=5;c.stroke();
+   c.textAlign='center';
+   function line(str:string,y:number,size:number,color='#ffe1a4'){
+    c.font='500 '+size+'px '+font;c.fillStyle=color;c.fillText(str,540,y,926)
+   }
+   line('ที่ระลึกจากตำหนักผู่โถวเจ้าแม่กวนอิม',894,48);
+   line(label,998,74,'#fff6e1');line(date+(option.dataset.art==='1'?' · ภาพประกอบ':''),1076,39);
+   c.fillRect(396,1123,288,2);
+   line('ขอให้กายใจสงบสุขในทุกเส้นทาง',1204,47,'#fff6e1');line('putuoguanyin.com',1284,31);
+   const png=canvas.toDataURL('image/png');
+   card.src=png;card.alt=label+' · '+date;await card.decode();
+   if(job!==id)return;
+   save.href=png;save.download='Putuo-'+day+'-'+form.value+'.png';save.hidden=/Line\/|; wv\)/i.test(navigator.userAgent);card.hidden=false;
+   msg.textContent='ภาพพร้อมแล้ว · 1080 × 1350 พิกเซล';
+   canvas.toBlob(blob=>{
+    if(!blob||job!==id||!navigator.canShare||!navigator.share)return;
+    try{
+     const files=[new File([blob],save.download,{type:'image/png'})];
+     if(navigator.canShare({files})){
+      share.hidden=false;share.onclick=async()=>{try{await navigator.share({files})}catch(e){if((e as Error).name!=='AbortError')msg.textContent='แตะภาพค้างเพื่อบันทึก แล้วแนบในแชต'}}
+     }
+    }catch{}
+   },'image/png')
+  }catch{if(id===job){msg.textContent='เตรียมภาพไม่ได้ ลองเลือกภาพอีกครั้ง';retry.hidden=false}}
+ }
+ form.onchange=()=>{dateOfVisit();generate()};when.onchange=generate;retry.onclick=generate;generate()
+</script>

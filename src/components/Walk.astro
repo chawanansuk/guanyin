@@ -50,6 +50,7 @@ const numberOf = (n:number|null) => String(n).padStart(2,'0');
       <Passport lang={lang} />
    <div data-content></div>
       <section class="finished" data-finished hidden>
+        {!zh&&<a class="btn btn--wine" href="/souvenir">ทำการ์ดที่ระลึกหลังมาไหว้</a>}
         <Lotus />
         <h2>{zh?'參拜完成':'ไหว้ครบทั้ง ' + stops.length + ' จุดแล้ว'}</h2>
         <p>{zh?'請向主尊行禮。':'ก่อนกลับ แวะกราบลาองค์ประธานได้ตามสะดวก'}</p>

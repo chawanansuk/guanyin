@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AltarMap from '../components/AltarMap.astro';
+import ShrineIcon from '../components/ShrineIcon.astro';
+import {allPang,isEnshrined,displayName} from '../lib/pang';
+import map from '../data/altar-map.json';
+const stops=(await allPang()).filter(p=>isEnshrined(p)&&p.data.shrine_point!=null).sort((a,b)=>a.data.shrine_point!-b.data.shrine_point!);
+const first=stops[0]!;
+---
+<BaseLayout title="ถึงตำหนักแล้ว" description="เปิดผังแท่นเจ้าแม่กวนอิม เริ่มเดินไหว้ตามลำดับ ดูบทสวด และเก็บภาพที่ระลึก">
+ <article class="garden">
+  <header><ShrineIcon name="pin"/><h1>ถึงตำหนักแล้ว</h1><p>เริ่มที่ป้าย {displayName(first)} · <span class="han" lang="zh-Hant">{first.data.name_zh}</span></p></header>
+  <nav class="actions" aria-label="เมื่อถึงตำหนัก">
+   <a class="action wine" href={'/walk#'+first.data.slug}>เริ่มเดินไหว้จากจุดแรก</a>
+   <a class="action jade" href="/walk" id="here-continue" hidden>เดินไหว้ต่อ</a>
+   <a class="action" href="/worship/prayers">เปิดบทสวด</a>
+   <a class="action" href="#altar">ดูผังแท่น</a>
+  </nav>
+  <div class="panel">
+   <p class="hint">ผังมีหมุดที่ตรวจสอบแล้ว {map.statues.length} จุด · เทียบชื่อจีนกับป้ายที่ฐานองค์พระก่อนกราบ</p>
+   <AltarMap lang="th"/>
+   <label>เลือกจุดจากรายชื่อ
+    <select id="here-select">{stops.map(p=><option value={p.data.slug}>{p.data.shrine_point} · {displayName(p)} · {p.data.name_zh}</option>)}</select>
+   </label>
+   <nav class="actions"><a class="action wine" id="here-walk" href={'/walk#'+first.data.slug}>เริ่มที่จุดนี้</a><a id="here-read" class="action" href={'/33-pang/'+first.data.slug}>เปิดเรื่องราวและฟังเสียง</a></nav>
+  </div>
+  <nav class="actions"><a class="action jade" href="/souvenir">ทำการ์ดที่ระลึก</a><a class="action" href="/33-pang">เปิดครบ 33 ปาง</a><a class="action" href="/qr">ป้าย QR</a></nav>
+ </article>
+</BaseLayout>
+<script>
+ import {stored} from '../lib/daily-life.mjs';
+ const sel=document.getElementById('here-select') as HTMLSelectElement;
+ function update(){
+  (document.getElementById('here-walk') as HTMLAnchorElement).href='/walk#'+sel.value;
+  (document.getElementById('here-read') as HTMLAnchorElement).href='/33-pang/'+sel.value
+ }
+ function load(){
+  const last=stored('putuo:walk:1')?.last;
+  const has=Array.from(sel.options).some(opt=>opt.value===last);
+  if(has)sel.value=last;
+  document.getElementById('here-continue')!.hidden=!has;update()
+ }
+ sel.onchange=update;load();addEventListener('pageshow',load)
+</script>

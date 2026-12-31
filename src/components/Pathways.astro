@@ -1,0 +1,71 @@
+---
+import ShrineIcon from './ShrineIcon.astro';
+import {paths} from '../lib/daily-life.mjs';
+---
+<section class="pathways">
+ <a id="time-card" href="/blessings"><span><strong>พรวันนี้</strong><small></small></span><span>เปิดการ์ด ›</span></a>
+ <div class="pinned" aria-label="ทางลัดของฉัน">
+ {paths.map(([url,name,icon],i)=><a hidden={i>=4} href={'/'+url} data-pin={url}><ShrineIcon name={icon}/>{name}</a>)}
+ </div>
+ <details id="pin-editor"><summary>เลือกทางลัดของฉัน</summary>
+  <p>เลือกได้ 1–4 รายการ ตามลำดับที่แตะ</p>
+  <div>{paths.map(([url,name])=><label><input type="checkbox" value={url}/>{name}</label>)}</div>
+  <button id="pin-reset">คืนค่าเริ่มต้น</button> <button id="pin-save">บันทึกทางลัด</button>
+ </details>
+ <output id="pin-status"></output>
+</section>
+<script>
+ import {stored,remember,keyPins,pins,dayPart,festival} from '../lib/daily-life.mjs';
+ import {bangkokDay} from '../lib/chant.mjs';
+ const block=document.querySelector<HTMLElement>('.pathways')!,hero=document.documentElement;
+ const input=Array.from(block.querySelectorAll('input')),editor=block.querySelector('details')!,out=block.querySelector('output')!;
+ let items:string[]=[];
+ function draw(){
+  for(const box of input){box.checked=items.includes(box.value);box.disabled=!box.checked&&items.length>=4}
+  for(const a of block.querySelectorAll<HTMLElement>('[data-pin]')){
+   const i=items.indexOf(a.dataset.pin!);a.hidden=i<0
+  }
+  const nav=block.querySelector('.pinned')!;
+  for(const slug of items)nav.append(block.querySelector('[data-pin="'+slug+'"]')!)
+ }
+ function sync(){items=pins(stored(keyPins));draw()}
+ sync();addEventListener('pageshow',sync);addEventListener('storage',e=>{if(e.key===keyPins)sync()});
+ input.forEach(b=>b.onchange=()=>{items=items.filter(k=>k!==b.value);if(b.checked)items.push(b.value);draw()});
+ document.getElementById('pin-reset')!.onclick=()=>{items=pins(null);draw()};
+ document.getElementById('pin-save')!.onclick=()=>{
+  if(!items.length){out.textContent='เลือกอย่างน้อย 1 รายการ';return}
+  out.textContent=remember(keyPins,items)?'บันทึกทางลัดในเครื่องนี้แล้ว':'ใช้ทางลัดได้เฉพาะหน้านี้ เพราะเบราว์เซอร์ปิดการบันทึก';
+  editor.open=false
+ };
+ editor.ontoggle=()=>{if(editor.open){out.textContent='';sync()}else if(!out.textContent)sync()};
+ const timeCard=block.querySelector<HTMLAnchorElement>('#time-card')!;
+ const dates=JSON.parse(hero.dataset.dates!);
+ function refresh(){
+  const part=dayPart(),kind=festival(bangkokDay(),dates);
+  hero.dataset.festival=kind;
+  timeCard.dataset.period=part;
+  const names:Record<string,string>={newyear:'ตรุษจีน',lotus:'วันสำคัญเจ้าแม่กวนอิม',veg:'เทศกาลกินเจ'};
+  const [title,msg]=part==='morning'?['พรยามเช้า','ขอให้เช้านี้เริ่มด้วยใจที่เบาสบาย']:part==='night'?['พรก่อนนอน','ขอให้คืนนี้ได้วางความกังวลและหลับสบาย']:['พรระหว่างวัน','ขอให้มีแรงใจสำหรับทุกเรื่องที่ตั้งใจ'];
+  timeCard.querySelector('strong')!.textContent=names[kind]||title;
+  timeCard.querySelector('small')!.textContent=msg;
+  timeCard.href='/blessings'+(kind||part==='day'?'':'#'+part)
+ }
+ refresh();addEventListener('pageshow',refresh);setInterval(refresh,60000)
+</script>
+<style>
+.pathways{margin:8px auto 18px}
+#time-card{display:flex;gap:10px;justify-content:space-between;align-items:center;text-align:left;padding:20px;border-radius:20px;color:#fff5dc;background:linear-gradient(95deg,#072d2cf5,#10302b80),url(/images/ritual/landscapes.webp) center 50%/cover;text-decoration:none}
+#time-card[data-period=morning]{background:linear-gradient(95deg,#682218,#71272770),url(/images/ritual/landscapes.webp) center top/cover}
+#time-card[data-period=night]{background:linear-gradient(95deg,#121f3e,#14203e85),url(/images/ritual/landscapes.webp) center bottom/cover}
+#time-card strong{display:block;font:500 1.38em/1.6 var(--display);color:#ffe2a8}
+#time-card small{font-size:.95em}#time-card span+span{flex:none}
+.pinned,#pin-editor div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.pinned a{display:flex;align-items:center;justify-content:center;gap:8px;flex-direction:column;line-height:1.45;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 5px;text-decoration:none;font-weight:500;color:var(--lacquer-deep)}
+.pinned a :global(svg){color:var(--gold)}
+summary,button,label{min-height:46px;padding:10px;cursor:pointer}summary{color:var(--lacquer-deep)}
+label{display:flex;align-items:center;gap:8px;text-align:start;line-height:1.4}
+input{width:20px;height:20px;flex:none;accent-color:#164c47}
+button{background:var(--surface);color:inherit;border-radius:14px;border:1px solid var(--line);font:inherit}
+#pin-save{background:#164c47;color:white}
+@media(max-width:650px){.pinned,#pin-editor div{grid-template-columns:1fr 1fr}.pinned a{flex-direction:row;font-size:16px}label{font-size:16px;padding:5px}#time-card{padding:14px}}
+</style>

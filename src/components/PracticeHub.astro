@@ -1,40 +1,41 @@
 ---
 import DailyLink from './DailyLink.astro';
-const paths={
- lamp:'M18 20C7 15 20 7 18 3C24 9 27 16 18 20ZM4 18Q18 24 32 18Q29 30 18 29Q7 30 4 18ZM18 29V33M11 33H25',
- lot:'M7 13H29L26 32H10ZM11 13L7 5M15 13L14 3M20 13L22 4M24 13L29 6M18 18L22 22L18 26L14 22Z',
- heart:'M18 30C9 24 3 18 3 11C3 4 12 1 18 9C24 1 33 4 33 11C33 18 27 24 18 30ZM12 16L16 20L24 12',
- lotus:'M18 28Q5 18 18 4Q31 18 18 28ZM18 28Q6 28 4 13Q9 13 12 17M18 28Q30 28 32 13Q27 13 24 17M3 23Q7 31 18 31Q29 31 33 23',
- book:'M18 9Q11 4 3 6V28Q11 26 18 31Q25 26 33 28V6Q25 4 18 9V31M8 13L13 14M23 14L28 13',
- moon:'M27 24A14 14 0 0 1 12 4A14.5 14.5 0 1 0 32 22ZM25 4L27 10L33 12L27 14L25 20L23 14L17 12L23 10Z',
- beads:'M18 5a12 12 0 1 0 .1 0M18 29V34M14 34H22',
-
-};
+import Pathways from './Pathways.astro';
+import ShrineIcon from './ShrineIcon.astro';
 const links=[
- ['daily-siamsi','เซียมซีประจำวัน','เปิดใบข้อคิด','lot'],
+ ['daily-siamsi','เซียมซีประจำวัน','เปิดใบข้อคิด','lots'],
  ['kindness','ความดี 21 วัน','สะสมวันละข้อ','heart'],
  ['lamp','จุดประทีป','ตั้งจิตอธิษฐาน','lamp'],
  ['offerings','ถวายดอกบัว','จุดธูปออนไลน์','lotus'],
- ['chanting','สวดมนต์','เริ่ม 3 จบ','book'],
- ['metta','แผ่เมตตา','ส่งความปรารถนาดี','lotus'],
- ['night','ก่อนนอน','ฟังเสียงและตั้งปิด','moon'],
+ ['chanting','สวดมนต์','เลือกรอบสวด','book'],
+ ['metta','แผ่เมตตา','ส่งความปรารถนาดี','heart'],
+ ['night','ก่อนนอน','ฟังเสียงและตั้งเวลา','moon'],
  ['merit','สมุดสะสมบุญ','ย้อนดูสิ่งดี ๆ','book']
 ] as const;
 ---
 <section class="hub wrap" id="practice" aria-labelledby="practice-title">
  <div class="intro"><span></span><h2 id="practice-title">วันนี้ที่ผู่โถว</h2><span></span></div>
  <nav data-continue hidden aria-label="ทำต่อจากครั้งก่อน"></nav>
+ <Pathways/>
  <DailyLink zh={false} compact/>
  <nav aria-label="กิจกรรมออนไลน์" class="tiles">
   {links.map(([slug,name,desc,icon])=><a href={'/'+slug}>
-   <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width={1.65} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={paths[icon]}/></svg>
+   <ShrineIcon name={icon}/>
    <strong>{name}</strong><small>{desc}</small>
   </a>)}
  </nav>
+ <button id="show-activities" aria-expanded="false">แสดงกิจกรรมทั้งหมด</button>
  <details><summary>กิจกรรมอื่น ๆ · ลูกประคำ · ฟังเสียงสวด</summary><nav class="rest" aria-label="ห้องสวดมนต์และกิจกรรมอื่น">
   <a href="/beads">นับลูกประคำ</a><a href="/chanting#voice">ฟังเสียงสวดผู้หญิง</a><a href="/meditation">นั่งภาวนา</a><a href="/wallpapers">วอลเปเปอร์ 33 ปาง</a><a href="/prayer-journal">สมุดอธิษฐาน</a><a href="/jiaobei">ปัวะโปย</a>
  </nav></details>
 </section>
+<script>
+ const toggle=document.getElementById('show-activities')!;
+ toggle.onclick=()=>{
+  const open=document.documentElement.toggleAttribute('data-show-all');
+  toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'แสดงเฉพาะกิจกรรมหลัก':'แสดงกิจกรรมทั้งหมด'
+ }
+</script>
 <style>
 .hub{max-width:930px;margin:18px auto 30px;text-align:center;scroll-margin-top:90px}
 .intro{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:18px}
@@ -42,16 +43,16 @@ const links=[
 .intro h2{font-size:clamp(21px,4.4vw,30px);color:var(--lacquer-deep);margin:0}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .tiles a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:17px 6px;text-decoration:none;border-radius:18px;color:var(--lacquer-deep);background:var(--surface);border:1px solid #b9995e9c;line-height:1.5;box-shadow:0 4px 14px #4918090a}
-.tiles svg{height:34px;width:34px;margin-bottom:4px;color:#aa7636}
+.tiles :global(.shrine-icon){height:34px;width:34px;margin-bottom:4px;color:#aa7636}
 .tiles a:nth-child(-n+2){background:linear-gradient(127deg,#842335,#551423);color:#fff2d4;outline:1px solid #ffcd7466;outline-offset:-5px}
 .tiles a:nth-child(2),.tiles a:nth-child(7){background:linear-gradient(132deg,#19534b,#092d38);color:#fff3d4}
 .tiles a:nth-child(7){background:linear-gradient(132deg,#304467,#151f38)}
-.tiles a:nth-child(-n+2) svg,.tiles a:nth-child(7) svg{color:#f9d697}
+.tiles a:nth-child(-n+2) :global(.shrine-icon),.tiles a:nth-child(7) :global(.shrine-icon){color:#f9d697}
 .tiles small{font-size:.88em}
 .rest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:16px;gap:6px 12px}
 .rest a{display:grid;align-items:center;min-height:48px;color:var(--lacquer-deep);border-bottom:1px solid #c6a8716b;text-decoration:none;line-height:1.45}
 .hub a:hover{text-decoration:underline}
-@media(max-width:650px){.tiles,.rest{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hub a{font-size:clamp(15px,4.2vw,18px)}.tiles a{padding:13px 4px;gap:2px}.tiles svg{width:28px;height:28px}}
+@media(max-width:650px){.tiles,.rest{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hub a{font-size:clamp(15px,4.2vw,18px)}.tiles a{padding:13px 4px;gap:2px}.tiles :global(.shrine-icon){width:28px;height:28px}}
 summary{cursor:pointer;padding:13px;color:var(--lacquer-deep)}
 .tiles a:nth-child(-n+2){outline:none}
 .tiles a:nth-child(1),.tiles a:nth-child(2){grid-column:span 2;flex-direction:row;gap:12px;flex-wrap:wrap}

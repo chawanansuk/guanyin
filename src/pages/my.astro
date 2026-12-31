@@ -1,0 +1,122 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ShrineIcon from '../components/ShrineIcon.astro';
+import {allPang,displayName} from '../lib/pang';
+const list=await allPang();
+---
+<BaseLayout title="ของฉันและปฏิทินความดี" description="รวมปางโปรด แบบการ์ดที่เก็บไว้ ใบเซียมซี และบันทึกการสวดของคุณในเบราว์เซอร์นี้" noindex>
+ <article class="garden" id="my-space">
+  <header><ShrineIcon name="book"/><h1>ของฉัน</h1>
+   <p>ข้อมูลอยู่ในเบราว์เซอร์นี้ หากเปลี่ยนเครื่องหรือเปิดจาก LINE อาจเห็นรายการต่างกัน</p>
+   <a href="/privacy">จัดการข้อมูลในเครื่อง</a>
+  </header>
+  <output id="my-note" role="status"></output>
+  <div class="columns">
+   <section class="panel">
+    <h2>ปางโปรด</h2>
+    <div id="kept">{list.map(p=><a data-id={p.data.slug} href={'/33-pang/'+p.data.slug} hidden><img width="48" height="58" loading="lazy" src={'/images/pang/'+p.data.photo+'-480.webp'} alt=""/>{displayName(p)}</a>)}</div>
+    <p id="no-pang">แตะที่คั่นข้างภาพเพื่อบันทึกปางที่ศรัทธา</p>
+    <a href="/33-pang">เลือกปาง ›</a>
+   </section>
+   <section class="panel">
+    <h2>การ์ดและการภาวนา</h2>
+    <a class="row" href="/blessings#saved">การ์ดโปรด <b id="card-total"></b></a>
+    <a class="row" href="/chanting">สวดมนต์ <b id="chant-total"></b></a>
+    <a class="row" href="/meditation">นั่งภาวนา <b id="sit-total"></b></a>
+    <p class="hint">รวมผลจากบันทึกการฝึกสูงสุด 60 วันที่เก็บไว้ในเครื่อง</p>
+    <a class="row" href="/sanctuary">ห้องพระของฉัน ›</a>
+   </section>
+  </div>
+  <section class="panel" id="lotus-calendar">
+    <h2>ปฏิทินความดี</h2>
+    <p>ดอกบัวแทนวันที่ได้บันทึกเรื่องดี ๆ สวดมนต์ หรือนั่งภาวนา แตะวันที่เพื่ออ่านสิ่งที่ทำ</p>
+    <div class="actions"><button id="prev-month" aria-label="เดือนก่อน">‹</button><strong id="month-label" aria-live="polite"></strong><button id="next-month" aria-label="เดือนถัดไป">›</button></div>
+    <div id="week">{['อา','จ','อ','พ','พฤ','ศ','ส'].map(d=><span>{d}</span>)}</div>
+    <div id="month-days"></div>
+    <template id="bloom-icon"><ShrineIcon name="lotus"/></template>
+    <output id="day-detail" aria-live="polite"></output>
+    <div class="actions"><a class="action jade" href="/merit">เปิดสมุดสะสมบุญ</a><a class="action" href="/kindness">ความดีวันนี้</a></div>
+  </section>
+  <div class="columns">
+   <section class="panel"><h2>เซียมซีรอบ 7 วัน</h2><div id="mine-lots"></div><a href="/siamsi">หน้าเขย่าติ้ว ›</a></section>
+   <section class="panel"><h2>ข้อคิดประจำวัน</h2><div id="mine-daily"></div><a href="/daily-siamsi">เปิดใบวันนี้ ›</a></section>
+  </div>
+ </article>
+</BaseLayout>
+<style>
+#kept a,.row{display:flex;gap:10px;align-items:center;text-decoration:none;min-height:48px;padding-block:7px;border-bottom:1px solid var(--line)}
+#kept img{object-fit:cover;border-radius:8px}#kept{margin-bottom:12px}.row b{margin-left:auto}
+#lotus-calendar{scroll-margin-top:90px;text-align:center}
+#week,#month-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#week span{font-size:.9em;padding:6px 0;color:var(--ink-2)}
+#month-days :global(button){font-size:1rem;display:grid;justify-items:center;gap:1px;line-height:1.3;padding:4px 0;min-height:58px;border:1px solid transparent;border-radius:10px;background:var(--surface-2);color:var(--ink)}
+#month-days :global(button[aria-current]){border-color:var(--lacquer)}
+#month-days :global(button[aria-pressed=true]){background:#164c47;color:white}
+#month-days :global(svg){color:var(--lacquer);width:23px;height:23px}
+#month-days :global([aria-pressed=true] svg){color:#ffdb96}
+#day-detail{margin-top:12px;padding:12px;background:var(--surface-2);border-radius:12px}
+#mine-lots :global(a),#mine-daily :global(a){display:block;padding:10px 0;line-height:1.55}
+@media(max-width:440px){#lotus-calendar{padding:12px 6px}#month-days{gap:3px}}
+</style>
+<script>
+ import {bangkokDay,readLog} from '../lib/chant.mjs';
+ import {readMerit} from '../lib/merit.mjs';
+ import {lotDays,dailyIndex} from '../lib/quiet.mjs';
+ import {loadHistory} from '../lib/siamsi.mjs';
+ import {stored,monthCells} from '../lib/daily-life.mjs';
+ const el=(k:string)=>document.getElementById(k)!;
+ const dateText=(d:string)=>new Date(d).toLocaleDateString('th-TH',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
+ const btn=(k:string)=>el(k) as HTMLButtonElement;
+ let today=bangkokDay(),focus=today;
+ let month=new Date(today.slice(0,7)+'-01T00:00:00Z');
+ let records=new Map<string,string[]>();
+ function calendar(){
+  const days=monthCells(month.getUTCFullYear(),month.getUTCMonth());
+  el('month-label').textContent=month.toLocaleDateString('th-TH',{timeZone:'UTC',month:'long',year:'numeric'});
+  btn('next-month').disabled=days.includes(today);
+  if(!days.includes(focus))focus=days.includes(today)?today:days.find(d=>records.has(d))||days[0]!;
+  const container=el('month-days');container.replaceChildren();
+  const select=(day:string)=>{
+   focus=day;
+   for(const b of container.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.day===day));
+   el('day-detail').textContent=dateText(day)+' · '+(records.get(day)?.join(' · ')||'ยังไม่มีรายการ')
+  };
+  days.forEach((day,i)=>{
+   const b=document.createElement('button');b.dataset.day=day;b.disabled=day>today;
+   if(!i)b.style.gridColumnStart=String(month.getUTCDay()+1);
+   if(day===today)b.setAttribute('aria-current','date');
+   b.textContent=String(i+1);b.setAttribute('aria-label',dateText(day)+(records.has(day)?' มีบันทึก':''));
+   if(records.has(day))b.append((el('bloom-icon') as HTMLTemplateElement).content.cloneNode(true));
+   b.onclick=()=>select(day);container.append(b)
+  });select(focus)
+ }
+ btn('prev-month').onclick=()=>{month.setUTCMonth(month.getUTCMonth()-1);calendar()};
+ btn('next-month').onclick=()=>{month.setUTCMonth(month.getUTCMonth()+1);calendar()};
+ function render(){
+  today=bangkokDay();records=new Map();el('my-note').textContent='';
+  const note=()=>{el('my-note').textContent='อ่านข้อมูลบางส่วนไม่ได้ โปรดตรวจการอนุญาตเก็บข้อมูลในเบราว์เซอร์'};
+  const ids=stored('putuo:saved:1'),cards=stored('putuo:bless:saved');
+  for(const a of el('kept').querySelectorAll('a'))a.hidden=!Array.isArray(ids)||!ids.includes(a.dataset.id);
+  el('no-pang').hidden=!!el('kept').querySelector('a:not([hidden])');
+  el('card-total').textContent=(Array.isArray(cards)?cards.length:0)+' ใบ ›';
+  let chant=0,sit=0;
+  try{
+   for(const [day,r] of Object.entries(readLog(localStorage))){
+    const values=[];if(r.chant)values.push('สวด '+r.chant+' จบ');if(r.sit)values.push('ภาวนา '+r.sit+' นาที');
+    chant+=r.chant;sit+=r.sit;if(values.length)records.set(day,values)
+   }
+   for(const row of readMerit())records.set(row.day,[...records.get(row.day)||[],row.kind])
+  }catch{note()}
+  el('chant-total').textContent=chant+' จบ ›';el('sit-total').textContent=sit+' นาที ›';calendar();
+  function show(id:string,rows:{day:string;n:number}[]){
+   const area=el(id);area.replaceChildren();
+   for(const {day,n} of rows){
+    const a=document.createElement('a');a.href='/siamsi/'+n;a.textContent=dateText(day)+' · ใบที่ '+n+' ›';area.append(a)
+   }
+   if(!rows.length)area.textContent='ยังไม่มีใบที่เปิดในเครื่องนี้'
+  }
+  try{show('mine-lots',loadHistory(localStorage,Array.from({length:100},(_,i)=>i+1)));
+   show('mine-daily',lotDays(localStorage).map((day:string)=>({day,n:dailyIndex(day)+1})))}catch{note()}
+ }
+ render();addEventListener('pageshow',render);addEventListener('storage',render);
+</script>

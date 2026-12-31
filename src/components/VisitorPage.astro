@@ -65,6 +65,11 @@ const plans=[
    <label><input type="checkbox" value="putuo:beads:1"/> {t('ลูกประคำที่กำลังนับ','Bead counter','Bead counter')}</label>
    <label><input type="checkbox" value="putuo:merit:1"/> {t('สมุดสะสมบุญและภารกิจ 21 วัน','Merit journal','Merit journal')}</label>
    <label><input type="checkbox" value="putuo:practice-log:1"/> {t('บันทึกการสวดและภาวนา','誦念與靜坐記錄','Chanting and meditation log')}</label>
+   <label><input type="checkbox" value="siamsi:history"/> {t('ประวัติการเขย่าติ้ว','靈籤記錄','Lot history')}</label>
+   <label><input type="checkbox" value="putuo:bless:saved"/> {t('แบบการ์ดที่เก็บไว้','祈願記錄','Saved cards')}</label>
+   <label><input type="checkbox" value="putuo:bless:recent-th putuo:bless:recent-zh putuo:bless:recent-en"/> {t('การ์ดล่าสุดทุกภาษา','祈願記錄 (TH / EN / 中文)','Recent cards in all languages')}</label>
+   <label><input type="checkbox" value="putuo:bless:large putuo:bless:style putuo:bless:bell putuo:chant-options:1"/> {t('การตั้งค่าการ์ดและการสวด','祈願與讚誦設定','Card and chant settings')}</label>
+   <label><input type="checkbox" value="putuo:shortcuts:1 putuo:room:1"/> {t('ทางลัดและห้องพระของฉัน','快速連結設定','Shortcuts and personal shrine')}</label>
    <button class="btn btn--wine" disabled>{t('ลบรายการที่เลือก','刪除所選','Clear selected items')}</button>
    <output aria-live="polite" data-ok={t('ลบแล้ว','已刪除','Cleared')} data-error={t('เบราว์เซอร์ไม่อนุญาต','無法刪除','Storage unavailable')}></output>
   </form>
@@ -114,7 +119,7 @@ if(form){
  const picked=()=>Array.from(form.querySelectorAll<HTMLInputElement>('input:checked'));
  form.onchange=()=>{form.querySelector('button')!.disabled=!picked().length};
  form.onsubmit=e=>{e.preventDefault();const out=form.querySelector('output')!;
- try{for(const i of picked())localStorage.removeItem(i.value);out.textContent=out.dataset.ok!;form.reset();form.querySelector('button')!.disabled=true}
+ try{for(const i of picked())for(const key of i.value.split(' '))localStorage.removeItem(key);out.textContent=out.dataset.ok!;form.reset();form.querySelector('button')!.disabled=true}
  catch{out.textContent=out.dataset.error!}}
 }
 </script>

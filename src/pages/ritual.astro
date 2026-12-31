@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ShrineIcon from '../components/ShrineIcon.astro';
+import {steps} from '../lib/daily-life.mjs';
+---
+<BaseLayout title="ไหว้เจ้าแม่กวนอิมออนไลน์" description="ตั้งจิต ถวายดอกบัว จุดประทีป สวดมนต์ รับพร และแผ่เมตตาทีละขั้นตามเวลาที่สะดวก">
+ <article class="garden">
+  <header><ShrineIcon name="lotus"/><h1>ไหว้เจ้าแม่กวนอิมออนไลน์</h1><p>ทำทีละขั้นตามที่สะดวก ข้ามขั้นหรือหยุดได้ทุกเมื่อ</p></header>
+  <section class="altar-start">
+   <h2>ตั้งจิต</h2><p>วางเรื่องที่ค้างไว้สักครู่<br/>หายใจเข้าออกช้า ๆ ระลึกถึงพระเมตตา<br/>แล้วตั้งความปรารถนาดีในใจ</p>
+   <a class="action wine" href="/offerings?ritual=1">ตั้งจิตแล้ว · ถวายดอกบัว ›</a>
+  </section>
+  <nav class="actions" aria-label="เลือกขั้นตอน">{steps.map(([slug,label],i)=><a class="action" aria-current={i===0?'step':undefined} href={i?'/'+slug+'?ritual=1':'/ritual'}>{i+1} · {label}</a>)}</nav>
+  <p class="hint">ชุดนี้เป็นแนวทางภาวนาออนไลน์ ผู้มาไหว้ที่ตำหนักดู <a href="/here">ผังและลำดับจุดไหว้จริง</a> ได้ที่นี่</p>
+ </article>
+</BaseLayout>
+<style>
+.altar-start{text-align:center;padding:clamp(155px,36vw,340px) 14px 32px;background:linear-gradient(transparent 5%,#280d1bc9 51%,#1c0b18 90%),url(/images/pang/shrine-altar-960.webp) center 31%/cover;color:#fff4dc;border-radius:24px}
+.altar-start h2{color:#ffdf9e;font-size:2em}
+.altar-start p{font:400 1.16em/1.8 var(--display);margin:10px auto 24px}
+.altar-start .wine{border-color:#f3d094}
+</style>

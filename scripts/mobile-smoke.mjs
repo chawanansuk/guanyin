@@ -2,7 +2,7 @@
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {spawn,execFileSync} from 'node:child_process';
-execFileSync(process.execPath,['--experimental-strip-types','--test','tests/quiet.test.mjs','tests/shrine.test.mjs','tests/chant.test.mjs','tests/siamsi.test.mjs','tests/siamsi-text.test.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['--experimental-strip-types','--test','tests/daily-life.test.mjs','tests/quiet.test.mjs','tests/shrine.test.mjs','tests/chant.test.mjs','tests/siamsi.test.mjs','tests/siamsi-text.test.mjs'],{stdio:'inherit'});
 const {promise,resolve,reject}=Promise.withResolvers();
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -19,7 +19,7 @@ for(let i=0;i<8;i++){
  if(i<7&&greetings.filter(x=>x.day===i).length!==30)throw Error('Weekday '+i);
 }
 console.log('Checked 910 greeting cards and 465 original wishes and poems');
-const pages=['index','zh','blessings','en/blessings','zh/blessings','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal','merit','offerings','stats','wallpapers','lamp','beads','metta','night','kindness','daily-siamsi'];
+const pages=['index','zh','blessings','en/blessings','zh/blessings','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal','merit','offerings','stats','wallpapers','lamp','beads','metta','night','kindness','daily-siamsi','my','here','qr','share','souvenir','sanctuary','ritual','search'];
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
  if(path==='/result'){res.end('ok');resolve(req.url);return}
@@ -34,6 +34,22 @@ const server=createServer((req,res)=>{
       const page=path=>frames.find(f=>f.getAttribute('src')==='/'+path+'.html').contentDocument;
       const expect=(ok,label)=>{if(!ok)throw Error(label)};
       try {
+       const codes=[...page('qr').querySelectorAll('.code')];
+       expect(codes.length===33&&new Set(codes.map(a=>a.pathname)).size===33&&codes.every(a=>a.querySelector('svg')&&a.hash==='#listen'),'33 QR codes');
+       expect(page('here').querySelector('#here-walk')&&page('here').querySelector('#altar'),'visitor map');
+       const room=page('sanctuary'),focus=room.querySelector('#room-focus');
+       expect(room.querySelector('#room-form').options.length===33,'33 forms in sanctuary');
+       focus.click();expect(focus.getAttribute('aria-pressed')==='true','focus mode');focus.click();
+       const kind=page('share').querySelector('#share-kind');
+       kind.value='lamp';kind.dispatchEvent(new Event('change'));
+       expect(decodeURIComponent(page('share').querySelector('#invite-line').href).includes('/lamp'),'LINE link');
+       const searchField=page('search').querySelector('#find');
+       searchField.value='สุขภาพ';searchField.dispatchEvent(new Event('input'));
+       expect(page('search').querySelectorAll('#topic-links a').length>=3,'health search');
+       expect(page('my').querySelectorAll('#month-days button').length>=28,'lotus calendar');
+       const memory=page('souvenir').querySelector('#memory-card');
+       for(let n=0;n<80&&(!memory.naturalWidth||memory.hidden);n++)await new Promise(r=>setTimeout(r,60));
+       expect(!memory.hidden&&memory.naturalWidth===1080&&memory.naturalHeight===1350,'souvenir image');
        for(const f of frames){
          const doc=f.contentDocument;
          const path=f.getAttribute('src').slice(1,-5);
@@ -62,6 +78,10 @@ const server=createServer((req,res)=>{
        const filter=menu.querySelector('input');
        filter.value='แผนที่';filter.dispatchEvent(new Event('input'));
        expect(menu.querySelector('section a:not([hidden])').pathname==='/visit','find directions');
+       menu.querySelector('[data-menu-dismiss]').click();
+       hub.querySelector('.dock [data-menu-open]').click();
+       const senior=menu.querySelector('[data-pref=senior]');
+       senior.click();expect(hub.documentElement.hasAttribute('data-senior')&&hub.documentElement.scrollWidth<=362,'senior mode');senior.click();
        menu.querySelector('[data-menu-dismiss]').click();
        for(const lang of ['','zh/']){
          const home=page(lang?'zh':'index'),directory=page(lang+'33-pang'),cal=page(lang+'calendar');

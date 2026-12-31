@@ -65,7 +65,7 @@ const links = [
           <span>{zh?'今日祝福':'รับพร'}<small>{zh?'製作祝福卡':'ทำการ์ดอวยพร'}</small></span>
         </a>
       </nav>
-      {!zh&&<a href="#practice" class="home-practice">วันนี้ที่ผู่โถว · กิจกรรมออนไลน์ ↓</a>}
+      {!zh&&<a href="#practice" class="home-practice">วันนี้ที่ผู่โถว · ทางลัดของฉัน ↓</a>}
       <div class="actions"><RouteLink lang={lang} home /></div>
     </div>
   </div>
@@ -247,4 +247,9 @@ const links = [
 .ritual-pair a,.ritual-pair a+a{box-shadow:none;border-radius:16px;min-height:80px}
 .facade,.mat,.mount{clip-path:none;border-radius:16px;overflow:hidden}.corner{display:none}.facade{padding:1px}.mount{padding:0}
 @media(max-width:799px){.welcome .scene{padding:18px 16px 10px;gap:16px}.portrait{width:min(100%,360px)}.intro h1{font-size:clamp(22px,6.5vw,32px)}}
+.portrait{outline:0;background:#310e18;border-radius:20px;box-shadow:0 26px 60px #1d031866,0 0 0 1px #ffdb9666}
+.welcome .scene{max-width:1500px;gap:clamp(16px,3vw,54px)}
+.caption{padding-inline:12px}
+@media(min-width:971px){.welcome .scene{padding:clamp(28px,3.3vw,58px) 4vw}.welcome .split{grid-template-columns:minmax(0,39fr) minmax(0,61fr)}}
+@media(max-width:799px){.welcome .portrait{width:min(100%,540px)}}
 </style>

@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {allPang,displayName,isEnshrined} from '../lib/pang';
+import site from '../lib/site';
+import map from '../data/altar-map.json';
+import QRCode from 'qrcode';
+const forms=await allPang();
+const rows=await Promise.all(forms.map(async p=>{
+ const d=p.data,link='/33-pang/'+d.slug+'?src=qr#listen',url=new URL(link,site.url).href;
+ const confirmed=isEnshrined(p)&&map.statues.some(s=>s.order===d.order);
+ const svg=await QRCode.toString(url,{type:'svg',margin:4,width:320,errorCorrectionLevel:'M'});
+ return {slug:d.slug,name:displayName(p),num:d.order,zh:d.name_zh,url,link,confirmed,svg}
+}));
+if(rows.length!==33||new Set(rows.map(r=>r.url)).size!==33)throw new Error('QR directory must contain 33 unique links');
+---
+<BaseLayout title="ป้าย QR เจ้าแม่กวนอิม 33 ปาง" description="สแกน QR เพื่อเปิดประวัติ ความหมาย และเสียงอ่านภาษาไทยของแต่ละปาง">
+ <article class="garden">
+  <header><h1>ป้าย QR ทั้ง 33 ปาง</h1>
+   <p>สแกนเพื่อเปิดหน้าปาง แล้วแตะฟังเสียงอ่านภาษาไทยบนอุปกรณ์ที่รองรับ</p>
+   <p class="hint">ป้ายที่ระบุว่า “สำหรับศึกษา” ใช้อ่านเรื่องราวเท่านั้น ก่อนติดป้ายจริงให้เทียบชื่อจีนกับฐานองค์พระและทดสอบสแกนจากตัวอย่างพิมพ์</p>
+   <label>เลือกชุดป้าย<select id="qr-filter"><option value="all">ทุกปาง</option><option value="yes">มีหมุดบนผังแท่น</option><option value="no">สำหรับศึกษา</option></select></label>
+   <button class="wine" id="qr-print">พิมพ์ชุดที่เลือก / บันทึก PDF</button>
+  </header>
+  <div class="qr-grid">{rows.map(r=><section class="plaque" data-mark={r.confirmed?'yes':'no'}>
+   <small>ตำหนักผู่โถวเจ้าแม่กวนอิม</small>
+   <h2>{r.num} · {r.name}</h2><strong class="han" lang="zh-Hant">{r.zh}</strong>
+   <a href={r.link} aria-label={'เปิด'+r.name} class="code" set:html={r.svg}/>
+   <p>สแกนอ่านเรื่องราว · ฟังเสียงอ่าน</p>
+   <small>putuoguanyin.com{!r.confirmed&&' · สำหรับศึกษา'}</small>
+   <div class="actions"><button data-single>พิมพ์ป้ายนี้</button><button data-svg>เก็บ SVG</button></div>
+  </section>)}</div>
+ </article>
+</BaseLayout>
+<style>
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px}
+.plaque{border:1px solid #ad8147;border-radius:16px;text-align:center;padding:20px 8px;background:#fffdf7;color:#511424;break-inside:avoid}
+.plaque h2{font-size:21px;margin:5px 0;color:#511424}
+.plaque strong{font-size:23px}.plaque p{font-size:16px;margin:0}
+.code{width:min(100%,206px);display:block;margin:6px auto}
+.code :global(svg){display:block;width:100%;height:auto}
+.plaque button{font-size:16px;padding:7px}
+@media print{
+ @page{size:A4 portrait;margin:10mm}
+ :global(body:has(.qr-grid)>*:not(main)),:global(main:has(.qr-grid)>*:not(.garden)),.garden header,.plaque .actions{display:none!important}
+ :global(body:has(.qr-grid)),:global(main:has(.qr-grid)),.garden{margin:0!important;padding:0!important;width:100%!important;max-width:none!important;background:white!important}
+ .qr-grid{display:block;font-size:0}
+ .plaque{display:inline-flex;width:48.5%;height:132mm;margin:.5%;box-sizing:border-box;vertical-align:top;font-size:16px;flex-direction:column;align-items:center;justify-content:center;padding:3mm}
+ .code{width:58mm}
+ .qr-grid:has(.single) .plaque:not(.single){display:none}
+ .plaque :global(a:after){content:none!important}
+}
+</style>
+<script>
+ const all=Array.from(document.querySelectorAll<HTMLElement>('.plaque')),filter=document.getElementById('qr-filter') as HTMLSelectElement;
+ filter.onchange=()=>all.forEach(p=>p.hidden=filter.value!=='all'&&filter.value!==p.dataset.mark);
+ document.getElementById('qr-print')!.onclick=()=>window.print();
+ addEventListener('afterprint',()=>all.forEach(p=>p.classList.remove('single')));
+ all.forEach((p,i)=>{
+  p.querySelector<HTMLButtonElement>('[data-single]')!.onclick=()=>{p.classList.add('single');window.print()};
+  p.querySelector<HTMLButtonElement>('[data-svg]')!.onclick=()=>{
+   const svg=p.querySelector('svg')!;
+   const a=document.createElement('a');a.download='Putuo-QR-'+String(i+1).padStart(2,'0')+'.svg';
+   a.href=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+  }
+ })
+</script>

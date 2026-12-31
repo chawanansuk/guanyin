@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import site from '../lib/site';
+import og from '../data/og.json';
+import ShrineIcon from '../components/ShrineIcon.astro';
+import {invitations} from '../lib/daily-life.mjs';
+const cards=invitations.map(([slug,title,caption])=>({slug,title,caption,url:new URL('/'+slug,site.url).href,image:(og.pages as Record<string,string>)['/'+slug]||'/og/default.jpg'}));
+const first=cards[0]!;
+---
+<BaseLayout title="ส่งคำชวนทาง LINE" description="เลือกกิจกรรมของตำหนักผู่โถว พร้อมภาพตัวอย่างและข้อความเพื่อส่งให้คนที่คิดถึง">
+ <article class="garden">
+  <header><ShrineIcon name="card"/><h1>ส่งให้คนที่คิดถึง</h1><p>เลือกกิจกรรมแล้วดูข้อความที่จะส่งได้เลย</p></header>
+  <div class="columns">
+   <div class="panel">
+    <label>เลือกกิจกรรม<select id="share-kind">{cards.map(c=><option value={c.slug} data-img={c.image} data-url={c.url} data-caption={c.caption}>{c.title}</option>)}</select></label>
+    <img width="1200" height="630" id="invite-image" src={first.image} alt="ภาพตัวอย่างเมื่อแชร์ลิงก์"/>
+    <p class="hint">ภาพตัวอย่างใน LINE อาจแสดงต่างกันตามเวอร์ชันและภาพที่แอปเก็บไว้</p>
+   </div>
+   <div class="panel">
+    <h2>คำชวน</h2>
+    <p id="invite-copy" aria-live="polite">{first.caption}</p>
+    <a id="invite-url" href={first.url}>{first.url}</a>
+    <div class="actions"><a class="action jade" id="invite-line" target="_blank" rel="noopener noreferrer" href={'https://line.me/R/share?text='+encodeURIComponent(first.caption+'\n'+first.url)}>เลือกผู้รับใน LINE</a>
+     <button id="copy-invite">คัดลอกคำชวน</button>
+    </div>
+    <output id="invite-status"></output>
+    <textarea readonly hidden id="invite-box" aria-label="ข้อความสำหรับคัดลอก"></textarea>
+    <p class="hint">ส่งเฉพาะคำชวนกับลิงก์สาธารณะ ผู้รับจะเห็นข้อมูลของตัวเอง หากต้องการส่งภาพที่ใส่ชื่อแล้ว ให้ใช้ <a href="/blessings">การ์ดรับพร</a></p>
+   </div>
+  </div>
+ </article>
+</BaseLayout>
+<style>
+#invite-image{width:100%;height:auto;border-radius:12px}
+#invite-copy{font:500 1.3em/1.65 var(--display)}
+#invite-box{width:100%;font:inherit;min-height:130px}
+</style>
+<script>
+ const kind=document.getElementById('share-kind') as HTMLSelectElement;
+ const line=document.getElementById('invite-line') as HTMLAnchorElement;
+ const link=document.getElementById('invite-url') as HTMLAnchorElement;
+ const box=document.getElementById('invite-box') as HTMLTextAreaElement;
+ const note=document.getElementById('invite-status')!;
+ function render(){
+  const {img,url,caption}=kind.selectedOptions[0]!.dataset;
+  (document.getElementById('invite-image') as HTMLImageElement).src=img!;
+  document.getElementById('invite-copy')!.textContent=caption!;
+  link.href=link.textContent=url!;note.textContent='';box.hidden=true;
+  box.value=caption+'\n'+url;line.href='https://line.me/R/share?text='+encodeURIComponent(box.value)
+ }
+ function choose(){
+  const key=location.hash.slice(1);if(Array.from(kind.options).some(o=>o.value===key))kind.value=key;
+  render()
+ }
+ kind.onchange=()=>{history.replaceState(null,'','#'+kind.value);render()};choose();addEventListener('hashchange',choose);
+ document.getElementById('copy-invite')!.onclick=async()=>{
+  try{await navigator.clipboard.writeText(box.value);note.textContent='คัดลอกข้อความและลิงก์แล้ว'}
+  catch{box.hidden=false;box.select();note.textContent='กดค้างเพื่อคัดลอกข้อความด้านล่าง'}
+ }
+</script>

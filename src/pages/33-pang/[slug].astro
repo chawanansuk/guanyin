@@ -2,6 +2,7 @@
 import '../../styles/pang.css';
 import VisitTools from '../../components/VisitTools.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Narration from '../../components/Narration.astro';
 import PangArt from '../../components/PangArt.astro';
 import PangVisit from '../../components/PangVisit.astro';
 import ShrinePhoto from '../../components/ShrinePhoto.astro';
@@ -133,6 +134,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
         <p class="subname han" lang="zh-Hant">{d.name_zh}</p>
       </header>
       <div class="pang__main">
+        <Narration intro={['ปางที่ '+d.order,name,d.tagline,d.essence].filter(Boolean).join(' · ')}/>
         <VisitTools lang="th" entry={entry} adjacent={next} />
         {(photoMeta.illustrations as string[]).includes(d.photo) && (
           <p class="pang__artnote">
@@ -145,6 +147,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
         )}
         <PangVisit confirmed={shrineConfirmed} entry={entry} prayer={verified ? d.short_prayer : undefined} />
         <div class="art-actions">
+          <a href={'/souvenir#'+d.slug}>เก็บภาพที่ระลึก</a>
           <a href={'/museum#card/'+d.slug}>ทำการ์ดคำอธิษฐาน ↗</a>
           {fullPhoto && <a href={fullPhoto} target="_blank" rel="noopener">ดูไฟล์ภาพ ↗</a>}
         </div>
@@ -228,7 +231,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
 
         <PangChant slug={d.slug} />
 
-        <section class="pang__sec">
+        <section class="pang__sec" id="story">
           <h2>ความหมายและเรื่องเล่า</h2>
           {verified ? (
             <>

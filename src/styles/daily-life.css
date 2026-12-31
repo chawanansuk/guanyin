@@ -1,0 +1,54 @@
+@view-transition{navigation:auto}
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-old(root),::view-transition-new(root){animation-duration:.19s}
+}
+html[data-still]::view-transition-old(root),html[data-still]::view-transition-new(root){animation:none}
+@media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
+@media screen{
+html[data-festival=newyear] .welcome{background:radial-gradient(ellipse at 30% 0,#be4926,#801724 60%,#490f1b)}
+html[data-festival=lotus] .welcome{background:radial-gradient(ellipse at 30% 0,#935365,#56253a 55%,#39152b)}
+html[data-festival=veg] .welcome{background:radial-gradient(ellipse at 30% 0,#386457,#13403c 55%,#102b32)}
+html[data-festival=veg] .display-bar,html[data-festival=veg] .dock{background:#123b35}
+html[data-festival=lotus] .display-bar,html[data-festival=lotus] .dock{background:#57253b}
+html[data-festival=newyear] .display-bar,html[data-festival=newyear] .dock{background:#831922}
+html[data-senior] .site-nav,html[data-senior] .hub .tiles a small,html[data-senior] .hub .tiles a:nth-child(n+5),html[data-senior] .home-practice,html[data-senior] .hub>.ribbon{display:none}
+html[data-senior][data-show-all] .hub .tiles a:nth-child(n+5){display:flex}
+html[data-senior] .hub .tiles a,html[data-senior] .pathways .pinned a{font-size:21px;min-height:72px;flex-direction:row;gap:14px}
+html[data-senior] .hub .tiles,html[data-senior] .pathways .pinned{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-senior] .pathways .pinned a{grid-column:auto}
+html[data-senior] .hub .tiles a:nth-child(n){grid-column:auto}
+html:not([data-senior]) #show-activities{display:none}
+@media(max-width:560px){html[data-senior] .pathways .pinned,html[data-senior] .hub .tiles{grid-template-columns:1fr}}
+#find-topic,#show-activities{margin:10px auto;background:#164c47;color:#fff4de;padding:12px 20px;border:0;border-radius:14px;font:inherit;cursor:pointer}
+#topic-links{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:16px 0}
+#topic-links a{padding:12px;background:#164c47;color:white;text-decoration:none;border-radius:14px}
+}
+.garden{width:min(100%,940px);margin:0 auto;line-height:1.65;padding:clamp(18px,4vw,46px) 16px 50px;overflow-wrap:anywhere}
+.garden>header{text-align:center;max-width:680px;margin:0 auto 22px}
+.garden h1{font:500 clamp(28px,5vw,43px)/1.45 var(--display);color:var(--lacquer-deep);margin:4px 0 10px}
+.garden h2{font:500 clamp(21px,3vw,28px)/1.45 var(--display);margin:0 0 12px;color:var(--lacquer-deep)}
+.garden p{margin:8px 0}
+.garden .panel{border:1px solid var(--line);background:var(--surface);padding:clamp(14px,3vw,24px);border-radius:20px;box-shadow:0 5px 28px #39201009;min-width:0}
+.garden .columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin:18px auto;align-items:start}
+.garden .actions,.stepper{display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:center;margin:14px auto}
+.garden :is(.action,button,select,input),.stepper a,.story-reader button{min-height:48px;min-width:0;max-width:100%;border-radius:14px;font:500 1em/1.45 var(--sans);padding:10px 16px;background:var(--surface);border:1px solid var(--line-strong);color:var(--lacquer-deep);cursor:pointer;text-decoration:none}
+.garden :is(.action,button),.stepper a{display:inline-flex;align-items:center;justify-content:center;gap:7px;text-align:center}
+.garden .wine,.stepper .wine,.story-reader button{background:#711e30;color:#fff6dc;border-color:#9a4657}
+.garden .jade{background:#164c47;color:#fff6dc;border-color:#37665e}
+.garden :is(select,input){display:block;width:100%;margin:4px 0 12px;padding-inline:10px;font-size:max(16px,1em)}
+.garden :disabled{opacity:.6;cursor:default}
+.garden .hint,.story-reader small{font-size:.94em;line-height:1.6;color:var(--ink-2)}
+.garden output{display:block}
+.garden .eyeline{font-weight:500;color:var(--lacquer);letter-spacing:.03em}
+.garden .shrine-icon{color:var(--gold)}
+.garden header>.shrine-icon{width:44px;height:44px}
+.garden :is(a,button):hover,.stepper a:hover{filter:brightness(1.06);text-decoration:underline;text-underline-offset:5px}
+.stepper{max-width:850px;background:var(--surface-2);padding:12px;border-radius:18px;text-align:center}
+.stepper strong{color:var(--lacquer-deep)}
+.stepper a{font-size:.94em}
+.stepper a:last-child{background:none;border:0}
+.stepper progress{display:block;width:100%;height:7px;accent-color:#996329}
+html[data-senior] .garden :is(button,.action,input,select){font-size:20px;min-height:56px}
+@media print{.stepper{display:none}}
+.invite-footer{text-align:center;margin:16px auto}.invite-footer a{display:inline-flex;align-items:center;min-height:48px;background:#164c47;color:white;padding:10px 18px;border-radius:16px;text-decoration:none}
+.garden [hidden],.pathways [hidden],.stepper[hidden]{display:none!important}

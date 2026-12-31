@@ -14,6 +14,7 @@ const chips=en?['First visit','Hours','Willow','Health','Offerings']:zh?['健康
  <label for="find">{t('พิมพ์ชื่อปาง หมายเลข หรือเรื่องที่สนใจ','輸入法相名稱、編號或關鍵字','Enter a name, number or topic')}</label>
  <input type="search" id="find" maxlength="90" autocomplete="off" enterkeyhint="search"/>
  <div class="topics">{chips.map(c=><button type="button">{c}</button>)}</div>
+ {lang==='th'&&<nav id="topic-links" hidden aria-label="แนะนำตามเรื่องที่ค้นหา"></nav>}
  <aside id="quick" hidden>
   <div data-answer="hours" hidden data-calendar={JSON.stringify(site.hours)}>
    <strong data-now></strong>
