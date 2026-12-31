@@ -1,4 +1,6 @@
 ---
+import LotTabs from '../components/LotTabs.astro';
+import LotTools from '../components/LotTools.astro';
 // หน้าเขย่าเซียมซีกวนอิม: ตั้งจิต → เขย่า → ติ้วออก → เปิดใบ (แบบ: docs/superpowers/specs/2026-12-26-siamsi-design.md)
 import BaseLayout from '../layouts/BaseLayout.astro';
 import OracleLamps from './OracleLamps.astro';
@@ -21,6 +23,7 @@ const lots = (await getCollection('siamsi')).map(e => e.data).sort((a, b) => a.n
 ---
 <BaseLayout title={t.title} description={t.description} noindex={pilot} lang={lang}>
   <div class="wrap siamsi" data-siamsi data-state="ready" data-base={base} data-count={lots.length} data-lang={lang}>
+    {!zh&&!pilot&&<LotTabs/>}
     <div class="oracle">
     <div class="oracle-scene" aria-hidden="true">
       <OracleLamps/>
@@ -35,7 +38,7 @@ const lots = (await getCollection('siamsi')).map(e => e.data).sort((a, b) => a.n
       {!zh && <p class="eyebrow"><span class="han" lang="zh-Hant">觀音靈籤</span></p>}
       <h1>{t.title}</h1>
       <p class="lede">{fill(t.lede, {count: lots.length})}</p>
-      {!zh&&!pilot&&<a class="btn btn--ghost" href="/daily-siamsi">เซียมซีประจำวัน · อ่านข้อคิดวันนี้ →</a>}
+}
     </header>
 
     <ol class="siamsi__steps" aria-hidden="true">
@@ -91,13 +94,16 @@ const lots = (await getCollection('siamsi')).map(e => e.data).sort((a, b) => a.n
       <div class="result__actions">
         <a class="btn btn--primary" data-lot-card href={zh?'/zh/blessings':'/blessings'}>{zh?'製作祝福卡':'ทำการ์ดจากข้อแนะนำ'}</a>
         <a class="btn btn--ghost" data-permalink href={base}>{t.permalink}</a>
-        <a class="btn btn--ghost" data-save download href="">{t.save}</a>
+        <a class="btn btn--ghost" data-lot-save data-save download href="">{t.save}</a>
         <button class="btn btn--ghost" type="button" data-again>{t.again}</button>
       </div>
+      <LotTools zh={zh}/>
       <p class="result__note">{t.note}</p>
       <p class="result__links"><a href={zh?'/zh/chanting':'/chanting'}>{zh?'誦念觀音聖號':'สวดมนต์ต่อ'}</a> · {!zh&&<><a href="/prayer-journal">เขียนความตั้งใจ</a> · </>}{t.links.map(([href, text], i) => <>{i > 0 && ' · '}<a href={href}>{text}</a></>)}</p>
     </section>
 
+    <div id="lot-history">
+    <p class="history-empty">{zh?'觀音靈籤':'ยังไม่มีใบที่เก็บไว้ในเครื่องนี้'}</p>
     <section class="history" data-history hidden>
       <h2>{t.history}</h2>
       <p>{t.historyNote}</p>
@@ -105,6 +111,7 @@ const lots = (await getCollection('siamsi')).map(e => e.data).sort((a, b) => a.n
       <button class="link" type="button" data-history-clear>{t.historyClear}</button>
     </section>
 
+    </div>
     <section class="lookup">
       <Lotus/><h2>{t.lookup}</h2>
       <p>{t.lookupNote}</p>

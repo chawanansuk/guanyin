@@ -1,0 +1,40 @@
+@media screen{
+ html:not([data-night]){--ground:#fcf9f1;--ink:#372825;--lacquer:#711e30;--frame-gold:#c6a46a}
+ html:has(dialog[open]){overflow:hidden}
+ #activity-menu{width:min(100%,620px);max-width:100%;margin:auto;background:var(--ground);color:var(--ink);border:none;border-radius:24px;padding:0;max-height:89vh;max-height:89dvh;overscroll-behavior:contain;box-shadow:0 20px 80px #19061240;font:400 18px/1.55 var(--sans)}
+ #activity-menu::backdrop{background:#180b11a8}
+ #activity-menu [hidden],.go-top[hidden],body:has(dialog[open],input:focus,textarea:focus) .go-top{display:none}
+ .menu-head{position:sticky;top:0;background:var(--ground);padding:12px 18px;border-bottom:1px solid var(--line)}
+ .menu-head>div,.preferences nav,[data-continue]:not([hidden]){display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+ .menu-head strong{font-size:1.35em;color:var(--lacquer-deep)}
+ .menu-body{padding:0 18px calc(24px + env(safe-area-inset-bottom))}
+ .menu-body h2{display:flex;align-items:center;gap:8px;font:600 1.07em/1.4 var(--sans);color:var(--lacquer-deep);margin:22px 0 10px}
+ .menu-body :is(section,.preferences)>div{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+ #activity-menu :is(a,button,input),[data-continue] a,.wall-filter{display:flex;align-items:center;justify-content:center;text-align:center;gap:6px;padding:8px;font:inherit;min-width:0;min-height:48px;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:13px;text-decoration:none;cursor:pointer;overflow-wrap:anywhere}
+ #activity-menu input,.wall-filter{text-align:start;cursor:text;width:100%;margin-top:10px;padding-inline:14px}
+ #activity-menu :is(a,button):hover,#activity-menu [aria-pressed=true],#activity-menu [aria-current], [data-continue] a{background:#164c47;color:#fff8e6}
+ #activity-menu [aria-pressed=true]::before{content:'✓'}
+ #activity-menu nav{margin-top:14px}#activity-menu nav a,[data-continue] a{flex:1}
+ [data-continue] a{min-width:min(100%,235px)}[data-continue]{margin-bottom:12px}
+ .go-top{position:fixed;z-index:34;right:12px;bottom:calc(85px + env(safe-area-inset-bottom));width:46px;height:46px;display:grid;place-items:center;background:#711e30;color:#fff3cf;border:1px solid #c6a46a;border-radius:50%;text-decoration:none;font:26px/1 var(--sans);box-shadow:0 4px 15px #20081226}
+ @media(max-width:800px){#activity-menu{margin:auto auto 0;border-radius:22px 22px 0 0}.menu-body{padding-inline:12px}}
+ @media(max-width:390px){#activity-menu{font-size:16px}}
+ @media(max-width:700px){html[data-senior] :is(.hub .tiles,.menu-body section>div,.menu-body .preferences>div,.bl .bl-pair,.shrine-tool .fields,.bl .bl-chips){grid-template-columns:minmax(0,1fr)!important}}
+ html[data-senior] :is(#activity-menu,.hub a,.shrine-tool .hint,.bl .bl-row button,.bl .bl-top button,.bl button:not([data-zoom]),.bl summary,.bl [data-save],.shrine-tool button){font-size:20px;line-height:1.55}
+ html[data-senior] :is(.bl-row,.bl-top,.bl-actions,.bl-tools){flex-wrap:wrap}
+ html[data-senior] :is(.bl-row,.bl-top,.bl-actions,.bl-tools)>*{flex:1 1 130px}
+ html[data-senior] :is(.shrine-tool button,.practice-panel button,.bl button:not([data-zoom]),#activity-menu a,.ritual-pair a){min-height:54px}
+ html[data-senior] .hub .tiles a{grid-column:auto}
+ html[data-senior] .dock :is(a,button){font-size:clamp(15px,4.2vw,18px)}
+ html[data-senior] .site-nav__list{display:flex;flex-wrap:wrap;gap:0 12px}
+ html[data-senior] .site-nav__list a{font-size:17px}
+ .shrine-tool .paper,.quiet .scene{box-shadow:0 8px 26px #39131b0c}
+ .shrine-tool .paper :is(input:not([type=checkbox]),select,textarea),.shrine-tool .row a{min-height:46px;font-size:max(16px,1rem)}
+ .shrine-tool .row a{display:inline-flex;align-items:center}
+ .shrine-tool .scene button:not(.gold):not([aria-pressed=true]):not(:disabled):focus-visible{outline:3px solid #ffe39f}
+ html[data-night] .shrine-tool :is(#wall-view,.paper input,.paper select,.paper textarea,button:not(.gold,.wine,[aria-pressed=true],#strand),.act:not(.wine)){background:#39202b;color:#fff0d6;border-color:#ac8554}
+ html[data-night] .shrine-tool .paper :is(h2,h3,label,li,p,strong),html[data-night] .shrine-tool header p{color:var(--ink)}
+ html[data-night] .hub .tiles a:nth-child(n+3):not(:nth-child(7)) svg{color:#edc279}
+ body:has(.dock) [data-save-note]{top:calc(12px + env(safe-area-inset-top));bottom:auto!important}
+}
+@media print{.go-top,#activity-menu,[data-menu-open]{display:none!important}}

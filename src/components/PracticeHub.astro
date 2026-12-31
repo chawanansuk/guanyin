@@ -1,4 +1,5 @@
 ---
+import DailyLink from './DailyLink.astro';
 const paths={
  lamp:'M18 20C7 15 20 7 18 3C24 9 27 16 18 20ZM4 18Q18 24 32 18Q29 30 18 29Q7 30 4 18ZM18 29V33M11 33H25',
  lot:'M7 13H29L26 32H10ZM11 13L7 5M15 13L14 3M20 13L22 4M24 13L29 6M18 18L22 22L18 26L14 22Z',
@@ -14,23 +15,25 @@ const links=[
  ['kindness','ความดี 21 วัน','สะสมวันละข้อ','heart'],
  ['lamp','จุดประทีป','ตั้งจิตอธิษฐาน','lamp'],
  ['offerings','ถวายดอกบัว','จุดธูปออนไลน์','lotus'],
- ['beads','ลูกประคำ','แตะหรือปัดเพื่อนับ','beads'],
+ ['chanting','สวดมนต์','เริ่ม 3 จบ','book'],
  ['metta','แผ่เมตตา','ส่งความปรารถนาดี','lotus'],
  ['night','ก่อนนอน','ฟังเสียงและตั้งปิด','moon'],
  ['merit','สมุดสะสมบุญ','ย้อนดูสิ่งดี ๆ','book']
 ] as const;
 ---
 <section class="hub wrap" id="practice" aria-labelledby="practice-title">
- <div class="intro"><span></span><h2 id="practice-title">ไหว้และภาวนาออนไลน์</h2><span></span></div>
+ <div class="intro"><span></span><h2 id="practice-title">วันนี้ที่ผู่โถว</h2><span></span></div>
+ <nav data-continue hidden aria-label="ทำต่อจากครั้งก่อน"></nav>
+ <DailyLink zh={false} compact/>
  <nav aria-label="กิจกรรมออนไลน์" class="tiles">
   {links.map(([slug,name,desc,icon])=><a href={'/'+slug}>
-   <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width={icon==='beads'?3.5:1.65} stroke-linecap="round" stroke-linejoin="round" stroke-dasharray={icon==='beads'?'0.5 5':undefined} aria-hidden="true"><path d={paths[icon]}/></svg>
+   <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width={1.65} stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={paths[icon]}/></svg>
    <strong>{name}</strong><small>{desc}</small>
   </a>)}
  </nav>
- <nav class="rest" aria-label="ห้องสวดมนต์และกิจกรรมอื่น">
-  <a href="/chanting">ห้องสวดมนต์</a><a href="/chanting#voice">ฟังเสียงสวดผู้หญิง</a><a href="/meditation">นั่งภาวนา</a><a href="/wallpapers">วอลเปเปอร์ 33 ปาง</a><a href="/prayer-journal">สมุดอธิษฐาน</a><a href="/jiaobei">ปัวะโปย</a>
- </nav>
+ <details><summary>กิจกรรมอื่น ๆ · ลูกประคำ · ฟังเสียงสวด</summary><nav class="rest" aria-label="ห้องสวดมนต์และกิจกรรมอื่น">
+  <a href="/beads">นับลูกประคำ</a><a href="/chanting#voice">ฟังเสียงสวดผู้หญิง</a><a href="/meditation">นั่งภาวนา</a><a href="/wallpapers">วอลเปเปอร์ 33 ปาง</a><a href="/prayer-journal">สมุดอธิษฐาน</a><a href="/jiaobei">ปัวะโปย</a>
+ </nav></details>
 </section>
 <style>
 .hub{max-width:930px;margin:18px auto 30px;text-align:center;scroll-margin-top:90px}
@@ -49,4 +52,14 @@ const links=[
 .rest a{display:grid;align-items:center;min-height:48px;color:var(--lacquer-deep);border-bottom:1px solid #c6a8716b;text-decoration:none;line-height:1.45}
 .hub a:hover{text-decoration:underline}
 @media(max-width:650px){.tiles,.rest{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.hub a{font-size:clamp(15px,4.2vw,18px)}.tiles a{padding:13px 4px;gap:2px}.tiles svg{width:28px;height:28px}}
+summary{cursor:pointer;padding:13px;color:var(--lacquer-deep)}
+.tiles a:nth-child(-n+2){outline:none}
+.tiles a:nth-child(1),.tiles a:nth-child(2){grid-column:span 2;flex-direction:row;gap:12px;flex-wrap:wrap}
+.tiles a:nth-child(7),.tiles a:nth-child(8){grid-column:span 2;flex-direction:row;gap:8px;flex-wrap:wrap}
+.hub :global(.ribbon){background:var(--surface-2);margin-bottom:14px;border:none;border-radius:18px}
+.hub :global(.ribbon a),.hub :global(.ribbon span){color:var(--lacquer-deep)}
+.hub :global(.ribbon .wrap){justify-content:center;padding:8px 12px;gap:0 18px}
+.hub :global(.ribbon a:first-child){width:100%;margin-right:0;border-color:var(--line)}
+
+@media(max-width:650px){.tiles a:nth-child(n){grid-column:span 1;flex-direction:column;gap:3px}}
 </style>

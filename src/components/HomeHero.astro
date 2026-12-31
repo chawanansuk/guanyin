@@ -1,4 +1,5 @@
 ---
+import PracticeHub from './PracticeHub.astro';
 import Breeze from './Breeze.astro';
 import Lotus from './Lotus.astro';
 import CloudScroll from './CloudScroll.astro';
@@ -64,11 +65,12 @@ const links = [
           <span>{zh?'今日祝福':'รับพร'}<small>{zh?'製作祝福卡':'ทำการ์ดอวยพร'}</small></span>
         </a>
       </nav>
-      {!zh&&<a href="#practice" class="home-practice">จุดประทีป · ลูกประคำ · กิจกรรมออนไลน์ ↓</a>}
+      {!zh&&<a href="#practice" class="home-practice">วันนี้ที่ผู่โถว · กิจกรรมออนไลน์ ↓</a>}
       <div class="actions"><RouteLink lang={lang} home /></div>
     </div>
   </div>
 </section>
+{!zh&&<PracticeHub/>}
 {days.length>0 && <div data-days-list data-days-limit="1" class="ribbon">
  {days.map(({data:d},i)=><a href={withLang('/calendar',lang)+'#'+isoDate(d.date)} data-days-row={isoDate(d.end_date??d.date)} hidden={i>0}>
    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-13 5h3m2 0h3"/></svg>
@@ -242,4 +244,7 @@ const links = [
 }
 @media(max-width:799px){.intro{grid-row:1}.portrait{grid-row:2}}
 @media(max-width:350px){.ritual-pair svg{width:22px;height:22px}.ritual-pair small{font-size:13px}}
+.ritual-pair a,.ritual-pair a+a{box-shadow:none;border-radius:16px;min-height:80px}
+.facade,.mat,.mount{clip-path:none;border-radius:16px;overflow:hidden}.corner{display:none}.facade{padding:1px}.mount{padding:0}
+@media(max-width:799px){.welcome .scene{padding:18px 16px 10px;gap:16px}.portrait{width:min(100%,360px)}.intro h1{font-size:clamp(22px,6.5vw,32px)}}
 </style>

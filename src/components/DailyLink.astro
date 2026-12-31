@@ -1,8 +1,8 @@
 ---
 import {allPang,displayName} from '../lib/pang';
 import {todayBangkok} from '../lib/format';
-interface Props {zh:boolean}
-const {zh}=Astro.props;
+interface Props {zh:boolean; compact?:boolean}
+const {zh,compact=false}=Astro.props;
 const list=(await allPang()).map(p=>zh?p.data.name_zh:displayName(p));
 const path=zh?'/zh/daily':'/daily';
 ---
@@ -11,8 +11,8 @@ const path=zh?'/zh/daily':'/daily';
   <a href={path}><span>{zh?'每日觀音':'ปางประจำวัน'}</span><b data-daily-name data-names={JSON.stringify(list)}>{list[Math.floor(+todayBangkok()/86400000)%list.length]}</b> →</a>
   <a href={path+'#recite'}>{zh?'讚誦':'สวดมนต์'}</a>
   <a href={path+'#lunar'}>{zh?'農曆':'วันพระจีน'}</a>
-  <a href={zh?'/zh/blessings':'/blessings'}>{zh?'心語卡':'การ์ดอวยพร'}</a>
-  <a href={path+'#save'}>{zh?'加入主畫面':'เก็บไว้บนมือถือ'}</a>
+  {!compact&&<><a href={zh?'/zh/blessings':'/blessings'}>{zh?'心語卡':'การ์ดอวยพร'}</a>
+  <a href={path+'#save'}>{zh?'加入主畫面':'เก็บไว้บนมือถือ'}</a></>}
  </div>
  <template>{list.join(' ')}</template>
 </div>

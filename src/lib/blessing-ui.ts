@@ -159,6 +159,21 @@ const lineSave=q<HTMLButtonElement>('line-save'),help=q<HTMLButtonElement>('save
 const external=q<HTMLAnchorElement>('external'),copyImage=q<HTMLButtonElement>('copy-image');
 const formats=['portrait','square','story'];
 let png:Blob|undefined;
+const editor=q<HTMLDialogElement>('editor');
+const panel=root.querySelector<HTMLElement>('.bl-panel')!;
+const compact=matchMedia('(max-width:800px)');
+function layout(){
+ const sheet=compact.matches&&typeof editor.showModal==='function';
+ if(!sheet&&editor.open)editor.close();
+ (sheet?editor:q('panel-home')).append(panel);
+ q('edit').hidden=!sheet;
+}
+function edit(){
+ if(!q('edit').hidden&&!editor.open){editor.showModal();editor.scrollTop=0}
+}
+function openSaved(){
+ if(location.hash==='#saved'){edit();q('saved').click()}
+}
 const screenCard=q<HTMLDialogElement>('screen'),send=q<HTMLDialogElement>('send');
 const largeButton=q('type'),motionButton=q('motion'),lineButton=q<HTMLButtonElement>('line'),zoom=q<HTMLButtonElement>('zoom');
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -436,7 +451,7 @@ async function render(){
   const blob=await makePrayerCard({...w,prayer:message},img,zh,en,address,theme,{han:phrase,title,date,from,format,large,tint:tint[linkedDetails()],rawAddress:!personal});
   if(id!==revision)return;
   const next=URL.createObjectURL(blob),old=uri;uri=next;
-  preview.src=next;preview.alt=[zh?w.cn:w.th,plain].join(' · ');preview.hidden=false;
+  q<HTMLImageElement>('mini').src=next;preview.src=next;preview.alt=[zh?w.cn:w.th,plain].join(' · ');preview.hidden=false;
   preview.style.aspectRatio=format==='story'?'9/16':format==='square'?'1':'4/5';
   if(old)URL.revokeObjectURL(old);
   png=blob;lineSave.disabled=help.disabled=lineButton.disabled=zoom.disabled=false;
@@ -460,6 +475,7 @@ async function render(){
 }
 
 function focusCard(){
+ if(editor.open)return;
  if(matchMedia('(max-width: 800px)').matches)q('preview').closest('.bl-preview')?.scrollIntoView({block:'start'});
 }
 function setRecommendations(){
@@ -609,6 +625,13 @@ function initialise(){
   if(['portrait','square','story'].includes(prefs.size))select('size').value=prefs.size;
   input('date').checked=!!prefs.date;input('lock').checked=!!prefs.lock;
  }
+ layout();
+ compact.addEventListener?.('change',layout);
+ q('edit').onclick=edit;
+ q('done').onclick=()=>{editor.close();focusCard()};
+ for(const [btn,area] of [['name','personal'],['look','design']] as const){
+  q(btn).onclick=()=>{const d=q<HTMLDetailsElement>(area);d.open=true;d.scrollIntoView({block:'start'})}
+ }
  setupExport();
  if(incoming()){render();if(q('arrival').hidden)focusCard()}
  else{
@@ -619,6 +642,7 @@ function initialise(){
   const date=todayBangkok();
   if(+date!==+today){today=date;setRecommendations();if(!manualCategory&&!state.lot&&!state.chant&&state.birth<0&&!input('custom').value&&!input('recipient').value&&!input('sender').value)resetDaily(state.daily)}
  };
+ openSaved();window.addEventListener('hashchange',openSaved);
  window.addEventListener('pageshow',refresh);setInterval(refresh,30000);
 }
 initialise();

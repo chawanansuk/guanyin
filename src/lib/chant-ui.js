@@ -18,6 +18,64 @@ try{
 function storeOptions(){
  try{localStorage.setItem(prefs,JSON.stringify(Object.fromEntries(fields.map(k=>[k,value(k,'')]))))}catch{}
 }
+const options=get('[data-options]'),voice=get('#voice'),resume=get('[data-chant-resume]');
+const progressKey='putuo:chant-progress:1';
+function selectMode(mode){
+ if(!voice)return;
+ voice.open=mode==='listen';voice.hidden=!voice.open;
+ get('.chant-prep').hidden=voice.open;
+ options.open=mode==='custom';
+ for(const b of all('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode))
+}
+if(voice){
+ const currentMode=()=>value('rounds','3')==='3'?'quick':'custom';
+ selectMode(location.hash==='#voice'?'listen':currentMode());
+ for(const b of all('[data-mode]'))b.onclick=()=>{
+  if(b.dataset.mode==='quick'){get('input[name=rounds][value="3"]').checked=true;summary();storeOptions()}
+  selectMode(b.dataset.mode)
+ };
+ voice.addEventListener('toggle',()=>{
+  if(voice.open)selectMode('listen');
+  else if(!voice.hidden)selectMode(currentMode())
+ });
+ options.addEventListener('toggle',()=>{
+  if(voice.open)return;
+  for(const b of all('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===(options.open?'custom':currentMode())))
+ });
+ const hash=()=>selectMode(location.hash==='#voice'?'listen':currentMode());
+ addEventListener('hashchange',hash);
+}
+function progress(){
+ if(zh)return;
+ try{
+  const item=JSON.parse(localStorage.getItem(progressKey)||'null');
+  if(!item||!Number.isInteger(item.n)||item.n<=0||item.n>=item.goal||item.goal!==Number(item.rounds))return;
+  const radios=fields.map(k=>all('input[type=radio]').find(r=>r.name===k&&r.value===item[k]));
+  if(radios.every(Boolean))return {item,radios}
+ }catch{}
+}
+function showResume(){
+ if(!resume)return;
+ const data=progress();
+ resume.hidden=!data;
+ if(data)resume.textContent='สวดต่อ · '+data.item.n+' จาก '+data.item.goal+' จบ'
+}
+function remember(s){
+ if(zh||s.done<=0)return;
+ try{
+  if(s.done>=s.rounds)localStorage.removeItem(progressKey);
+  else localStorage.setItem(progressKey,JSON.stringify({...s.settings,n:s.done,goal:s.rounds}))
+ }catch{}
+ showResume()
+}
+if(resume){
+ resume.onclick=()=>{
+  const data=progress();if(!data)return showResume();
+  data.radios.forEach(r=>r.checked=true);
+  selectMode(data.item.goal===3?'quick':'custom');summary();begin(data.item.n)
+ };
+ addEventListener('pageshow',showResume);addEventListener('storage',showResume);showResume()
+}
 function setMute(muted){
  muteChant(muted);mute.setAttribute('aria-pressed',String(muted));
  mute.textContent=muted?t('เปิดเสียง','開啟聲音'):t('ปิดเสียง','靜音');
@@ -49,7 +107,7 @@ function clock(s){
 function draw(done,syllable){
  const s=session;
  if(s.done!==done){
-  s.done=done;get('[data-done]').textContent=done;
+  s.done=done;remember(s);get('[data-done]').textContent=done;
   s.beads.forEach((b,i)=>{b.toggleAttribute('data-on',i<done);b.toggleAttribute('data-now',i===done)});
  }
  if(s.syllable!==syllable){s.syllable=syllable;s.letters.forEach((el,i)=>el.toggleAttribute('data-on',i===syllable))}
@@ -57,8 +115,8 @@ function draw(done,syllable){
 function fetchPart(s,k){return load(musicSrc(s.pace,k),false).then(b=>{if(session===s)s.parts.set(k,b)}).catch(()=>{})}
 function schedule(s){
  // วางเสียงล่วงหน้า 3 วินาที เพราะเบราว์เซอร์หน่วงตัวจับเวลาของแท็บที่ไม่ได้เปิดอยู่
- const ahead=clock(s)+3,beat=beatSeconds(s.pace),end=s.start+totalSeconds(s.rounds,s.pace);
- if(s.muyu)while(s.nextBeat<s.rounds*ROUND_BEATS&&s.start+s.nextBeat*beat<ahead){
+ const ahead=clock(s)+3,beat=beatSeconds(s.pace),end=s.start+totalSeconds(s.rounds-s.offset,s.pace);
+ if(s.muyu)while(s.nextBeat<(s.rounds-s.offset)*ROUND_BEATS&&s.start+s.nextBeat*beat<ahead){
   const at=s.start+s.nextBeat*beat;
   if(at>clock(s)-.05){
    s.hits=s.hits.filter(hit=>hit.at>clock(s)-1);
@@ -82,14 +140,14 @@ function schedule(s){
 function tick(){
  const s=session;if(!s||s.paused||s.start===null)return;
  if(s.context)schedule(s);
- const p=position(clock(s)-s.start,s);
- draw(p.done,p.syllable);
+ const p=position(clock(s)-s.start,{rounds:s.rounds-s.offset,pace:s.pace,syllables:s.syllables});
+ draw(p.done+s.offset,p.syllable);
  hint(p.syllable<0&&!p.finished?t('หายใจสบาย ๆ แล้วสวดพร้อมกัน','安住呼吸，隨木魚同誦'):'');
  if(p.finished)finish();
 }
-async function begin(){
+async function begin(offset=0){
  stop();
- const c=choice(),s=session={...c,id:++number,context:null,skipped:0,pausedAt:null,start:null,paused:false,done:-1,syllable:-2,voices:[],nextBeat:0,nextMusic:0,parts:new Map(),hits:[],letters:[],beads:[],lastTap:0};
+ const c=choice(),s=session={...c,offset,settings:Object.fromEntries(fields.map(k=>[k,value(k,'')])),id:++number,context:null,skipped:0,pausedAt:null,start:null,paused:false,done:-1,syllable:-2,voices:[],nextBeat:0,nextMusic:0,parts:new Map(),hits:[],letters:[],beads:[],lastTap:0};
  s.tapStart=performance.now();setMute(false);
  mute.hidden=c.mode==='tap';large.hidden=false;
  get('.chant-export-status').textContent='';
@@ -104,7 +162,7 @@ async function begin(){
  get('[data-live]').hidden=false;get('[data-finish]').hidden=true;
  pauseButton.hidden=c.mode==='tap';pauseButton.textContent=t('พักชั่วคราว','暫停');
  tapButton.disabled=c.mode!=='tap';
- draw(0,-1);
+ draw(offset,-1);
  if(!room.open)room.showModal();
  keepAwake(true);
  document.dispatchEvent(new Event('putuo:recite'));
@@ -140,7 +198,7 @@ function tap(){
  draw(s.done+1,-1);
  if(s.done>=s.rounds)finish();
 }
-function save(s){if(s&&!s.saved&&s.done>0){s.saved=true;record({chant:s.done})}}
+function save(s){if(s&&!s.saved&&s.done>s.offset){s.saved=true;record({chant:s.done-s.offset})}}
 function finish(){
  const s=session;clearInterval(timer);timer=0;save(s);keepAwake(false);
  if(s.context){s.voices.forEach(v=>v.stop(2.5));s.voices=[];if(s.bell)s.voices.push(play(s.bell,{at:s.context.currentTime+1,gain:SOUNDS.bell.gain}))}
@@ -160,14 +218,14 @@ function stop(){
  if(s.context&&s.paused)audio();
  s.hits.forEach(hit=>hit.voice.stop(0));s.voices.forEach(v=>v.stop(.2));
 }
-get('[data-open]').addEventListener('click',begin);
-get('[data-again]').addEventListener('click',begin);
+get('[data-open]').addEventListener('click',()=>begin());
+get('[data-again]').addEventListener('click',()=>begin());
 get('[data-leave]').addEventListener('click',()=>room.close());
-room.addEventListener('close',stop);
+room.addEventListener('close',()=>{if(!room.open)stop()});
 pauseButton.addEventListener('click',pause);
 tapButton.addEventListener('click',tap);
 all('input[type=radio]').forEach(i=>i.addEventListener('change',()=>{summary();storeOptions()}));
-window.addEventListener('pagehide',()=>{if(room.open)room.close()});
+window.addEventListener('pagehide',()=>{stop();if(room.open)room.close()});
 window.addEventListener('pageshow',summary);
 summary();get('[data-open]').disabled=false;
 

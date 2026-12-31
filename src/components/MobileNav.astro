@@ -14,21 +14,22 @@ const links=[
 ];
 ---
 <nav class="dock" aria-label={en?'Quick links':zh?'快速連結':'เมนูลัด'}>
- {links.map(([route,th,cn,english,d])=>{
+ {links.filter((_,i)=>[0,2,3,4].includes(i)).map(([route,th,cn,english,d])=>{
  const href=en&&route==='/siamsi'?'/siamsi':base+route||'/';
- const active=path===href.split('#')[0]||(route==='/33-pang'||route==='/siamsi')&&path.startsWith(href+'/');
+ const active=(route==="/siamsi"&&path==="/daily-siamsi")||path===href.split('#')[0]||(route==='/33-pang'||route==='/siamsi')&&path.startsWith(href+'/');
  return <a href={href} aria-current={active?'location':undefined}><svg aria-hidden="true" viewBox="0 0 24 24" width="23" height="23" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d={d}/></svg>{en?english:zh?cn:th}</a>
  })}
+ <button data-menu-open aria-controls="activity-menu" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{[4,12,20].map(x=><circle cx={x} cy="12" r="2"/>)}</svg>{en?'More':zh?'更多':'เพิ่มเติม'}</button>
 </nav>
 <style>
 .dock{display:none}
 @media screen and (max-width:949px){
- .dock{position:fixed;z-index:40;bottom:0;inset-inline:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(100deg,#410c17,#681723,#400916);border-top:2px solid #b48642;box-shadow:0 -4px 20px #2e001121}
- a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#ffefd4;text-decoration:none;min-height:64px;font:500 clamp(12px,3.45vw,16px)/1.3 var(--sans)}
+ .dock{position:fixed;z-index:40;bottom:0;inset-inline:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);background:linear-gradient(100deg,#410c17,#681723,#400916);border-top:2px solid #b48642;box-shadow:0 -4px 20px #2e001121}
+ button{padding:0;border:0;background:none;cursor:pointer}button[hidden]{display:none}a,button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#ffefd4;text-decoration:none;min-height:64px;font:500 clamp(14px,3.9vw,16px)/1.3 var(--sans)}
  a:lang(en){font-size:clamp(11px,3.05vw,15px)}
- svg{color:#ffda91;stroke-width:1.85;width:22px;height:22px} @media(max-width:390px){a{font-size:12px;min-height:58px}svg{width:20px;height:20px}}
+ svg{color:#ffda91;stroke-width:1.85;width:22px;height:22px} @media(max-width:390px){a,button{font-size:14px;min-height:58px}svg{width:20px;height:20px}}
  [aria-current],a:hover{background:#fff1ce;color:#611323;border-radius:12px 12px 0 0} [aria-current] svg,a:hover svg{color:#801d28}
- a{min-width:0;text-align:center;overflow-wrap:anywhere}
+ a,button{min-width:0;text-align:center;overflow-wrap:anywhere}
  a:focus-visible{outline:2px solid #ffdb94;outline-offset:-3px}
  :global(body:has(.dock)){padding-bottom:calc(68px + env(safe-area-inset-bottom))}
  :global(html:has(.dock)){scroll-padding-bottom:calc(75px + env(safe-area-inset-bottom))}

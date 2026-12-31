@@ -1,0 +1,13 @@
+---
+const daily=Astro.url.pathname.includes('daily-siamsi');
+---
+<nav class="lot-tabs" aria-label="เลือกวิธีรับใบเซียมซี">
+ <a href="/daily-siamsi" aria-current={daily?'page':undefined}>ข้อคิดประจำวัน<small>เปิดได้ทุกวัน</small></a>
+ <a href="/siamsi" aria-current={!daily?'page':undefined}>เขย่าติ้วขอพร<small>รอบละ 7 วัน</small></a>
+</nav>
+<style>
+.lot-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border-radius:18px;background:var(--surface-2);border:1px solid var(--line);max-width:550px;margin:0 auto 18px}
+.lot-tabs a{text-align:center;padding:10px 4px;min-height:58px;line-height:1.45;text-decoration:none;color:var(--ink);border-radius:14px;font-weight:600}
+.lot-tabs a[aria-current]{background:#711e30;color:#fff7d9}
+.lot-tabs small{display:block;font-weight:400;font-size:.86em}
+</style>

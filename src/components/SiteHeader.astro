@@ -20,7 +20,7 @@ const NAV = [
   { href: '/about', label: zh ? t('nav.about') : 'รู้จักตำหนัก', short: zh ? '本堂' : 'ตำหนัก' },
 ].map(item => ({ ...item, route:item.href, href: withLang(item.href,lang) }));
 const searchLabel = zh ? '搜尋全站' : 'ค้นหาทั้งเว็บ';
-const zoomLabel = lang === 'zh' ? '放大內文' : 'ตัวอักษรใหญ่';
+
 const path = cleanPath(Astro.url.pathname);
 const isOn = (href: string) => path === href || (href !== withLang('/',lang) && path.startsWith(href + '/'));
 ---
@@ -34,10 +34,7 @@ const isOn = (href: string) => path === href || (href !== withLang('/',lang) && 
       </span>
     </a>
     <div class="site-head__right">
-      <button type="button" class="reader" data-reader hidden aria-pressed="false" aria-label={zoomLabel} title={zoomLabel}>
-        <span aria-hidden="true" class="reader__mark">{lang === 'zh' ? 'A' : 'ก'}</span>
-        <span class="reader__text">{zoomLabel}</span>
-      </button>
+
       <LangSwitch lang={lang} path={path} />
       <a class="search" href={withLang('/search', lang)} aria-label={searchLabel} title={searchLabel}>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -109,17 +106,7 @@ const isOn = (href: string) => path === href || (href !== withLang('/',lang) && 
     color: var(--lacquer); border-color: var(--gold-bright);
   }
   .site-nav__list a[aria-current="page"] { font-weight: 600; }
-  .nav-short, .reader__text { display: none; }
-  .reader {
-    display: inline-flex; align-items: center; justify-content: center;
-    min-width: 44px; min-height: 44px; padding: 4px;
-    border-radius: 50%; color: var(--lacquer-deep); background: transparent;
-    border: 1px solid transparent; cursor: pointer; font: 500 20px/1 var(--sans);
-  }
-  .reader__mark::after { content: '+'; }
-  .reader:hover { border-color: var(--gold); }
-  .reader[aria-pressed="true"] { color: white; background: var(--lacquer-deep); }
-  .reader[aria-pressed="true"] .reader__mark::after { content: '−'; }
+  .nav-short { display: none; }
   @media (max-width: 1099px) {
     .search { display: none; }
     .site-head__inner { padding-inline: 20px; }
@@ -152,7 +139,7 @@ const isOn = (href: string) => path === href || (href !== withLang('/',lang) && 
     .site-nav__list { padding-inline: 8px; }
     .site-nav__list a { font-size: 14px; }
   }
-  @media print { .reader { display: none; } }
+
   .newcomer,.search-nav{display:none}
   @media(max-width:1099px){.search-nav{display:list-item}.search-nav a{display:flex;gap:4px}}
   @media(max-width:949px){
@@ -173,4 +160,5 @@ const isOn = (href: string) => path === href || (href !== withLang('/',lang) && 
   @media(max-width:374px){
     .site-nav__list{display:grid;grid-template-columns:repeat(3,1fr)}
   }
+@media(max-width:374px){.site-nav__list{display:flex;flex-wrap:wrap}.site-nav__list .newcomer,.site-nav__list li:has(a[href$="/about"]){display:none}}
 </style>

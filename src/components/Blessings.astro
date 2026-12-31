@@ -42,6 +42,11 @@ const description=t('รับพรประจำวัน เลือกค�
      </button>
      <p data-wait role="status">{t('กำลังเตรียมการ์ด…','準備中…','Preparing card…')}</p>
     </div>
+    <div class="bl-switch">
+     <button data-back aria-label={t('พรก่อนหน้า','上一則','Previous')}>‹</button>
+     <span data-position aria-live="polite"></span>
+     <button data-next aria-label={t('พรถัดไป','下一則','Next')}>›</button>
+    </div>
     <div class="bl-actions">
      <button data-line disabled aria-haspopup="dialog"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8"><path d="M21 11a9 8 0 1 0-10 8v3q10-5 10-11Z"/><path d="M7 11h2m2 0h2m2 0h2"/></svg>{t('ส่งผ่าน LINE','傳送到 LINE','Send via LINE')}</button>
      <a data-save class="bl-red" aria-disabled="true">{t('บันทึกภาพ','儲存圖片','Save image')}</a>
@@ -49,31 +54,32 @@ const description=t('รับพรประจำวัน เลือกค�
 
     </div>
     <div class="bl-row">
-     <button data-back aria-label={t('พรก่อนหน้า','上一則','Previous')}>‹</button>
-     <button data-random>{t('สุ่มพรใหม่','隨機祝福','Surprise me')}</button>
+     <button data-random>{t('เปลี่ยนคำพร','隨機祝福','Surprise me')}</button>
      <button data-star aria-pressed="false">{t('♡ เก็บไว้','♡ 收藏','♡ Save')}</button>
-     <button data-next aria-label={t('พรถัดไป','下一則','Next')}>›</button>
+    </div>
+    <small data-tip role="status"></small>
+    <button data-edit hidden aria-haspopup="dialog">{t('เลือกคำพร · ใส่ชื่อ · เปลี่ยนภาพ','選擇祝福','Choose a wish · Names · Design')} ›</button>
+   </section>
+   <div data-panel-home>
+   <div class="bl-panel">
+
+    <div class="bl-top">
+     <button data-today>{t('พรวันนี้','今日祝福','Today')}</button>
+     <button data-pickday>{t('สวัสดีประจำวัน','每日問候','Daily greeting')}</button>
+     <button data-saved>{t('ที่เก็บไว้','已收藏','Saved')}</button>
     </div>
     <div class="bl-tools">
      <button data-undo disabled>{t('↶ ย้อนกลับ','復原','Undo')}</button>
      <button data-type aria-pressed="false">{t('ก+ ตัวใหญ่','大字','Large type')}</button>
      <button data-motion aria-pressed="false">{t('✧ เคลื่อนไหว','動態','Motion')}</button>
     </div>
-    <small data-tip role="status"></small>
     <div class="bl-tools bl-extra">
      <button data-copy>{t('คัดลอกคำพร','複製文字','Copy text')}</button>
     <button data-save-help disabled aria-haspopup="dialog">{t('บันทึกภาพไม่ได้?','無法儲存？','Trouble saving?')}</button>
     </div>
     <textarea data-copybox hidden readonly aria-label={t('คำพร','祝福語','Blessing')}></textarea>
-   </section>
-   <div class="bl-panel">
-    <div class="bl-top">
-     <button data-today>{t('พรวันนี้','今日祝福','Today')}</button>
-     <button data-pickday>{t('สวัสดีประจำวัน','每日問候','Daily greeting')}</button>
-     <button data-saved>{t('ที่เก็บไว้','已收藏','Saved')}</button>
-    </div>
     <div data-recommend></div>
-    <div class="bl-current"><div><b data-summary></b><span data-position></span></div><p data-message></p></div>
+    <div class="bl-current"><div><b data-summary></b></div><p data-message></p></div>
     {locale==='th'&&<section class="bl-selection">
      <h2>เลือกคำพร <span>910 แบบ</span></h2>
      <div data-bundles class="bl-chips"></div>
@@ -125,18 +131,27 @@ const description=t('รับพรประจำวัน เลือกค�
     </details>
     <small>{t('คำอวยพรและกลอนไทยเรียบเรียงเพื่อส่งความปรารถนาดี ไม่ใช่คำอ้างจากพระสูตร • ภาพปาง 18 และ 23 เป็นภาพประกอบ','祝福語及泰文短詩為原創，並非佛經引文。第 18、23 尊為示意圖。','Original wishes and Thai couplets, not scripture quotations. Forms 18 and 23 are illustrations.')}</small>
    </div>
+   </div>
   </div>
+  <dialog data-editor aria-label={t('ปรับแต่งการ์ด','選擇祝福','Edit card')}>
+   <div class="edit-bar">
+    <img data-mini alt="" width="48" height="60"/>
+    <button data-name>{t('ใส่ชื่อ','姓名','Names')}</button><button data-look>{t('ภาพและขนาด','畫面與尺寸','Design')}</button>
+    <button data-done autofocus>{t('ดูการ์ด','關閉','Done')}</button>
+   </div>
+  </dialog>
   <dialog data-screen aria-label={t('ภาพการ์ดเต็มจอ','放大圖片','Full screen card')}>
    <button data-shrink autofocus>{t('ปิด','關閉','Close')} ×</button>
    <div class="bl-stage"><img loading="eager" data-screen-image alt={title}/><canvas data-screen-fx hidden aria-hidden="true"></canvas></div>
   </dialog>
   <dialog data-send aria-labelledby="send-title">
    <div class="bl-export-bar"><h2 id="send-title">{t('ส่งพรผ่าน LINE','傳送到 LINE','Send via LINE')}</h2><button data-send-close>{t('ปิด','關閉','Close')}</button></div>
+   {locale==='th'&&<b>ส่งรูปภาพพร้อมชื่อและข้อความที่พิมพ์</b>}
    <p data-send-tip></p>
    <button data-share hidden>{t('แชร์รูปภาพ แล้วเลือก LINE','分享圖片至 LINE','Share image → LINE')}</button>
    <button data-send-image>{t('บันทึกภาพไว้ส่งเอง','儲存圖片','Save a copy')}</button>
    <hr/>
-   <p>{t('ส่งลิงก์ให้ผู้รับเปิดดูการ์ดและส่งพรตอบกลับได้','分享連結，讓對方回送祝福。','Recipients can open the card and send a blessing back.')}</p>
+   <p>{t('ส่งลิงก์ให้เปิดการ์ดและส่งพรกลับ','分享連結，讓對方回送祝福。','Recipients can open the card and send a blessing back.')}</p>
    <strong data-warning hidden>{t('ลิงก์จะใช้คำพรสำเร็จรูป ไม่รวมชื่อและข้อความที่คุณพิมพ์ หากต้องการส่งครบให้แชร์รูปภาพ','連結不含姓名和自訂內容，請分享圖片。','Links omit names and custom text. Share the image for the full message.')}</strong>
    <a data-send-link rel="noreferrer" target="_blank">{t('ส่งลิงก์การ์ดผ่าน LINE','用 LINE 分享連結','Send link via LINE')}</a>
    <button data-copy-link>{t('คัดลอกลิงก์การ์ด','複製連結','Copy card link')}</button>

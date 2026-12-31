@@ -1,5 +1,5 @@
 ---
-import PracticeHub from './PracticeHub.astro';
+
 import clips from '../data/pang-clips.json';
 import {getCollection} from 'astro:content';
 const {zh}=Astro.props;
@@ -7,7 +7,7 @@ const base=zh?'/zh':'';
 const wishes=(await getCollection('wishes')).sort((a,b)=>a.data.order-b.data.order);
 const picks=(await getCollection('pang')).filter(p=>[1,12,32].includes(p.data.order)).sort((a,b)=>a.data.order-b.data.order);
 ---
-{!zh&&<PracticeHub/>}
+
 <section class="explore wrap">
  <div class="crown" aria-hidden="true">普陀觀音堂</div>
  <h2>{zh?'依心願選擇法相':'ขอพรเรื่องไหน ไหว้ปางใด'}</h2>

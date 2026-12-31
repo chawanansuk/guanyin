@@ -1,10 +1,13 @@
 ---
+import LotTabs from '../components/LotTabs.astro';
+import LotTools from '../components/LotTools.astro';
 import QuietRoom from '../components/QuietRoom.astro';
 import {getCollection} from 'astro:content';
-import {siamsiArtSmall} from '../lib/siamsi-text';
-const lots=(await getCollection('siamsi')).map(({data:d})=>({n:d.n,name:d.title_th,thought:d.advice_th,src:siamsiArtSmall(d.n)})).sort((a,b)=>a.n-b.n);
+import {siamsiArtSmall,siamsiCard} from '../lib/siamsi-text';
+const lots=(await getCollection('siamsi')).map(({data:d})=>({n:d.n,name:d.title_th,thought:d.advice_th,src:siamsiArtSmall(d.n),card:siamsiCard(d.n,'th').href})).sort((a,b)=>a.n-b.n);
 ---
 <QuietRoom title="เซียมซีประจำวัน" intro="วันละหนึ่งใบไว้ชวนคิด เปลี่ยนตอนเที่ยงคืนตามเวลาไทย ทุกคนได้ใบเดียวกันในแต่ละวัน" next="/siamsi" label="ไปหน้าเขย่าติ้ว 7 วัน">
+ <LotTabs/>
  <div class="scene" id="today-slip" data-lots={JSON.stringify(lots)}>
   <p id="lot-date"></p>
   <div id="cover">
@@ -16,6 +19,8 @@ const lots=(await getCollection('siamsi')).map(({data:d})=>({n:d.n,name:d.title_
    <h2 id="lot-heading"></h2>
    <p id="lot-thought"></p>
    <div class="row"><a id="read-lot" class="act gold">อ่านคำทำนายเต็มใบ</a><a id="wish-lot">ทำการ์ดจากข้อคิด</a></div>
+   <a class="act" data-lot-save download id="daily-save">บันทึกภาพใบวันนี้</a>
+   <LotTools/>
   </section>
  </div>
  <p role="status" id="daily-state">การเปิดใบนี้ไม่กระทบรอบเขย่าติ้ว 7 วัน</p>
@@ -40,7 +45,7 @@ const lots=(await getCollection('siamsi')).map(({data:d})=>({n:d.n,name:d.title_
  import {bangkokDay} from '../lib/chant.mjs';
  import {dailyIndex,dailyKey,rememberDay,lotDays} from '../lib/quiet.mjs';
  const el=(id:string)=>document.getElementById(id)!;
- const lots=JSON.parse(el('today-slip').dataset.lots!) as {n:number;name:string;thought:string;src:string}[];
+ const lots=JSON.parse(el('today-slip').dataset.lots!) as {n:number;name:string;thought:string;src:string;card:string}[];
  const date=new Intl.DateTimeFormat('th-TH-u-nu-latn',{dateStyle:'long',timeZone:'UTC'});
  let day='';
  const pick=(d:string)=>lots[dailyIndex(d,lots.length)]!;
@@ -59,6 +64,7 @@ const lots=(await getCollection('siamsi')).map(({data:d})=>({n:d.n,name:d.title_
  }
  function reveal(){
   const lot=pick(day),img=el('daily-art') as HTMLImageElement;
+  (el('daily-save') as HTMLAnchorElement).href=lot.card;
   img.src=lot.src;img.alt='ภาพเซียมซีใบที่ '+lot.n;
   el('lot-heading').textContent='ใบที่ '+lot.n+' · '+lot.name;
   el('lot-thought').textContent=lot.thought;

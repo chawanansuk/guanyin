@@ -1,0 +1,62 @@
+---
+const {zh=false}=Astro.props;
+---
+<div class="lot-tools">
+ {!zh&&<button type="button" class="btn btn--ghost" data-listen-lot hidden>ฟังข้อคิด</button>}
+ <button type="button" class="btn btn--ghost" data-hold-lot aria-haspopup="dialog">{zh?'儲存圖片':'กดค้างเพื่อเก็บภาพ'}</button>
+ <span role="status" data-read-note></span>
+ <dialog aria-label={zh?'儲存圖片':'บันทึกภาพใบเซียมซี'}>
+  <form method="dialog"><button class="btn btn--ghost" autofocus>{zh?'關上':'ปิด'} ×</button></form>
+  <img alt={zh?'觀音靈籤':'ใบเซียมซีและข้อคิด'}/>
+  <p>{zh?'儲存圖片':'แตะรูปค้างไว้ แล้วเลือกบันทึกรูปภาพ'}</p>
+  <a target="_blank" rel="noopener">{zh?'放大圖片':'เปิดภาพเต็ม'}</a>
+ </dialog>
+</div>
+<style>
+.lot-tools{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px 0;text-align:center}
+.lot-tools [hidden],.lot-tools span:empty{display:none}
+.lot-tools dialog{max-width:min(94vw,460px);max-height:94dvh;background:#331321;color:#ffedca;border:1px solid #d7b07b;border-radius:20px;margin:auto;text-align:center;padding:12px}
+.lot-tools dialog::backdrop{background:#220915bb}.lot-tools form{text-align:end}
+.lot-tools img{max-height:62dvh;max-width:100%;width:auto;margin:8px auto;display:block;-webkit-touch-callout:default;user-select:auto}
+.lot-tools dialog :is(p,a){color:#fff1ce;margin:4px 0}
+.lot-tools dialog a{display:inline-flex;align-items:center;min-height:44px}
+</style>
+<script>
+ const tools=document.querySelector<HTMLElement>('.lot-tools');
+ if(tools){
+  const save=document.querySelector<HTMLAnchorElement>('[data-lot-save]')!;
+  const view=tools.querySelector('dialog')!,hold=tools.querySelector<HTMLButtonElement>('[data-hold-lot]')!;
+  function show(){
+   if(!save.getAttribute('href'))return;
+   if(!view.showModal){location.assign(save.href);return}
+   view.querySelector('img')!.src=view.querySelector('a')!.href=save.href;
+   view.showModal()
+  }
+  hold.onclick=show;
+  if(/Line\//i.test(navigator.userAgent)){
+   hold.hidden=true;
+   save.onclick=e=>{e.preventDefault();show()}
+  }
+  const read=tools.querySelector<HTMLButtonElement>('[data-listen-lot]');
+  if(read&&'speechSynthesis' in window&&'SpeechSynthesisUtterance' in window){
+   const engine=window.speechSynthesis,note=tools.querySelector<HTMLElement>('[data-read-note]')!;
+   const voice=()=>engine.getVoices().find(v=>v.localService&&/^th(-|_|$)/i.test(v.lang));
+   const update=()=>{read.hidden=!voice()};
+   engine.addEventListener?.('voiceschanged',update);update();
+   let current:SpeechSynthesisUtterance|undefined;
+   function reset(){current=undefined;read!.textContent='ฟังข้อคิด'}
+   function cancel(){if(current){reset();engine.cancel()}}
+   read.onclick=()=>{
+    if(current){cancel();return}
+    const text=document.querySelector('.slip__advice p,#lot-thought')?.textContent?.trim();
+    const v=voice();if(!text||!v)return;
+    const msg=current=new SpeechSynthesisUtterance(text);
+    msg.lang='th-TH';msg.voice=v;msg.rate=.9;
+    msg.onend=()=>{if(current===msg)reset()};
+    msg.onerror=()=>{if(current===msg){reset();note.textContent='เครื่องนี้เล่นเสียงอ่านไม่ได้ในขณะนี้'}};
+    note.textContent='';read.textContent='หยุดอ่าน';engine.speak(msg)
+   };
+   addEventListener('pagehide',cancel);document.querySelector('[data-again]')?.addEventListener('click',cancel)
+  }
+ }
+</script>

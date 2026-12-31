@@ -113,3 +113,20 @@ html:has(.chant-room[open]){overflow:hidden}
  .chant-room .chant-ring__inside .lotus{display:none}
 }
 html[data-large-text] .chant-prep :is(.practice-options,.scene-options) span{font-size:var(--fs-sm);overflow-wrap:anywhere}
+
+.chant-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:5px;gap:4px;max-width:660px;margin:0 auto 16px;border-radius:18px;background:var(--surface-2);border:1px solid var(--line)}
+.chant-modes button{font:500 clamp(16px,2.8vw,20px)/1.45 var(--sans);background:none;color:var(--ink);border:0;border-radius:14px;padding:10px 4px;cursor:pointer;min-height:50px}
+.chant-modes button[aria-pressed=true]{background:#711e30;color:#fff8dc}
+.chanting [data-chant-resume]:not([hidden]){display:flex;width:fit-content;margin:0 auto 16px;background:#164c47;color:#fff2cf}
+.chanting :is(.chant-prep,[data-chant-resume],#voice)[hidden]{display:none!important}
+.chant-prep [data-options]{min-width:0}
+.chant-prep [data-options] summary{padding:10px 0;font-weight:500;min-height:46px;color:var(--lacquer-deep);cursor:pointer}
+.chant-prep [data-options] fieldset{margin:14px 0;min-width:0}
+.chanting .chant-prep{border-radius:20px}
+.chanting .chant-launch{flex-wrap:wrap}
+.chanting .chant-launch .practice-btn{box-shadow:none;border-radius:14px;min-height:52px;flex:1 1 155px}
+.chanting .chant-extra{margin:18px auto}
+@media(max-width:620px){.chanting .chant-launch p{width:100%;text-align:center}.chanting .chant-prep .practice-options span,.chanting .scene-options span{font-size:16px;overflow-wrap:anywhere}}
+html[data-senior] .chanting .practice-options,html[data-senior] .chanting .scene-options{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-senior] .chant-modes button{font-size:19px}
+

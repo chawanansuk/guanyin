@@ -1,5 +1,5 @@
 ---
-import DailyLink from '../components/DailyLink.astro';
+
 import Reflection from '../components/Reflection.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HomeHero from '../components/HomeHero.astro';
@@ -27,7 +27,7 @@ const freshNews = news.filter((n) => Date.now() - +n.data.date < staleMs).slice(
 >
   <HomeHero />
   <HomeExplore zh={false} />
-  <DailyLink zh={false} />
+
   <Reflection lang="th" />
 
 

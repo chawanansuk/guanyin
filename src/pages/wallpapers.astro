@@ -10,6 +10,8 @@ const title='วอลเปเปอร์เจ้าแม่กวนอิ�
  <article class="shrine-tool">
   <header><p class="eyebrow">ภาพพื้นหลังมือถือ · 1080 × 2400</p><h1>{title}</h1>
    <p>แตะภาพเพื่อดูขนาดเต็มและบันทึกลงเครื่อง</p></header>
+  <input type="search" class="wall-filter" placeholder="ค้นหาชื่อหรือเลขปาง" aria-label="ค้นหาชื่อหรือเลขปาง"/>
+  <p class="hint" id="wall-count" role="status"></p>
   <div class="gallery">
   {forms.map((p,i)=>{
    const id=p.data.photo,art=(meta.illustrations as string[]).includes(id);
@@ -41,9 +43,19 @@ dialog::backdrop{background:#160f14cc}
  const tiles=Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-wall]'));
  const dlg=document.querySelector<HTMLDialogElement>('#wall-view')!;
  const img=dlg.querySelector('img')!,save=dlg.querySelector<HTMLAnchorElement>('#wall-save')!;
+ const filter=document.querySelector<HTMLInputElement>('.wall-filter')!;
+ filter.oninput=()=>{
+  const term=filter.value.trim();
+  for(const tile of tiles)tile.hidden=!tile.textContent?.includes(term);
+  const count=tiles.filter(t=>!t.hidden).length;
+  document.getElementById('wall-count')!.textContent=term?(count?'พบ '+count+' ปาง':'ไม่พบปางที่ค้นหา ลองใช้เลข 1 ถึง 33'):''
+ };
  let current=0;
  function show(index:number){
+  const step=index<current?-1:1;
   current=(index+tiles.length)%tiles.length;
+  if(!tiles.some(t=>!t.hidden))return;
+  while(tiles[current]!.hidden)current=(current+step+tiles.length)%tiles.length;
   const tile=tiles[current]!;
   img.alt=tile.innerText.replaceAll('\n',' ');
   dlg.querySelector('strong')!.textContent=img.alt;
@@ -52,6 +64,7 @@ dialog::backdrop{background:#160f14cc}
   dlg.querySelector<HTMLAnchorElement>('#wall-detail')!.href='/33-pang/'+tile.dataset.slug;
   const embedded=/Line\//i.test(navigator.userAgent);
   if(embedded){save.removeAttribute('download');save.textContent='เปิดภาพเต็ม'}
+  dlg.querySelector<HTMLButtonElement>('#wall-prev')!.disabled=dlg.querySelector<HTMLButtonElement>('#wall-next')!.disabled=tiles.filter(t=>!t.hidden).length<=1;
   if(!dlg.open)dlg.showModal();
  }
  tiles.forEach((t,i)=>t.onclick=e=>{if(typeof dlg.showModal==="function"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();show(i)}});

@@ -300,3 +300,15 @@ html:has(.art-view[open]){overflow:hidden}
 }
 @media(max-width:450px) and (max-height:760px){.oracle-scene{height:24svh}.oracle .eyebrow{display:none}.oracle .topic span{padding-inline:6px}}
 @media print{.oracle,.siamsi__pager,.siamsi__save,.history,.lookup,.result__links,.result__actions,.siamsi__back,.slip__artwork figcaption{display:none!important}.siamsi .slip{display:block;box-shadow:none}.slip .slip__artwork{width:35%;float:left;margin-right:24px}}
+
+.siamsi .oracle .tube{height:81%;bottom:12%}
+.siamsi .oracle .tube-image,.quiet .tube-art{filter:drop-shadow(0 0 17px #ffcd784f) drop-shadow(0 8px 6px #24080875)}
+.siamsi .returning .result__next{color:#ffdf9d;border-top:1px solid #f6ce8659;padding-top:12px;line-height:1.65;text-wrap:balance}
+.siamsi .slip__advice{border-radius:14px;border-left:4px solid #b69454;line-height:1.8}
+.siamsi .slip__more summary{cursor:pointer;min-height:48px;padding:12px 4px}
+.siamsi .result__wait:not([hidden]):not([data-fail]){border-radius:16px;background:linear-gradient(100deg,var(--surface-2),var(--surface),var(--surface-2));padding:35px 10px}
+#lot-history{scroll-margin-top:95px}
+.history-empty{display:none}
+#lot-history:target:has([data-history][hidden]) .history-empty{display:block;padding:18px;text-align:center;background:var(--surface-2);border-radius:14px}
+@media(max-width:700px){.siamsi .oracle .tube{height:89%;bottom:7%}.siamsi .result__actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.siamsi .result__actions .btn{padding:10px 6px;white-space:normal;line-height:1.5;font-size:1rem;min-height:50px}}
+@media print{.lot-tabs,.lot-tools{display:none}}

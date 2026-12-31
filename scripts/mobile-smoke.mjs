@@ -55,6 +55,14 @@ const server=createServer((req,res)=>{
            }
          }
        }
+       const hub=page('index'),menu=hub.getElementById('activity-menu');
+       expect(hub.querySelectorAll('.dock > *').length===5,'five mobile destinations');
+       hub.querySelector('.dock [data-menu-open]').click();
+       expect(menu.open&&menu.scrollWidth<=362,'more menu');
+       const filter=menu.querySelector('input');
+       filter.value='แผนที่';filter.dispatchEvent(new Event('input'));
+       expect(menu.querySelector('section a:not([hidden])').pathname==='/visit','find directions');
+       menu.querySelector('[data-menu-dismiss]').click();
        for(const lang of ['','zh/']){
          const home=page(lang?'zh':'index'),directory=page(lang+'33-pang'),cal=page(lang+'calendar');
          const $=sel=>directory.querySelector(sel), date=sel=>cal.querySelector(sel);
@@ -106,6 +114,10 @@ const server=createServer((req,res)=>{
          expect(el('preview').naturalWidth===1080&&el('preview').naturalHeight===height,'resolution '+key);
         };
         await exported(1350);
+        el('edit').click();
+        expect(el('editor').open&&el('editor').contains(el('personal')),'mobile card editor');
+        el('name').click();expect(el('personal').open,'personal settings');
+        el('done').click();expect(!el('editor').open,'return to card');
         el('save-help').click();
         expect(el('export').open&&el('personal-note').hidden,'manual image save '+key);
         el('dismiss').click();
@@ -188,6 +200,11 @@ const server=createServer((req,res)=>{
         await app('full-card').decode();
         expect(app('export').open&&app('export').scrollWidth<=362&&app('full-card').src.startsWith('data:image/png;')&&app('full-card').naturalWidth===1080,'full PNG in LINE');
         expect(app('external').href===copyLink&&app('external').search==='?openExternalBrowser=1','LINE browser link');
+        simulated.search='?test-line=2';
+        const ios=await visit(simulated.href);
+        expect(!ios('line-save').hidden&&ios('save').hidden,'no blob downloads in iOS LINE');
+        ios('line-save').click();
+        expect(ios('export').open,'iOS hold image');
         const browser=await visit(copyLink);
         expect(!browser('save').hidden&&browser('save').href===browser('preview').src&&browser('save').download.endsWith('.png'),'normal download after LINE');
         frame.remove();
@@ -254,10 +271,19 @@ const server=createServer((req,res)=>{
        const merit=page('merit');
        merit.getElementById('merit-form').querySelector('button').click();
        expect(merit.getElementById('merit-list').textContent.includes('ถวายดอกบัวออนไลน์'),'merit book');
+       c.querySelector('[data-mode=listen]').click();
+       expect(c.querySelector('#voice').open&&c.querySelector('.chant-prep').hidden,'listen mode');
+       c.querySelector('[data-mode=custom]').click();
+       expect(c.querySelector('[data-options]').open&&!c.querySelector('#voice').open,'custom mode');
        choose('moon');choose('tap');choose('3');c.querySelector('[data-open]').click();
        expect(c.querySelector('[data-room]').open,'chant');
        expect(c.querySelector('[data-beads]').children.length===3,'beads');
-       for(let i=0;i<3;i++){await new Promise(resolve=>setTimeout(resolve,320));c.querySelector('[data-tap]').click()}
+       c.querySelector('[data-tap]').click();
+       c.querySelector('[data-leave]').click();await new Promise(resolve=>setTimeout(resolve,80));
+       c.querySelector('[data-chant-resume]').click();
+       expect(c.querySelector('[data-done]').textContent==='1'&&c.querySelector('[data-room]').open,'resumed count');
+       for(let i=0;i<2;i++){await new Promise(resolve=>setTimeout(resolve,320));c.querySelector('[data-tap]').click()}
+       expect(c.querySelector('[data-chant-resume]').hidden,'cleared finished session');
        expect(!c.querySelector('[data-finish]').hidden&&c.querySelector('[data-chant-card]').hash==='#chant','dedication');
        expect(c.querySelector('[data-room]').scrollWidth<=362,'chant overflow');
        c.querySelector('[data-leave]').click();
@@ -269,9 +295,10 @@ const server=createServer((req,res)=>{
  try{
   const file=readFileSync('dist'+path+(/^\/siamsi\/\d+$/.test(path)?'.html':''));
   res.setHeader('Content-Type',({'.css':'text/css','.html':'text/html;charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.woff':'font/woff','.woff2':'font/woff2','.svg':'image/svg+xml','.webp':'image/webp'})[extname(path)]||'application/octet-stream');
-  if(path==='/blessings.html'&&req.url.includes('?test-line=1')){
+  if(path==='/blessings.html'&&req.url.includes('?test-line=')){
     const mock='<script>Object.defineProperty(navigator,"userAgent",{value:"Android; wv) Mobile Line/15.0.0"});navigator.canShare=()=>{throw Error("unavailable")};navigator.share=async()=>{};</script>';
-    res.end(file.toString().replace('</head>',mock+'</head>'));return;
+    const agent=req.url.includes('?test-line=2')?mock.replace('Android; wv) Mobile','iPhone; CPU iPhone OS 17_4 like Mac OS X) Mobile'):mock;
+    res.end(file.toString().replace('</head>',agent+'</head>'));return;
   }
   res.end(file)
  }catch{if(/\.m?js$/.test(path))console.error("Missing script",path);res.writeHead(404);res.end()}

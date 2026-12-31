@@ -37,7 +37,15 @@ const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.secon
  <div class="wrap practice chanting" data-chanting data-scene="hall" data-zh={zh?'':undefined}>
   <a href={base+'/worship'} class="practice__back">← {t('การบูชาและขอพร','參拜與祈願')}</a>
   <header class="practice__header"><Lotus/><h1>{title}</h1><p>{desc}</p></header>
-  {!zh&&<><Voice/><nav class="chant-extra" aria-label="ภาวนาต่อ"><a href="/beads">ลูกประคำ</a><a href="/metta">แผ่เมตตา</a><a href="/night">ห้องก่อนนอน</a></nav></>}
+  {!zh&&<>
+   <div class="chant-modes" role="group" aria-label="เลือกวิธีสวด">
+    <button type="button" data-mode="quick" aria-pressed="true">สวด 3 จบ</button>
+    <button type="button" data-mode="listen" aria-pressed="false">ฟังเสียงสวด</button>
+    <button type="button" data-mode="custom" aria-pressed="false">ตั้งค่าเอง</button>
+   </div>
+   <button class="practice-btn" type="button" data-chant-resume hidden></button>
+   <Voice/>
+  </>}
   <div class="chant-prep">
   <section class="meditation-room chant-cover" aria-label={t('บทที่เลือก','所選聖號')}>
    <div class="chant-scenery" aria-hidden="true"></div>
@@ -51,11 +59,13 @@ const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.secon
    </div>
   </section>
   <section class="practice-panel practice-settings">
+   <details data-options open={zh}>
+    <summary>{t('เปลี่ยนบท จำนวนจบ และเสียง','聲音與計數')}</summary>
    {chants.length>1&&<fieldset><legend>เลือกบท</legend><div class="practice-options practice-options--two">
     {chants.map((c,i)=><label><input type="radio" name="chant" value={c.id} checked={i===0}/><span>{c.name}</span></label>)}
    </div></fieldset>}
    <fieldset><legend>{t('จำนวนจบ','遍數')}</legend><div class="practice-options">
-    {ROUNDS.map(n=><label><input type="radio" name="rounds" value={n} checked={n===21}/><span>{n} {t('จบ','遍')}</span></label>)}
+    {ROUNDS.map(n=><label><input type="radio" name="rounds" value={n} checked={n===(zh?21:3)}/><span>{n} {t('จบ','遍')}</span></label>)}
    </div></fieldset>
    <fieldset class="scene-choice"><legend>{t('บรรยากาศ','畫面')}</legend>
     <div class="scene-options">
@@ -71,12 +81,14 @@ const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.secon
     <label><input type="radio" name="pace" value="slow"/><span>{t('ช้า','慢')}</span></label>
     <label><input type="radio" name="pace" value="normal" checked/><span>{t('ปกติ','適中')}</span></label>
    </div></fieldset>
+   </details>
    <div class="chant-launch">
     <p data-summary aria-live="polite"></p>
     <button class="practice-btn practice-btn--wine" type="button" data-open disabled>{t('เริ่มสวด','開始誦念')}</button>
    </div>
   </section>
   </div>
+  {!zh&&<nav class="chant-extra" aria-label="ภาวนาต่อ"><a href="/beads">ลูกประคำ</a><a href="/metta">แผ่เมตตา</a><a href="/night">ห้องก่อนนอน</a></nav>}
   <details class="chant-guide">
    <summary>{t('วิธีสวดตามจังหวะไม้ปลา','木魚節拍')}</summary>
    <p class="practice-note">{t('ไม้ปลาเคาะหนึ่งครั้งต่อหนึ่งพยางค์ และลากพยางค์สุดท้ายก่อนขึ้นจบใหม่ เพลงคลอเรียบเรียงด้วยโปรแกรมจากเสียงเครื่องดนตรี ไม่มีเสียงผู้สวด','木魚一字一拍，末字拉長後接下一遍。伴奏以程式編配，無人聲領誦。')}</p>

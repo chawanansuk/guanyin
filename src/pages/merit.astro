@@ -9,7 +9,7 @@ const title='สมุดสะสมบุญของฉัน';
   <header><p class="eyebrow">วันนี้ได้ทำอะไรดี ๆ บ้าง</p><h1>{title}</h1>
    <p>บันทึกไว้เฉพาะเบราว์เซอร์นี้ เมื่อล้างข้อมูลเว็บ บันทึกจะหายไป</p></header>
   <div class="totals" id="merit-summary" aria-live="polite"></div>
-  <div class="row"><a class="act wine" href="/kindness" id="mission-link">ภารกิจความดี 21 วัน</a></div>
+  <div class="row"><a class="act" href="#merit-history">ดูประวัติของฉัน</a><a class="act wine" href="/kindness" id="mission-link">ภารกิจความดี 21 วัน</a></div>
   <form class="paper" id="merit-form" autocomplete="off">
    <h2>บันทึกความดี</h2>
    <div class="fields"><label>วันที่<input id="merit-day" type="date" required/></label><label>สิ่งที่ทำ<select id="merit-kind">{kinds.map(k=><option>{k}</option>)}</select></label></div>
@@ -18,7 +18,7 @@ const title='สมุดสะสมบุญของฉัน';
   </form>
   <p id="merit-status" role="status"></p>
   <div class="row"><a href="/chanting">สวดมนต์</a> · <a href="/offerings">ถวายดอกบัว</a> · <a href="/prayer-journal">สมุดตั้งจิต</a></div>
-  <section class="paper"><h2>ประวัติของฉัน</h2>
+  <section class="paper" id="merit-history"><h2>ประวัติของฉัน</h2>
    <p>รวมผลจากห้องสวดมนต์และนั่งภาวนา 60 วันที่ฝึกล่าสุด แยกจากรายการที่จดเอง</p>
    <div id="merit-list"></div>
   </section>

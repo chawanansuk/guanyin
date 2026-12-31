@@ -1,6 +1,8 @@
 ---
 import '../styles/global.css';
 import '../styles/night.css';
+import '../styles/interface.css';
+import ActivityMenu from '../components/ActivityMenu.astro';
 import AnalyticsChoice from '../components/AnalyticsChoice.astro';
 import Lotus from '../components/Lotus.astro';
 import CloudScroll from '../components/CloudScroll.astro';
@@ -140,7 +142,7 @@ const graphs = [place,web,page,...crumbs,...schema];
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <script is:inline>
-      try{for(const k of ['night','still','large-text','extra'])if(localStorage.getItem('putuo:'+k)==='1')document.documentElement.setAttribute('data-'+k,'');if(document.documentElement.hasAttribute('data-large-text'))document.documentElement.setAttribute('data-still','')}catch{}
+      try{for(const k of ['night','still','large-text','extra','senior'])if(localStorage.getItem('putuo:'+k)==='1')document.documentElement.setAttribute('data-'+k,'');if(document.documentElement.hasAttribute('data-large-text'))document.documentElement.setAttribute('data-still','')}catch{}
     </script>
     <title>{fullTitle}</title>
     {preloads.map(file=><link rel="preload" as="font" type="font/woff2" href={'/fonts/'+file} crossorigin />)}
@@ -245,6 +247,7 @@ const graphs = [place,web,page,...crumbs,...schema];
       {!['/museum','/walk','/review/chant'].includes(pageKey) && <div class="lotus-rule" aria-hidden="true"><Lotus/></div>}
     </main>
     {!['/walk','/museum','/review/chant'].includes(pageKey) && <MobileNav locale={meta.htmlLang} path={here}/>}
+    <ActivityMenu locale={meta.htmlLang} path={here}/>
     <div data-save-note role="status" hidden></div>
     {!['/walk','/museum','/review/chant'].includes(pageKey)&&<div class="privacy-row"><a href={(en?'/en':lang==='zh'?'/zh':'')+'/privacy'}>{en?'Privacy & saved data':lang==='zh'?'隱私與裝置資料':'ความเป็นส่วนตัวและข้อมูลในเครื่อง'}</a></div>}
     {en ? <slot name="englishFooter"  /> : <SiteFooter lang={lang} />}

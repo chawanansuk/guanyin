@@ -15,6 +15,7 @@ const tr=(th:string,cn:string,english:string)=>en?english:zh?cn:th;
    <span>{tr('หยุดภาพเคลื่อนไหว','暫停動畫','Pause effects')}</span><span>{tr('เปิดภาพเคลื่อนไหว','開啟動畫','Play effects')}</span>
   </button>
   {zh&&<button data-hans type="button" aria-pressed="false" lang="zh-Hans" translate="no"><b class="han-toggle" set:html={'&#31616;&#20307;'}/></button>}
+  <button data-menu-open hidden aria-controls="activity-menu" aria-haspopup="dialog">{tr("เมนูทั้งหมด","快速連結","Menu")}</button>
   <button data-easy aria-pressed="false">{tr('อ่านง่าย','大字','Easy read')}</button>
   <button data-night-switch aria-pressed="false">
    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M10 3a9 9 0 1 0 11 11A9 9 0 0 1 10 3Z"/><path d="M17 2v7M13.5 5.5h7"/></svg>
@@ -34,6 +35,7 @@ const tr=(th:string,cn:string,english:string)=>en?english:zh?cn:th;
    const large=html.hasAttribute('data-large-text');
    const extra=html.hasAttribute('data-extra');
    const on=!extra;
+   if(html.hasAttribute('data-senior')){html.removeAttribute('data-senior');try{localStorage.removeItem('putuo:senior')}catch{}}
    html.toggleAttribute('data-large-text',on);
    html.toggleAttribute('data-extra',large&&!extra);
    try{localStorage.setItem('putuo:extra',large&&!extra?'1':'0')}catch{}
@@ -64,7 +66,7 @@ const tr=(th:string,cn:string,english:string)=>en?english:zh?cn:th;
    }
   }
   function restore(){
-   try{paused=localStorage.getItem('putuo:still')==='1';for(const k of ['night','large-text','extra']) html.toggleAttribute('data-'+k,localStorage.getItem('putuo:'+k)==='1')}catch{}
+   try{paused=localStorage.getItem('putuo:still')==='1';for(const k of ['night','large-text','extra','senior']) html.toggleAttribute('data-'+k,localStorage.getItem('putuo:'+k)==='1')}catch{}
    sync();
   }
   document.addEventListener('DOMContentLoaded',sync);
@@ -94,4 +96,5 @@ button{min-width:44px}
 :global(html[data-large-text]) .wrap :is(button,a){min-height:48px;font-size:16px}
 @media(max-width:580px){[data-still] span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}}
 @media print{.display-bar{display:none}}
+[hidden]{display:none}@media(max-width:949px){:global(body:has(.dock)) [data-menu-open]{display:none}}
 </style>
