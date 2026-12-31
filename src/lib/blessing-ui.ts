@@ -247,7 +247,7 @@ function incoming(){
   const dark=key==='night';choose(10,(dark?20:0)+day()%20);state.daily=true;
   if(!input('lock').checked)state.theme=dark?2:0;
  }else if(isThai&&['newyear-2570','cny'].includes(key)){
-  const title=key==='newyear-2570'?occasionsTH[1]:key==='cny'?occasionsTH[2]:key==='morning'?'อรุณสวัสดิ์':'ราตรีสวัสดิ์';
+  const title=key==='newyear-2570'?occasionsTH[1]:occasionsTH[2];
   pick(greetings.findIndex(v=>v.title===title));
  }else if(!restoreDesign())return false;
  else if(key.startsWith('gift')){

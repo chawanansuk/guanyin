@@ -307,6 +307,23 @@ const server=createServer((req,res)=>{
        expect(!c.querySelector('[data-finish]').hidden&&c.querySelector('[data-chant-card]').hash==='#chant','dedication');
        expect(c.querySelector('[data-room]').scrollWidth<=362,'chant overflow');
        c.querySelector('[data-leave]').click();
+       const guided=document.createElement('iframe');
+       guided.width='360';guided.height='780';document.body.append(guided);
+       const stages=['offerings','lamp','chanting','blessings','metta'];
+       expect(page('ritual').querySelector('.altar-start a').getAttribute('href')==='/offerings?ritual=1','guided start');
+       for(const [i,stage] of stages.entries()){
+        await new Promise(done=>{guided.onload=done;guided.src='/'+stage+'.html?ritual=1'});
+        const d=guided.contentDocument;
+        const bar=d.querySelector('[data-stepper]');
+        expect(bar&&!bar.hidden&&bar.querySelector('progress').value===i+2&&d.documentElement.scrollWidth<=362,'guided page '+stage);
+        if(stage==='offerings')d.querySelector('#lotus').click();
+        if(stage==='lamp')d.querySelector('#ignite').click();
+        if(stage==='metta')d.querySelector('#metta-end').click();
+        const spot=['#offered','#lamp-tools','[data-finish] .practice-actions','.bl-preview','#metta-tools'][i];
+        const url=stages[i+1]?'/'+stages[i+1]+'?ritual=1':'/my#lotus-calendar';
+        expect(d.querySelector(spot+' a[href="'+url+'"]'),'guided next '+stage);
+       }
+       guided.remove();
       }catch(e){errors.push(e.message)}
       fetch('/result?'+(errors.length?encodeURIComponent(errors.join(',')):'mobile-pass'))
     }
