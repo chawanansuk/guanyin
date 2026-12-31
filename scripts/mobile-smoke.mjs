@@ -36,6 +36,10 @@ const server=createServer((req,res)=>{
       try {
        const codes=[...page('qr').querySelectorAll('.code')];
        expect(codes.length===33&&new Set(codes.map(a=>a.pathname)).size===33&&codes.every(a=>a.querySelector('svg')&&a.hash==='#listen'),'33 QR codes');
+       const qrFilter=page('qr').querySelector('#qr-filter');
+       qrFilter.value='yes';qrFilter.dispatchEvent(new Event('change'));
+       expect(page('qr').querySelectorAll('.plaque:not([hidden])').length===21,'only confirmed altar labels');
+       qrFilter.value='all';qrFilter.dispatchEvent(new Event('change'));
        expect(page('here').querySelector('#here-walk')&&page('here').querySelector('#altar'),'visitor map');
        const room=page('sanctuary'),focus=room.querySelector('#room-focus');
        expect(room.querySelector('#room-form').options.length===33,'33 forms in sanctuary');
@@ -179,6 +183,10 @@ const server=createServer((req,res)=>{
         const inbox=await openDesign(gift);
         expect(!inbox('arrival').hidden&&!inbox('fx').hidden&&inbox('summary').textContent.includes('วันศุกร์'),'gift delivered');
         inbox('reply').click();expect(inbox('summary').textContent.includes('ขอบคุณ'),'reply');
+        for(const [topic,pattern] of [['children',/ลูก/],['protection',/ภัย|อันตราย/],['love',/รัก|คิดถึง|คู่/]]){
+         const wishView=await openDesign('/blessings.html?from='+topic+'#wish-'+topic);
+         expect(pattern.test(wishView('message').textContent),'wish '+topic)
+        }
         const lotView=await openDesign('/blessings.html?from=lot#lot-87');
         expect(lotView('message').textContent===source[86],'actual lot');
         const chantView=await openDesign('/blessings.html?from=chant#chant');

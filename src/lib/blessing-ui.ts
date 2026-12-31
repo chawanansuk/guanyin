@@ -55,8 +55,8 @@ function button(s:string,fn:()=>void,active?:boolean){
 function chips(k:string,items:string[],fn:(i:number)=>void,active=-1){
  q(k).replaceChildren(...items.map((s,i)=>button(s,()=>fn(i),i===active)));
 }
-function chooseForm(){
- const matches=forms.flatMap((w,i)=>w.wishes.includes(tags[state.cat]!)?[i]:[]);
+function chooseForm(topic=tags[state.cat]!){
+ const matches=forms.flatMap((w,i)=>w.wishes.includes(topic)?[i]:[]);
  return (matches.length?matches:forms.map((_,i)=>i))[(day()+state.pos)%(matches.length||forms.length)]!;
 }
 function choose(cat:number,pos=0,auto=true){
@@ -238,7 +238,13 @@ function incoming(){
  const key=location.hash.slice(1);
  const n=/^lot-([1-9]\d?|100)$/.exec(key);
  if(isThai&&key.startsWith('wish-')&&Object.hasOwn(wishMap,key.slice(5))){
-  const cat=wishMap[key.slice(5) as keyof typeof wishMap];choose(cat,day()%verses[cat]!.length);manualCategory=true;
+  const topic=key.slice(5) as keyof typeof wishMap,cat=wishMap[topic];
+  const choices=topic==='children'?[4,23]:topic==='love'?[6,10,12,14,20,24]:topic==='protection'?[10,23]:null;
+  choose(cat,choices?choices[day()%choices.length]!:day()%verses[cat]!.length);
+  if(topic==='love')state.word=42;
+  if(topic==='protection')state.word=52;
+  if(!input('lock').checked)state.form=chooseForm(topic);
+  manualCategory=true;
  }else if(n&&guidance[Number(n[1])-1]){
   choose(7);state.lot=Number(n[1]);state.theme=4;state.word=76;
  }else if(key==='chant'){

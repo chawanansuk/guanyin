@@ -29,7 +29,7 @@ export function monthCells(year,month){
  const start=Date.UTC(year,month,1),end=Date.UTC(year,month+1,1);
  return Array.from({length:(end-start)/86400000},(_,i)=>new Date(start+i*86400000).toISOString().slice(0,10))
 }
-export const themes={health:0,trade:3,career:2,children:4,love:4,travel:5,peace:7,protection:6};
+export const themes={health:0,trade:3,career:2,children:4,love:4,travel:5,peace:7,protection:5};
 export const invitations=[
  ['ritual','ไหว้เจ้าแม่กวนอิมออนไลน์','มาถวายดอกบัว จุดประทีป และแผ่เมตตาด้วยกัน'],
  ['blessings','การ์ดอวยพรเจ้าแม่กวนอิม','ขอส่งความปรารถนาดีให้คุณและครอบครัว'],
