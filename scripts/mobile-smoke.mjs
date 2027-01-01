@@ -22,23 +22,31 @@ console.log('Checked 910 greeting cards and 465 original wishes and poems');
 const pages=['index','zh','blessings','en/blessings','zh/blessings','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal','merit','offerings','stats','wallpapers','lamp','beads','metta','night','kindness','daily-siamsi','my','here','qr','share','souvenir','sanctuary','ritual','search','garden','comfort','device'];
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
+ if(path==='/progress'){console.log('Check step',req.url);res.end('ok');return}
+ if(path.startsWith('/_vercel/')){res.writeHead(204);res.end();return}
  if(path==='/result'){res.end('ok');resolve(req.url);return}
  if(path==='/check'){
   res.setHeader('Content-Type','text/html;charset=utf-8');
   res.end('<body>'+pages.map(k=>'<iframe width="360" height="780" src="/'+k+'.html"></iframe>').join('')+
   ['index','33-pang','calendar','blessings'].map(k=>'<iframe width="1366" height="900" src="/'+k+'.html"></iframe>').join('')+
   `<script>
+    const stageNote=step=>fetch('/progress?'+encodeURIComponent(step));
+    window.onerror=message=>stageNote(message);
+    window.onunhandledrejection=e=>stageNote(e.reason);
+    stageNote('start');
     window.onload=async()=>{
+      stageNote('frames loaded');
+      const progressTimeout=setTimeout(()=>fetch('/result?browser-deadline'),72000);
       const frames=[...document.querySelectorAll('iframe')];
       const errors=frames.filter(el=>{const d=el.contentDocument;return !d.querySelector('h1')||d.documentElement.scrollWidth>Number(el.width)+2}).map(el=>el.src);
       const page=path=>frames.find(f=>f.getAttribute('src')==='/'+path+'.html').contentDocument;
       const expect=(ok,label)=>{if(!ok)throw Error(label)};
       try {
        const waitFor=async (condition,tag)=>{for(let i=0;i<180;i++){if(condition())return;await new Promise(done=>setTimeout(done,70))}throw Error(tag)};
-       const pond=page('garden'),feel=page('comfort');
+       stageNote('pond');const pond=page('garden'),feel=page('comfort');
        await waitFor(()=>!pond.querySelector('#garden-save').disabled,'garden preview');
        pond.querySelector('#garden-save').click();
-       await pond.querySelector('#garden-image').decode();
+       await waitFor(()=>pond.querySelector('#garden-image').naturalWidth>0,'garden PNG');
        expect(pond.querySelector('#garden-image').naturalWidth===1080,'garden image');
        pond.querySelector('dialog#garden-dialog').close();
        for(const item of feel.querySelectorAll('[data-mood]')){
@@ -49,7 +57,7 @@ const server=createServer((req,res)=>{
        place.querySelector('.amap__row a').click();
        expect(place.querySelector('#pin-info').open&&place.querySelectorAll('[data-pin-info]:not([hidden])').length===1,'map detail');
        place.querySelector('#pin-info').close();
-       const codes=[...page('qr').querySelectorAll('.code')];
+       stageNote('qr');const codes=[...page('qr').querySelectorAll('.code')];
        expect(codes.length===33&&new Set(codes.map(a=>a.pathname)).size===33&&codes.every(a=>a.querySelector('svg')&&a.hash==='#listen'),'33 QR codes');
        const qrFilter=page('qr').querySelector('#qr-filter');
        qrFilter.value='yes';qrFilter.dispatchEvent(new Event('change'));
@@ -90,7 +98,7 @@ const server=createServer((req,res)=>{
            }
          }
        }
-       const hub=page('index'),menu=hub.getElementById('activity-menu');
+       stageNote('hub');const hub=page('index'),menu=hub.getElementById('activity-menu');
        expect(hub.querySelectorAll('.dock > *').length===5,'five mobile destinations');
        hub.querySelector('.dock [data-menu-open]').click();
        expect(menu.open&&menu.scrollWidth<=362,'more menu');
@@ -195,7 +203,7 @@ const server=createServer((req,res)=>{
          expect(!el('line').disabled,'render deep link');
          return el;
         }
-        const inbox=await openDesign(gift);
+        stageNote('gift');const inbox=await openDesign(gift);
         expect(!inbox('arrival').hidden&&!inbox('fx').hidden&&inbox('summary').textContent.includes('วันศุกร์'),'gift delivered');
         const envelope=other.contentDocument.querySelector('#red-envelope');
         expect(envelope.open,'envelope arrives');envelope.querySelector('button').click();
@@ -266,7 +274,7 @@ const server=createServer((req,res)=>{
         el('forget').click();expect(el('recents').children.length===0,'clear recent');
         expect(doc.documentElement.scrollWidth<=362,'after choices');
        }
-       const s=page('siamsi'),root=s.querySelector('[data-siamsi]'),q=sel=>root.querySelector(sel);
+       stageNote('siamsi');const s=page('siamsi'),root=s.querySelector('[data-siamsi]'),q=sel=>root.querySelector(sel);
        s.defaultView.addEventListener('error',e=>errors.push(e.message+' '+e.lineno));
        s.defaultView.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
        q('.tube-image').loading='eager';await q('.tube-image').decode();
@@ -333,7 +341,7 @@ const server=createServer((req,res)=>{
        expect(!c.querySelector('[data-finish]').hidden&&c.querySelector('[data-chant-card]').hash==='#chant','dedication');
        expect(c.querySelector('[data-room]').scrollWidth<=362,'chant overflow');
        c.querySelector('[data-leave]').click();
-       const studio=page('blessings'),result=studio.querySelector('#studio-result');
+       stageNote('week');const studio=page('blessings'),result=studio.querySelector('#studio-result');
        studio.querySelector('#gift-studio').open=true;
        studio.querySelector('[data-for-person="5"]').click();
        await waitFor(()=>!studio.querySelector('[data-line]').disabled,'recipient');
@@ -343,11 +351,11 @@ const server=createServer((req,res)=>{
        expect(result.querySelectorAll('img').length===7,'seven cards');
        result.close();await new Promise(done=>setTimeout(done,100));
        if(studio.defaultView.MediaRecorder&&studio.defaultView.HTMLCanvasElement.prototype.captureStream){
-        studio.querySelector('#create-film').click();
+        stageNote('film');studio.querySelector('#create-film').click();
         await waitFor(()=>result.open&&result.querySelector('video'),'film');
         expect(result.querySelector('video').src.startsWith('blob:'),'video file');result.close();
        }
-       const guided=document.createElement('iframe');
+       stageNote('guided');const guided=document.createElement('iframe');
        guided.width='360';guided.height='780';document.body.append(guided);
        await new Promise(done=>{guided.onload=done;guided.src='/meditation.html?minutes=3'});
        expect(guided.contentDocument.querySelector('[data-timer-start]').textContent.includes('พัก'),'quick sit');
@@ -368,13 +376,16 @@ const server=createServer((req,res)=>{
        }
        guided.remove();
       }catch(e){errors.push(e.message)}
-      fetch('/result?'+(errors.length?encodeURIComponent(errors.join(',')):'mobile-pass'))
+      clearTimeout(progressTimeout);stageNote('end');fetch('/result?'+(errors.length?encodeURIComponent(errors.join(',')):'mobile-pass'))
     }
   </script></body>`);return;
  }
  try{
-  const file=readFileSync('dist'+path+(/^\/siamsi\/\d+$/.test(path)?'.html':''));
-  res.setHeader('Content-Type',({'.css':'text/css','.html':'text/html;charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.woff':'font/woff','.woff2':'font/woff2','.svg':'image/svg+xml','.webp':'image/webp'})[extname(path)]||'application/octet-stream');
+  const pretty=path==='/'?'/index.html':(!extname(path)?path+'.html':path);
+  const file=readFileSync('dist'+pretty);
+  res.setHeader('Content-Type',({'.css':'text/css','.html':'text/html;charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.woff':'font/woff','.woff2':'font/woff2','.svg':'image/svg+xml','.webp':'image/webp','.mp3':'audio/mpeg'})[extname(pretty)]||'application/octet-stream');
+
+
   if(path==='/blessings.html'&&req.url.includes('?test-line=')){
     const mock='<script>Object.defineProperty(navigator,"userAgent",{value:"Android; wv) Mobile Line/15.0.0"});navigator.canShare=()=>{throw Error("unavailable")};navigator.share=async()=>{};</script>';
     const agent=req.url.includes('?test-line=2')?mock.replace('Android; wv) Mobile','iPhone; CPU iPhone OS 17_4 like Mac OS X) Mobile'):mock;
@@ -385,7 +396,7 @@ const server=createServer((req,res)=>{
 });
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const profile=mkdtempSync(join(tmpdir(),'shrine-mobile-'));
-const child=spawn(process.env.CHROME_BIN||'google-chrome',['--headless','--disable-gpu','--disable-dev-shm-usage','--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port+'/check'],{stdio:'ignore'});
+const child=spawn(process.env.CHROME_BIN||'google-chrome',['--headless','--disable-gpu','--disable-renderer-backgrounding','--disable-background-timer-throttling','--disable-backgrounding-occluded-windows','--disable-dev-shm-usage','--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port+'/check'],{stdio:'ignore'});
 child.on('error',reject);
 child.on('exit',code=>reject(Error('Browser exited '+code)));
 const timeout=setTimeout(()=>reject(Error('Mobile check timed out')),95000);
