@@ -29,30 +29,92 @@ self.addEventListener('message',event=>{
   }finally{event.ports[0].postMessage(result)}
  })().catch(()=>{}));
 });
-self.addEventListener('fetch',event=>{
- const req=event.request,url=new URL(req.url);
- if(req.method!=='GET'||url.origin!==self.location.origin)return;
+
+// Cache only published pages and static assets explicitly requested by the visitor.
+const prefix='putuo-read-v1-';
+const marker='/offline-index.json';
+async function present(){
+ for(const name of (await caches.keys()).reverse()){
+  if(!name.startsWith(prefix))continue;
+  const store=await caches.open(name);
+  if(await store.match(marker))return store
+ }
+}
+let busy=false;
+async function handle(kind,port){
+ const reply=(state,extra={})=>port.postMessage({state,...extra});
+ if(kind==='status'){reply((await present())?'ready':'empty');return}
+ if(busy){reply('busy');return}
+ busy=true;
+ let temp;
+ try{
+  if(kind==='remove'){
+   for(const name of await caches.keys())if(name.startsWith(prefix))await caches.delete(name);
+   reply('removed');return
+  }
+  if(kind!=='prepare')return;
+  const manifest=await fetch(marker,{cache:'no-store',credentials:'omit'});
+  if(!manifest.ok)throw Error();
+  const {urls,version}=await manifest.clone().json();
+  if(!/^[a-f0-9]{16}$/.test(version)||!Array.isArray(urls))throw Error();
+  const name=prefix+version;
+  const current=await caches.open(name);
+  if(await current.match(marker)){reply('ready');return}
+  temp=name;
+  let done=0;
+  for(let i=0;i<urls.length;i+=6){
+   const batch=await Promise.allSettled(urls.slice(i,i+6).map(async path=>{
+    const url=new URL(path,self.location.origin);
+    if(url.origin!==self.location.origin||url.search||url.hash)throw Error();
+    const res=await fetch(path,{cache:'reload',credentials:'omit',redirect:'error'});
+    if(!res.ok||res.status!==200||(!path.includes('.')&&!res.headers.get('content-type')?.includes('text/html')))throw Error();
+    await current.put(path,res)
+   }));
+   if(batch.some(x=>x.status==='rejected'))throw Error();
+   done+=batch.length;reply('progress',{done,total:urls.length})
+  }
+  await current.put(marker,manifest);temp=null;
+  for(const old of await caches.keys())if(old.startsWith(prefix)&&old!==name)await caches.delete(old);
+  reply('ready')
+ }catch{if(temp)await caches.delete(temp);reply('error')}
+ finally{busy=false}
+}
+self.addEventListener('message',e=>{
+ const port=e.ports[0];
+ if(port&&['status','prepare','remove'].includes(e.data))e.waitUntil(handle(e.data,port).catch(()=>port.postMessage({state:'error'})))
+});
+self.addEventListener('fetch',e=>{
+ const req=e.request,url=new URL(req.url);
+ if(req.method!=='GET'||url.origin!==self.location.origin||url.pathname.startsWith('/_vercel/')||url.pathname.startsWith('/admin')||(!['document','script','style','image','font','audio','manifest'].includes(req.destination)&&url.pathname!==marker))return;
  const path=url.pathname;
- const nav=req.mode==='navigate';
- if(nav && !['/','/zh','/daily','/zh/daily','/visit','/zh/visit','/calendar','/zh/calendar'].includes(path))return;
- if(!nav&&!Object.values(bundles).some(b=>b.files.includes(path))&&!path.startsWith('/_astro/'))return;
- const lang=path.startsWith('/zh')?'zh':'th';
- event.respondWith((async()=>{
-  if(!nav){
-   if(!path.startsWith('/_astro/')){try{return await fetch(req)}catch{}}
+ e.respondWith(fetch(req).catch(async()=>{
+  const store=await present();
+  if(store){
+   const actual=path.replace(/^\/images\/pang\/(pang-\d\d|shrine-exterior|shrine-altar)-\d+\.webp$/,'/images/pang/$1-480.webp').replace(/^\/images\/pang\/shrine-altar-row-\d+\.webp$/,'/images/pang/shrine-altar-row-1759.webp');
+   const hit=await store.match(actual);
+   if(hit){
+    const range=req.headers.get('range')?.match(/^bytes=(\d+)-(\d*)$/);
+    if(range&&req.destination==='audio'){
+     const blob=await hit.blob(),from=Number(range[1]),to=range[2]?Math.min(+range[2],blob.size-1):blob.size-1;
+     if(from>to)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+blob.size}});
+     return new Response(blob.slice(from,to+1),{status:206,headers:{'Content-Type':blob.type,'Content-Range':'bytes '+from+'-'+to+'/'+blob.size,'Content-Length':String(to-from+1),'Accept-Ranges':'bytes'}})
+    }
+    return hit
+   }
+  }
+  if(req.mode!=='navigate'){
    for(const k of await caches.keys()){
     if(!k.startsWith('putuo-daily-'))continue;
-    const hit=await caches.match(path,{cacheName:k});
-    if(hit)return hit;
+    const match=await caches.match(path,{cacheName:k});if(match)return match
    }
-   return fetch(req);
+  }else if(['/','/zh','/daily','/zh/daily','/visit','/zh/visit','/calendar','/zh/calendar'].includes(path)){
+   const lang=path.startsWith('/zh')?'zh':'th',key=await stored(lang);
+   if(key){
+    if(path===bundles[lang].start)return caches.match(path,{cacheName:key});
+    return Response.redirect(new URL(bundles[lang].start+(path.endsWith('visit')?'#save':path.endsWith('calendar')?'#lunar':''),url).href)
+   }
   }
-  try{return await fetch(req)}
-  catch(err){
-   const key=await stored(lang);
-   if(!key)throw err;
-   if(path!==bundles[lang].start)return Response.redirect(new URL(bundles[lang].start+(path.endsWith('visit')?'#save':path.endsWith('calendar')?'#lunar':''),url).href);
-   return caches.match(path,{cacheName:key});
-  }
- })());
+  if(req.mode==='navigate')return new Response('<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ผู่โถว</title><body style="padding:24px;color:#641933;background:#fff8e9;font:20px/1.8 sans-serif"><h1>ยังเปิดหน้านี้ไม่ได้</h1>โปรดเชื่อมต่ออินเทอร์เน็ตอีกครั้ง'+(store?'<p><a href="/here">ผังตำหนัก</a> · <a href="/walk">เดินไหว้</a> · <a href="/worship/prayers">บทสวด</a></p>':'')+'</body></html>',{status:503,headers:{'Content-Type':'text/html;charset=utf-8'}});
+  return Response.error()
+ }))
 });

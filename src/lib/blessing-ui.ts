@@ -1,3 +1,4 @@
+import {startStudio} from './gift-studio';
 import {themes as wishMap} from './daily-life.mjs';
 import {greetings,groups,occasionsTH} from './greeting-collection.mjs';
 import {animateCard,ringBell} from './blessing-effects';
@@ -18,8 +19,8 @@ const themes=T('ราชมงคล|หยกมงคล|จันทรา|�
 const cats=T('สุขภาพ|โชคลาภ|การงาน|ค้าขาย|ครอบครัว|เดินทาง|กำลังใจ|ใจสงบ|การเรียน|วันเกิด|เช้า–ก่อนนอน|วันสำคัญ','健康|財運|事業|生意|家庭|旅途|鼓勵|心安|學業|生日|早晚|節日','Health|Fortune|Work|Business|Family|Travel|Courage|Peace|Learning|Birthday|Day & night|Occasions').split('|');
 const moments=T('ตรุษจีน|วันกวนอิม|กินเจ|ไหว้พระจันทร์|วันแม่|วันพ่อ|สงกรานต์|ปีใหม่|วันพระจีน|โอกาสพิเศษ','春節|觀音紀念日|持齋|中秋|母親節|父親節|潑水節|新年|初一十五|喜事','Lunar New Year|Guanyin|Vegetarian|Mid-Autumn|Mother’s Day|Father’s Day|Songkran|New Year|Lunar observance|Milestones').split('|');
 const moods=T('เหนื่อย|กังวล|เริ่มต้นใหม่|พักฟื้น|กังวลเรื่องเงิน|ขอบคุณ|ให้กำลังใจ|ปล่อยวาง|อยู่กับปัจจุบัน','疲憊|擔心|新開始|休養|經濟壓力|感恩|鼓勵|放下|當下','Tired|Worried|Starting out|Healing|Money worries|Grateful|Encouraging|Letting go|Being present').split('|');
-const roles=T('ทุกคน|พ่อแม่|ลูกหลาน|ผู้ใหญ่|คนรัก|เพื่อน|ลูกค้า|ตัวเอง','大家|父母|孩子|長輩|伴侶|朋友|顧客|自己','Anyone|Parents|Children|Elders|Partner|Friend|Customers|Myself').split('|');
-const intros=T('|แด่คุณพ่อคุณแม่ที่เคารพรัก|ถึงลูกหลานที่รัก|ด้วยความเคารพอย่างสูง|แด่คนสำคัญของฉัน|ถึงเพื่อนที่รัก|ขอบพระคุณที่ไว้วางใจกัน|ถึงตัวฉันในวันนี้','|敬愛的爸媽|親愛的孩子|敬愛的長輩|親愛的你|親愛的朋友|感謝您的信任|給今天的自己','|To my dear parents|To my dear ones|With deepest respect|To my love|To a dear friend|With gratitude for your trust|A note to myself').split('|');
+const roles=T('ทุกคน|พ่อแม่|ลูกหลาน|ผู้ใหญ่|คนรัก|เพื่อน|ลูกค้า|ตัวเอง|เพื่อนร่วมงาน','大家|父母|孩子|長輩|伴侶|朋友|顧客|自己|同事','Anyone|Parents|Children|Elders|Partner|Friend|Customers|Myself|Colleagues').split('|');
+const intros=T('|แด่คุณพ่อคุณแม่ที่เคารพรัก|ถึงลูกหลานที่รัก|ด้วยความเคารพอย่างสูง|แด่คนสำคัญของฉัน|ถึงเพื่อนที่รัก|ขอบพระคุณที่ไว้วางใจกัน|ถึงตัวฉันในวันนี้|ขอบคุณที่ร่วมงานกัน','|敬愛的爸媽|親愛的孩子|敬愛的長輩|親愛的你|親愛的朋友|感謝您的信任|給今天的自己|親愛的同事','|To my dear parents|To my dear ones|With deepest respect|To my love|To a dear friend|With gratitude for your trust|A note to myself|To my dear colleague').split('|');
 const tones=T('อบอุ่น|สั้นกระชับ|สุภาพ|จีนมงคล|ธรรมะ','溫暖|簡短|敬語|吉祥話|禪心','Warm|Short|Formal|Chinese|Reflective').split('|');
 const tabs=[T('พร','祝福','Wishes')+' 365',T('คำจีน','吉語','Chinese')+' 108',T('กลอนไทย','泰文詩','Thai verse')+' 100',T('โปรด','收藏','Saved')];
 const byDay=T('อาทิตย์|จันทร์|อังคาร|พุธ|พฤหัสบดี|ศุกร์|เสาร์','日|一|二|三|四|五|六','Sunday|Monday|Tuesday|Wednesday|Thursday|Friday|Saturday').split('|');
@@ -306,7 +307,7 @@ function openShare(){
  q('warning').hidden=!(input('recipient').value.trim()||input('sender').value.trim()||input('use').checked);
  q('send-tip').textContent=motion?T('ส่งลิงก์เพื่อดูภาพเคลื่อนไหว ภาพที่บันทึกเป็นภาพนิ่ง','動態卡請分享連結。儲存的是靜態圖片。','Share the link for motion. Saved images are still.'):
   share.hidden?T('ส่งลิงก์ได้ทันที หรือบันทึกรูปแล้วแนบในแชต','可分享連結或先儲存圖片。','Send a link or save the picture for chat.'):T('เลือก LINE ในเมนูแชร์รูปภาพ','請在分享選單選 LINE','Choose LINE in the share sheet.');
- q<HTMLAnchorElement>('send-link').href='https://line.me/R/share?text='+encodeURIComponent(T('เปิดการ์ดรับพรและส่งพรตอบกลับ','開啟祝福卡','Open your blessing card')+'\n'+url);
+ q<HTMLAnchorElement>('send-link').href='https://line.me/R/share?text='+encodeURIComponent(T('แตะเปิดซองรับพร แล้วส่งความปรารถนาดีกลับได้','開啟祝福卡','Open your blessing card')+'\n'+url);
  q('send-status').textContent='';input('link-box').hidden=true;
  q('copy-link').onclick=async()=>{
   try{await navigator.clipboard.writeText(url);cardMetric('link');q('send-status').textContent=T('คัดลอกลิงก์แล้ว','已複製','Link copied')}
@@ -579,7 +580,7 @@ function initialise(){
  select('to').onchange=()=>{
   const role=select('to').selectedIndex;state.role=role;
   if(role&&state.gid===-1&&!manualCategory&&state.cat!==11&&state.cat!==9&&!state.thanks&&state.word<0&&state.poem<0&&!input('custom').value){
-   const [cat,pos]=[[7,0],[4,5],[8,5],[0,21],[4,29],[6,11],[3,5],[7,18]][role]!;
+   const [cat,pos]=[[7,0],[4,5],[8,5],[0,21],[4,29],[6,11],[3,5],[7,18],[2,0]][role]!;
    choose(cat!,pos!);
   }
   render();focusCard();
@@ -645,7 +646,17 @@ function initialise(){
   q(btn).onclick=()=>{const d=q<HTMLDetailsElement>(area);d.open=true;d.scrollIntoView({block:'start'})}
  }
  setupExport();
- if(incoming()){render();if(q('arrival').hidden)focusCard()}
+ if(isThai&&document.getElementById?.('gift-studio')){
+  startStudio({photo,form:()=>forms[state.form]!,colors:tint,themes:keys,day,image:()=>png,
+   person(role,cat,index){choose(cat,index);state.role=role;state.tone=0;manualCategory=true;if(role===4)state.word=42;render();focusCard()}
+  })
+ }
+ if(incoming()){
+  render();
+  const envelope=isThai&&document.getElementById?.('red-envelope') as HTMLDialogElement|null;
+  if(q('arrival').hidden)focusCard();
+  else if(envelope&&envelope.showModal){envelope.onclose=()=>focusCard();envelope.showModal()}
+ }
  else{
   resetDaily();
   if(state.cat!==11&&prefs&&!prefs.lock&&keys[prefs.theme]){state.theme=prefs.theme;render()}

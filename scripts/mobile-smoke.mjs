@@ -2,7 +2,7 @@
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {spawn,execFileSync} from 'node:child_process';
-execFileSync(process.execPath,['--experimental-strip-types','--test','tests/daily-life.test.mjs','tests/quiet.test.mjs','tests/shrine.test.mjs','tests/chant.test.mjs','tests/siamsi.test.mjs','tests/siamsi-text.test.mjs'],{stdio:'inherit'});
+execFileSync(process.execPath,['--experimental-strip-types','--test','tests/lotus.test.mjs','tests/daily-life.test.mjs','tests/quiet.test.mjs','tests/shrine.test.mjs','tests/chant.test.mjs','tests/siamsi.test.mjs','tests/siamsi-text.test.mjs'],{stdio:'inherit'});
 const {promise,resolve,reject}=Promise.withResolvers();
 import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -19,7 +19,7 @@ for(let i=0;i<8;i++){
  if(i<7&&greetings.filter(x=>x.day===i).length!==30)throw Error('Weekday '+i);
 }
 console.log('Checked 910 greeting cards and 465 original wishes and poems');
-const pages=['index','zh','blessings','en/blessings','zh/blessings','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal','merit','offerings','stats','wallpapers','lamp','beads','metta','night','kindness','daily-siamsi','my','here','qr','share','souvenir','sanctuary','ritual','search'];
+const pages=['index','zh','blessings','en/blessings','zh/blessings','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal','merit','offerings','stats','wallpapers','lamp','beads','metta','night','kindness','daily-siamsi','my','here','qr','share','souvenir','sanctuary','ritual','search','garden','comfort','device'];
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
  if(path==='/result'){res.end('ok');resolve(req.url);return}
@@ -34,6 +34,21 @@ const server=createServer((req,res)=>{
       const page=path=>frames.find(f=>f.getAttribute('src')==='/'+path+'.html').contentDocument;
       const expect=(ok,label)=>{if(!ok)throw Error(label)};
       try {
+       const waitFor=async (condition,tag)=>{for(let i=0;i<180;i++){if(condition())return;await new Promise(done=>setTimeout(done,70))}throw Error(tag)};
+       const pond=page('garden'),feel=page('comfort');
+       await waitFor(()=>!pond.querySelector('#garden-save').disabled,'garden preview');
+       pond.querySelector('#garden-save').click();
+       await pond.querySelector('#garden-image').decode();
+       expect(pond.querySelector('#garden-image').naturalWidth===1080,'garden image');
+       pond.querySelector('dialog#garden-dialog').close();
+       for(const item of feel.querySelectorAll('[data-mood]')){
+        item.click();const slip=feel.querySelector('[data-tip-lot]:not([hidden])');
+        expect(slip&&slip.querySelector('a').hash.startsWith('#lot-'),'mood');
+       }
+       const place=page('here');
+       place.querySelector('.amap__row a').click();
+       expect(place.querySelector('#pin-info').open&&place.querySelectorAll('[data-pin-info]:not([hidden])').length===1,'map detail');
+       place.querySelector('#pin-info').close();
        const codes=[...page('qr').querySelectorAll('.code')];
        expect(codes.length===33&&new Set(codes.map(a=>a.pathname)).size===33&&codes.every(a=>a.querySelector('svg')&&a.hash==='#listen'),'33 QR codes');
        const qrFilter=page('qr').querySelector('#qr-filter');
@@ -182,6 +197,9 @@ const server=createServer((req,res)=>{
         }
         const inbox=await openDesign(gift);
         expect(!inbox('arrival').hidden&&!inbox('fx').hidden&&inbox('summary').textContent.includes('วันศุกร์'),'gift delivered');
+        const envelope=other.contentDocument.querySelector('#red-envelope');
+        expect(envelope.open,'envelope arrives');envelope.querySelector('button').click();
+        expect(!envelope.open,'open envelope');
         inbox('reply').click();expect(inbox('summary').textContent.includes('ขอบคุณ'),'reply');
         for(const [topic,pattern] of [['children',/ลูก/],['protection',/ภัย|อันตราย/],['love',/รัก|คิดถึง|คู่/]]){
          const wishView=await openDesign('/blessings.html?from='+topic+'#wish-'+topic);
@@ -315,8 +333,25 @@ const server=createServer((req,res)=>{
        expect(!c.querySelector('[data-finish]').hidden&&c.querySelector('[data-chant-card]').hash==='#chant','dedication');
        expect(c.querySelector('[data-room]').scrollWidth<=362,'chant overflow');
        c.querySelector('[data-leave]').click();
+       const studio=page('blessings'),result=studio.querySelector('#studio-result');
+       studio.querySelector('#gift-studio').open=true;
+       studio.querySelector('[data-for-person="5"]').click();
+       await waitFor(()=>!studio.querySelector('[data-line]').disabled,'recipient');
+       expect(studio.querySelector('[data-to]').selectedIndex===8,'colleague');
+       studio.querySelector('#create-week').click();
+       await waitFor(()=>result.open,'week');
+       expect(result.querySelectorAll('img').length===7,'seven cards');
+       result.close();await new Promise(done=>setTimeout(done,100));
+       if(studio.defaultView.MediaRecorder&&studio.defaultView.HTMLCanvasElement.prototype.captureStream){
+        studio.querySelector('#create-film').click();
+        await waitFor(()=>result.open&&result.querySelector('video'),'film');
+        expect(result.querySelector('video').src.startsWith('blob:'),'video file');result.close();
+       }
        const guided=document.createElement('iframe');
        guided.width='360';guided.height='780';document.body.append(guided);
+       await new Promise(done=>{guided.onload=done;guided.src='/meditation.html?minutes=3'});
+       expect(guided.contentDocument.querySelector('[data-timer-start]').textContent.includes('พัก'),'quick sit');
+       guided.contentDocument.querySelector('[data-timer-reset]').click();
        const stages=['offerings','lamp','chanting','blessings','metta'];
        expect(page('ritual').querySelector('.altar-start a').getAttribute('href')==='/offerings?ritual=1','guided start');
        for(const [i,stage] of stages.entries()){
@@ -353,7 +388,7 @@ const profile=mkdtempSync(join(tmpdir(),'shrine-mobile-'));
 const child=spawn(process.env.CHROME_BIN||'google-chrome',['--headless','--disable-gpu','--disable-dev-shm-usage','--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port+'/check'],{stdio:'ignore'});
 child.on('error',reject);
 child.on('exit',code=>reject(Error('Browser exited '+code)));
-const timeout=setTimeout(()=>reject(Error('Mobile check timed out')),45000);
+const timeout=setTimeout(()=>reject(Error('Mobile check timed out')),95000);
 try{
  const status=await promise;
  if(status!=='/result?mobile-pass')throw Error('Mobile check failed '+decodeURIComponent(status));

@@ -33,7 +33,7 @@ function landscape(){
 
 // The 33 source portraits have a red studio backdrop. Preserve the original
 // proportions, including the pedestal, and feather the edge at export size.
-function portrait(img:HTMLImageElement){
+export function portrait(img:HTMLImageElement){
  const layer=document.createElement('canvas');
  const scale=Math.min(495/img.naturalWidth,558/img.naturalHeight);
  const width=layer.width=Math.round(img.naturalWidth*scale),height=layer.height=Math.round(img.naturalHeight*scale);

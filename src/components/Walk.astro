@@ -28,6 +28,7 @@ const numberOf = (n:number|null) => String(n).padStart(2,'0');
       <h1>{title}</h1>
       <a href={withLang('/33-pang',lang)}>{zh?'33 觀音':'ดู 33 ปาง'} ↗</a>
     </header>
+    {!zh&&<p class="hint">ทั้งหมด 33 ปาง · เดินไหว้ {stops.length} จุด · <a href="/here#altar">ผังแท่น 21 หมุด</a> · <a href="/device">เตรียมใช้แบบออฟไลน์</a></p>}
     <div class="noscript" data-fallback>
       <p>{zh?'請依堂內台座名牌選擇法相。':'เลือกปางตามป้ายที่ฐานองค์พระ'}</p>
       <ol>{stops.map(p=><li value={p.data.shrine_point!}><a href={withLang('/33-pang/'+p.data.slug,lang)}>{nameOf(p)}</a></li>)}</ol>
@@ -99,6 +100,7 @@ const numberOf = (n:number|null) => String(n).padStart(2,'0');
                 <blockquote>{prayer}</blockquote>
               </>}
               <p class="hint">{zh?'合掌為禮，本堂不燃香燭。':'พนมมือกราบได้เลย ทางตำหนักงดจุดธูปและเทียน'}</p>
+              {!zh&&<a href={'/33-pang/'+d.slug+'#listen'}>ฟังข้อคิดประจำปาง ›</a>}
               <div class="tools">
                 {track?.src && <>
                   <audio preload="none" src={track.src}></audio>

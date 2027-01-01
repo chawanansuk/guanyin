@@ -193,6 +193,10 @@ const graphs = [place,web,page,...crumbs,...schema];
     <meta name="theme-color" content="#58121c" />
     {!en && <link rel="manifest" href={lang==='zh'?'/zh-app.webmanifest':'/app.webmanifest'} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <script is:inline>
+      if (location.pathname==='/device') window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.putuoInstall=e});
+      if('serviceWorker' in navigator && window.isSecureContext)window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})},{once:true});
+    </script>
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {english && <link rel="alternate" hreflang="en" href={new URL(english,site.url).href} />}

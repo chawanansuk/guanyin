@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {getCollection} from 'astro:content';
+import {siamsiArtSmall} from '../lib/siamsi-text';
+import {moods} from '../lib/lotus.mjs';
+const ids=new Set(moods.flatMap(m=>m[2] as number[]));
+const lots=(await getCollection('siamsi')).map(x=>x.data).filter(d=>ids.has(d.n));
+if(lots.length!==ids.size)throw Error('Missing reflection');
+---
+<BaseLayout title="เซียมซีแห่งกำลังใจ" description="เลือกความรู้สึกแล้วเปิดอ่านข้อคิดจากใบเซียมซีของตำหนัก">
+ <article class="garden">
+  <header><h1>วันนี้ใจเป็นอย่างไรบ้าง</h1><p>เซียมซีแห่งกำลังใจ · เลือกเพื่ออ่านข้อคิดได้ทุกครั้ง ไม่มีผลต่อรอบเขย่าติ้ว 7 วัน</p></header>
+  <section class="silk">
+   <div class="actions">{moods.map(([label],i)=><button aria-pressed="false" data-mood={i}>{label}</button>)}</div>
+   <p id="kind-line" aria-live="polite">เลือกความรู้สึกที่ใกล้กับคุณที่สุด</p>
+   {lots.map(d=><div hidden data-tip-lot={d.n} class="paper">
+    <img loading="lazy" src={siamsiArtSmall(d.n)} width="170" height="255" alt={'ใบที่ '+d.n}/>
+    <h2>ข้อคิดจากใบที่ {d.n}</h2><p>{d.advice_th}</p>
+    <nav class="actions"><a class="action jade" href={'/blessings#lot-'+d.n}>ทำการ์ดข้อคิด</a><a class="action" href={'/siamsi/'+d.n}>อ่านเต็มใบ</a></nav>
+   </div>)}
+   <button id="another" hidden>อ่านอีกใบ</button>
+  </section>
+  <nav class="actions"><a href="/meditation?minutes=3" class="action">พักใจ 3 นาที</a><a href="/siamsi" class="action">กลับไปเขย่าติ้ว</a></nav>
+ </article>
+</BaseLayout>
+<style>
+.silk{max-width:680px;margin:auto;padding:20px 14px;text-align:center;border-radius:24px;background:linear-gradient(#39111fcf,#390e1b),url(/images/ritual/landscapes.webp) center/cover;color:#fff1d3}
+.silk button[aria-pressed=true]{background:#ffda8e;color:#4f0f21}
+.paper{max-width:460px;margin:20px auto;padding:22px 10px;background:var(--surface);color:var(--ink);border:4px double #bb965a;border-radius:16px}
+.paper img{margin:0 auto 12px;object-fit:contain;height:190px}
+.paper p{font:500 1.26em/1.7 var(--display)}
+</style>
+<script>
+ import {moods} from '../lib/lotus.mjs';
+ const buttons=Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mood]')),next=document.getElementById('another')!;
+ let active=0,previous=0;
+ function show(i:number){
+  active=i;
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  const group=moods[i]!,options=(group[2] as number[]).filter(n=>n!==previous);
+  previous=options[Math.floor(Math.random()*options.length)]!;
+  for(const item of document.querySelectorAll<HTMLElement>('[data-tip-lot]'))item.hidden=Number(item.dataset.tipLot)!==previous;
+  document.getElementById('kind-line')!.textContent=group[1]+' · ใบที่ '+previous;
+  next.hidden=false
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>show(i));next.onclick=()=>show(active)
+</script>

@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {allPang,displayName} from '../lib/pang';
+const forms=await allPang();
+---
+<BaseLayout title="สวนดอกบัวของฉัน" description="เก็บวันที่ได้ทำความดีและภาวนาเป็นสวนดอกบัวประจำเดือนของคุณ">
+ <article class="garden" id="pond">
+  <header><h1>สวนดอกบัวของฉัน</h1><p>หนึ่งวันมีหนึ่งดอก เมื่อบันทึกความดี สวดมนต์ หรือนั่งภาวนา</p></header>
+  <div class="columns">
+   <div><canvas id="water" width="1080" height="1350" role="img" aria-label="สวนดอกบัวประจำเดือน"></canvas></div>
+   <section class="panel">
+    <label>เลือกเดือน<input type="month" id="garden-month" required/></label>
+    <label>องค์ประจำสวน<select id="garden-form">{forms.map(p=><option value={p.data.slug} data-src={'/images/pang/'+p.data.photo+'-480.webp'} data-art={[18,23].includes(p.data.order)?'ภาพประกอบ':''}>{displayName(p)}</option>)}</select></label>
+    <h2 id="garden-title">บันทึกเดือนนี้</h2>
+    <p id="garden-report" aria-live="polite"></p>
+    <div class="actions"><button id="garden-save" class="jade" disabled>เก็บภาพสรุปเดือนนี้</button><a href="/merit" class="action wine">บันทึกความดี</a></div>
+    <output id="garden-note" role="status"></output>
+    <p class="hint">ใช้เฉพาะบันทึกในเบราว์เซอร์นี้ สถิติการสวดและภาวนาเก็บได้ 60 วันที่มีบันทึกล่าสุด ภาพสรุปไม่มีคำอธิษฐานหรือข้อความส่วนตัว</p>
+    <nav class="actions"><a href="/chanting">สวดมนต์</a> · <a href="/meditation">ภาวนา</a> · <a href="/my#lotus-calendar">ปฏิทินความดี</a></nav>
+   </section>
+  </div>
+  <dialog id="garden-dialog"><form method="dialog"><button>ปิด ×</button> กดภาพค้างเพื่อบันทึก</form><img id="garden-image" width="1080" height="1350" alt="ภาพสรุปประจำเดือน"/><a class="action jade" id="garden-download" download>ดาวน์โหลด PNG</a></dialog>
+ </article>
+</BaseLayout>
+<style>
+canvas,#garden-image{display:block;width:100%;height:auto;border-radius:21px;background:#093536}
+#garden-dialog{width:min(95vw,490px);text-align:center;border:1px solid #946934;border-radius:18px;background:var(--surface);color:var(--ink)}
+#garden-image{margin:8px 0;-webkit-touch-callout:default}
+#garden-dialog::backdrop{background:#190914bc}
+</style>
+<script>
+ import {readLog,bangkokDay} from '../lib/chant.mjs';
+ import {readMerit} from '../lib/merit.mjs';
+ import {keyRoom,stored} from '../lib/daily-life.mjs';
+ import {summary} from '../lib/lotus.mjs';
+ import {portrait} from '../lib/prayer-card';
+ const $=(id:string)=>document.getElementById('garden-'+id)!;
+ const month=$('month') as HTMLInputElement,form=$('form') as HTMLSelectElement,save=$('save') as HTMLButtonElement;
+ const canvas=document.getElementById('water') as HTMLCanvasElement,c=canvas.getContext('2d')!;
+ month.value=month.max=bangkokDay().slice(0,7);
+ const chosen=stored(keyRoom)?.[0];
+ if([...form.options].some(o=>o.value===chosen))form.value=chosen;
+ let generation=0;
+ function petal(x:number,y:number,angle:number,size:number,tone:string){
+  c.save();c.translate(x,y);c.scale(size,size);c.rotate(angle);
+  const g=c.createLinearGradient(0,0,0,-53);g.addColorStop(0,'#ba536c');g.addColorStop(.5,tone);g.addColorStop(1,'#fff5d5');
+  c.fillStyle=g;c.beginPath();c.moveTo(0,0);c.bezierCurveTo(23,-17,9,-39,0,-53);c.bezierCurveTo(-10,-39,-23,-17,0,0);c.fill();c.restore()
+ }
+ function bloom(x:number,y:number,s:number){
+  c.save();c.translate(x,y);c.scale(s,s);
+  c.strokeStyle='#c6dcaf75';c.lineWidth=1.8;c.beginPath();c.ellipse(0,4,69,11,0,0,Math.PI*2);c.stroke();
+  c.fillStyle='#488572';c.beginPath();c.ellipse(-7,2,52,9,-.08,.3,Math.PI*2);c.fill();
+  for(const a of [-1.29,1.29,-.85,.85,-.46,.46,0])petal(0,0,a,1,'#ffafba');
+  for(const a of [-1.15,1.15,-.6,.6,0])petal(0,2,a,.67,'#ffe3bb');
+  c.restore()
+ }
+ async function paint(){
+  const ticket=++generation;save.disabled=true;
+  if(!month.validity.valid||!/^\d{4}-\d{2}$/.test(month.value)){$('note').textContent='เลือกเดือนที่ต้องการดูไม่เกินเดือนนี้';return}
+  $('note').textContent='กำลังเตรียมภาพ…';
+  const option=form.selectedOptions[0]!,pic=new Image(),bg=new Image();
+  pic.src=option.dataset.src!;bg.src='/images/ritual/landscapes.webp';
+  try{
+   const stats=summary(month.value,readLog(localStorage),readMerit());
+   const n=stats.days.length;
+   const title=new Date(month.value+'-01T00:00:00Z').toLocaleDateString('th-TH',{month:'long',year:'numeric',timeZone:'UTC'});
+   const numbers='สวด '+stats.chant+' จบ  ·  ภาวนา '+stats.sit+' นาที  ·  ความดี '+stats.merit+' รายการ';
+   $('title').textContent=title;$('report').textContent=n?'ดอกบัว '+n+' ดอก · '+numbers:'เดือนนี้ยังไม่มีบันทึก ลองเริ่มด้วยความดีเล็ก ๆ สักเรื่อง';
+   canvas.setAttribute('aria-label',title+' ดอกบัว '+n+' ดอก '+numbers);
+   const font='"Noto Serif Thai",serif';
+   await Promise.all([pic.decode(),bg.decode(),document.fonts.load('400 44px '+font,title+numbers+'สวนดอกบัวของฉัน ตำหนักผู่โถวเจ้าแม่กวนอิม').catch(()=>[])]);
+   if(ticket!==generation)return;
+   c.fillStyle='#0a3333';c.fillRect(0,0,1080,1350);
+   c.drawImage(bg,0,bg.height/3,bg.width,bg.height/3,0,0,1080,740);
+   const g=c.createLinearGradient(0,0,0,1350);
+   for(const [pos,color] of [[0,'#052927f2'],[.27,'#07393930'],[.51,'#0e514dee'],[.54,'#114b49'],[1,'#051d28']] as const)g.addColorStop(pos,color);
+   c.fillStyle=g;c.fillRect(0,0,1080,1350);
+   const halo=c.createRadialGradient(540,363,10,540,363,255);
+   halo.addColorStop(0,'#fff3c6');halo.addColorStop(.5,'#efc57dba');halo.addColorStop(1,'#eed17b00');
+   c.fillStyle=halo;c.fillRect(280,100,520,550);
+   c.strokeStyle='#ffe09eae';c.lineWidth=2;
+   for(const r of [150,157,186]){c.beginPath();c.arc(540,365,r,0,Math.PI*2);c.stroke()}
+   const {layer}=portrait(pic);
+   const w=480*layer.width/layer.height;c.drawImage(layer,540-w/2,146,w,480);
+   c.textAlign='center';
+   function line(s:string,y:number,size:number,col='#ffe3a5'){c.font='400 '+size+'px '+font;c.fillStyle=col;c.fillText(s,540,y,970)}
+   line('สวนดอกบัวของฉัน  ·  '+title,100,49);
+   line(option.text+(option.dataset.art?' · ภาพประกอบ':''),646,35,'#fff8dd');
+   for(let i=0;i<55;i++){
+    c.fillStyle='#fbde9d2e';c.fillRect(50+(i*237)%930,658+(i*53)%394,18+i%8*5,2)
+   }
+   const counts=[5,6,7,6,7];
+   let left=n;
+   counts.forEach((count,row)=>{
+    const take=Math.min(count,left);left-=take;
+    for(let j=0;j<take;j++)bloom(540+(j-(take-1)/2)*(930/count)+(row%2?18:-12),714+row*82+Math.sin(j*3+row)*10,.82+row*.07)
+   });
+   if(!n)line('รอวันแรกที่ใจได้เบ่งบาน',873,45,'#cde3d7');
+   line('ดอกบัว '+n+' ดอก',1132,56);line(numbers,1203,40,'#fff9e7');
+   line('ตำหนักผู่โถวเจ้าแม่กวนอิม  ·  putuoguanyin.com',1290,30);
+   c.strokeStyle='#dcb46b';c.strokeRect(22,22,1036,1306);c.strokeRect(30,30,1020,1290);
+   $('note').textContent='';save.disabled=false
+  }catch{if(ticket===generation)$('note').textContent='โหลดภาพหรืออ่านบันทึกไม่ได้ ลองตรวจการเชื่อมต่อและการเก็บข้อมูลในเครื่อง'}
+ }
+ save.onclick=()=>{
+  const src=canvas.toDataURL(),a=$('download') as HTMLAnchorElement;
+  ($('image') as HTMLImageElement).src=src;a.href=src;a.download='Putuo-'+month.value+'.png';
+  a.hidden=/Line\//i.test(navigator.userAgent);($('dialog') as HTMLDialogElement).showModal()
+ };
+ month.onchange=form.onchange=()=>paint();paint();
+ addEventListener('pageshow',e=>{if(e.persisted)paint()});addEventListener('storage',e=>{if(!e.key||['putuo:practice-log:1','putuo:merit:1'].includes(e.key))paint()});
+</script>

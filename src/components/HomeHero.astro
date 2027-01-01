@@ -1,4 +1,5 @@
 ---
+import Atmosphere from './Atmosphere.astro';
 import PracticeHub from './PracticeHub.astro';
 import Breeze from './Breeze.astro';
 import Lotus from './Lotus.astro';
@@ -25,7 +26,7 @@ const links = [
 ---
 <section class="welcome" aria-labelledby="shrine-title">
   <span class="cloud start" aria-hidden="true"><CloudScroll /></span>
-  <Breeze/>
+  <Breeze/><Atmosphere/>
   <div class:list={['wrap scene', hasFacade && 'split']}>
     {hasFacade && (
       <div class="portrait" data-exhibit>

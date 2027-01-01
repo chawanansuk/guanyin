@@ -134,7 +134,7 @@ const description = d.essence && descCore.length + d.essence.length + 1 <= 160 ?
         <p class="subname han" lang="zh-Hant">{d.name_zh}</p>
       </header>
       <div class="pang__main">
-        <Narration intro={['ปางที่ '+d.order,name,d.tagline,d.essence].filter(Boolean).join(' · ')}/>
+        <Narration order={d.order} essence={d.essence} intro={['ปางที่ '+d.order,name,d.tagline,d.essence].filter(Boolean).join(' · ')}/>
         <VisitTools lang="th" entry={entry} adjacent={next} />
         {(photoMeta.illustrations as string[]).includes(d.photo) && (
           <p class="pang__artnote">

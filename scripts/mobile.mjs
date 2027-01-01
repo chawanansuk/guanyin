@@ -14,7 +14,7 @@ for(const lang of ['th','zh']){
  const zh=lang==='zh';
  const start=zh?'/zh/daily':'/daily',manifest=zh?'/zh-app.webmanifest':'/app.webmanifest';
  writeFileSync('dist'+manifest,JSON.stringify({
-   id:start,start_url:start,scope:'/',display:'standalone',lang:zh?'zh-Hant':'th',
+   id:start,start_url:zh?start:'/',shortcuts:zh?[]:[{name:'ถึงตำหนักแล้ว',url:'/here'},{name:'บทสวด',url:'/worship/prayers'},{name:'สวนดอกบัว',url:'/garden'}],scope:'/',display:'standalone',lang:zh?'zh-Hant':'th',
    name:zh?'普陀觀音堂':'ตำหนักผู่โถวเจ้าแม่กวนอิม',short_name:zh?'普陀觀音堂':'ผู่โถว',
    background_color:'#fbf9f3',theme_color:'#58121c',icons
  }));
@@ -37,3 +37,4 @@ for(const lang of ['th','zh']){
  build[lang]={start,files:[...files],key:'putuo-daily-'+lang+'-'+digest.digest('hex').slice(0,16)};
 }
 writeFileSync('dist/sw.js','const bundles='+JSON.stringify(build)+';\n'+readFileSync('scripts/daily-worker.js','utf8'));
+

@@ -36,6 +36,7 @@ const plans=[
 <article class:list={['journal',page]}>
  <div class="crest" aria-hidden="true"><Lotus/></div>
  <h1>{title}</h1><p class="lead">{description}</p>
+ {page==='plan'&&!en&&!zh&&<p>เรื่องราว 33 ปาง · เดินไหว้ 31 จุด · <a href="/here#altar">ผังตำแหน่งยืนยัน 21 จุด</a></p>}
  {page==='plan'&&plans.map(([min,name,detail,url,count])=><details name="duration">
    <summary><b>{min} {t('นาที','分鐘','min')}</b> {name}</summary><p>{detail}</p>
    {count>0&&<p data-progress-for={JSON.stringify(stops.slice(0,count).map(p=>p.data.slug))}>{t('บันทึกแล้ว','已記錄','Visited')} <output>0</output> / {count}</p>}
@@ -54,6 +55,7 @@ const plans=[
   <p>{t('หลังอนุญาตเท่านั้น Google จะใช้คุกกี้วัดการเปิดหน้าและการใช้งาน เช่น เปิดเส้นทาง เริ่มสวดมนต์ บันทึกปาง สร้างการ์ด เก็บแบบโปรด และกดแชร์แยกตามธีม ไม่ส่งชื่อบนการ์ดหรือคำค้นให้ระบบวัดผล เปลี่ยนใจได้ที่ปุ่มตั้งค่าท้ายหน้า การถอนมีผลต่อการเก็บครั้งต่อไป ล้างคุกกี้เดิมได้ในเบราว์เซอร์','同意後才使用 Google Cookie，統計瀏覽、導航、念誦、收藏和製卡，不傳送姓名或搜尋內容。可在頁尾更改選擇。撤回後停止後續統計，既有 Cookie 可在瀏覽器清除。','Only with permission, Google uses cookies to measure page views and actions such as directions, recitation, bookmarks and card creation. We do not send card names or search terms to analytics. Change your choice in the footer to stop future collection. Existing cookies can be removed in browser settings.')}</p>
   <h2>{t('จัดการข้อมูลในเครื่อง','管理本機資料','Manage local data')}</h2>
   <p>{t('การตั้งค่าหน้าจอ ภาษา ปางโปรด ผลเซียมซี ตราประทับ สมุดอธิษฐาน สมุดสะสมบุญ และบันทึกการสวดกับการภาวนาเก็บในเบราว์เซอร์นี้ เลือกลบเฉพาะรายการที่ต้องการ การลบย้อนกลับไม่ได้','顯示設定、語言、收藏、籤號、參拜與誦念記錄保存在此瀏覽器。刪除後無法復原。','Display and language preferences, saved forms, today’s oracle and stamps stay in this browser. Clearing the selected items cannot be undone.')}</p>
+  {!en&&!zh&&<p><a href="/device#backup">สำรองหรือกู้คืนข้อมูลก่อนลบ ›</a></p>}
   <form data-clear-local>
    <label><input type="checkbox" value="putuo:saved:1"/> {t('ปางโปรด','收藏','Saved forms')}</label>
    <label><input type="checkbox" value="putuo:walk:1"/> {t('สมุดตราประทับ','參拜記錄','Stamp book')}</label>

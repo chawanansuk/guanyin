@@ -121,3 +121,4 @@ await import('./discovery.mjs');
 
 // Assemble the offline reading bundle after HTML and font processing.
 await import("./mobile.mjs");
+await import('./offline.mjs');

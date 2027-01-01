@@ -1,0 +1,55 @@
+<details id="gift-studio">
+ <summary>คำพรตามผู้รับ · ชุด 7 วัน · วิดีโอ</summary>
+ <fieldset>
+  <legend>ส่งให้ใครดี</legend>
+  <div class="audience">{['พ่อแม่','คู่ชีวิต','ลูกหลาน','ผู้ใหญ่','ลูกค้า','เพื่อนร่วมงาน'].map((s,i)=><button type="button" data-for-person={i}>{s}</button>)}</div>
+  <small>แตะซ้ำเพื่อเปลี่ยนคำพร ข้อความที่พิมพ์เองยังเก็บไว้เป็นฉบับร่าง</small>
+ </fieldset>
+ <div class="audience">
+  <button type="button" id="create-week">สร้างการ์ด 7 วัน</button>
+  <button type="button" id="create-film">สร้างวิดีโอ 6 วินาที</button>
+ </div>
+ <small>ชุด 7 วันใช้ปางที่เลือก พร้อมคำพรประจำวันจันทร์ถึงอาทิตย์ ไม่ใส่ชื่อผู้ส่งหรือผู้รับ วิดีโอใช้ข้อความทั้งหมดบนภาพปัจจุบัน</small>
+ <output id="studio-note" role="status"></output>
+ <dialog id="studio-result">
+  <form method="dialog"><button>ปิด ×</button></form>
+  <h2 id="result-heading"></h2>
+  <p id="result-help"></p>
+  <div id="studio-files"></div>
+ </dialog>
+</details>
+<dialog id="red-envelope" aria-label="ซองคำอวยพร">
+ <form method="dialog">
+  <p>มีคนส่งความปรารถนาดีมาให้คุณ</p>
+  <button type="submit"><span class="seal">福</span><strong>แตะเปิดซองรับพร</strong></button>
+  <small>ตำหนักผู่โถวเจ้าแม่กวนอิม</small>
+ </form>
+</dialog>
+<style>
+#gift-studio{margin:10px 0;border:1px solid var(--line);border-radius:14px;text-align:center;background:var(--surface);color:var(--ink)}
+#gift-studio summary{padding:12px 6px;min-height:46px;font-weight:500;cursor:pointer}
+fieldset{margin:6px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.audience{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px}
+#gift-studio button,#studio-files :global(a){display:inline-flex;align-items:center;justify-content:center;min-height:46px;border:1px solid #ceac6b;border-radius:14px;color:#63162a;background:#fff3dc;font:inherit;padding:8px;cursor:pointer;text-decoration:none;line-height:1.5}
+#gift-studio button[aria-pressed=true],#gift-studio #create-week,#studio-files :global(a){background:#16443b;color:#fff7e1}
+#gift-studio small,#studio-note{display:block;padding:8px;line-height:1.55}
+#studio-result,#red-envelope{margin:auto;width:min(94vw,580px);max-height:92dvh;text-align:center;color:var(--ink);background:var(--surface);border:1px solid #d1a75d;border-radius:20px;padding:14px}
+#studio-result::backdrop,#red-envelope::backdrop{background:#270811e8}
+#studio-result form{text-align:right;position:sticky;top:0;z-index:2}
+#studio-files{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#studio-files :global(img),#studio-files :global(video){display:block;max-width:100%;height:auto;margin:0 auto 6px;border-radius:12px;-webkit-touch-callout:default}
+#studio-files :global(video){max-height:55vh}
+#studio-files :global(figure){margin:0}
+#studio-files :global(figure:only-child){grid-column:1/-1}
+#red-envelope{width:min(93vw,390px);padding:24px;color:#ffeab8;background:radial-gradient(ellipse at top,#8e2330,#3c0b18 90%)}
+#red-envelope button{position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:22px;width:100%;margin:22px auto;min-height:min(330px,50vh);background:linear-gradient(145deg,#b32426,#821624 80%);overflow:hidden;isolation:isolate;border:4px double #f8ce78;color:#fff3d6;border-radius:13px;font:500 22px/1.6 var(--display);cursor:pointer}
+#red-envelope button:before{content:'';position:absolute;z-index:-1;inset:-68% -20% 52%;border-radius:50%;border:3px double #efc674;background:radial-gradient(#ff7050,#c52f27);box-shadow:0 7px 40px #490914ad}
+.seal{display:grid;place-items:center;margin-top:18px;width:86px;height:86px;background:linear-gradient(135deg,#e0a242,#fff4b7,#daad50);box-shadow:0 6px 20px #59061675;color:#8e1923;border-radius:50%;border:5px double #9a5223;font:500 46px/1 serif}
+:global([data-wait]:not(:empty))::before{content:'';display:block;margin:2px auto 10px;width:22px;height:28px;transform:rotate(45deg);background:#edb585;border-radius:85% 0;box-shadow:-8px 6px #c06c72,6px -8px #f7cd92}
+@media(prefers-reduced-motion:no-preference){
+ :global(html:not([data-still]) [data-wait]:not(:empty))::before{animation:open-flower 1.6s ease-in-out infinite alternate}
+ :global(html:not([data-still])) #red-envelope[open] button{animation:rise .52s ease-out}
+}
+@keyframes rise{from{opacity:.5;transform:translateY(14px)}}
+@keyframes open-flower{from{transform:scale(.64) rotate(45deg);box-shadow:-2px 2px #c06c72,2px -2px #f7cd92}}
+</style>

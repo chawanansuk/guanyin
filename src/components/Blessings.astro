@@ -1,4 +1,5 @@
 ---
+import GiftStudio from './GiftStudio.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {getCollection} from 'astro:content';
 import {allPang,displayName} from '../lib/pang';
@@ -58,6 +59,7 @@ const description=t('รับพรประจำวัน เลือกค�
      <button data-star aria-pressed="false">{t('♡ เก็บไว้','♡ 收藏','♡ Save')}</button>
     </div>
     <small data-tip role="status"></small>
+    {locale==='th'&&<GiftStudio/>}
     <button data-edit hidden aria-haspopup="dialog">{t('เลือกคำพร · ใส่ชื่อ · เปลี่ยนภาพ','選擇祝福','Choose a wish · Names · Design')} ›</button>
    </section>
    <div data-panel-home>
@@ -153,7 +155,7 @@ const description=t('รับพรประจำวัน เลือกค�
    <hr/>
    <p>{t('ส่งลิงก์ให้เปิดการ์ดและส่งพรกลับ','分享連結，讓對方回送祝福。','Recipients can open the card and send a blessing back.')}</p>
    <strong data-warning hidden>{t('ลิงก์จะใช้คำพรสำเร็จรูป ไม่รวมชื่อและข้อความที่คุณพิมพ์ หากต้องการส่งครบให้แชร์รูปภาพ','連結不含姓名和自訂內容，請分享圖片。','Links omit names and custom text. Share the image for the full message.')}</strong>
-   <a data-send-link rel="noreferrer" target="_blank">{t('ส่งลิงก์การ์ดผ่าน LINE','用 LINE 分享連結','Send link via LINE')}</a>
+   <a data-send-link rel="noreferrer" target="_blank">{t('ส่งซองรับพรผ่าน LINE','用 LINE 分享連結','Send link via LINE')}</a>
    <button data-copy-link>{t('คัดลอกลิงก์การ์ด','複製連結','Copy card link')}</button>
    <input readonly data-link-box hidden aria-label={t('ลิงก์การ์ด','連結','Card link')}/>
    <small role="status" data-send-status></small>

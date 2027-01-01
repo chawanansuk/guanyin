@@ -4,7 +4,7 @@ export const paths=[
  ['visit','แผนที่และเวลา','pin'],['calendar','วันสำคัญ','date'],['lamp','จุดประทีป','lamp'],['offerings','ถวายดอกบัว','lotus'],
  ['daily-siamsi','ข้อคิดรายวัน','lots'],['metta','แผ่เมตตา','heart'],['beads','นับลูกประคำ','beads'],['night','ก่อนนอน','moon'],
  ['meditation','นั่งภาวนา','lotus'],['merit','สมุดสะสมบุญ','book'],['kindness','ความดี 21 วัน','heart'],['walk','เดินไหว้','pin'],
- ['souvenir','การ์ดที่ระลึก','card'],['share','ส่งให้คนที่รัก','card'],['wallpapers','วอลเปเปอร์','shrine'],['prayer-journal','สมุดอธิษฐาน','book']
+ ['comfort','เซียมซีแห่งกำลังใจ','lots'],['garden','สวนดอกบัว','lotus'],['device','ติดตั้งและออฟไลน์','book'],['souvenir','การ์ดที่ระลึก','card'],['share','ส่งให้คนที่รัก','card'],['wallpapers','วอลเปเปอร์','shrine'],['prayer-journal','สมุดอธิษฐาน','book']
 ];
 export const steps=[['ritual','ตั้งจิต'],['offerings','ถวายดอกบัว'],['lamp','จุดประทีป'],['chanting','สวดมนต์'],['blessings','รับพร'],['metta','แผ่เมตตา']];
 export const keyPins='putuo:shortcuts:1',keyRoom='putuo:room:1';

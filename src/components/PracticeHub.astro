@@ -17,6 +17,7 @@ const links=[
  <div class="intro"><span></span><h2 id="practice-title">วันนี้ที่ผู่โถว</h2><span></span></div>
  <nav data-continue hidden aria-label="ทำต่อจากครั้งก่อน"></nav>
  <Pathways/>
+ <nav class="mini-practice" aria-label="ภาวนาด่วน"><a href="/garden">สวนดอกบัวของฉัน ›</a><span>เริ่มภาวนา</span>{[3,5,10].map(n=><a href={'/meditation?minutes='+n}>{n} นาที</a>)}</nav>
  <DailyLink zh={false} compact/>
  <nav aria-label="กิจกรรมออนไลน์" class="tiles">
   {links.map(([slug,name,desc,icon])=><a href={'/'+slug}>
@@ -37,6 +38,11 @@ const links=[
  }
 </script>
 <style>
+ .mini-practice{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-bottom:18px}
+ .mini-practice a{border-radius:24px;border:1px solid var(--line);text-decoration:none;padding:9px 13px;min-height:46px;color:var(--lacquer-deep);display:inline-flex;align-items:center;justify-content:center;background:var(--surface)}
+ .mini-practice a:first-child{background:#154441;color:#fff1c5;margin-right:auto}
+ @media(max-width:650px){.mini-practice a:first-child{width:100%}.mini-practice a{font-size:16px;padding:9px 10px}.mini-practice span{font-size:15px}}
+
 .hub{max-width:930px;margin:18px auto 30px;text-align:center;scroll-margin-top:90px}
 .intro{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:18px}
 .intro span{height:1px;background:#af8a48;flex:1}

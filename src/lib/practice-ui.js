@@ -60,6 +60,11 @@ if(root?.dataset.practice==='meditation'){
  all('input[name=sound]').forEach(d=>d.addEventListener('change',()=>{if(state==='running')sounds(false);else{if(state==='paused')silence(.1);set('[data-audio-note]',note)}}));
  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state==='running')update()});
  window.addEventListener('pagehide',()=>{if(state==='running')pause()});
+ const quick=new URLSearchParams(location.search).get('minutes');
+ if(['3','5','10'].includes(quick)){
+  const choice=durations.find(el=>el.value===quick);
+  if(choice){choice.checked=true;restart();begin();history.replaceState(history.state,'',location.pathname);get('[data-clock]').scrollIntoView({block:'center'})}
+ }
  render();
 }
 if(root?.dataset.practice==='jiaobei'){

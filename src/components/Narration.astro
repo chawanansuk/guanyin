@@ -1,19 +1,32 @@
 ---
-const {intro}=Astro.props;
+const {intro,order,essence}=Astro.props;
+const src='/audio/guide-'+String(order).padStart(2,'0')+'.mp3';
 ---
 <section class="story-reader" id="listen" data-intro={intro}>
+ <div class="audio-guide"><strong>ฟังข้อคิดประจำปาง</strong>
+  <audio controls preload="none" src={src} aria-label={'เสียงนำชมปางที่ '+order}></audio>
+  <small>เสียงสังเคราะห์ภาษาไทย · ฉบับทดลอง การออกเสียงชื่อเฉพาะบางคำอาจคลาดเคลื่อน</small>
+  <p>{essence}</p>
+ </div>
  <a href="#story">อ่านความหมายและเรื่องเล่า ↓</a>
- <button id="story-play" hidden>ฟังคำบรรยาย</button>
+ <button id="story-play" hidden>ฟังเรื่องยาวด้วยเสียงในเครื่อง</button>
  <button id="story-stop" hidden>หยุดอ่าน</button>
  <small id="story-info" aria-live="polite">เสียงอ่านภาษาไทยขึ้นอยู่กับการรองรับของอุปกรณ์</small>
 </section>
 <style>
+.audio-guide{width:100%;min-width:0}
+.audio-guide audio{display:block;width:100%;margin:8px 0}
+.audio-guide p{margin-top:8px;color:var(--ink)}
+
 .story-reader{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0;scroll-margin-top:110px;padding:16px;background:var(--surface-2);border-radius:14px}
 .story-reader a{display:flex;align-items:center;min-height:46px}
 .story-reader small{flex-basis:100%}
 </style>
 <script>
  const reader=document.getElementById('listen')!,play=document.getElementById('story-play')!,stop=document.getElementById('story-stop')!,info=document.getElementById('story-info')!;
+ const guide=reader.querySelector('audio')!;
+ guide.onplay=()=>{for(const a of document.querySelectorAll('audio'))if(a!==guide)a.pause()};
+ document.addEventListener('play',e=>{if(e.target!==guide)guide.pause()},true);
  const missing='อุปกรณ์นี้ยังไม่มีเสียงอ่านภาษาไทยในเครื่อง แตะอ่านเรื่องราวด้านบนได้เลย';
  if('speechSynthesis' in window&&'SpeechSynthesisUtterance' in window){
   const engine=speechSynthesis;
@@ -26,7 +39,7 @@ const {intro}=Astro.props;
   function end(reset=false){
    run++;if(!stop.hidden)engine.cancel();
    if(reset)part=0;
-   stop.hidden=true;play.textContent=part?'ฟังต่อ':'ฟังคำบรรยาย';
+   stop.hidden=true;play.textContent=part?'ฟังต่อ':'ฟังเรื่องยาวด้วยเสียงในเครื่อง';
    info.textContent=part?'หยุดที่ช่วง '+(part+1):'ใช้เสียงอ่านภาษาไทยในเครื่อง'
   }
   play.onclick=()=>{

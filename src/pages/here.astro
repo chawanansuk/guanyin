@@ -9,15 +9,15 @@ const first=stops[0]!;
 ---
 <BaseLayout title="ถึงตำหนักแล้ว" description="เปิดผังแท่นเจ้าแม่กวนอิม เริ่มเดินไหว้ตามลำดับ ดูบทสวด และเก็บภาพที่ระลึก">
  <article class="garden">
-  <header><ShrineIcon name="pin"/><h1>ถึงตำหนักแล้ว</h1><p>เริ่มที่ป้าย {displayName(first)} · <span class="han" lang="zh-Hant">{first.data.name_zh}</span></p></header>
+  <header><ShrineIcon name="pin"/><h1>ถึงตำหนักแล้ว</h1><p>กราบองค์ประธานก่อน แล้วเริ่มที่ป้าย {displayName(first)} · <span class="han" lang="zh-Hant">{first.data.name_zh}</span></p></header>
   <nav class="actions" aria-label="เมื่อถึงตำหนัก">
    <a class="action wine" href={'/walk#'+first.data.slug}>เริ่มเดินไหว้จากจุดแรก</a>
    <a class="action jade" href="/walk" id="here-continue" hidden>เดินไหว้ต่อ</a>
    <a class="action" href="/worship/prayers">เปิดบทสวด</a>
-   <a class="action" href="#altar">ดูผังแท่น</a>
+   <a class="action" href="/device">เก็บไว้อ่านออฟไลน์</a><a class="action" href="#altar">ดูผังแท่น</a>
   </nav>
   <div class="panel">
-   <p class="hint">ผังมีหมุดที่ตรวจสอบแล้ว {map.statues.length} จุด · เทียบชื่อจีนกับป้ายที่ฐานองค์พระก่อนกราบ</p>
+   <p class="hint">ทั้งหมด 33 ปาง · เดินไหว้ {stops.length} จุด · ผังมีหมุดที่ตรวจสอบแล้ว {map.statues.length} จุด · เทียบชื่อจีนกับป้ายที่ฐานองค์พระก่อนกราบ</p>
    <AltarMap lang="th"/>
    <label>เลือกจุดจากรายชื่อ
     <select id="here-select">{stops.map(p=><option value={p.data.slug}>{p.data.shrine_point} · {displayName(p)} · {p.data.name_zh}</option>)}</select>

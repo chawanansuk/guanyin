@@ -16,7 +16,7 @@ if(rows.length!==33||new Set(rows.map(r=>r.url)).size!==33)throw new Error('QR d
 <BaseLayout title="ป้าย QR เจ้าแม่กวนอิม 33 ปาง" description="สแกน QR เพื่อเปิดประวัติ ความหมาย และเสียงอ่านภาษาไทยของแต่ละปาง">
  <article class="garden">
   <header><h1>ป้าย QR ทั้ง 33 ปาง</h1>
-   <p>สแกนเพื่อเปิดหน้าปาง แล้วแตะฟังเสียงอ่านภาษาไทยบนอุปกรณ์ที่รองรับ</p>
+   <p>ทั้งหมด 33 ปาง · เดินไหว้ 31 จุด · หมุดบนผัง {map.statues.length} จุด<br/>สแกนเพื่อเปิดหน้าปาง แล้วแตะฟังข้อคิดภาษาไทยประจำปาง</p>
    <p class="hint">ป้ายที่ระบุว่า “สำหรับศึกษา” ใช้อ่านเรื่องราวเท่านั้น ก่อนติดป้ายจริงให้เทียบชื่อจีนกับฐานองค์พระและทดสอบสแกนจากตัวอย่างพิมพ์</p>
    <label>เลือกชุดป้าย<select id="qr-filter"><option value="all">ทุกปาง</option><option value="yes">มีหมุดบนผังแท่น</option><option value="no">สำหรับศึกษา</option></select></label>
    <button class="wine" id="qr-print">พิมพ์ชุดที่เลือก / บันทึก PDF</button>

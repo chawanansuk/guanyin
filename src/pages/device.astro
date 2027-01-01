@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="ติดตั้งและสำรองข้อมูล" description="เพิ่มตำหนักผู่โถวบนหน้าจอมือถือ เตรียมคู่มือออฟไลน์ และย้ายบันทึกส่วนตัวไปอีกเครื่อง">
+ <article class="garden">
+  <header><h1>ผู่โถวบนมือถือของฉัน</h1><p>เริ่มใน Safari หรือ Chrome บนเครื่องที่จะใช้งานเป็นประจำ หากเปิดจาก LINE ให้เลือกเปิดในเบราว์เซอร์ก่อนติดตั้ง</p></header>
+  <div class="columns">
+   <section class="panel">
+    <h2>เพิ่มไปยังหน้าจอหลัก</h2>
+    <button id="install" hidden class="wine">ติดตั้งผู่โถว</button>
+    <p id="installed" role="status"></p>
+    <p>iPhone · เปิดใน Safari แตะแชร์ แล้วเลือก “เพิ่มไปยังหน้าจอโฮม”</p>
+    <p>Android · เปิดใน Chrome แตะเมนู ⋮ แล้วเลือกติดตั้งหรือเพิ่มลงหน้าจอหลัก</p>
+    <p class="hint">เมื่อเปิดจากไอคอน ข้อมูลบางเครื่องอาจแยกจากเบราว์เซอร์เดิม ใช้ไฟล์สำรองด้านล่างเพื่อย้ายข้อมูลได้</p>
+   </section>
+   <section class="panel">
+    <h2>เตรียมคู่มือออฟไลน์</h2>
+    <p>เก็บบทสวด ผังแท่น ประวัติ 33 ปาง เสียงนำชม และคู่มือเดินไหว้ไว้ในเครื่องนี้</p>
+    <p class="hint">แนะนำให้ใช้ Wi-Fi · แผนที่นำทางภายนอก วิดีโอ และเพลงบรรเลงยังต้องใช้อินเทอร์เน็ต เมื่อมีการแก้ไข กดอัปเดตเพื่อรับชุดใหม่</p>
+    <div class="actions"><button class="jade" id="offline-get" disabled>เก็บคู่มือ</button><button id="offline-clear" hidden>ลบชุดออฟไลน์</button></div>
+    <output id="offline-status" role="status">กำลังตรวจการรองรับ…</output>
+    <nav class="actions"><a href="/worship/prayers">บทสวด</a> · <a href="/here">ผังตำหนัก</a> · <a href="/walk">เดินไหว้</a></nav>
+   </section>
+  </div>
+  <section class="panel" id="backup">
+   <h2>สำรองและย้ายข้อมูล</h2>
+   <p>ไฟล์มีบันทึกส่วนตัวรวมถึงสมุดอธิษฐาน ตั้งรหัสอย่างน้อย 8 ตัวอักษรแล้วเก็บแยกจากไฟล์ ระบบเข้ารหัสในเครื่องและไม่ส่งไฟล์ขึ้นเว็บ หากลืมรหัสจะกู้ไฟล์ไม่ได้</p>
+   <label>รหัสสำหรับไฟล์สำรอง<input type="password" id="password" minlength="8" maxlength="180" autocomplete="off"/></label>
+   <button id="backup-save" class="wine">สร้างไฟล์สำรอง</button>
+   <a hidden class="action jade" id="save-file" download>บันทึกไฟล์</a>
+   <h3>กู้คืนบนเครื่องนี้</h3>
+   <label>ใส่รหัสเดิมด้านบน แล้วเลือกไฟล์ .putuo<input type="file" id="backup-file"/></label>
+   <button id="inspect">ตรวจไฟล์ก่อนกู้คืน</button>
+   <output id="message" role="status"></output>
+   <button id="restore" class="wine" hidden>ยืนยันแทนที่เฉพาะหมวดที่แสดง</button>
+   <p class="hint">สำรองข้อมูลเครื่องปลายทางก่อนยืนยัน การกู้คืนจะแทนที่ข้อมูลเดิมในหมวดที่แสดง หมวดอื่นยังอยู่เหมือนเดิม</p>
+   <a href="/my">เปิดหน้าของฉัน ›</a>
+  </section>
+ </article>
+</BaseLayout>
+<style>
+#backup{margin-top:16px;scroll-margin-top:80px}
+#backup h3{margin-top:25px}output{margin:10px 0;color:var(--lacquer-deep)}
+</style>
+<script>
+ import {collect,labels,applyBackup,seal,unseal} from '../lib/suitcase.mjs';
+ import {bangkokDay} from '../lib/chant.mjs';
+ const el=(id:string)=>document.getElementById(id)!;
+ const button=(id:string)=>el(id) as HTMLButtonElement;
+ const install=button('install'),get=button('offline-get'),clear=button('offline-clear'),status=el('offline-status');
+ const app=()=>{install.hidden=true;el('installed').textContent='ติดตั้งบนเครื่องนี้แล้ว'};
+ let promptEvent:any=(window as any).putuoInstall;
+ function offer(e:Event){e.preventDefault();promptEvent=e;install.hidden=false}
+ if(promptEvent)offer(promptEvent);
+ window.addEventListener('beforeinstallprompt',offer);window.addEventListener('appinstalled',app);
+ if(matchMedia('(display-mode: standalone)').matches||(navigator as any).standalone)app();
+ install.onclick=async()=>{if(!promptEvent)return;install.hidden=true;await promptEvent.prompt();promptEvent=null};
+ let size='';
+ async function offline(action:string){
+  get.disabled=clear.disabled=true;
+  const fail=()=>{status.textContent='เตรียมไม่สำเร็จ ตรวจอินเทอร์เน็ต พื้นที่ว่าง หรือเปิดในเบราว์เซอร์หลัก';get.disabled=clear.disabled=false};
+  if(!('serviceWorker' in navigator)||!('caches' in window)){status.textContent='เครื่องนี้ยังไม่รองรับการเก็บแบบออฟไลน์';return}
+  const channel=new MessageChannel();
+  let timer=window.setTimeout(fail,30000);
+  try{
+   await navigator.serviceWorker.register('/sw.js');
+   const reg=await navigator.serviceWorker.ready;
+   if(!reg.active)throw Error();
+   channel.port1.onmessage=({data:d})=>{
+    clearTimeout(timer);
+    if(d.state==='progress'){status.textContent='กำลังเก็บไฟล์ '+d.done+' / '+d.total;timer=window.setTimeout(fail,60000);return}
+    channel.port1.close();get.disabled=clear.disabled=false;
+    if(d.state==='error'||d.state==='busy'){fail();return}
+    const ready=d.state==='ready';clear.hidden=!ready;
+    get.textContent=(ready?'อัปเดตคู่มือ':'เก็บคู่มือ')+size;
+    status.textContent=ready?'พร้อมใช้ออฟไลน์ในเบราว์เซอร์นี้':d.state==='removed'?'ลบชุดคู่มือแล้ว บันทึกส่วนตัวไม่เปลี่ยนแปลง':'ยังไม่ได้เก็บคู่มือ'
+   };
+   reg.active.postMessage(action,[channel.port2])
+  }catch{clearTimeout(timer);fail()}
+ }
+ fetch('/offline-index.json').then(r=>r.json()).then(({size:n})=>{size=' · '+(n/1048576).toFixed(1)+' MB';get.textContent+=size}).catch(()=>{});
+ get.onclick=()=>offline('prepare');clear.onclick=()=>offline('remove');offline('status');
+ const pw=el('password') as HTMLInputElement,file=el('backup-file') as HTMLInputElement,preview=el('message'),restore=button('restore'),inspect=button('inspect'),save=button('backup-save'),link=el('save-file') as HTMLAnchorElement;
+ let draft:any=null,revision=0;
+ function reset(){
+  revision++;draft=null;restore.hidden=link.hidden=true;preview.textContent='';
+  if(link.href)URL.revokeObjectURL(link.href);link.removeAttribute('href')
+ }
+ function busy(yes:boolean){inspect.disabled=save.disabled=yes}
+ pw.oninput=file.onchange=reset;
+ save.onclick=async()=>{
+  reset();const n=revision;busy(true);
+  try{
+   if(pw.value.length<8){preview.textContent='กรุณาตั้งรหัสอย่างน้อย 8 ตัวอักษร';return}
+   const data=collect(localStorage),blob=await seal(data,pw.value);if(n!==revision)return;
+   link.href=URL.createObjectURL(blob);link.download='Putuo-'+bangkokDay()+'.putuo';link.hidden=false;
+   preview.textContent='ไฟล์พร้อมแล้ว กดบันทึกไฟล์ · '+labels(data).join(' · ')
+  }catch{if(n===revision)preview.textContent='ไม่พบข้อมูลที่สำรองได้ หรือเบราว์เซอร์นี้อ่านข้อมูลไม่ได้'}
+  finally{busy(false)}
+ };
+ inspect.onclick=async()=>{
+  reset();const n=revision;busy(true);
+  try{
+   const data=await unseal(file.files?.[0],pw.value);if(n!==revision)return;
+   draft=data;preview.textContent='หมวดที่จะถูกแทนที่ · '+labels(data).join(' · ');restore.hidden=false
+  }catch{if(n===revision)preview.textContent='เปิดไฟล์ไม่ได้ กรุณาตรวจรหัสผ่านและเลือกไฟล์สำรองที่ถูกต้อง'}
+  finally{busy(false)}
+ };
+ restore.onclick=()=>{
+  if(!draft)return;
+  try{applyBackup(localStorage,draft);reset();pw.value=file.value='';preview.textContent='กู้คืนแล้ว เปิดหน้าของฉันอีกครั้งเพื่อดูข้อมูล'}
+  catch{preview.textContent='กู้คืนไม่สำเร็จ กรุณาตรวจพื้นที่ว่างและสิทธิ์บันทึกข้อมูล'}
+ };
+ window.addEventListener('pagehide',()=>{reset();pw.value=file.value=''})
+</script>
