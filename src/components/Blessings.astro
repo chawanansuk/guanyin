@@ -59,6 +59,7 @@ const description=t('รับพรประจำวัน เลือกค�
      <button data-star aria-pressed="false">{t('♡ เก็บไว้','♡ 收藏','♡ Save')}</button>
     </div>
     <small data-tip role="status"></small>
+    {locale==='th'&&<a class="btn" href="/bloom">✦ เปิดดอกบัวรับพร ›</a>}
     {locale==='th'&&<GiftStudio/>}
     <button data-edit hidden aria-haspopup="dialog">{t('เลือกคำพร · ใส่ชื่อ · เปลี่ยนภาพ','選擇祝福','Choose a wish · Names · Design')} ›</button>
    </section>

@@ -11,6 +11,7 @@ const first=stops[0]!;
  <article class="garden">
   <header><ShrineIcon name="pin"/><h1>ถึงตำหนักแล้ว</h1><p>กราบองค์ประธานก่อน แล้วเริ่มที่ป้าย {displayName(first)} · <span class="han" lang="zh-Hant">{first.data.name_zh}</span></p></header>
   <nav class="actions" aria-label="เมื่อถึงตำหนัก">
+   <a class="action jade" href="/journey">เลือกเส้นทางตามคำขอพร</a><a class="action" href="/walk?book=1">สมุดตราประทับ</a>
    <a class="action wine" href={'/walk#'+first.data.slug}>เริ่มเดินไหว้จากจุดแรก</a>
    <a class="action jade" href="/walk" id="here-continue" hidden>เดินไหว้ต่อ</a>
    <a class="action" href="/worship/prayers">เปิดบทสวด</a>

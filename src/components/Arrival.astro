@@ -1,0 +1,26 @@
+---
+import ShrineIcon from './ShrineIcon.astro';
+---
+<section class="arrival wrap" aria-label="เลือกวิธีไหว้">
+ <div class="switch"><button aria-pressed="true" aria-controls="away"><ShrineIcon name="lotus"/> ไหว้ที่บ้าน</button><button aria-pressed="false" aria-controls="onsite"><ShrineIcon name="pin"/> ถึงตำหนักแล้ว</button></div>
+ <nav id="away"><a href="/bloom">เปิดบัวรับพร</a><a href="/ritual">ไหว้ตามลำดับ</a><a href="/chanting">สวดมนต์</a></nav>
+ <nav id="onsite" hidden><a href="/journey">เลือกเส้นทาง</a><a href="/here#altar">ผังแท่น</a><a href="/walk?book=1">สมุดตรา</a></nav>
+</section>
+<style>
+.arrival{max-width:670px;margin:16px auto;text-align:center}
+.switch,nav{display:flex;align-items:stretch;gap:4px}
+.switch{border:1px solid var(--frame-gold);border-radius:18px;background:var(--surface);padding:4px}
+button,a{flex:1;display:flex;align-items:center;justify-content:center;min-width:0;min-height:50px;gap:5px;color:var(--lacquer-deep);font:inherit;padding:5px;cursor:pointer;border:0;background:none;border-radius:13px}
+button :global(svg){width:23px;flex:none}
+button[aria-pressed=true]{color:#ffebbd;background:linear-gradient(120deg,#872838,#53101d)}
+nav[hidden]{display:none}a{font-size:.94em;border-bottom:2px solid var(--frame-gold)}
+</style>
+<script>
+const modes=document.querySelectorAll<HTMLButtonElement>('.arrival button');
+function show(id:string){for(const b of modes){
+ const panel=b.getAttribute('aria-controls')!;
+ b.setAttribute('aria-pressed',String(panel===id));document.getElementById(panel)!.hidden=panel!==id;
+}}
+for(const b of modes)b.onclick=()=>{const id=b.getAttribute('aria-controls')!;show(id);try{sessionStorage.setItem('arrival',id)}catch{}};
+try{if(sessionStorage.getItem('arrival')==='onsite')show('onsite')}catch{}
+</script>

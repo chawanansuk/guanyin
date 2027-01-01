@@ -19,7 +19,7 @@ for(let i=0;i<8;i++){
  if(i<7&&greetings.filter(x=>x.day===i).length!==30)throw Error('Weekday '+i);
 }
 console.log('Checked 910 greeting cards and 465 original wishes and poems');
-const pages=['index','zh','blessings','en/blessings','zh/blessings','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal','merit','offerings','stats','wallpapers','lamp','beads','metta','night','kindness','daily-siamsi','my','here','qr','share','souvenir','sanctuary','ritual','search','garden','comfort','device'];
+const pages=['index','zh','blessings','en/blessings','zh/blessings','calendar','zh/calendar','zh/33-pang','plan','siamsi','siamsi/100','daily','33-pang','zh/driver','en/bangkok-guide','new-year','privacy','chanting','zh/chanting','meditation','jiaobei','prayer-journal','merit','offerings','stats','wallpapers','lamp','beads','metta','night','kindness','daily-siamsi','my','here','qr','share','souvenir','sanctuary','ritual','search','garden','comfort','device','journey','bloom'];
 const server=createServer((req,res)=>{
  const path=new URL(req.url,'http://localhost').pathname;
  if(path==='/progress'){console.log('Check step',req.url);res.end('ok');return}
@@ -375,6 +375,26 @@ const server=createServer((req,res)=>{
         const url=stages[i+1]?'/'+stages[i+1]+'?ritual=1':'/my#lotus-calendar';
         expect(d.querySelector(spot+' a[href="'+url+'"]'),'guided next '+stage);
        }
+       stageNote('journey');
+       hub.querySelector('[aria-controls="onsite"]').click();
+       expect(!hub.querySelector('#onsite').hidden,'arrival switch');
+       const trip=page('journey'),lotus=page('bloom');
+       expect(trip.querySelectorAll('[data-choice]').length===8,'wish routes');
+       trip.querySelector('[data-choice="health"]').click();
+       await waitFor(()=>!trip.querySelector('#tour').hidden,'route');
+       expect(trip.querySelector('[data-choice="health"]').dataset.stops.split(',').length===3,'health stops');
+       trip.querySelector('#forward').click();
+       await waitFor(()=>trip.querySelector('#now').textContent.includes('2 / 3'),'advance');
+       expect(trip.documentElement.scrollWidth<=362,'route width');
+       lotus.querySelector('#ring').checked=false;lotus.querySelector('#flower').click();
+       expect(lotus.querySelector('#message').textContent&&!lotus.querySelector('#gifts').hidden,'bloom');
+       await new Promise(done=>{guided.onload=done;guided.src=codes[0].pathname+'.html?src=qr#listen'});
+       const ink=guided.contentDocument.querySelector('.inkstamp');
+       expect(ink&&!ink.hidden,'QR stamp');
+       ink.querySelector('button').click();ink.querySelector('button').click();
+       expect(ink.querySelector('output').textContent.includes('1/31'),'one stamp per visit');
+       await new Promise(done=>{guided.onload=done;guided.src='/walk.html?book=1'});
+       await waitFor(()=>guided.contentDocument.querySelector('[data-passport]').open&&guided.contentDocument.querySelector('[data-stamps-count]').textContent==='1 / 31','passport');
        guided.remove();
        stageNote('offline');
        const device=page('device');

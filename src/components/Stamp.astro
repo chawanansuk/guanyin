@@ -1,0 +1,47 @@
+---
+import {allPang,isEnshrined} from '../lib/pang';
+const {qr=false,order}=Astro.props;
+const stops=(await allPang()).filter(p=>isEnshrined(p)&&p.data.shrine_point!=null);
+const current=stops.find(p=>p.data.order===order);
+---
+{current&&<div class="inkstamp" data-key={current.data.slug} data-qr={qr?'yes':'no'} hidden={qr}>
+ <button type="button" class="btn btn--wine" data-collect>ไหว้แล้ว · รับตราประทับ</button>
+ <output role="status"></output> <a href={'/walk?book=1#'+current.data.slug}>ดูสมุดตราประทับ ›</a>
+ <small>บันทึกในเบราว์เซอร์นี้เท่านั้น</small>
+</div>}
+{(qr?current:order===stops[0]?.data.order)&&<div hidden data-register={JSON.stringify(Object.fromEntries(stops.map(p=>[p.data.slug,p.data.shrine_point])))}/>}
+<style>
+.inkstamp{width:100%;padding:10px 0;text-align:center}
+.inkstamp small{display:block;font-size:.84em}
+.inkstamp output:not(:empty){display:inline-block;padding:6px 12px;border:3px double currentColor;color:var(--lacquer-deep);border-radius:9px;margin:5px}
+.inkstamp a{display:inline-block;padding:10px}
+</style>
+<script>
+import {read,write,WALK} from '../lib/visitor';
+import {todayBangkok,isoDate} from '../lib/format';
+const register=JSON.parse(document.querySelector<HTMLElement>('[data-register]')?.dataset.register||'{}');
+function state(){
+ const raw=read(WALK);
+ const ids=Object.keys(register).filter(id=>Array.isArray(raw?.done)&&raw.done.includes(id));
+ const dates=Object.fromEntries(ids.map(id=>[id,raw.dates?.[id]||'']));
+ return {ids,dates}
+}
+function sync(){
+ const {ids,dates}=state();
+ document.querySelectorAll<HTMLElement>('.inkstamp').forEach(box=>{
+ if(box.dataset.qr==='yes'&&new URLSearchParams(location.search).get('src')!=='qr')return;
+ box.hidden=false;
+ const id=box.dataset.key!,button=box.querySelector('button')!,out=box.querySelector('output')!;
+ button.hidden=ids.includes(id);
+ out.textContent=button.hidden?'รับตราแล้ว '+dates[id]+' · '+ids.length+'/'+Object.keys(register).length:'';
+ button.onclick=()=>{
+ const {ids,dates}=state();
+ if(!ids.includes(id)){ids.push(id);dates[id]=isoDate(todayBangkok())}
+ const saved=write(WALK,{last:id,point:register[id],dates,done:ids,complete:ids.length===Object.keys(register).length});
+ sync();
+ if(!saved)out.textContent='เครื่องนี้เก็บตราได้เฉพาะหน้านี้';
+ }
+ })
+}
+sync();window.addEventListener('pageshow',sync);window.addEventListener('storage',sync);
+</script>

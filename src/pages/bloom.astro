@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout title="เปิดดอกบัวรับพร" description="ตั้งจิตเบา ๆ แตะดอกบัวเพื่อรับคำพร แล้วส่งต่อความปรารถนาดีให้คนที่คิดถึง">
+<article class="garden">
+<section class="pool">
+<h1>เปิดดอกบัวรับพร</h1>
+<label><input type="checkbox" id="ring" checked/> เสียงระฆัง</label>
+<audio preload="none" src="/audio/practice-bell.mp3" id="bell"></audio>
+<button id="flower" aria-label="แตะดอกบัวเพื่อรับพร">
+<svg viewBox="0 0 360 275" aria-hidden="true">
+<defs>
+ <linearGradient id="rose" x2="0" y2="1"><stop stop-color="#fffceb"/><stop offset=".52" stop-color="#ffc4b3"/><stop offset="1" stop-color="#b23458"/></linearGradient>
+ <radialGradient id="shine"><stop stop-color="#ffed97"/><stop offset="1" stop-color="#ffc84c" stop-opacity="0"/></radialGradient>
+</defs>
+<circle class="aura" cx="180" cy="135" r="134" fill="url(#shine)"/>
+{[0,1,2].map(i=><ellipse cx="180" cy="226" rx={152-i*35} ry={27-i*7} fill="none" stroke="#efcd82" opacity={.24+i*.18}/>)}
+{[-72,72,-48,48,-24,24,0,-63,63,-32,32,0].map((angle,i)=>
+ <g class="petal" style={'--turn:'+angle+'deg;--closed:'+angle*.17+'deg;--wait:'+i*50+'ms'}>
+ <g transform={'translate(180 224) scale('+(i<7?1:.65)+')'}>
+ <path d="M0 0Q-82 -59 0 -161Q82 -59 0 0" fill="url(#rose)" stroke="#ffedbd" stroke-width="2"/>
+ <path d="M0 0 Q-18 -70 0 -153 Q-10 -70 0 0" fill="#fff3d8" opacity=".7"/>
+ </g></g>)}
+{Array.from({length:22},(_,i)=><circle class="spark" cx={180+Math.cos(i*2.4)*(105+i*2)} cy={173-Math.abs(Math.sin(i*2.4))*145} r={1+i%3*.5} fill="#ffe6a4"/>)}
+</svg>
+<span>ตั้งจิต แล้วแตะดอกบัว</span></button>
+<p role="status" id="message"></p>
+<nav hidden id="gifts"><a href="/blessings">ทำการ์ดส่งพร ›</a><a href="/metta">แผ่เมตตา</a></nav>
+</section>
+<nav class="actions"><a class="action" href="/journey">เลือกเส้นทางไหว้</a><a class="action" href="/walk?book=1">สมุดตราประทับ</a></nav>
+</article></BaseLayout>
+<style>
+article.garden{max-width:625px}
+.pool{background:radial-gradient(ellipse at center,#21645b,#073536 67%,#042224);color:#fff2ca;border:5px double #cfa665;text-align:center;border-radius:28px;padding:25px 14px}
+.pool h1,.pool label{color:inherit}.pool label{display:inline-flex;gap:9px;align-items:center;min-height:44px}
+.pool button{padding:0;border:0;background:none;color:inherit;display:block;width:100%;cursor:pointer;box-shadow:none;font:inherit}
+svg{display:block;width:min(100%,400px);margin:auto}
+.petal{transform-origin:180px 224px;transform:rotate(var(--closed))}
+.open .petal{transform:rotate(var(--turn))}
+.aura,.spark{opacity:.08}.open .aura,.open .spark{opacity:1}
+@media(prefers-reduced-motion:no-preference){
+:global(html:not([data-still])) .petal{transition:transform 1.35s cubic-bezier(.22,.65,.2,1) var(--wait)}
+:global(html:not([data-still])) :is(.spark,.aura){transition:opacity 1.8s}
+}
+#message{font:1.38em/1.75 var(--display);color:#ffefc6;text-wrap:balance;margin:15px auto}
+#gifts a{display:inline-block;border-radius:24px;background:#ffe4ae;color:#57202a;padding:11px 18px;margin:4px}
+</style>
+<script>
+const words=['ขอให้เรื่องหนักใจค่อย ๆ เบาลง และมีคนพร้อมรับฟังในวันที่ต้องการ','ขอให้ทุกมื้อที่ได้กินพร้อมหน้า เต็มไปด้วยเสียงหัวเราะและความอบอุ่น','ขอให้วันนี้มีเวลาพักกาย มีพื้นที่พักใจ และหลับสบายในคืนนี้','ขอให้หนทางที่กำลังเริ่มต้น มีคนดีร่วมทางและมีปัญญานำใจ','ขอให้ความเมตตาที่มอบให้ผู้อื่นในวันนี้ เผื่อแผ่กลับมาถึงใจตัวเองด้วย','ขอให้คนที่กำลังคิดถึง อยู่เย็นเป็นสุขและปลอดภัยในทุกการเดินทาง','ขอให้มีแรงทำสิ่งที่ตั้งใจ และมีใจอ่อนโยนกับตัวเองในวันที่ทำได้เพียงเล็กน้อย'];
+const flower=document.getElementById('flower')!,bell=document.querySelector<HTMLAudioElement>('#bell')!,sound=document.querySelector<HTMLInputElement>('#ring')!;
+let n=Math.floor(Math.random()*words.length);
+sound.onchange=()=>{if(!sound.checked)bell.pause()};
+flower.onclick=()=>{
+ const open=flower.classList.toggle('open');
+ bell.pause();
+ if(open&&sound.checked){bell.currentTime=0;bell.play().catch(()=>{})}
+ document.getElementById('message')!.textContent=open?words[n++%words.length]:'';
+ document.getElementById('gifts')!.hidden=!open;
+ const label=open?'พับกลีบบัวเพื่อรับพรใหม่':'ตั้งจิต แล้วแตะดอกบัว';
+ flower.querySelector('span')!.textContent=label;flower.setAttribute('aria-label',label)
+}
+</script>

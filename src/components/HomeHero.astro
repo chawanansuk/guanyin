@@ -1,4 +1,5 @@
 ---
+import Arrival from './Arrival.astro';
 import Atmosphere from './Atmosphere.astro';
 import PracticeHub from './PracticeHub.astro';
 import Breeze from './Breeze.astro';
@@ -71,6 +72,7 @@ const links = [
     </div>
   </div>
 </section>
+{!zh&&<Arrival/>}
 {!zh&&<PracticeHub/>}
 {days.length>0 && <div data-days-list data-days-limit="1" class="ribbon">
  {days.map(({data:d},i)=><a href={withLang('/calendar',lang)+'#'+isoDate(d.date)} data-days-row={isoDate(d.end_date??d.date)} hidden={i>0}>

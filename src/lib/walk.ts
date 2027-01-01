@@ -216,4 +216,5 @@ if (list.length) {
   restore();
   find('[data-fallback]').hidden=true;
   find('[data-app]').hidden=false;
+  if(new URLSearchParams(location.search).get('book')==='1'){book.open=true;book.scrollIntoView({block:'center'})}
 }

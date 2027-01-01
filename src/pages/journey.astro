@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Stamp from '../components/Stamp.astro';
+import {getCollection} from 'astro:content';
+import {allPang,isEnshrined,isVerified,displayName} from '../lib/pang';
+import map from '../data/altar-map.json';
+import photos from '../data/photos.json';
+const altar=(photos.images as Record<string,{widths:number[]}>)[map.image];
+const stops=(await allPang()).filter(p=>isEnshrined(p)&&p.data.shrine_point!=null).sort((a,b)=>a.data.shrine_point!-b.data.shrine_point!);
+const wishes=(await getCollection('wishes')).sort((a,b)=>a.data.order-b.data.order);
+const routes=wishes.map(({data:w})=>{
+ const all=stops.filter(p=>p.data.wishes.includes(w.id));
+ const pinned=all.filter(p=>map.statues.some(m=>m.order===p.data.order));
+ return {...w,ids:(pinned.length?pinned:all).map(p=>p.data.order)}
+}).filter(r=>r.ids.length);
+---
+<BaseLayout title="เส้นทางไหว้ตามคำขอพร" description="เลือกเรื่องที่อยากขอพร เทียบป้ายจีนกับผังแท่น ฟังข้อคิด และรับตราประทับทีละจุด">
+<article class="garden">
+<header><h1>วันนี้อยากขอพรเรื่องใด</h1>
+<p>กราบองค์ประธานก่อน แล้วเลือกเส้นทางสั้น ๆ ตามเรื่องที่ตั้งใจมา</p></header>
+<nav class="journeys">{routes.map(r=><a data-choice={r.id} href={'#'+r.id} data-stops={r.ids.join(',')}>{r.short}<small>{r.ids.length} จุด</small></a>)}</nav>
+<section id="tour" class="panel" hidden>
+<h2 tabindex="-1" id="now"></h2>
+{stops.map(p=>{
+ const d=p.data,m=map.statues.find(s=>s.order===d.order);
+ return <div data-form={d.order} hidden>
+ <div class="portrait"><img width="150" height="180" loading="lazy" src={'/images/pang/'+d.photo+'-480.webp'} alt={displayName(p)}/>
+ <div><strong lang="zh-Hant" class="han">{d.name_zh}</strong><h3>{displayName(p)}</h3><small>จุดไหว้ที่ {d.shrine_point} · เทียบป้ายที่ฐาน</small></div></div>
+ {m?<figure><div class="rowpic"><img loading="lazy" width={map.width} height={map.height} alt="ภาพแท่นองค์กวนอิม" src={'/images/pang/'+map.image+'-'+altar.widths.at(-1)+'.webp'}/><i style={'left:'+m.x+'%;top:'+(m.row==='back'?25:75)+'%'}></i></div>
+ <figcaption>แถว{m.row==='back'?'หลัง':'หน้า'} · {m.x<40?'ฝั่งซ้าย':m.x>60?'ฝั่งขวา':'ช่วงกลางแท่น'} เมื่อหันเข้าหาแท่น</figcaption></figure>:<p>จุดนี้ยังไม่มีหมุด โปรดเทียบชื่อจีนที่ฐาน</p>}
+ <blockquote>{isVerified(p)&&d.short_prayer?d.short_prayer:'ขอให้ใจสงบ มีสติและเมตตาต่อกัน'}</blockquote>
+ <audio controls preload="none" aria-label={'ฟังข้อคิด '+displayName(p)} src={'/audio/guide-'+String(d.order).padStart(2,'0')+'.mp3'}></audio>
+ <small>เสียงสังเคราะห์ไทย · ฉบับทดลอง</small>
+ <Stamp order={d.order}/>
+ </div>
+})}
+<nav class="actions"><button id="back">ย้อนกลับ</button><button class="wine" id="forward">จุดถัดไป ›</button><a hidden class="action jade" id="finish" href="/bloom">เปิดดอกบัวรับพร ›</a></nav>
+<a id="more">อ่านเรื่องปางทั้งหมดในหมวดนี้</a>
+</section>
+<nav class="actions"><a class="action" href="/here">ดูผังแท่น</a><a class="action" href="/walk?book=1">สมุดตราประทับ</a></nav>
+</article></BaseLayout>
+<style>
+article.garden{max-width:720px;text-align:center}
+.journeys{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px;margin:15px 0}
+.journeys a{border:1px solid var(--frame-gold);border-radius:14px;padding:9px;background:var(--surface);color:var(--lacquer-deep)}
+.journeys [aria-current]{background:linear-gradient(140deg,#8b2332,#520f1b);color:#ffebc1}
+small{display:block}#now{scroll-margin-top:95px;outline:none;font-size:1.18em}
+.portrait{display:flex;gap:12px;align-items:center;justify-content:center;margin-block:10px}
+.portrait img{width:33%;object-fit:contain;height:auto}
+strong{font-size:clamp(24px,6vw,36px);color:var(--lacquer-deep)}
+figure{margin:0}.rowpic{position:relative}.rowpic img{display:block;width:100%;height:auto;border-radius:8px}
+i{position:absolute;transform:translate(-50%,-50%);width:6%;aspect-ratio:1;border:3px solid #fff9a8;border-radius:50%;box-shadow:0 0 0 2px #b20627,0 0 10px gold}
+blockquote{margin:14px 0;padding:14px;border-block:1px solid var(--frame-gold);font:1.2em/1.7 var(--display)}
+audio{width:100%}#more{display:inline-block;padding:12px;text-decoration:underline}
+[hidden]{display:none!important}
+</style>
+<script>
+const choices=Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-choice]'));
+const tour=document.getElementById('tour')!,now=document.getElementById('now')!;
+const back=document.querySelector<HTMLButtonElement>('#back')!,forward=document.getElementById('forward')!;
+function render(){
+ const [key,step]=location.hash.slice(1).split('/');
+ const a=choices.find(a=>a.dataset.choice===key);
+ for(const link of choices)link.toggleAttribute('aria-current',link===a);
+ for(const audio of tour.querySelectorAll('audio'))audio.pause();
+ tour.hidden=!a;if(!a)return;
+ const list=a.dataset.stops!.split(','),index=list.includes(step)?list.indexOf(step):0;
+ for(const box of tour.querySelectorAll<HTMLElement>('[data-form]'))box.hidden=box.dataset.form!==list[index];
+ now.textContent=a.firstChild!.textContent+' · '+(index+1)+' / '+list.length;
+ back.disabled=index===0;forward.hidden=index===list.length-1;
+ document.getElementById('finish')!.hidden=!forward.hidden;
+ back.onclick=()=>location.hash=key+'/'+list[index-1];
+ forward.onclick=()=>location.hash=key+'/'+list[index+1];
+ (document.getElementById('more') as HTMLAnchorElement).href='/wish/'+key;
+ now.focus({preventScroll:true});now.scrollIntoView({block:'start'});
+}
+choices.forEach(a=>a.onclick=()=>{if(location.hash===a.hash)render()});
+window.addEventListener('hashchange',render);render();
+</script>

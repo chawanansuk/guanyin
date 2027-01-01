@@ -1,8 +1,10 @@
 ---
+import Stamp from './Stamp.astro';
 const {intro,order,essence}=Astro.props;
 const src='/audio/guide-'+String(order).padStart(2,'0')+'.mp3';
 ---
 <section class="story-reader" id="listen" data-intro={intro}>
+ <Stamp qr order={order}/>
  <div class="audio-guide"><strong>ฟังข้อคิดประจำปาง</strong>
   <audio controls preload="none" src={src} aria-label={'เสียงนำชมปางที่ '+order}></audio>
   <small>เสียงสังเคราะห์ภาษาไทย · ฉบับทดลอง การออกเสียงชื่อเฉพาะบางคำอาจคลาดเคลื่อน</small>
