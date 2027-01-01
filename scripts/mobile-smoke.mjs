@@ -46,6 +46,7 @@ const server=createServer((req,res)=>{
        stageNote('pond');const pond=page('garden'),feel=page('comfort');
        await waitFor(()=>!pond.querySelector('#garden-save').disabled,'garden preview');
        pond.querySelector('#garden-save').click();
+       expect(pond.querySelector('#garden-dialog').open,'garden open');
        await waitFor(()=>pond.querySelector('#garden-image').naturalWidth>0,'garden PNG');
        expect(pond.querySelector('#garden-image').naturalWidth===1080,'garden image');
        pond.querySelector('dialog#garden-dialog').close();
@@ -375,6 +376,20 @@ const server=createServer((req,res)=>{
         expect(d.querySelector(spot+' a[href="'+url+'"]'),'guided next '+stage);
        }
        guided.remove();
+       stageNote('offline');
+       const device=page('device');
+       await waitFor(()=>!device.querySelector('#offline-get').disabled,'offline setup');
+       device.querySelector('#offline-get').click();
+       for(let i=0;i<300&&device.querySelector('#offline-clear').hidden;i++){
+        if(device.querySelector('#offline-status').textContent.includes('ไม่สำเร็จ'))throw Error('offline prepare failed');
+        await new Promise(done=>setTimeout(done,75));
+       }
+       expect(!device.querySelector('#offline-clear').hidden,'offline pack');
+       const cacheKey=(await caches.keys()).find(k=>k.startsWith('putuo-read-'));
+       const cache=await caches.open(cacheKey);
+       for(const link of ['/walk','/here','/worship/prayers','/audio/guide-33.mp3'])expect(await cache.match(link),'cached '+link);
+       device.querySelector('#offline-clear').click();
+       await waitFor(()=>device.querySelector('#offline-clear').hidden,'offline clear');
       }catch(e){errors.push(e.message)}
       clearTimeout(progressTimeout);stageNote('end');fetch('/result?'+(errors.length?encodeURIComponent(errors.join(',')):'mobile-pass'))
     }
