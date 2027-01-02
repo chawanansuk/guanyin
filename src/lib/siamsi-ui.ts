@@ -70,7 +70,7 @@ function setup(root: HTMLElement) {
     q('[data-out-han]').textContent = `第${hanNumber(lot)}籤`;
     q('[data-out-no]').textContent = fill(t.lot, {n: lot});
     live.textContent = fill(t.out, {n: lot});
-    paint(1); resetToss(); set('out');
+    paint(1); resetToss(); set('out'); document.dispatchEvent(new Event('putuo:draw'));
     window.removeEventListener('devicemotion',onMotion);
     if(soundOn)window.setTimeout(()=>{if(state==='out')clack(performance.now())},calm.matches?0:710);
     try { navigator.vibrate?.(30); } catch {}

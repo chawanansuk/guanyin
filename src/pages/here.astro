@@ -21,8 +21,8 @@ const first=stops[0]!;
    <p class="hint">ทั้งหมด 33 ปาง · เดินไหว้ {stops.length} จุด · ผังมีหมุดที่ตรวจสอบแล้ว {map.statues.length} จุด · เทียบชื่อจีนกับป้ายที่ฐานองค์พระก่อนกราบ</p>
    <AltarMap lang="th"/>
    <label>เลือกจุดจากรายชื่อ
-    <select id="here-select">{stops.map(p=><option value={p.data.slug}>{p.data.shrine_point} · {displayName(p)} · {p.data.name_zh}</option>)}</select>
-   </label>
+    <select id="here-select">{stops.map(p=><option data-order={p.data.order} value={p.data.slug}>{p.data.shrine_point} · {displayName(p)} · {p.data.name_zh}</option>)}</select>
+   </label><button id="locate-pang" class="action" hidden>ดูตำแหน่งบนแท่น</button><p id="unplaced" hidden>ยังรอยืนยันตำแหน่ง กรุณาเทียบชื่อจีนที่ฐานกับชื่อด้านบน</p>
    <nav class="actions"><a class="action wine" id="here-walk" href={'/walk#'+first.data.slug}>เริ่มที่จุดนี้</a><a id="here-read" class="action" href={'/33-pang/'+first.data.slug}>เปิดเรื่องราวและฟังเสียง</a></nav>
   </div>
   <nav class="actions"><a class="action jade" href="/souvenir">ทำการ์ดที่ระลึก</a><a class="action" href="/33-pang">เปิดครบ 33 ปาง</a><a class="action" href="/qr">ป้าย QR</a></nav>
@@ -31,7 +31,11 @@ const first=stops[0]!;
 <script>
  import {stored} from '../lib/daily-life.mjs';
  const sel=document.getElementById('here-select') as HTMLSelectElement;
+ const locate=document.getElementById('locate-pang')!;
  function update(){
+  const pin=document.getElementById('altar-'+sel.selectedOptions[0]?.dataset.order);
+  locate.hidden=!pin;document.getElementById('unplaced')!.hidden=!!pin;
+  locate.onclick=()=>{pin?.scrollIntoView({block:'center',inline:'center'});pin?.click()};
   (document.getElementById('here-walk') as HTMLAnchorElement).href='/walk#'+sel.value;
   (document.getElementById('here-read') as HTMLAnchorElement).href='/33-pang/'+sel.value
  }

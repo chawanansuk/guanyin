@@ -1,5 +1,6 @@
 ---
 const icons:Record<string,string>={
+ tour:'M3 28V14L11 5H21L29 14V28H3ZM7 26V15L13 9H19L25 15V26M14 15V23L21 19Z',
  shrine:'M2 11Q9 12 16 4Q23 12 30 11L26 15H6ZM5 27H27M9 15V26M23 15V26M12 26V22A4 4 0 0 1 20 22V26M16 4V2M4 18H28M16 9L18 11L16 13L14 11Z',
  lotus:'M16 24Q5 15 16 3Q27 15 16 24ZM16 24Q5 24 3 11Q8 12 11 16M16 24Q27 24 29 11Q24 12 21 16M2 21Q7 28 16 27Q25 28 30 21',
  lots:'M5 12H27L24 28H8ZM9 12 6 5M13 12 12 3M18 12 20 3M23 12 26 6M16 16 20 20 16 24 12 20ZM8 15H11M21 15H25',
@@ -15,4 +16,4 @@ const icons:Record<string,string>={
 };
 const {name}=Astro.props;
 ---
-<svg class="shrine-icon" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round"><path d={icons[name]||icons.lotus}/></svg>
+<svg class="shrine-icon" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d={icons[name]||icons.lotus}/></svg>

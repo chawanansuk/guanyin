@@ -59,6 +59,7 @@ const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.secon
 
    </div>
   </section>
+  {!zh&&<nav class="easy-listen"><a class="btn btn--wine" href="#voice">ฟังเสียงสวด</a><a class="btn" href="/tour">ฟังเสียงนำชม</a></nav>}
   <section class="practice-panel practice-settings">
    <details data-options open={zh}>
     <summary>{t('เปลี่ยนบท จำนวนจบ และเสียง','聲音與計數')}</summary>
@@ -95,7 +96,7 @@ const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.secon
    <p class="practice-note">{t('ไม้ปลาเคาะหนึ่งครั้งต่อหนึ่งพยางค์ และลากพยางค์สุดท้ายก่อนขึ้นจบใหม่ เพลงคลอเรียบเรียงด้วยโปรแกรมจากเสียงเครื่องดนตรี ไม่มีเสียงผู้สวด','木魚一字一拍，末字拉長後接下一遍。伴奏以程式編配，無人聲領誦。')}</p>
    {!zh&&<p class="practice-note">คำอ่านเป็นแบบที่ใช้ทั่วไป หากร่วมพิธีให้ออกเสียงตามผู้นำสวด</p>}
   </details>
-  <section class="practice-panel listen" data-listen>
+  <span id="listen-now"></span><section class="practice-panel listen" data-listen>
    <h2>{t('เพลงบรรเลงฟังยาว','靜心長曲')}</h2>
    <p class="listen__intro">{t('เปิดฟังสบาย ๆ หรือเปิดคลอแล้วเลือก “เงียบ แตะนับเอง” เพื่อสวดตามจังหวะของคุณ','可靜聽，或播放後選「靜音，自行計數」，依自己的節奏誦念。')}</p>
    <ul class="listen__list">
@@ -171,3 +172,4 @@ const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.secon
 .chant-extra{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:-6px auto 14px}
 .chant-extra a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px}
 </style>
+<style>.easy-listen{display:none}:global(html[data-senior]) .easy-listen{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:12px auto}</style>

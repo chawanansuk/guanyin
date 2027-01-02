@@ -10,11 +10,12 @@ const title='วอลเปเปอร์เจ้าแม่กวนอิ�
  <article class="shrine-tool">
   <header><p class="eyebrow">ภาพพื้นหลังมือถือ · 1080 × 2400</p><h1>{title}</h1>
    <p>แตะภาพเพื่อดูขนาดเต็มและบันทึกลงเครื่อง</p></header>
-  <input type="search" class="wall-filter" placeholder="ค้นหาชื่อหรือเลขปาง" aria-label="ค้นหาชื่อหรือเลขปาง"/>
+  <a class="btn btn--wine" href="/keepsake?mode=calendar">เพิ่มปฏิทินและคำพรบนภาพ →</a>
+<input type="search" class="wall-filter" placeholder="ค้นหาชื่อหรือเลขปาง" aria-label="ค้นหาชื่อหรือเลขปาง"/>
   <p class="hint" id="wall-count" role="status"></p>
   <div class="gallery">
   {forms.map((p,i)=>{
-   const id=p.data.photo,art=(meta.illustrations as string[]).includes(id);
+   const id='pang-'+String(p.data.order).padStart(2,'0'),art=(meta.illustrations as string[]).includes(p.data.photo);
    return <a class="tile" href={'/wallpapers/'+id+'.jpg'} data-wall data-slug={p.data.slug}>
     <img src={'/wallpapers/'+id+'-sm.jpg'} alt="" width="270" height="600" loading={i<3?'eager':'lazy'}/>
     <span>{String(p.data.order).padStart(2,'0')} · {displayName(p)}</span>{art&&<small>ภาพประกอบ</small>}

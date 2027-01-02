@@ -8,7 +8,7 @@ const files=new Map();
 for(const page of pages)files.set(page==='index'?'/':'/'+page,dist+'/'+page+'.html');
 for(const file of readdirSync(dist+'/_astro'))if(/\.(js|css|mjs)$/.test(file))files.set('/_astro/'+file,dist+'/_astro/'+file);
 for(const file of readdirSync(dist+'/fonts',{recursive:true}))if(/\.(woff2?)$/.test(file)&&(!file.includes('/')||/walk|prayers|here|33-pang|chanting|meditation/.test(file)))files.set('/fonts/'+file,dist+'/fonts/'+file);
-for(const file of readdirSync(dist+'/images/pang'))if(/^(pang-\d\d|shrine-altar|shrine-exterior)-480\.webp$|^shrine-altar-row-1759\.webp$/.test(file))files.set('/images/pang/'+file,dist+'/images/pang/'+file);
+for(const file of readdirSync(dist+'/images/pang'))if(/^(pang-\d\d(?:-b)?|shrine-altar|shrine-exterior)-480\.webp$|^shrine-altar-row-b-1759\.webp$/.test(file))files.set('/images/pang/'+file,dist+'/images/pang/'+file);
 for(const file of readdirSync(dist+'/audio'))if(/^guide-\d\d\.mp3$/.test(file))files.set('/audio/'+file,dist+'/audio/'+file);
 for(const url of ['/app.webmanifest','/apple-touch-icon.png','/favicon.svg','/putuo-192.png','/putuo-512.png','/images/ritual/landscapes.webp'])files.set(url,dist+url);
 const hash=createHash('sha256');let size=0;

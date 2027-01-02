@@ -41,5 +41,25 @@ for(const key of ['index','siamsi','walk','calendar','plan','new-year','33-pang'
  console.log(key,kb,'KiB gzipped')
 }
 for(let n=1;n<=100;n++)assert(existsSync('dist/siamsi/'+n+'.html'));
+// Check published assets and guard media budgets before promotion.
+const {statSync}=await import('node:fs');
+const media=new Set(['/audio/tour-th-2.mp3','/video/tour/putuo-tour-2.mp4','/video/tour/putuo-tour-2.webp']);
+for(const key of ['tour','keepsake','index','chanting','here','blessings','siamsi']){
+ const html=page(key);
+ assert(gzipSync(html).length<180*1024,key+' page weight');
+ for(const [,asset] of html.matchAll(/(?:src|poster)="(\/(?:audio|images|video)\/[^"?#]+\.(?:m4a|mp3|webp|mp4|jpg|png))"/g))media.add(asset);
+ if(key==='chanting')for(const [,url] of html.matchAll(/"(\/audio\/[^"]+?\.(?:mp3|m4a))"/g))media.add(url);
+}
+for(const [id,data] of Object.entries(JSON.parse(read('src/data/tour-photos.json'))))for(const w of data.widths)media.add('/images/tour/'+id+'-'+w+'.'+data.v+'.webp');
+for(const asset of media){
+ const bytes=statSync('dist'+asset).size;
+ assert(bytes>100,'Empty asset '+asset);
+ if(asset.startsWith('/images/tour/')&&bytes>600000)console.warn('::warning::Large photo '+asset);
+ if(asset.endsWith('.mp4')&&bytes>16000000)console.warn('::warning::Large video '+asset)
+}
+const pins=JSON.parse(read('src/data/altar-map.json')).statues;
+assert.equal(new Set(pins.map(p=>p.order)).size,pins.length);
+assert(pins.every(p=>p.x>0&&p.x<100&&['front','back'].includes(p.row)));
+console.log('Checked media files',media.size,'map pins',pins.length);
 console.log('Visitor checks OK',day);
 if(process.env.GITHUB_ACTIONS==='true')await import('./mobile-smoke.mjs');

@@ -1,4 +1,5 @@
 ---
+import tour from '../data/tour-photos.json';
 import DailyLink from './DailyLink.astro';
 import Pathways from './Pathways.astro';
 import ShrineIcon from './ShrineIcon.astro';
@@ -14,7 +15,7 @@ const links=[
 ] as const;
 ---
 <section class="hub wrap" id="practice" aria-labelledby="practice-title">
- <div class="intro"><span></span><h2 id="practice-title">วันนี้ที่ผู่โถว</h2><span></span></div>
+ <img alt="" src={`/images/tour/gold-lotus-480.${tour['gold-lotus'].v}.webp`} loading="lazy" width="180" height="72" style="margin:16px auto;display:block;border-radius:50%;mask-image:radial-gradient(ellipse,#000 25%,transparent 71%)"/><div class="intro"><span></span><h2 id="practice-title">วันนี้ที่ผู่โถว</h2><span></span></div>
  <nav data-continue hidden aria-label="ทำต่อจากครั้งก่อน"></nav>
  <Pathways/>
  <nav class="mini-practice" aria-label="ภาวนาด่วน"><a href="/garden">สวนดอกบัวของฉัน ›</a><span>เริ่มภาวนา</span>{[3,5,10].map(n=><a href={'/meditation?minutes='+n}>{n} นาที</a>)}</nav>
@@ -27,7 +28,8 @@ const links=[
  </nav>
  <button id="show-activities" aria-expanded="false">แสดงกิจกรรมทั้งหมด</button>
  <details><summary>กิจกรรมอื่น ๆ · ลูกประคำ · ฟังเสียงสวด</summary><nav class="rest" aria-label="ห้องสวดมนต์และกิจกรรมอื่น">
-  <a href="/beads">นับลูกประคำ</a><a href="/chanting#voice">ฟังเสียงสวดผู้หญิง</a><a href="/meditation">นั่งภาวนา</a><a href="/wallpapers">วอลเปเปอร์ 33 ปาง</a><a href="/prayer-journal">สมุดอธิษฐาน</a><a href="/jiaobei">ปัวะโปย</a>
+  <a href="/beads">นับลูกประคำ</a><a href="/chanting#voice">ฟังเสียงสวดผู้หญิง</a><a href="/meditation">นั่งภาวนา</a><a href="/keepsake">การ์ดลายมงคลและปฏิทิน</a>
+<a href="/wallpapers">วอลเปเปอร์ 33 ปาง</a><a href="/prayer-journal">สมุดอธิษฐาน</a><a href="/jiaobei">ปัวะโปย</a>
  </nav></details>
 </section>
 <script>

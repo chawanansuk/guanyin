@@ -1,5 +1,6 @@
 ---
 import TourCard from './TourCard.astro';
+import { film } from '../data/tour';
 import {groupedHours,closedDays} from '../lib/hours';
 import Lotus from './Lotus.astro';
 interface Props{lang:'th'|'zh'|'en'}
@@ -23,7 +24,7 @@ const faq=[
  <header><Lotus/><h1>{t('มาครั้งแรก เริ่มที่นี่','初次參拜指南','Your first visit')}</h1>
  <p>{t('เผื่อเวลา 30–45 นาที หากต้องการเดินไหว้ครบทุกจุด','全程參拜約需 30–45 分鐘。','Allow 30–45 minutes to visit all the stations.')}</p>
  <strong>{t('พนมมือไหว้ได้เลย ตำหนักไม่จุดธูปและเทียน','合掌禮拜即可，本堂不燃香、不點燭。','A bow with joined palms is enough. No incense or candles.')}</strong></header>
- {lang==='th'&&<TourCard photo="altar-kneel" alt="เบาะกราบและแท่นเจ้าแม่กวนอิม" title="เดินชมก่อนมาไหว้" note="จากประตูถึงหน้าแท่น 65 วินาที" href="/tour" play />}
+ {lang==='th'&&<TourCard photo="altar-kneel" alt="เบาะกราบและแท่นเจ้าแม่กวนอิม" title="เดินชมก่อนมาไหว้" note={`จากประตูถึงหน้าแท่น ${film.seconds} วินาที`} href="/tour" play />}
  <section class="hours"><h2>{t('เวลาเปิดตามปกติ','平日開放時間','Regular hours in Bangkok')}</h2>
  {groupedHours().map(h=><div><span>{days[h.days[0]]}{h.days.length>1?' – '+days[h.days.at(-1)!]:''}</span><b>{h.open}–{h.close}</b></div>)}
  {closedDays().map(d=><div><span>{days[d]}</span><b>{t('ปิด','休堂','Closed')}</b></div>)}

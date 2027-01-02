@@ -1,6 +1,6 @@
 {
   "note": "สร้างอัตโนมัติโดย scripts/build-images.mjs — อย่าแก้ด้วยมือ",
-  "generated": "2027-01-02T16:54:24.835Z",
+  "generated": "2027-01-02T17:07:26.467Z",
   "sizes": [
     480,
     960,
@@ -335,7 +335,7 @@
       "w": 1086,
       "h": 1448
     },
-    "shrine-altar-row": {
+    "shrine-altar-row-b": {
       "widths": [
         480,
         960,

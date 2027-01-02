@@ -62,7 +62,7 @@ const server=createServer((req,res)=>{
        expect(codes.length===33&&new Set(codes.map(a=>a.pathname)).size===33&&codes.every(a=>a.querySelector('svg')&&a.hash==='#listen'),'33 QR codes');
        const qrFilter=page('qr').querySelector('#qr-filter');
        qrFilter.value='yes';qrFilter.dispatchEvent(new Event('change'));
-       expect(page('qr').querySelectorAll('.plaque:not([hidden])').length===21,'only confirmed altar labels');
+       expect(page('qr').querySelectorAll('.plaque:not([hidden])').length===29,'only confirmed altar labels');
        qrFilter.value='all';qrFilter.dispatchEvent(new Event('change'));
        expect(page('here').querySelector('#here-walk')&&page('here').querySelector('#altar'),'visitor map');
        const room=page('sanctuary'),focus=room.querySelector('#room-focus');

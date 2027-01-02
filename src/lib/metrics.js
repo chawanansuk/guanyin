@@ -55,3 +55,25 @@ document.addEventListener('putuo:card-action',event=>{
  if(!name||!Number.isInteger(category)||category<0||category>11)return;
  window.gtag('event',name,{language,card_theme:theme,card_category:category,card_action:action});
 });
+
+function countPublic(name,fields={}){
+ if(document.documentElement.hasAttribute('data-ga-ready')&&typeof window.gtag==='function'&&!navigator.globalPrivacyControl&&navigator.doNotTrack!=='1')
+ window.gtag('event',name,{language,...fields});
+}
+document.addEventListener('putuo:draw',()=>countPublic('siamsi_draw'));
+const film=document.querySelector('video#film');
+if(film){
+ let active=false;
+ film.addEventListener('playing',()=>{if(!active&&document.documentElement.hasAttribute('data-ga-ready')){active=true;countPublic('tour_start')}});
+ film.addEventListener('ended',()=>{if(active)countPublic('tour_complete');active=false});
+}
+const order=Number(document.querySelector('[data-form-number]')?.dataset.formNumber);
+if(Number.isInteger(order)&&order>=1&&order<=33){
+ const send=()=>countPublic('pang_view',{form_number:order});
+ if(document.documentElement.hasAttribute('data-ga-ready'))send();
+ else {const ob=new MutationObserver(()=>{if(document.documentElement.hasAttribute('data-ga-ready')){ob.disconnect();send()}});ob.observe(document.documentElement,{attributes:true,attributeFilter:['data-ga-ready']})}
+}
+document.querySelector('#save-art')?.addEventListener('click',e=>{
+ const {kind,design}=e.currentTarget.dataset;
+ if(['art','month'].includes(kind)&&/^[1-6]$/.test(design))countPublic('keepsake_save',{item_kind:kind,design_id:design});
+});
