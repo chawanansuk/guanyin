@@ -115,7 +115,7 @@ const server=createServer((req,res)=>{
          const home=page(lang?'zh':'index'),directory=page(lang+'33-pang'),cal=page(lang+'calendar');
          const $=sel=>directory.querySelector(sel), date=sel=>cal.querySelector(sel);
          home.querySelector('[data-exhibit] [data-step="1"]').click();
-         expect(home.querySelector('[data-exhibit] img').src.includes('shrine-altar-960'),'home gallery');
+         expect(home.querySelector('[data-exhibit] img').src.includes('altar-wide-960'),'home gallery');
          expect($('[data-at]').textContent==='1 / 33','gallery init');
          $('[data-shift="1"]').click();
          expect($('[data-at]').textContent==='2 / 33','gallery next');

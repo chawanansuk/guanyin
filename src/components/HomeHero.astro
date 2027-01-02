@@ -12,6 +12,8 @@ import {getCollection} from 'astro:content';
 import {daysFromToday,isoDate,relDays,thaiDateRange} from '../lib/format';
 import photos from '../data/photos.json';
 import site from '../lib/site';
+import tourPhotos from '../data/tour-photos.json';
+import { film } from '../data/tour';
 import { withLang, type Lang } from '../i18n';
 
 interface Props { lang?: Lang }
@@ -19,6 +21,8 @@ const { lang = 'th' } = Astro.props;
 const zh = lang === 'zh';
 const hasFacade = 'shrine-exterior' in photos.images;
 const days = (await getCollection('events')).filter(e=>!e.data.approx && daysFromToday(e.data.end_date??e.data.date)>=0).sort((a,b)=>+a.data.date-+b.data.date);
+const slide = (n: 'altar-wide' | 'altar-kneel') => { const m = tourPhotos[n], url = (w: number) => `/images/tour/${n}-${w}.${m.v}.webp`; return { src: url(960), set: m.widths.map((w) => `${url(w)} ${w}w`).join(', ') }; };
+const shrine = JSON.stringify([slide('altar-wide'), slide('altar-kneel')]);
 const links = [
   { route: '/plan', label: zh ? '安排時間' : 'เลือกเวลา' },
   { route: '/33-pang', label: zh ? '33 觀音' : 'ดู 33 ปาง' },
@@ -30,7 +34,7 @@ const links = [
   <Breeze/><Atmosphere/>
   <div class:list={['wrap scene', hasFacade && 'split']}>
     {hasFacade && (
-      <div class="portrait" data-exhibit>
+      <div class="portrait" data-exhibit data-shrine={shrine}>
       <div class="frame">
        {[0,1,2,3].map(i=><svg class={'corner pos'+i} viewBox="0 0 88 64" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
         <path d="M2 58V2h77M2 37h9V12h28V2M11 30h9V12M2 22h18M31 2v18H20M20 29l9-9 6 6-9 9Z M9 48 49 9h15" />
@@ -44,7 +48,7 @@ const links = [
       </div>
       <div class="caption" data-waiting>
         <button aria-label={zh?'上一幅':'ภาพก่อนหน้า'} data-step="-1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m15 5-7 7 7 7"/></svg></button>
-        <div aria-live="polite"><span>01 / {zh?"04":"05"}</span><a href={!zh?"/tour":withLang('/about/history',lang)}>{zh?'普陀觀音堂':'เดินชมตำหนัก 65 วินาที'}</a></div>
+        <div aria-live="polite"><span>01 / {zh?"04":"05"}</span><a href={!zh?"/tour":withLang('/about/history',lang)}>{zh?'普陀觀音堂':`เดินชมตำหนัก ${film.seconds} วินาที`}</a></div>
         <button aria-label={zh?'下一幅':'ภาพถัดไป'} data-step="1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
       </div>
@@ -135,15 +139,16 @@ const links = [
   const caption=exhibit.querySelector<HTMLElement>('.caption')!;
   const link=caption.querySelector('a')!;
   const photoLink=exhibit.querySelector<HTMLAnchorElement>('.facade')!;
+  const [altar,kneel]=JSON.parse(exhibit.dataset.shrine!) as {src:string;set:string}[];
   const slides=[
     {name:link.textContent!,url:link.href,src:photo.src,set:photo.srcset,alt:photo.alt},
-    {name:zh?'本堂照片':'ภายในตำหนัก',url:(zh?'/zh':'')+'/gallery',alt:zh?'普陀觀音堂':'องค์ประธานภายในตำหนักผู่โถว',src:'/images/pang/shrine-altar-960.webp',set:[480,960,1600].map(w=>'/images/pang/shrine-altar-'+w+'.webp '+w+'w').join(', ')},
+    {name:zh?'本堂照片':'ภายในตำหนัก',url:(zh?'/zh':'')+'/gallery',alt:zh?'普陀觀音堂':'องค์ประธานภายในตำหนักผู่โถว',...altar!},
     ...[['01','yang-liu',zh?'楊柳觀音':'ปางกิ่งหลิว'],['32','chi-lian',zh?'持蓮觀音':'ปางถือดอกบัว']].map(([no,id,name])=>({
       name,alt:name,url:(zh?'/zh':'')+'/33-pang/'+id,
       src:'/images/pang/pang-'+no+'-960.webp',set:[480,960].map(w=>'/images/pang/pang-'+no+'-'+w+'.webp '+w+'w').join(', ')
     }))
   ];
-  if(!zh) slides.push({name:'ภายในตำหนัก',url:'/tour#album',src:'/images/tour/altar-wide-960.webp',set:[480,960,1440].map(w=>'/images/tour/altar-wide-'+w+'.webp '+w+'w').join(', '),alt:'แท่นเจ้าแม่กวนอิมในตำหนักผู่โถว'});
+  if(!zh) slides.push({name:'ลานบัวหน้าแท่น',url:'/tour#album',...kneel!,alt:'เบาะกราบและลายสระบัวหน้าแท่นเจ้าแม่กวนอิม'});
   let current=0;
   caption.removeAttribute("data-waiting");
   caption.querySelectorAll('button').forEach(button=>button.onclick=()=>{

@@ -1,118 +1,79 @@
-# แต่งภาพถ่ายในตำหนัก: photos-src/tour/<เลข>.webp → public/images/tour/<ชื่อ>-<กว้าง>.webp + src/data/tour-photos.json
+# แต่งภาพถ่ายในตำหนัก: photos-src/tour/<เลข>.webp → public/images/tour/<ชื่อ>-<กว้าง>.<รุ่น>.webp + src/data/tour-photos.json
 #
-# แก้เฉพาะแสง สี มุมเอียง กรอบภาพ และของวางเกะกะเล็ก ๆ (โคมไฟส่อง พัดลมบนผนังเปล่า) ไม่วาดหรือแก้รูปองค์พระ
-# ภาพแท่นมุมกว้าง photos-src/shrine-altar*.jpg แต่งด้วย grade(lift=.3, warm=1) แล้ว โดยไม่ขยับภาพ เพราะหมุดผังแท่นอ้างตำแหน่งเดิม
-#   pip install numpy opencv-python-headless && python3 scripts/edit-tour-photos.py [ชื่อ ...]
-import json, sys
+#   ลำดับ: ลบแถบไฟกะพริบและเกลี่ยผนัง (tour_deband) → ลบของเกะกะ (tour_clean) → ตั้งเสาให้ตรง (tour_level) → ครอบ → โทนสีเดียวกัน (tour_look)
+#   แก้เฉพาะแสง สี มุมกล้อง กรอบภาพ และโคมไฟ สายไฟ พัดลม ไม่วาดหรือแก้รูปทรงขององค์พระ
+#   ชื่อไฟล์มีรหัสรุ่นจากเนื้อไฟล์ แก้ภาพแล้วผู้ชมเห็นภาพใหม่ทันทีโดยไม่ติดภาพเก่าในเครื่อง
+# ภาพแท่นมุมกว้างของผังแท่น photos-src/shrine-altar*.jpg แต่งแยกโดยไม่ขยับภาพ เพราะหมุดผังแท่นอ้างตำแหน่งเดิม
+#   pip install numpy opencv-contrib-python-headless && python3 scripts/edit-tour-photos.py [ชื่อ ...]
+import hashlib, json, sys
+from multiprocessing import Pool
 from pathlib import Path
 import cv2, numpy as np
+import tour_clean as clean, tour_deband as band, tour_level as lev, tour_look as tone
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC, OUT = ROOT / 'photos-src' / 'tour', ROOT / 'public' / 'images' / 'tour'
-WIDTHS = [480, 960, 1440]
+SRC, OUT, DATA = ROOT / 'photos-src' / 'tour', ROOT / 'public' / 'images' / 'tour', ROOT / 'src' / 'data' / 'tour-photos.json'
+WIDTHS, MAX = [480, 960, 1440], 1536
+stone = dict(pool=(.5, .5, .8, .85), fall=.46, glow=.10, even=.8)                      # องค์พระบนผนังแดง
+hall = dict(pool=(.5, .36, .8, .8), fall=.34, glow=.14, even=.5, top=.88, model=1.2)   # มุมกว้างหน้าแท่น
+art = dict(pool=(.5, .5, .95, .95), fall=.26, glow=.05, wb=0., red=46., stone=0)      # ลายพื้นและงานแกะ
+gild = dict(pool=(.5, .45, .85, .85), fall=.40, glow=.07, wb=.5, shine=.20, stone=.5)  # เสามังกร
+room = dict(wb=.8, fall=.14, glow=.05, stone=0, local=1.05, fine=.35, lift=.10)       # พื้นที่ด้านข้าง
 
-# crop = x0,y0,x1,y1 บนภาพต้นฉบับ (หรือบนภาพที่ดัดมุมแล้ว) · quad/to = ดัดมุมสี่จุด · clone = (กล่อง, เลื่อนไปหยิบลาย dx,dy) · fill = ลบของบนผนังเรียบ
-# wb = แรงปรับสมดุลขาว · red = ความอิ่มของแดง · lift = ยกเงา · warm = ความอุ่น · band = แก้แถบไฟกะพริบ
+# src = เลขภาพ · wall = องค์พระหน้าผนังแดง · crop = x0,y0,x1,y1 · view = กรอบหลังตั้งตรง · quad/size = ดัดงานแบนให้ตรง · near = ปิดกล่องด้วยลายข้าง ๆ (กล่อง, เลื่อนมาเท่าไร) · wires = สายไฟบนผนัง
 P = {
-    'altar-wide':   dict(src=6533, crop=(0, 92, 1536, 800), lift=.25),
-    'altar-lotus':  dict(src=6530, crop=(40, 0, 1112, 1520), clone=[((246, 566, 306, 630), (64, 0)), ((922, 556, 994, 620), (-76, 0))], lift=.3),
-    'altar-kneel':  dict(src=6531, quad=[(80, 0), (1465, 0), (1400, 610), (185, 630)], to=[(118, 0), (1428, 0), (1408, 610), (168, 630)], crop=(120, 0, 1430, 1090),
-                         clone=[((396, 292, 462, 356), (74, 4)), ((1206, 288, 1276, 342), (-80, 2))], lift=.2),
-    'thousand-hands': dict(src=6534, crop=(6, 0, 1134, 1398), lift=.15, warm=1),
-    'two-guanyin':  dict(src=6535, crop=(96, 24, 1064, 1274), lift=.1, warm=1),
-    'left-group':   dict(src=6517, crop=(0, 50, 1120, 890), lift=.45),
-    'left-inner':   dict(src=6518, crop=(50, 66, 1100, 1116), lift=.35, band=.8),
-    'lotus-stand':  dict(src=6519, crop=(70, 96, 1080, 860), lift=.3, band=.7),
-    'right-inner':  dict(src=6520, crop=(330, 64, 1470, 1050), lift=.3, band=.8),
-    'heaven-earth': dict(src=6524, crop=(634, 296, 1068, 990), lift=.15, warm=2),
-    'rest-corner':  dict(src=6525, crop=(284, 300, 846, 930), fill=[(272, 812, 306, 848)], lift=.15, warm=2),
-    'lotus-pond':   dict(src=6536, crop=(36, 236, 1500, 848), lift=.1, red=.95),
-    'phoenix':      dict(src=6537, quad=[(262, 202), (1265, 218), (1368, 938), (84, 840)], to=[(0, 0), (1400, 0), (1400, 900), (0, 900)], size=(1400, 900), crop=(6, 6, 1394, 892), clone2=[((318, 0, 470, 84), (150, 0)), ((962, 0, 1106, 92), (152, 0))], lift=.1, red=.95),
-    'dragon-left':  dict(src=6539, crop=(226, 20, 1152, 1206), lift=.25),
-    'dragon-right': dict(src=6538, crop=(100, 110, 912, 1330), lift=.25),
-    'gold-lotus':   dict(src=6540, quad=[(316, 478), (1346, 498), (1332, 836), (318, 856)], to=[(316, 488), (1340, 488), (1340, 846), (316, 846)], crop=(176, 400, 1470, 916), lift=.1, wb=0, warm=4),
+    'altar-wide':    dict(src=6533, clean=True, crop=(0, 92, 1536, 956), look=dict(pool=(.5, .56, .72, .80), fall=.42, glow=.12, even=.7, top=.84, model=1.5, fine=.6)),
+    'altar-lotus':   dict(src=6530, crop=(82, 32, 1078, 1526), look=hall | dict(pool=(.5, .30, .85, .75))),
+    'altar-kneel':   dict(src=6531, crop=(24, 68, 1428, 1191), look=hall),
+    'thousand-hands': dict(src=6534, crop=(6, 0, 1134, 1410), look=stone | dict(pool=(.5, .42, .75, .85), even=.3)),
+    'two-guanyin':   dict(src=6535, crop=(96, 24, 1064, 1274), look=stone | dict(pool=(.5, .55, .75, .8), even=0)),
+    'statues-l1':    dict(src=6517, wall=True, crop=(0, 40, 1104, 1144), look=stone),
+    'statues-l2':    dict(src=6518, wall=True, crop=(0, 96, 1536, 1120), look=stone),
+    'statues-c':     dict(src=6519, wall=True, crop=(96, 0, 1076, 1152), look=stone),
+    'statues-r1':    dict(src=6520, wall=True, crop=(20, 64, 1520, 1064), look=stone),
+    'statues-r2':    dict(src=6521, wall=True, crop=(0, 60, 1536, 1084), look=stone),
+    'statues-r3':    dict(src=6522, wall=True, crop=(0, 40, 1536, 1064), look=stone),
+    'lotus-pond':    dict(src=6536, crop=(36, 236, 1500, 848), look=art),
+    'phoenix':       dict(src=6537, quad=[(262, 202), (1265, 218), (1368, 938), (84, 840)], size=(1400, 900), after=[((318, -4, 470, 84), (-150, 0)), ((962, -4, 1106, 92), (-152, 0))], crop=(6, 6, 1394, 892), look=art),
+    'gold-lotus':    dict(src=6540, quad=[(316, 478), (1346, 498), (1332, 836), (318, 856)], to=[(316, 488), (1340, 488), (1340, 846), (316, 846)], crop=(176, 400, 1470, 916), look=art | dict(glow=.08, local=1., shine=.1, fall=.34, gild=.8)),
+    'dragon-left':   dict(src=6539, view=(130, -520, 1060, 720), box=(300, 0, 900, 1536), look=gild | dict(pool=(.42, .45, .85, .85))),
+    'dragon-right':  dict(src=6538, view=(150, -390, 980, 717), box=(400, 150, 1000, 1536), look=gild | dict(pool=(.58, .45, .85, .85))),
+    'heaven-earth':  dict(src=6524, wires=[[(1018, 617), (1037, 624)], [(1029, 623), (1034, 641), (1041, 667), (1050, 688), (1053, 705), (1065, 720), (1073, 745)], [(1034, 650), (1038, 668), (1046, 690), (1049, 710)]], crop=(634, 286, 1068, 990), look=room),
+    'rest-corner':   dict(src=6525, near=[((836, 378, 956, 512), (-2, 150)), ((268, 806, 312, 854), (0, -60))], crop=(290, 300, 976, 930), look=room),
 }
 
 
-def smooth(e0, e1, x):
-    t = np.clip((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t)
+
+def edit(name):
+    o = P[name]; n = o['src']; img = cv2.imread(str(SRC / f'{n}.webp'))
+    if o.get('wall'):
+        lin = (img.astype(np.float32) / 255) ** 2.2
+        if n in band.ZONES: lin = band.destripe(band.deband(img, band.ZONES[n])[0], band.ZONES[n])
+        x0, y0, x1, y1 = o['crop']; a = np.clip(lin[y0:y1, x0:x1], 0, 1) ** (1 / 2.2); m = band.stone(a) & (a.max(2) > .45); lin = lin * np.clip(.66 / np.quantile(lin[y0:y1, x0:x1][m].mean(1), .85), .7, 2.2)
+        lin = np.where(lin > .6, .6 + .4 * (1 - np.exp(-(lin - .6) / .4)), lin); img = (np.clip(band.backdrop(lin, **band.WALL[n])[0], 0, 1) ** (1 / 2.2) * 255 + .5).astype(np.uint8)
+    if o.get('clean'): clean.clean(img, n)
+    near = lambda key: [clean.paste(img, img.copy(), [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], shift=d, search=3, feather=3) for (x0, y0, x1, y1), d in o.get(key, [])]; near('near')
+    if 'wires' in o: clean.wires(img, o['wires'], 9)
+    if n in lev.LINES: img = lev.level(img, **lev.LINES[n], view=lev.VIEW[n])[0]; clean.clean_level(img, n, clean.clean(cv2.imread(str(SRC / '6533.webp')), 6533))
+    if 'view' in o: img = lev.level(img, None, None, o['view'], box=o['box'])[0]
+    if 'quad' in o:
+        w, h = o.get('size', img.shape[1::-1]); img = cv2.warpPerspective(img, cv2.getPerspectiveTransform(np.float32(o['quad']), np.float32(o.get('to', [(0, 0), (w, 0), (w, h), (0, h)]))), (w, h), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
+    near('after')
+    x0, y0, x1, y1 = o.get('crop', (0, 0, *img.shape[1::-1])); return tone.look(img[y0:y1, x0:x1], o['look'])
 
 
-def clone(img, box, d, match=True):
-    """หยิบลายข้าง ๆ มาปิดของเกะกะ ขอบไล่ให้กลืน"""
-    x0, y0, x1, y1 = box; h, w = y1 - y0, x1 - x0
-    patch = img[y0 + d[1]:y1 + d[1], x0 + d[0]:x1 + d[0]].copy(); tgt = img[y0:y1, x0:x1]
-    m = np.zeros((h, w), np.float32); m[6:-6, 6:-6] = 1; m = cv2.GaussianBlur(m, (0, 0), 3)[..., None]
-    rows = 6                                                     # ให้ความสว่างเท่าขอบบนล่างของเป้าหมาย
-    ref = np.vstack([tgt[:rows], tgt[-rows:]]).reshape(-1, 3).mean(0); got = np.vstack([patch[:rows], patch[-rows:]]).reshape(-1, 3).mean(0)
-    if match: patch = np.clip(patch * (.5 + .5 * ref / np.maximum(got, 1)), 0, 255)
-    img[y0:y1, x0:x1] = (patch * m + tgt * (1 - m)).astype(np.uint8)
-
-
-def fill(img, box):
-    """ผนังเรียบ: ไล่สีจากขอบกล่องทั้งสี่ด้าน แล้วเติมเม็ดละเอียดให้เหมือนผนังเดิม"""
-    x0, y0, x1, y1 = box; h, w = y1 - y0, x1 - x0; b = img[max(0, y0 - 4):y1 + 4, max(0, x0 - 4):x1 + 4].astype(np.float32)
-    top, bot, lef, rig = b[:4].mean(0)[4:4 + w], b[-4:].mean(0)[4:4 + w], b[:, :4].mean(1)[4:4 + h], b[:, -4:].mean(1)[4:4 + h]
-    k = lambda a: cv2.GaussianBlur(a[None], (0, 0), 8)[0]
-    top, bot, lef, rig = map(k, (top, bot, lef, rig)); u = np.linspace(0, 1, w)[None, :, None]; v = np.linspace(0, 1, h)[:, None, None]
-    wy = 1 / np.minimum(v + .02, 1.02 - v); wx = 1 / np.minimum(u + .02, 1.02 - u)
-    a = ((top[None] * (1 - v) + bot[None] * v) * wy + (lef[:, None] * (1 - u) + rig[:, None] * u) * wx) / (wx + wy)
-    a += np.random.default_rng(1).normal(0, 1.2, (h, w, 1))
-    img[y0:y1, x0:x1] = np.clip(a, 0, 255).astype(np.uint8)
-
-
-def band(rgb, amount):
-    """แถบมืดสว่างแนวนอนจากไฟ LED กะพริบ: เทียบความสว่างขององค์ขาวทีละแถว แล้วเกลี่ยเข้าหาค่ากลาง"""
-    L = rgb.max(2); s = (L - rgb.min(2)) / (L + 1e-4); m = ((L > .35) & (s < .28)).astype(np.float32)
-    w = m.sum(1); prof = (np.log(L + .02) * m).sum(1) / (w + 1e-3); ok = w > 40
-    y = np.arange(len(prof)); prof = np.interp(y, y[ok], prof[ok])
-    fine = prof - cv2.GaussianBlur(prof[:, None].astype(np.float32), (0, 0), 7)[:, 0]
-    slow = cv2.GaussianBlur(prof[:, None].astype(np.float32), (0, 0), 22)[:, 0]; slow -= np.median(slow)
-    return rgb * np.exp(-(fine + slow * .55) * amount)[:, None, None]
-
-
-def grade(bgr, o, gain=None):
-    rgb = (bgr[..., ::-1].astype(np.float32) / 255) ** 2.2
-    if o.get('band'): rgb = band(rgb, o['band'])
-    # สมดุลขาว: วัดจากผิวที่เกือบขาวซึ่งไม่ล้น
-    mx, mn = rgb.max(2), rgb.min(2); m = (mx > .3) & (mx < .93) & ((mx - mn) / (mx + 1e-4) < .3)
-    if gain is not None: rgb = rgb * gain                                          # คลิปวิดีโอ: ใช้ค่าเดียวที่เกลี่ยตามเวลา
-    elif m.sum() > 2000:
-        g = rgb[m].mean(0); gain = (g.mean() / g) ** (.8 * o.get('wb', 1)); rgb = rgb * gain
-    # ยกเงาแบบดูพื้นที่รอบ ๆ และกดส่วนสว่างให้เห็นเนื้อหิน
-    Y = (rgb * [.2126, .7152, .0722]).sum(2).astype(np.float32)
-    base = cv2.GaussianBlur(np.log(Y + .01), (0, 0), max(Y.shape) / 28); ref = np.log(.16)
-    gain = np.exp((ref - base) * np.where(base < ref, o.get('lift', .2), .16)); rgb = rgb * gain[..., None]
-    Y = (rgb * [.2126, .7152, .0722]).sum(2); roll = np.where(Y > .55, .55 + .40 * (1 - np.exp(-(Y - .55) / .40)), Y); rgb = rgb * (roll / (Y + 1e-5))[..., None]
-    img = np.clip(rgb, 0, 1) ** (1 / 2.2)
-    lab = cv2.cvtColor(img.astype(np.float32), cv2.COLOR_RGB2LAB); L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
-    C = np.hypot(a, b); H = np.degrees(np.arctan2(b, a))
-    red = smooth(38, 62, C) * (1 - smooth(44, 56, H)) * smooth(-10, 8, H)
-    # แดงชาดของตำหนัก: อิ่มน้อยลง เข้มขึ้น และไม่ออกส้ม
-    k = 1 - red * (1 - .80 * o.get('red', 1)); H2 = H - red * np.clip(H - 30, -8, 12) * .55
-    a, b = C * k * np.cos(np.radians(H2)), C * k * np.sin(np.radians(H2)); L = L - red * np.clip(L - 30, 0, 22) * .42
-    gold = smooth(14, 30, C) * smooth(58, 68, H) * (1 - smooth(96, 110, H)); a += gold * (1.5 + np.clip(H - 78, 0, 18) * .22); b *= 1 + gold * .08
-    white = 1 - smooth(6, 16, C); b += white * smooth(45, 85, L) * (2.2 + o.get('warm', 0)); a += white * .5
-    L = L + 5.5 * np.sin((L / 100 - .5) * 2 * np.pi) * -.45 * -1 * (np.abs(L / 100 - .5) < .5)          # เพิ่มคอนทราสต์กลางเล็กน้อย
-    d = cv2.bilateralFilter(L.astype(np.float32), 0, 7, 9); L = d + (L - d) * 1.35                      # เน้นลายสลักโดยไม่เร่งขอบ
-    out = cv2.cvtColor(np.dstack([np.clip(L, 0, 99), a, b]).astype(np.float32), cv2.COLOR_LAB2RGB)
-    h, w = L.shape; yy, xx = np.mgrid[0:h, 0:w]; r = np.hypot((xx / w - .5) * 1.0, (yy / h - .48) * 1.0)
-    out *= (1 - .24 * smooth(.42, .74, r))[..., None]
-    return (np.clip(out, 0, 1)[..., ::-1] * 255 + .5).astype(np.uint8)
+def save(name):
+    cv2.setNumThreads(1); img = edit(name); h, w = img.shape[:2]; widths = [s for s in WIDTHS if s < min(w, MAX) * .97] + [min(w, MAX)]
+    enc = {s: cv2.imencode('.webp', cv2.resize(img, (s, round(h * s / w)), interpolation=cv2.INTER_AREA) if s != w else img, [cv2.IMWRITE_WEBP_QUALITY, 84])[1].tobytes() for s in widths}
+    v = hashlib.sha1(enc[widths[-1]]).hexdigest()[:6]
+    for f in OUT.glob(f'{name}-[0-9]*.webp'): f.unlink()
+    for s, d in enc.items(): (OUT / f'{name}-{s}.{v}.webp').write_bytes(d)
+    return name, dict(w=w, h=h, widths=widths, v=v)
 
 
 if __name__ == '__main__':
-    OUT.mkdir(parents=True, exist_ok=True); data = ROOT / 'src' / 'data' / 'tour-photos.json'
-    meta = json.loads(data.read_text()) if data.exists() else {}
-    for name in [n for n in sys.argv[1:] if n in P] or P:
-        o = P[name]; img = cv2.imread(str(SRC / f"{o['src']}.webp"))
-        for box, d in o.get('clone', []): clone(img, box, d)
-        for box in o.get('fill', []): fill(img, box)
-        if 'quad' in o:
-            M = cv2.getPerspectiveTransform(np.float32(o['quad']), np.float32(o['to'])); img = cv2.warpPerspective(img, M, o.get('size', img.shape[1::-1]), flags=cv2.INTER_LANCZOS4, borderMode=cv2.BORDER_REPLICATE)
-        for box, d in o.get('clone2', []): clone(img, box, d, False)                      # หลังดัดมุม
-        x0, y0, x1, y1 = o['crop']; img = grade(img[y0:y1, x0:x1], o)
-        h, w = img.shape[:2]; widths = [s for s in WIDTHS if s < min(w, 1440) * .97] + [min(w, 1440)]
-        for s in widths: cv2.imwrite(str(OUT / f'{name}-{s}.webp'), cv2.resize(img, (s, round(h * s / w)), interpolation=cv2.INTER_AREA) if s != w else img, [cv2.IMWRITE_WEBP_QUALITY, 82])
-        meta[name] = dict(w=w, h=h, widths=widths); print(name, w, h, widths)
-    data.write_text(json.dumps(meta, indent=1) + '\n')
+    OUT.mkdir(parents=True, exist_ok=True); meta = json.loads(DATA.read_text()) if DATA.exists() else {}
+    with Pool(4) as pool: meta |= dict(pool.imap(save, [n for n in sys.argv[1:] if n in P] or P))
+    for f in OUT.glob('*.webp'):
+        if f.name.rsplit('-', 1)[0] not in P: f.unlink()
+    DATA.write_text(json.dumps({n: meta[n] for n in P if n in meta}, indent=1) + '\n'); print({n: (m['w'], m['h']) for n, m in meta.items() if n in P})

@@ -3,7 +3,7 @@
  * ผังองค์บนแท่น — ภาพแท่นจริงพร้อมหมุดเลขปาง แตะแล้วเปิดหน้าปางนั้น
  *
  * ตำแหน่งอยู่ใน src/data/altar-map.json ใส่เฉพาะองค์ที่เทียบกับป้ายหรือท่าแล้วมั่นใจ
- * องค์ที่ยังไม่แน่ใจไม่มีหมุด — ได้รูปป้ายเมื่อไรค่อยเพิ่มแถวในไฟล์นั้น
+ * ครบ 29 องค์ในภาพแล้ว · ปาง 11 อยู่นอกภาพ ปาง 17 18 23 ยังไม่พบในภาพ
  */
 import map from '../data/altar-map.json';
 import photos from '../data/photos.json';
@@ -73,9 +73,9 @@ const rows = [
      </section>)}
     </dialog>}
     <p class="amap__note">{t(
-      'องค์ที่ยังไม่มีหมุดกำลังรอตรวจกับป้าย ก่อนกราบเทียบชื่อจีนที่ป้ายฐานอีกครั้ง',
-      '未標編號的聖像尚待核對名牌。參拜前請再對照台座名牌。',
-      'Statues without a pin are still being checked. Please confirm the Chinese name on the pedestal.',
+      'เทียบจากป้ายที่ฐานและท่าขององค์ ก่อนกราบดูชื่อจีนที่ป้ายฐานอีกครั้ง',
+      '依台座名牌與姿態比對。參拜前請再對照台座名牌。',
+      'Matched by nameplate and pose. Please confirm the Chinese name on the pedestal.',
     )}</p>
   </section>
 )}

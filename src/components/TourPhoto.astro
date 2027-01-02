@@ -3,7 +3,7 @@
 import photos from '../data/tour-photos.json';
 interface Props { name: keyof typeof photos; alt: string; sizes?: string; priority?: boolean; class?: string }
 const { name, alt, sizes = '(max-width: 760px) 92vw, 560px', priority = false, class: cls } = Astro.props;
-const p = photos[name], url = (w: number) => `/images/tour/${name}-${w}.webp`;
+const p = photos[name], url = (w: number) => `/images/tour/${name}-${w}.${p.v}.webp`      // v = ลายนิ้วมือของภาพ แต่งภาพใหม่แล้วผู้ชมเก่าได้ภาพใหม่ทันที;
 ---
 <img class={cls} src={url(p.widths.at(-1)!)} srcset={p.widths.map((w) => `${url(w)} ${w}w`).join(', ')} sizes={sizes} alt={alt}
   width={p.w} height={p.h} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />

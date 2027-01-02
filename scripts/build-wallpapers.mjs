@@ -1,7 +1,9 @@
 import {createRequire} from 'node:module';
-import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
 const sharp=createRequire(import.meta.url)('sharp');
 const {images}=JSON.parse(readFileSync('src/data/photos.json','utf8'));
+// ชื่อภาพของแต่ละปางอยู่ในช่อง photo ของหน้าปาง
+const photoOf=Object.fromEntries(readdirSync('src/content/pang').filter(f=>f.endsWith('.md')).map(f=>[parseInt(f),readFileSync('src/content/pang/'+f,'utf8').match(/^photo:\s*"?([\w-]+)/m)[1]]));
 mkdirSync('public/wallpapers',{recursive:true});
 const W=1080,H=2400;
 const palettes=[
@@ -36,8 +38,10 @@ async function background(index){
 for(let index=0;index<6;index++){
  const bg=await background(index);
  for(let n=index+1;n<=33;n+=6){
-  const id='pang-'+String(n).padStart(2,'0'), width=images[id].widths.at(-1);
-  const {data,info}=await sharp('public/images/pang/'+id+'-'+width+'.webp').ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  const id='pang-'+String(n).padStart(2,'0'), photo=photoOf[n], width=images[photo].widths.at(-1);
+  const {data,info}=await sharp('public/images/pang/'+photo+'-'+width+'.webp').ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  // ภาพครึ่งองค์ (ไม่เห็นฐาน): ให้ชายผ้าจางหายไปในฉาก ไม่เห็นรอยตัด
+  const half=['pang-17','pang-28-b'].includes(photo), from=info.height*.80, soft=y=>{const k=Math.min(1,Math.max(0,(info.height-1-y)/(info.height-from)));return k*k*(3-2*k)};
   let l=info.width,t=info.height,r=0,b=0;
   for(let j=0;j<data.length;j+=4){
    const red=data[j],sat=(red-Math.max(data[j+1],data[j+2]))/Math.max(1,red);
@@ -47,6 +51,7 @@ for(let index=0;index<6;index++){
     const x=j/4%info.width,y=Math.floor(j/4/info.width);
     l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);
    }
+   if(half&&a>0)data[j+3]=Math.round(data[j+3]*soft(Math.floor(j/4/info.width)));
   }
   const statue=await sharp(data,{raw:info}).extract({left:l,top:t,width:r-l+1,height:b-t+1})
    .resize(806,1020,{fit:'inside'}).png().toBuffer({resolveWithObject:true});

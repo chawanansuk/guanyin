@@ -67,18 +67,20 @@ const isArt = (photoMeta.illustrations as string[]).includes(photo);
 // the original 3:4 images, from the crown to the foot of the pedestal.
 const bounds: Record<string, number[]> = {
   'pang-01':[2,124], 'pang-02':[4,116], 'pang-03':[2,122], 'pang-04':[2,125],
-  'pang-05':[5,128], 'pang-06':[5,127], 'pang-07':[2,123], 'pang-08':[1,122],
+  'pang-05-b':[2,117], 'pang-06':[5,127], 'pang-07':[2,123], 'pang-08':[1,122],
   'pang-09':[2,125], 'pang-10':[1,117], 'pang-11':[1,122], 'pang-12':[4,130],
   'pang-13':[2,133], 'pang-14':[7,133], 'pang-15':[5,127], 'pang-16':[2,117],
   'pang-17':[7,133], 'pang-19':[5,127], 'pang-20':[2,124], 'pang-21':[3,116],
   'pang-22':[5,127], 'pang-24':[2,125], 'pang-25':[2,123], 'pang-26':[1,122],
-  'pang-27':[1,133], 'pang-28':[2,119], 'pang-29':[1,128], 'pang-30':[7,125],
-  'pang-31':[4,124], 'pang-32':[3,126], 'pang-33':[2,117],
+  'pang-27':[1,133], 'pang-28-b':[7,133], 'pang-29':[1,128], 'pang-30':[7,125],
+  'pang-31':[4,124], 'pang-32':[3,126], 'pang-33-b':[2,119],
 };
 const [top, base] = bounds[photo] ?? [3,128];
 const scale = Math.min(.89, 101 / (base! - top!));
-const inset = .5 - (top! + base!) * scale / 268;
-const fit = isArt ? undefined : `--size:${(scale*100).toFixed(2)}%;--top:${(inset*100).toFixed(2)}%`;
+/** ภาพครึ่งองค์: ชิดขอบล่างของกรอบ ไม่ให้เห็นรอยตัดลอยอยู่ */
+const half = ['pang-17', 'pang-28-b'].includes(photo);
+const inset = half ? 1 - .93 : .5 - (top! + base!) * scale / 268;
+const fit = isArt ? undefined : `--size:${((half ? .93 : scale)*100).toFixed(2)}%;--top:${(inset*100).toFixed(2)}%`;
 ---
 <span class="mount">
   <span class="gilt" aria-hidden="true"></span>

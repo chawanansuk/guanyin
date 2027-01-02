@@ -254,7 +254,7 @@ for (const [path, [th, zh]] of Object.entries(PAGES)) {
     if(existsSync(input))picture='data:image/jpeg;base64,'+(await sharp(input).resize({width:850}).jpeg({quality:90}).toBuffer()).toString('base64');
   }
   // หน้าเดินชมใช้ภาพแท่นที่แต่งแล้ว (ไฟล์อยู่ใน Git ส่วน public/og สร้างใหม่ทุกครั้งก่อน build)
-  if(path==='/tour')picture='data:image/jpeg;base64,'+(await sharp(join(root,'public','images','tour','altar-wide-1440.webp')).resize({width:1100}).jpeg({quality:90}).toBuffer()).toString('base64');
+  if(path==='/tour')picture='data:image/jpeg;base64,'+(await sharp(join(root,'public','images','tour',(({widths,v})=>`altar-wide-${widths.at(-1)}.${v}.webp`)(JSON.parse(await readFile(join(root,'src','data','tour-photos.json'),'utf8'))['altar-wide']))).resize({width:1100}).jpeg({quality:90}).toBuffer()).toString('base64');
   await render(card({ th, zh, py: '', footer: FOOT, photo: picture,portrait:!!key?.startsWith('pang-') }), file);
   og.pages[path] = `/og/${file}`;
   made++;

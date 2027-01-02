@@ -4,11 +4,15 @@ import TourPhoto from '../components/TourPhoto.astro';
 import { film, chapters, album } from '../data/tour';
 import photos from '../data/tour-photos.json';
 import site from '../lib/site';
+import { allPang, displayName } from '../lib/pang';
+const pang = new Map((await allPang()).map((p) => [p.data.order, { slug: p.data.slug, name: displayName(p).replace(/^ปาง/, '') }]));
 const all = album.flatMap((g) => g.photos.map((p) => ({ ...p })));
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-const largest = (n: string) => `/images/tour/${n}-${(photos as any)[n].widths.at(-1)}.webp`;
+const largest = (n: string) => `/images/tour/${n}-${(photos as any)[n].widths.at(-1)}.${(photos as any)[n].v}.webp`;
 /** แต่ละกลุ่มแบ่งเป็นแถว ภาพในแถวเดียวกันสูงเท่ากัน (กว้างตามสัดส่วนภาพ) */
-const rows: Record<string, number[]> = { front: [1, 2], statues: [2, 2, 2], art: [1, 2, 2], side: [2] };
+const rows: Record<string, number[]> = { front: [1, 2], statues: [2, 2, 2, 2], art: [1, 2, 2], side: [2] };
+/** ภาพแนวตั้งคู่กัน บนมือถือก็วางเคียงกันได้ */
+const pair = (row: readonly any[]) => row.length === 2 && row.every((p) => (photos as any)[p.name].w < (photos as any)[p.name].h * 1.1);
 const split = (ps: readonly any[], ns: number[]) => { let i = 0; return ns.map((n) => ps.slice(i, (i += n))); };
 ---
 <BaseLayout title="เดินชมตำหนัก" description={`เดินชม${site.name_th}จากประตูถึงหน้าแท่นใน ${film.seconds} วินาที พร้อมภาพองค์พระและงานศิลป์ในตำหนัก ${all.length} ภาพ`}
@@ -23,7 +27,7 @@ const split = (ps: readonly any[], ns: number[]) => { let i = 0; return ns.map((
       </div>
       <div class="screen">
         <video id="film" controls playsinline preload="none" poster={film.poster} width="720" height="1280" aria-label="คลิปเดินชมตำหนัก"><source src={film.src} type="video/mp4" /></video>
-        <button id="play" type="button" aria-label="เล่นคลิปเดินชมตำหนัก"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#4a0e12d9" stroke="#f2dca6" stroke-width="1.5" /><path d="M30 24v24l19-12z" fill="#f2dca6" /></svg></button>
+        <button id="play" type="button" aria-label="เล่นคลิปเดินชมตำหนัก"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#4a0e12d9" stroke="#f2dca6" stroke-width="1.5" /><path d="M30 24v24l19-12z" fill="#f2dca6" /></svg><span>เล่นคลิป {clock(film.seconds)} นาที</span></button>
       </div>
       <div class="stops">
         <ol>{chapters.map((c) => <li><button type="button" data-at={c.at} data-note={c.note}><TourPhoto name={c.photo} alt="" sizes="64px" /><span>{c.name}</span><time>{clock(c.at)}</time></button></li>)}</ol>
@@ -39,12 +43,15 @@ const split = (ps: readonly any[], ns: number[]) => { let i = 0; return ns.map((
     {album.map((g) => (
       <section id={g.id} aria-labelledby={'g-' + g.id}>
         <h3 id={'g-' + g.id}>{g.group}</h3>
+        {g.id === 'statues' && <p class="hint">เลขและชื่อปางเรียงจากซ้ายไปขวาตามภาพ แตะชื่อเพื่ออ่านเรื่องของปางนั้น</p>}
         {split(g.photos, rows[g.id]!).map((row) => (
-          <div class="row">
+          <div class:list={['row', pair(row) && 'row--pair']}>
             {row.map((p) => { const m = (photos as any)[p.name]; return (
               <figure style={`--r:${(m.w / m.h).toFixed(3)}`}>
-                <a href={largest(p.name)} data-view={all.findIndex((x) => x.name === p.name)}><TourPhoto name={p.name} alt={p.title} sizes={row.length === 1 ? '(max-width: 760px) 92vw, 1100px' : '(max-width: 760px) 92vw, 620px'} /></a>
-                <figcaption><strong>{p.title}</strong> {p.note}</figcaption>
+                <a href={largest(p.name)} data-view={all.findIndex((x) => x.name === p.name)}><TourPhoto name={p.name} alt={p.title} sizes={row.length === 1 ? '(max-width: 640px) 92vw, 1100px' : pair(row) ? '(max-width: 640px) 46vw, 560px' : '(max-width: 640px) 92vw, 680px'} /></a>
+                <figcaption><strong>{p.title}</strong> {p.note}
+                  {([['แถวหลัง', p.back], ['แถวหน้า', p.front]] as const).map(([label, ids]) => ids && <span class="who"><b>{label}</b>{ids.map((n: number) => <a href={`/33-pang/${pang.get(n)!.slug}`}><i>{n}</i>{pang.get(n)!.name}</a>)}</span>)}
+                </figcaption>
               </figure>); })}
           </div>))}
       </section>))}
@@ -68,6 +75,7 @@ const split = (ps: readonly any[], ns: number[]) => { let i = 0; return ns.map((
   const film = $<HTMLVideoElement>('#film'), play = $<HTMLButtonElement>('#play'), note = $('#note'), voice = $<HTMLButtonElement>('#voice');
   const stops = [...document.querySelectorAll<HTMLButtonElement>('[data-at]')];
   let now = 0;
+  film.controls = false;      // ก่อนเล่นมีปุ่มเดียว เริ่มเล่นแล้วจึงแสดงแถบควบคุม
   const show = (t: number) => {
     let i = 0; stops.forEach((b, j) => { if (t >= Number(b.dataset.at) - .05) i = j; });
     stops.forEach((b, j) => j === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
@@ -76,8 +84,8 @@ const split = (ps: readonly any[], ns: number[]) => { let i = 0; return ns.map((
   const hush = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
   const go = (t: number, start = true) => { show(t); const seek = () => { film.currentTime = t; }; if (film.readyState) seek(); else { film.addEventListener('loadedmetadata', seek, { once: true }); film.preload = 'metadata'; film.load(); } if (start) film.play().catch(() => {}); };
   play.onclick = () => { film.play().catch(() => {}); film.focus(); };
-  film.addEventListener('play', () => { play.hidden = true; hush(); });
-  film.addEventListener('ended', () => { play.hidden = false; });
+  film.addEventListener('play', () => { play.hidden = true; film.controls = true; hush(); });
+  film.addEventListener('ended', () => { play.hidden = false; film.controls = false; });
   film.addEventListener('timeupdate', () => show(film.currentTime));
   film.addEventListener('error', () => { note.textContent = 'เปิดคลิปไม่ได้ เลือกดูภาพด้านล่างได้เลย'; }, true);
   stops.forEach((b) => b.addEventListener('click', () => { go(Number(b.dataset.at)); if (innerWidth < 900) $('.screen').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }));
@@ -111,8 +119,10 @@ const split = (ps: readonly any[], ns: number[]) => { let i = 0; return ns.map((
   .lead{color:#f6e0bb;font-size:var(--fs-md);text-wrap:balance}
   .screen{position:relative;width:min(100%,calc(74svh * .5625),420px);margin-inline:auto;outline:1px solid #ebbf7d88;outline-offset:6px;background:#1c0609}
   .screen video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}
-  #play{position:absolute;inset:0;width:84px;height:84px;margin:auto;padding:0;border:0;background:none;cursor:pointer;border-radius:50%}
-  #play[hidden]{display:none}#play svg{display:block;width:100%;transition:transform .25s}#play:hover svg{transform:scale(1.06)}
+  .screen{overflow:hidden}
+  #play{position:absolute;left:50%;top:57%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:12px;padding:6px 22px 6px 7px;border:1px solid #f2dca6;border-radius:99px;background:#4a0e12e6;color:#ffe9bd;font:inherit;font-size:var(--fs-sm);white-space:nowrap;cursor:pointer}
+  #play::after{content:'';position:absolute;inset:-1400px}      /* แตะตรงไหนของภาพปกก็เล่น */
+  #play[hidden]{display:none}#play svg{display:block;width:42px;transition:transform .25s}#play:hover svg{transform:scale(1.07)}
   #play:focus-visible,.stops button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   .stops{min-width:0}
   .stops ol{list-style:none;margin:0;padding:0}
@@ -131,12 +141,17 @@ const split = (ps: readonly any[], ns: number[]) => { let i = 0; return ns.map((
   .album h3{font-weight:500;color:var(--lacquer);font-size:var(--fs-h3);margin-bottom:14px}
   .row{display:flex;gap:18px;margin-bottom:22px}
   .row figure{flex:var(--r) 1 0;min-width:0;margin:0}
-  .row a{display:block;overflow:hidden;background:#3b0c12}
+  .row figure>a{display:block;overflow:hidden;background:#3b0c12}
   .row :global(img){display:block;width:100%;height:auto;aspect-ratio:var(--r);transition:transform .7s var(--ease-lux)}
-  .row a:hover :global(img){transform:scale(1.025)}
-  .row figcaption{margin-top:9px;font-size:var(--fs-sm);line-height:1.55;color:var(--ink-2)}.row strong{display:block;color:var(--ink);font-weight:600;font-family:var(--display);font-size:17px}
+  .row figure>a:hover :global(img){transform:scale(1.025)}
+  .row figcaption{margin-top:9px;font-size:var(--fs-sm);line-height:1.55;color:var(--ink-2)}
+  .hint{margin:-8px 0 16px;color:var(--ink-2);font-size:var(--fs-sm)}
+  .who{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}.who b{font-weight:500;color:var(--ink-3);margin-right:2px}
+  .who a{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:3px 12px 3px 4px;border:1px solid var(--line-strong);border-radius:99px;background:var(--surface);color:var(--ink);text-decoration:none;overflow:visible}.who a:hover{border-color:var(--gold-bright)}.who a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .who i{display:grid;place-items:center;min-width:28px;height:28px;border-radius:99px;background:#4a0e12;color:#ffe3a8;font:500 14px/1 var(--mono)}
+  .row strong{display:block;color:var(--ink);font-weight:600;font-family:var(--display);font-size:17px}
   #side .row{max-width:760px}
-  @media(max-width:640px){.row{flex-direction:column;gap:22px}.row figure{flex:none}#side .row{flex-direction:row;gap:12px}#side .row figure{flex:var(--r) 1 0}}
+  @media(max-width:640px){.row{flex-direction:column;gap:24px}.row figure{flex:none}.row--pair{flex-direction:row;gap:12px}.row--pair figure{flex:var(--r) 1 0}}
   .next{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding-block:34px 70px}
   #viewer{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:#1a0709;color:#fbe9cb}
   #viewer[open]{display:grid;grid-template-rows:1fr auto auto;justify-items:center;gap:6px;padding:14px 12px max(14px,env(safe-area-inset-bottom))}

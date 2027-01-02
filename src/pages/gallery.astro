@@ -1,7 +1,9 @@
 ---
 import TourCard from '../components/TourCard.astro';
+import { album } from '../data/tour';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/PageHero.astro';
+import TourPhoto from '../components/TourPhoto.astro';
 import ShrinePhoto from '../components/ShrinePhoto.astro';
 import PangCard from '../components/PangCard.astro';
 import photos from '../data/photos.json';
@@ -10,7 +12,7 @@ import { allPang } from '../lib/pang';
 
 const images = photos.images as Record<string, { widths: number[]; w: number; h: number }>;
 const hasFacade = 'shrine-exterior' in images;
-const hasMain = 'shrine-main' in images;
+const hasMain = true;      // ภาพองค์ประธานจากชุดเดินชมตำหนัก
 const map = images['visit-map'];
 // เฉพาะองค์ที่มีภาพถ่ายจริง — ภาพประกอบ AI ไม่เข้าประมวลภาพ
 const real = (await allPang()).filter(
@@ -30,7 +32,7 @@ const real = (await allPang()).filter(
   >
     <a class="btn btn--wine sheen" style="margin-top:20px" href="/museum">เข้าห้องชมภาพ 33 ปาง →</a>
   </PageHero>
-  <div class="wrap"><TourCard photo="altar-wide" alt="แท่นเจ้าแม่กวนอิมในตำหนัก" title="เดินชมตำหนัก" note="คลิปจากประตูถึงหน้าแท่น และภาพในตำหนัก 16 ภาพ" href="/tour" play wide /></div>
+  <div class="wrap"><TourCard photo="altar-wide" alt="แท่นเจ้าแม่กวนอิมในตำหนัก" title="เดินชมตำหนัก" note={`คลิปจากประตูถึงหน้าแท่น และภาพในตำหนัก ${album.flatMap((g) => g.photos).length} ภาพ`} href="/tour" play wide /></div>
   {hasFacade && (
     <section class="band">
       <div class="wrap wrap--narrow">
@@ -50,7 +52,7 @@ const real = (await allPang()).filter(
     <section class="band">
       <div class="wrap wrap--narrow">
         <figure class="shot shot--main">
-          <ShrinePhoto name="shrine-main" alt="องค์ประธานกลางตำหนัก กวนอิมพันกร ประทับบนดอกบัว" ratio="3 / 4" sizes="(max-width: 820px) 92vw, 480px" />
+          <TourPhoto class="shrine-photo" name="thousand-hands" alt="องค์ประธานกลางตำหนัก เจ้าแม่กวนอิมพันมือ ประนมพระหัตถ์ มีพระหัตถ์แผ่รอบพระวรกาย" sizes="(max-width: 820px) 92vw, 480px" />
           <figcaption>องค์ประธานกลางตำหนัก กวนอิมพันกร (千手觀音)</figcaption>
         </figure>
       </div>
