@@ -13,7 +13,6 @@ const split = (ps: readonly any[], ns: number[]) => { let i = 0; return ns.map((
 ---
 <BaseLayout title="เดินชมตำหนัก" description={`เดินชม${site.name_th}จากประตูถึงหน้าแท่นใน ${film.seconds} วินาที พร้อมภาพองค์พระและงานศิลป์ในตำหนัก ${all.length} ภาพ`}
   breadcrumbs={[{ label: 'หน้าแรก', href: '/' }, { label: 'เดินชมตำหนัก', href: '/tour' }]}
-  ogImage="/og/page-tour.jpg"
   schema={[{ '@context': 'https://schema.org', '@type': 'VideoObject', name: `เดินชม${site.name_th}`, description: 'จากประตูตำหนักถึงหน้าแท่นเจ้าแม่กวนอิม', thumbnailUrl: site.url + film.poster, contentUrl: site.url + film.src, uploadDate: '2027-01-02T00:00:00+07:00', duration: `PT${Math.floor(film.seconds / 60)}M${film.seconds % 60}S` }]}>
   <section class="hall" id="watch" aria-labelledby="tour-title">
     <div class="wrap hall__grid">
