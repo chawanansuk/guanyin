@@ -3,7 +3,12 @@
  "image": "shrine-altar-row",
  "width": 1759,
  "height": 346,
+ "verification": "เทียบภาพ 6517, 6518 และ 6540 กับภาพฐานที่ยืนยันชื่อแล้วใน photo-meta และภาพผังเดิม เพิ่มแถวหลัง 5 และ 22 แถวหน้า 15 และ 19",
  "statues": [
+  { "order": 5, "row": "back", "x": 7.05 },
+  { "order": 22, "row": "back", "x": 31.05 },
+  { "order": 15, "row": "front", "x": 13.76 },
+  { "order": 19, "row": "front", "x": 18.83 },
   { "order": 14, "row": "back", "x": 2.33 },
   { "order": 26, "row": "back", "x": 10.82 },
   { "order": 6, "row": "back", "x": 15.41 },

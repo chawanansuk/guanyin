@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {getCollection} from 'astro:content';
+import {starts} from '../lib/lunar-starts';
+import {isoDate} from '../lib/format';
+import {allPang,displayName} from '../lib/pang';
+import meta from '../data/photo-meta.json';
+const forms=await allPang();
+const important=(await getCollection('events')).filter(e=>!e.data.approx&&e.data.kind==='guanyin').map(e=>[isoDate(e.data.date),e.data.title]);
+const days=starts.flatMap(([n])=>[0,14].map(offset=>new Date(Date.UTC(Math.floor(n/10000),Math.floor(n/100)%100-1,n%100+offset)).toISOString().slice(0,10)));
+const themes=[
+ ['บัวทองมหาเมตตา','gold-lotus-1294',.5,.5,'ขอให้ทุกวันมีผู้เกื้อกูล','และมีโอกาสส่งต่อความเมตตา'],
+ ['ปลาคู่มั่งคั่ง','lotus-pond-1440',.78,.75,'ขอให้ทำมาค้าขึ้น','มีเหลือเก็บ มีพอแบ่งปัน'],
+ ['กระเรียนอายุยืน','lotus-pond-1440',.15,.12,'ขอให้สุขภาพแข็งแรง','ได้อยู่พร้อมหน้ากันไปนาน ๆ'],
+ ['โบตั๋นรุ่งเรือง','phoenix-1388',.16,.47,'ขอให้ความตั้งใจผลิดอก','การงานงอกงามสมหวัง'],
+ ['มังกรคุ้มครอง','dragon-left-926',.38,.44,'ขอให้ทุกการเดินทางราบรื่น','กลับถึงบ้านด้วยความอุ่นใจ'],
+ ['นกคู่ครอบครัวสุขสันต์','phoenix-1388',.8,.43,'ขอให้บ้านอบอุ่นด้วยความเข้าใจ','มีเวลาให้กันในทุกวัน']
+];
+---
+<BaseLayout title="การ์ดศิลปกรรมและปฏิทินมือถือ" description="ทำการ์ดจากภาพงานศิลป์ในตำหนักและบันทึกปฏิทินพร้อมวันพระจีนลงมือถือ">
+<article class="studio wrap" data-studio={JSON.stringify({themes,days,important})}>
+<header><p>ของที่ระลึกจากตำหนักผู่โถว</p><h1>ส่งพรและเก็บวันสำคัญ</h1></header>
+<div class="work">
+<section><label>เลือกของที่ระลึก<select id="format"><option value="art">การ์ดจากลายในตำหนัก</option><option value="month">ปฏิทินหน้าจอมือถือ</option></select></label>
+<label>ลายและคำพร<select id="design">{themes.map((a,i)=><option value={i}>{a[0]}</option>)}</select></label>
+<div id="months" hidden>
+<label>เดือน พ.ศ. 2570<select id="month">{Array.from({length:12},(_,i)=><option value={i+1}>{new Date(2027,i,10).toLocaleString('th-TH',{month:'long'})}</option>)}</select></label>
+<label>ภาพองค์พระ<select id="form">{forms.map(f=><option value={f.data.photo}>{displayName(f)}{(meta.illustrations as string[]).includes(f.data.photo)?' (ภาพประกอบ)':''}</option>)}</select></label>
+<p>วงกลมทองคือวันพระจีน 1 และ 15 ค่ำ วันที่ขีดเส้นใต้คือวันสำคัญเจ้าแม่กวนอิม โปรดดูพิธีและเวลาเปิดที่ <a href="/calendar">ปฏิทินตำหนัก</a></p></div>
+<a id="save-art" hidden>บันทึกภาพ</a><p id="loading" role="status">กำลังจัดภาพ…</p>
+<p><a href="/tour#art">ชมลวดลายจริง</a>　<a href="/blessings">การ์ดคำพรอื่น ๆ</a></p></section>
+<div><img id="art-result" alt="ตัวอย่างของที่ระลึก" hidden/><p id="summary"></p></div></div>
+</article></BaseLayout>
+<style>
+.studio{max-width:930px;padding-block:30px 90px}.studio header{text-align:center;margin-bottom:28px}.studio h1{font:600 clamp(27px,4vw,42px)/1.45 var(--display,serif);color:var(--lacquer-deep)}
+.work{display:grid;grid-template-columns:1fr 1fr;gap:32px;align-items:start}.work>*{min-width:0}.work section{padding:20px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+.work select,.work #save-art:not([hidden]){display:block;width:100%;font:inherit;color:inherit;background:var(--surface);min-height:50px;border:1px solid #b59156;padding:9px;border-radius:10px;margin:6px 0 16px}
+.work #save-art:not([hidden]){background:#711c2a;color:#fff8e4;text-align:center;margin-top:18px}
+#art-result{width:100%;max-height:80vh;object-fit:contain;margin:auto}#summary{text-align:center;margin-top:8px}
+@media(max-width:660px){.work{grid-template-columns:100%;gap:18px}.studio{padding-top:14px}.work section{padding:14px}}
+</style>
+<script is:inline>
+(()=>{
+const $=id=>document.getElementById(id),{themes,days,important}=JSON.parse(document.querySelector('[data-studio]').dataset.studio);
+const mode=$('format'),design=$('design'),month=$('month'),form=$('form'),out=$('art-result'),save=$('save-art'),status=$('loading');
+const q=new URLSearchParams(location.search),art=q.get('art');
+if(art)design.selectedIndex=Math.max(0,themes.findIndex(t=>t[1].startsWith(art+'-')));
+if(q.get('mode')==='calendar')mode.value='month';
+month.value=new Intl.DateTimeFormat('en',{month:'numeric',timeZone:'Asia/Bangkok'}).format(new Date());
+let version=0;
+async function render(){
+ const v=++version,cal=mode.value==='month',m=+month.value,idx=+design.value,[title,file,x,y,a,b]=themes[idx];
+ $('months').hidden=!cal;out.hidden=save.hidden=true;save.removeAttribute('href');status.textContent='กำลังจัดภาพ…';$('summary').textContent='';
+ try{
+ const img=new Image();img.src=cal?'/wallpapers/'+form.value+'.jpg':'/images/tour/'+file+'.webp';
+ await Promise.all([img.decode(),document.fonts.ready]);if(v!==version)return;
+ const canvas=document.createElement('canvas'),c=canvas.getContext('2d'),w=canvas.width=1080,h=canvas.height=cal?2400:1350;
+ const cream='#fff6db',gold='#eec57e',ink=idx%2?'#0c3937':'#561422';
+ const label=(t,Y,size,color=cream,X=540,max=940)=>{c.fillStyle=color;c.font='500 '+size+'px '+getComputedStyle(document.body).fontFamily;c.textAlign='center';c.fillText(t,X,Y,max)};
+ const border=(Y,H)=>{c.strokeStyle=gold;c.lineWidth=3;c.strokeRect(32,Y,1016,H);c.lineWidth=1;c.strokeRect(45,Y+13,990,H-26)};
+ c.fillStyle=ink;c.fillRect(0,0,w,h);
+ if(cal){
+ c.drawImage(img,0,0,1080,1800,180,0,720,1200);c.fillStyle=ink;c.fillRect(0,0,180,1200);c.fillRect(900,0,180,1200);c.fillStyle=ink;c.fillRect(0,1200,w,1200);border(1222,1150);
+ const prefix='2027-'+String(m).padStart(2,'0')+'-',special=important.filter(d=>d[0].startsWith(prefix)),name=month.selectedOptions[0].text+' 2570';
+ label(name,1340,67,gold);
+ ['อา','จ','อ','พ','พฤ','ศ','ส'].forEach((d,i)=>label(d,1435,40,gold,150+i*130));
+ const offset=new Date(2027,m-1,1).getDay();
+ for(let i=1;i<=new Date(2027,m,0).getDate();i++){
+ const n=i+offset-1,X=150+n%7*130,Y=1530+Math.floor(n/7)*91,k=prefix+String(i).padStart(2,'0');
+ const holy=days.includes(k);if(holy){c.fillStyle=gold;c.beginPath();c.arc(X,Y-16,38,0,Math.PI*2);c.fill()}
+ label(i,Y,44,holy?ink:cream,X);if(special.some(e=>e[0]===k)){c.fillStyle=gold;c.fillRect(X-42,Y+25,84,6)}
+ }
+ label('วงกลมทอง · วันพระจีน',2064,34,gold);label(form.selectedOptions[0].text,1190,28,gold);
+ special.forEach(([d,t],j)=>label(Number(d.slice(-2))+' '+t,2110+j*42,35));
+ label(a+' '+b,2220,40);label('ตำหนักผู่โถวเจ้าแม่กวนอิม  ·  putuoguanyin.com',2310,32,gold);
+ $('summary').textContent=name+' · '+form.selectedOptions[0].text+' · วันพระจีน '+days.filter(d=>d.startsWith(prefix)).map(d=>Number(d.slice(-2))).join(' และ ')+special.map(([d,t])=>' · '+Number(d.slice(-2))+' '+t).join('');
+ }else{
+ const z=[1,1.5,1.6,1.35,1,1.2][idx],scale=Math.max(960/img.width,610/img.height)*z,sw=960/scale,sh=610/scale;
+ c.drawImage(img,(img.width-sw)*x,(img.height-sh)*y,sw,sh,60,65,960,610);
+ border(28,1294);label(title,815,72,gold);label(a,951,52);label(b,1034,52);
+ c.fillStyle=gold;c.fillRect(420,1120,240,2);label('ตำหนักผู่โถวเจ้าแม่กวนอิม',1212,41,gold);label('putuoguanyin.com',1270,32);
+ $('summary').textContent=title+' · '+a+' '+b;
+ }
+ out.src=save.href=canvas.toDataURL('image/jpeg',.94);save.download=cal?'Putuo-2570-'+m+'.jpg':'Putuo-Art-'+(idx+1)+'.jpg';
+ save.dataset.design=String(idx+1);save.dataset.kind=mode.value;out.hidden=save.hidden=false;status.textContent='หากดาวน์โหลดไม่ได้ ให้กดค้างที่ภาพเพื่อบันทึก';
+ }catch{if(v===version)status.textContent='เปิดรูปไม่ได้ ลองเปลี่ยนภาพหรือโหลดหน้าใหม่'}
+}
+[mode,month,form,design].forEach(el=>el.onchange=render);render()
+})();
+</script>

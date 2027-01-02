@@ -255,7 +255,25 @@ const graphs = [place,web,page,...crumbs,...schema];
       <script>import '../lib/metrics.js';</script>
     )}
     <slot name="head" />
-  </head>
+  <style is:global>
+html[data-senior] main :is(p,li,summary,label,button,select,.btn,.action):not([hidden]){font-size:max(20px,1.12rem);line-height:1.65}
+html[data-senior] main :is(button,.btn,.action,select){min-height:52px}
+html[data-senior]:not([data-night]){--ink:#28150f;--ink-2:#452422;--muted:#524236}
+html[data-senior] .chant-room[open]{overflow:auto}
+html[data-senior] .chant-room .chant-line b{font-size:clamp(22px,5vw,36px)}
+html[data-senior] .chant-room__top{flex-wrap:wrap}
+html[data-senior] .tiles small,html[data-senior] .mini-practice{display:none}
+html[data-senior] *,html[data-still] *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:no-preference){
+html:not([data-still]):not([data-senior]) main :is(.btn,.action,.six-gates a,.shrine-icon){transition:color .2s,background-color .2s,transform .2s}
+main a:hover .shrine-icon{transform:translateY(-2px)}
+@view-transition{navigation:auto}
+::view-transition-group(root){animation-duration:.18s}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+html[data-still]::view-transition-group(root),html[data-senior]::view-transition-group(root){animation-duration:0s}
+main :focus-visible{outline:3px solid #c89032;outline-offset:3px}
+</style></head>
   <body class={bodyClass}>
     <a class="skip" href="#main">{en?'Skip to content':t('skip')}</a>
     <DisplayBar locale={meta.htmlLang}/>

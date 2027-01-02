@@ -66,8 +66,9 @@ const rows = [
     {lang==='th'&&<dialog id="pin-info">
      <form method="dialog"><button class="btn btn--wine">ปิด ×</button></form>
      {pins.map(p=><section hidden data-pin-info={p.order}>
-      <img width="180" height="240" loading="lazy" src={'/images/pang/'+p.photo+'-480.webp'} alt={p.name}/>
-      <h3>{p.name} · <span class="han">{p.zh}</span></h3><p>{p.intro}</p>
+      <button type="button" data-enlarge aria-pressed="false"><img width="180" height="240" loading="lazy" src={'/images/pang/'+p.photo+'-480.webp'} alt={p.name}/><span>ขยายภาพ</span></button>
+      <p>{p.row==='front'?'แถวหน้า':'แถวหลัง'} · {p.x<43?'ฝั่งซ้าย':p.x>57?'ฝั่งขวา':'ใกล้กลางแท่น'}</p>
+      <a href={p.x<43?'/tour#left':p.x>57?'/tour#right':'/tour#center'}>ชมวิดีโอบริเวณนี้</a><h3>{p.name} · <span class="han">{p.zh}</span></h3><p>{p.intro}</p>
       {p.prayer&&<blockquote>{p.prayer}</blockquote>}
       <a class="btn btn--wine" href={'/walk#'+p.slug}>เดินไหว้จุดนี้</a> <a href={p.href}>อ่านเพิ่มเติม ›</a>
      </section>)}
@@ -82,6 +83,9 @@ const rows = [
 
 <script>
  const dlg=document.getElementById('pin-info') as HTMLDialogElement|null;
+ dlg?.querySelectorAll<HTMLButtonElement>('[data-enlarge]').forEach(b=>b.onclick=()=>{
+ const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));b.querySelector('span')!.textContent=on?'ย่อภาพ':'ขยายภาพ'
+ });
  if(dlg?.showModal)for(const a of document.querySelectorAll<HTMLAnchorElement>('.amap__row a')){
   a.onclick=e=>{
    if(e.metaKey||e.ctrlKey||e.shiftKey)return;
@@ -92,6 +96,9 @@ const rows = [
  }
 </script>
 <style>
+ #pin-info [data-enlarge]{display:grid;place-items:center;margin:auto;background:none;color:inherit;border:none;cursor:zoom-in}
+ #pin-info [data-enlarge][aria-pressed=true] img{height:57dvh;width:100%}
+ #pin-info [data-enlarge][aria-pressed=true]{cursor:zoom-out}
  #pin-info{margin:auto;border-radius:22px;border:1px solid var(--gold);background:var(--surface);color:var(--ink);width:min(94%,430px);padding:18px;text-align:center;max-height:88dvh}
  #pin-info::backdrop{background:#200813bf}
  #pin-info form{text-align:end}
@@ -123,4 +130,5 @@ const rows = [
   .amap__swipe { margin: 0 0 6px; font-size: var(--fs-sm); color: var(--ink-3); }
   .amap__note { margin-top: 10px; font-size: var(--fs-sm); color: var(--ink-3); }
   @media (min-width: 1280px) { .amap__swipe { display: none; } .amap__stage { min-width: 0; } .amap__row a { width: 45px; } }
-</style>
+.amap .amap__stage{min-width:1450px}.amap .amap__row a{width:46px}
+@media(min-width:1280px){.amap .amap__swipe{display:block}}</style>
