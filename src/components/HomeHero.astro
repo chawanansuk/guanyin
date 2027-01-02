@@ -44,7 +44,7 @@ const links = [
       </div>
       <div class="caption" data-waiting>
         <button aria-label={zh?'上一幅':'ภาพก่อนหน้า'} data-step="-1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m15 5-7 7 7 7"/></svg></button>
-        <div aria-live="polite"><span>01 / {zh?"04":"05"}</span><a href={!zh?"/tour":withLang('/about/history',lang)}>{zh?'普陀觀音堂':'▶ เดินชมตำหนัก 71 วินาที'}</a></div>
+        <div aria-live="polite"><span>01 / {zh?"04":"05"}</span><a href={!zh?"/tour":withLang('/about/history',lang)}>{zh?'普陀觀音堂':'เดินชมตำหนัก 65 วินาที'}</a></div>
         <button aria-label={zh?'下一幅':'ภาพถัดไป'} data-step="1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
       </div>
@@ -143,14 +143,14 @@ const links = [
       src:'/images/pang/pang-'+no+'-960.webp',set:[480,960].map(w=>'/images/pang/pang-'+no+'-'+w+'.webp '+w+'w').join(', ')
     }))
   ];
-  if(!zh) slides.push({name:'ภายในตำหนัก',url:'/tour#album',src:'/tour-media/6533.webp',set:'',alt:'แท่นเจ้าแม่กวนอิมในตำหนักผู่โถว'});
+  if(!zh) slides.push({name:'ภายในตำหนัก',url:'/tour#album',src:'/images/tour/altar-wide-960.webp',set:[480,960,1440].map(w=>'/images/tour/altar-wide-'+w+'.webp '+w+'w').join(', '),alt:'แท่นเจ้าแม่กวนอิมในตำหนักผู่โถว'});
   let current=0;
   caption.removeAttribute("data-waiting");
   caption.querySelectorAll('button').forEach(button=>button.onclick=()=>{
    current=(current+Number(button.dataset.step)+slides.length)%slides.length;
    const slide=slides[current]!;
    photo.parentElement!.classList.toggle('display-art',current===2||current===3);
-   if(!zh)photo.style.objectFit=current===0?'cover':'contain';
+   if(!zh)photo.style.objectFit=current===0||current===4?'cover':'contain';
    photoLink.href=slide.url;photo.parentElement!.classList.toggle("inside",current===1);
    photo.srcset=slide.set;photo.src=slide.src;photo.alt=slide.alt;
    link.href=slide.url;link.textContent=slide.name;
