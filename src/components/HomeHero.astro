@@ -37,8 +37,8 @@ const links = [
        </svg>)}
       <a class="facade" href={!zh?"/tour":withLang('/about/history',lang)}>
         <div class="mount"><div class="mat">
-          {zh ? <ShrinePhoto name="shrine-exterior" alt={zh ? site.name_zh + ' 正面' : 'หน้าอาคาร' + site.name_th}
-            ratio="1086 / 772" sizes="(max-width: 799px) 94vw, (max-width: 1220px) 51vw, 680px" priority /> : <picture><source media="(max-width: 740px)" srcset="/tour-media/6530.webp"/><img src="/tour-media/6533.webp" alt="เดินชมแท่นเจ้าแม่กวนอิมในตำหนักผู่โถว" width="1536" height="1152" fetchpriority="high" style="display:block;width:100%;aspect-ratio:1086/772;height:auto;object-fit:cover;object-position:50% 40%" /></picture>}</div>
+          <ShrinePhoto name="shrine-exterior" alt={zh ? site.name_zh + ' 正面' : 'หน้าอาคาร' + site.name_th}
+            ratio="1086 / 772" sizes="(max-width: 799px) 94vw, (max-width: 1220px) 51vw, 680px" priority /></div>
         </div>
       </a>
       </div>
@@ -143,15 +143,13 @@ const links = [
       src:'/images/pang/pang-'+no+'-960.webp',set:[480,960].map(w=>'/images/pang/pang-'+no+'-'+w+'.webp '+w+'w').join(', ')
     }))
   ];
-  if(!zh) slides.push({name:'ซุ้มประตูตำหนัก',url:'/about/history',src:'/images/pang/shrine-exterior-960.webp',set:'',alt:'หน้าอาคารตำหนักผู่โถว'});
+  if(!zh) slides.push({name:'ภายในตำหนัก',url:'/tour#album',src:'/tour-media/6533.webp',set:'',alt:'แท่นเจ้าแม่กวนอิมในตำหนักผู่โถว'});
   let current=0;
   caption.removeAttribute("data-waiting");
   caption.querySelectorAll('button').forEach(button=>button.onclick=()=>{
    current=(current+Number(button.dataset.step)+slides.length)%slides.length;
    const slide=slides[current]!;
    photo.parentElement!.classList.toggle('display-art',current===2||current===3);
-   const source=photo.parentElement!.querySelector('source');
-   if(source) source.media=current===0?'(max-width: 740px)':'not all';
    if(!zh)photo.style.objectFit=current===0?'cover':'contain';
    photoLink.href=slide.url;photo.parentElement!.classList.toggle("inside",current===1);
    photo.srcset=slide.set;photo.src=slide.src;photo.alt=slide.alt;
