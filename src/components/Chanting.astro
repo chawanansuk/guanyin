@@ -111,7 +111,8 @@ const minutes=(list:{seconds:number}[])=>Math.round(list.reduce((n,x)=>n+x.secon
    <p class="practice-note">{t('ทุกเพลงเรียบเรียงด้วยโปรแกรมจากเสียงเครื่องดนตรี FluidR3_GM (MIT)','樂曲均以程式編配，音色取自 FluidR3_GM（MIT 授權）。')}</p>
   </section>
   <PracticeWeek zh={zh}/>
-  <section class="practice-panel practice-instructions">
+  {lang==='th'&&<details style="margin:16px auto;text-align:center"><summary style="cursor:pointer;padding:12px">ตั้งจิตหน้าองค์เจ้าแม่กวนอิมพันมือ</summary><img loading="lazy" src="/tour-media/6534.webp" alt="ตั้งจิตหน้าองค์เจ้าแม่กวนอิมพันมือ" style="display:block;margin:12px auto;max-width:100%;max-height:55vh;border-radius:12px"/><a href="/tour#photo-6534">ขยายภาพและเดินชมตำหนัก →</a></details>}
+    <section class="practice-panel practice-instructions">
    <h2>{t('บทอื่น ๆ','其他課誦')}</h2>
    <ul class="chant-more">
     <li><a href={base+'/daily#recite'}>{t('บทสรรเสริญประจำปาง','三十三觀音讚偈')} →</a><span>{t('ตัวบทของแต่ละปางจาก 33 ปาง เลื่อนให้อ่านตามได้','逐尊讚偈，可自動捲動')}</span></li>

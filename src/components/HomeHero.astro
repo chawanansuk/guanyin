@@ -35,16 +35,16 @@ const links = [
        {[0,1,2,3].map(i=><svg class={'corner pos'+i} viewBox="0 0 88 64" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
         <path d="M2 58V2h77M2 37h9V12h28V2M11 30h9V12M2 22h18M31 2v18H20M20 29l9-9 6 6-9 9Z M9 48 49 9h15" />
        </svg>)}
-      <a class="facade" href={withLang('/about/history',lang)}>
+      <a class="facade" href={!zh?"/tour":withLang('/about/history',lang)}>
         <div class="mount"><div class="mat">
-          <ShrinePhoto name="shrine-exterior" alt={zh ? site.name_zh + ' 正面' : 'หน้าอาคาร' + site.name_th}
-            ratio="1086 / 772" sizes="(max-width: 799px) 94vw, (max-width: 1220px) 51vw, 680px" priority /></div>
+          {zh ? <ShrinePhoto name="shrine-exterior" alt={zh ? site.name_zh + ' 正面' : 'หน้าอาคาร' + site.name_th}
+            ratio="1086 / 772" sizes="(max-width: 799px) 94vw, (max-width: 1220px) 51vw, 680px" priority /> : <picture><source media="(max-width: 740px)" srcset="/tour-media/6530.webp"/><img src="/tour-media/6533.webp" alt="เดินชมแท่นเจ้าแม่กวนอิมในตำหนักผู่โถว" width="1536" height="1152" fetchpriority="high" style="display:block;width:100%;aspect-ratio:1086/772;height:auto;object-fit:cover;object-position:50% 40%" /></picture>}</div>
         </div>
       </a>
       </div>
       <div class="caption" data-waiting>
         <button aria-label={zh?'上一幅':'ภาพก่อนหน้า'} data-step="-1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m15 5-7 7 7 7"/></svg></button>
-        <div aria-live="polite"><span>01 / 04</span><a href={withLang('/about/history',lang)}>{zh?'普陀觀音堂':'ซุ้มประตูตำหนัก'}</a></div>
+        <div aria-live="polite"><span>01 / {zh?"04":"05"}</span><a href={!zh?"/tour":withLang('/about/history',lang)}>{zh?'普陀觀音堂':'▶ เดินชมตำหนัก 71 วินาที'}</a></div>
         <button aria-label={zh?'下一幅':'ภาพถัดไป'} data-step="1"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m9 5 7 7-7 7"/></svg></button>
       </div>
       </div>
@@ -143,16 +143,20 @@ const links = [
       src:'/images/pang/pang-'+no+'-960.webp',set:[480,960].map(w=>'/images/pang/pang-'+no+'-'+w+'.webp '+w+'w').join(', ')
     }))
   ];
+  if(!zh) slides.push({name:'ซุ้มประตูตำหนัก',url:'/about/history',src:'/images/pang/shrine-exterior-960.webp',set:'',alt:'หน้าอาคารตำหนักผู่โถว'});
   let current=0;
   caption.removeAttribute("data-waiting");
   caption.querySelectorAll('button').forEach(button=>button.onclick=()=>{
    current=(current+Number(button.dataset.step)+slides.length)%slides.length;
    const slide=slides[current]!;
-   photo.parentElement!.classList.toggle('display-art',current>1);
+   photo.parentElement!.classList.toggle('display-art',current===2||current===3);
+   const source=photo.parentElement!.querySelector('source');
+   if(source) source.media=current===0?'(max-width: 740px)':'not all';
+   if(!zh)photo.style.objectFit=current===0?'cover':'contain';
    photoLink.href=slide.url;photo.parentElement!.classList.toggle("inside",current===1);
    photo.srcset=slide.set;photo.src=slide.src;photo.alt=slide.alt;
    link.href=slide.url;link.textContent=slide.name;
-   caption.querySelector('span')!.textContent='0'+(current+1)+' / 04';
+   caption.querySelector('span')!.textContent='0'+(current+1)+' / 0'+slides.length;
   });
  }
 </script>
