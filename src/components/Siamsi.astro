@@ -1,4 +1,5 @@
 ---
+import TourCard from './TourCard.astro';
 import LotTabs from '../components/LotTabs.astro';
 import LotTools from '../components/LotTools.astro';
 // หน้าเขย่าเซียมซีกวนอิม: ตั้งจิต → เขย่า → ติ้วออก → เปิดใบ (แบบ: docs/superpowers/specs/2026-12-26-siamsi-design.md)
@@ -111,7 +112,7 @@ const lots = (await getCollection('siamsi')).map(e => e.data).sort((a, b) => a.n
     </section>
 
     </div>
-    {lang==='th'&&!pilot&&<details style="margin:16px auto;text-align:center"><summary style="cursor:pointer;padding:12px">สงบใจก่อนเสี่ยงเซียมซี</summary><img loading="lazy" src="/tour-media/6523.webp" alt="สงบใจก่อนเสี่ยงเซียมซี" style="display:block;margin:12px auto;max-width:100%;max-height:55vh;border-radius:12px"/><a href="/tour#photo-6523">ขยายภาพและเดินชมตำหนัก →</a></details>}
+    {lang==='th'&&!pilot&&<TourCard photo="altar-wide" alt="แท่นเจ้าแม่กวนอิมในตำหนัก" title="ตั้งใจหน้าแท่นก่อนเสี่ยง" note="ดูภาพแท่นเจ้าแม่กวนอิมในตำหนัก" href="/tour#photo-6533" />}
     <section class="lookup">
       <Lotus/><h2>{t.lookup}</h2>
       <p>{t.lookupNote}</p>

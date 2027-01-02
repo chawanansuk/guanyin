@@ -1,0 +1,148 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TourPhoto from '../components/TourPhoto.astro';
+import { film, chapters, album } from '../data/tour';
+import photos from '../data/tour-photos.json';
+import site from '../lib/site';
+const all = album.flatMap((g) => g.photos.map((p) => ({ ...p })));
+const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const largest = (n: string) => `/images/tour/${n}-${(photos as any)[n].widths.at(-1)}.webp`;
+/** แต่ละกลุ่มแบ่งเป็นแถว ภาพในแถวเดียวกันสูงเท่ากัน (กว้างตามสัดส่วนภาพ) */
+const rows: Record<string, number[]> = { front: [1, 2], statues: [2, 2, 2], art: [1, 2, 2], side: [2] };
+const split = (ps: readonly any[], ns: number[]) => { let i = 0; return ns.map((n) => ps.slice(i, (i += n))); };
+---
+<BaseLayout title="เดินชมตำหนัก" description={`เดินชม${site.name_th}จากประตูถึงหน้าแท่นใน ${film.seconds} วินาที พร้อมภาพองค์พระและงานศิลป์ในตำหนัก ${all.length} ภาพ`}
+  breadcrumbs={[{ label: 'หน้าแรก', href: '/' }, { label: 'เดินชมตำหนัก', href: '/tour' }]}
+  ogImage="/og/page-tour.jpg"
+  schema={[{ '@context': 'https://schema.org', '@type': 'VideoObject', name: `เดินชม${site.name_th}`, description: 'จากประตูตำหนักถึงหน้าแท่นเจ้าแม่กวนอิม', thumbnailUrl: site.url + film.poster, contentUrl: site.url + film.src, uploadDate: '2027-01-02T00:00:00+07:00', duration: `PT${Math.floor(film.seconds / 60)}M${film.seconds % 60}S` }]}>
+  <section class="hall" id="watch" aria-labelledby="tour-title">
+    <div class="wrap hall__grid">
+      <div class="intro">
+        <p class="han seal" lang="zh-Hant">{site.name_zh}</p>
+        <h1 id="tour-title">เดินชมตำหนัก</h1>
+        <p class="lead">จากประตูถึงหน้าแท่น แล้วไล่ชมองค์พระสองแถวใน {film.seconds} วินาที</p>
+      </div>
+      <div class="screen">
+        <video id="film" controls playsinline preload="none" poster={film.poster} width="720" height="1280" aria-label="คลิปเดินชมตำหนัก"><source src={film.src} type="video/mp4" /></video>
+        <button id="play" type="button" aria-label="เล่นคลิปเดินชมตำหนัก"><svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="34" fill="#4a0e12d9" stroke="#f2dca6" stroke-width="1.5" /><path d="M30 24v24l19-12z" fill="#f2dca6" /></svg></button>
+      </div>
+      <div class="stops">
+        <ol>{chapters.map((c) => <li><button type="button" data-at={c.at} data-note={c.note}><TourPhoto name={c.photo} alt="" sizes="64px" /><span>{c.name}</span><time>{clock(c.at)}</time></button></li>)}</ol>
+        <p id="note" aria-live="polite">{chapters[0].note}</p>
+        <button id="voice" type="button" class="say">ฟังคำบรรยายช่วงนี้</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap album" id="album">
+    <h2>ภาพในตำหนัก</h2>
+    <p class="lede">แตะภาพเพื่อดูขนาดเต็ม</p>
+    {album.map((g) => (
+      <section id={g.id} aria-labelledby={'g-' + g.id}>
+        <h3 id={'g-' + g.id}>{g.group}</h3>
+        {split(g.photos, rows[g.id]!).map((row) => (
+          <div class="row">
+            {row.map((p) => { const m = (photos as any)[p.name]; return (
+              <figure style={`--r:${(m.w / m.h).toFixed(3)}`}>
+                <a href={largest(p.name)} data-view={all.findIndex((x) => x.name === p.name)}><TourPhoto name={p.name} alt={p.title} sizes={row.length === 1 ? '(max-width: 760px) 92vw, 1100px' : '(max-width: 760px) 92vw, 620px'} /></a>
+                <figcaption><strong>{p.title}</strong> {p.note}</figcaption>
+              </figure>); })}
+          </div>))}
+      </section>))}
+  </div>
+
+  <nav class="wrap next" aria-label="ไปต่อ">
+    <a class="btn btn--wine" href="/first-visit">คู่มือมาครั้งแรก</a>
+    <a class="btn btn--ghost" href="/33-pang">ดูเจ้าแม่กวนอิม 33 ปาง</a>
+    <a class="btn btn--ghost" href="/here">ถึงตำหนักแล้ว เริ่มเดินไหว้</a>
+  </nav>
+
+  <dialog id="viewer" aria-label="ภาพขนาดเต็ม">
+    <img alt="" /><p></p>
+    <div><button type="button" data-step="-1" aria-label="ภาพก่อนหน้า">‹ ก่อนหน้า</button><button type="button" data-close>ปิด</button><button type="button" data-step="1" aria-label="ภาพถัดไป">ถัดไป ›</button></div>
+  </dialog>
+  <script type="application/json" id="tour-data" set:html={JSON.stringify(all.map((p) => ({ src: largest(p.name), title: p.title, note: p.note, old: p.old })))} />
+</BaseLayout>
+
+<script>
+  const $ = <T extends HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const film = $<HTMLVideoElement>('#film'), play = $<HTMLButtonElement>('#play'), note = $('#note'), voice = $<HTMLButtonElement>('#voice');
+  const stops = [...document.querySelectorAll<HTMLButtonElement>('[data-at]')];
+  let now = 0;
+  const show = (t: number) => {
+    let i = 0; stops.forEach((b, j) => { if (t >= Number(b.dataset.at) - .05) i = j; });
+    stops.forEach((b, j) => j === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current'));
+    if (i !== now) { now = i; note.textContent = stops[i]!.dataset.note!; }
+  };
+  const hush = () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+  const go = (t: number, start = true) => { show(t); const seek = () => { film.currentTime = t; }; if (film.readyState) seek(); else { film.addEventListener('loadedmetadata', seek, { once: true }); film.preload = 'metadata'; film.load(); } if (start) film.play().catch(() => {}); };
+  play.onclick = () => { film.play().catch(() => {}); film.focus(); };
+  film.addEventListener('play', () => { play.hidden = true; hush(); });
+  film.addEventListener('ended', () => { play.hidden = false; });
+  film.addEventListener('timeupdate', () => show(film.currentTime));
+  film.addEventListener('error', () => { note.textContent = 'เปิดคลิปไม่ได้ เลือกดูภาพด้านล่างได้เลย'; }, true);
+  stops.forEach((b) => b.addEventListener('click', () => { go(Number(b.dataset.at)); if (innerWidth < 900) $('.screen').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }));
+  show(0);
+  if (!('speechSynthesis' in window)) voice.hidden = true;
+  voice.onclick = () => { film.pause(); hush(); const u = new SpeechSynthesisUtterance(note.textContent!); u.lang = 'th-TH'; u.rate = .88; u.onerror = (e) => { if (e.error !== 'canceled' && e.error !== 'interrupted') voice.textContent = 'เครื่องนี้ไม่มีเสียงอ่านภาษาไทย'; }; speechSynthesis.speak(u); };
+
+  const list: { src: string; title: string; note: string; old: number[] }[] = JSON.parse($('#tour-data').textContent!);
+  const viewer = $<HTMLDialogElement>('#viewer'), full = viewer.querySelector('img')!, cap = viewer.querySelector('p')!;
+  let pos = 0;
+  const view = (i: number) => { pos = (i + list.length) % list.length; const p = list[pos]!; full.src = p.src; full.alt = p.title; cap.textContent = p.title + ' · ' + p.note; if (!viewer.open) viewer.showModal(); };
+  document.querySelectorAll<HTMLAnchorElement>('[data-view]').forEach((a) => a.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); film.pause(); view(Number(a.dataset.view)); }));
+  viewer.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.onclick = () => view(pos + Number(b.dataset.step)));
+  viewer.querySelector<HTMLButtonElement>('[data-close]')!.onclick = () => viewer.close();
+  viewer.addEventListener('click', (e) => { if (e.target === viewer) viewer.close(); });
+  viewer.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') view(pos + 1); if (e.key === 'ArrowLeft') view(pos - 1); });
+  const deep = () => {
+    const h = location.hash;
+    if (h === '#altar') { go(Number(stops[3]!.dataset.at), false); $('#watch').scrollIntoView(); }
+    const m = h.match(/^#photo-(\d+)$/); if (m) { const i = list.findIndex((p) => p.old.includes(Number(m[1]))); if (i >= 0) view(i); }
+  };
+  addEventListener('hashchange', deep); deep();
+</script>
+
+<style>
+  .hall{background:radial-gradient(ellipse at 34% 30%,#7c1f28,transparent 62%),linear-gradient(117deg,#4d0e18,#2a0910);color:#fff1d3;border-block:3px double #be9254;scroll-margin-top:60px}
+  .hall__grid{display:grid;gap:22px;padding-block:30px 38px;max-width:1120px}
+  .intro{text-align:center}
+  .seal{color:#f3cd8c;letter-spacing:.3em;margin-right:-.3em;font-size:17px}
+  .hall h1{color:#fff7de;font-weight:400;font-size:clamp(34px,4.6vw,58px);line-height:1.35;margin:.1em 0}
+  .lead{color:#f6e0bb;font-size:var(--fs-md);text-wrap:balance}
+  .screen{position:relative;width:min(100%,calc(74svh * .5625),420px);margin-inline:auto;outline:1px solid #ebbf7d88;outline-offset:6px;background:#1c0609}
+  .screen video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}
+  #play{position:absolute;inset:0;width:84px;height:84px;margin:auto;padding:0;border:0;background:none;cursor:pointer;border-radius:50%}
+  #play[hidden]{display:none}#play svg{display:block;width:100%;transition:transform .25s}#play:hover svg{transform:scale(1.06)}
+  #play:focus-visible,.stops button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+  .stops{min-width:0}
+  .stops ol{list-style:none;margin:0;padding:0}
+  .stops li button{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:14px;width:100%;min-height:60px;padding:4px 12px 4px 4px;border:0;border-bottom:1px solid #e8bd7833;background:none;color:#fbe9cb;font:inherit;text-align:left;cursor:pointer}
+  .stops li :global(img){width:52px;height:52px;object-fit:cover;opacity:.82}
+  .stops li span{font:400 var(--fs-h4)/1.4 var(--display)}
+  .stops time{font:14px var(--mono);color:#e6bf83}
+  .stops li button:hover{background:#ffffff0d}
+  .stops [aria-current]{background:#ffffff14}.stops [aria-current] span{color:#ffdc99}.stops [aria-current] :global(img){opacity:1;outline:1px solid #f2dca6}
+  #note{margin:18px 0 10px;min-height:3.2em;color:#fff1d3;font-size:var(--fs-md);line-height:1.65}
+  .say{min-height:44px;padding:8px 18px;border:1px solid #d9ae6b;background:none;color:#ffe4aa;font:inherit;font-size:var(--fs-sm);cursor:pointer}.say:hover{background:#ffffff12}
+  @media(min-width:900px){.hall__grid{grid-template-columns:minmax(300px,420px) 1fr;grid-template-rows:auto 1fr;column-gap:72px;align-items:start;padding-block:54px 60px}.screen{grid-column:1;grid-row:1/3;margin:0}.intro{grid-column:2;text-align:left}.stops{grid-column:2}}
+  .album{padding-block:clamp(44px,6vw,80px) 10px;max-width:1160px}
+  .album>h2,.album>.lede{text-align:center}.album>.lede{margin:6px auto 0;color:var(--ink-2);font-size:var(--fs-md)}
+  .album section{margin-top:clamp(34px,5vw,60px);scroll-margin-top:80px}
+  .album h3{font-weight:500;color:var(--lacquer);font-size:var(--fs-h3);margin-bottom:14px}
+  .row{display:flex;gap:18px;margin-bottom:22px}
+  .row figure{flex:var(--r) 1 0;min-width:0;margin:0}
+  .row a{display:block;overflow:hidden;background:#3b0c12}
+  .row :global(img){display:block;width:100%;height:auto;aspect-ratio:var(--r);transition:transform .7s var(--ease-lux)}
+  .row a:hover :global(img){transform:scale(1.025)}
+  .row figcaption{margin-top:9px;font-size:var(--fs-sm);line-height:1.55;color:var(--ink-2)}.row strong{display:block;color:var(--ink);font-weight:600;font-family:var(--display);font-size:17px}
+  #side .row{max-width:760px}
+  @media(max-width:640px){.row{flex-direction:column;gap:22px}.row figure{flex:none}#side .row{flex-direction:row;gap:12px}#side .row figure{flex:var(--r) 1 0}}
+  .next{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding-block:34px 70px}
+  #viewer{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:#1a0709;color:#fbe9cb}
+  #viewer[open]{display:grid;grid-template-rows:1fr auto auto;justify-items:center;gap:6px;padding:14px 12px max(14px,env(safe-area-inset-bottom))}
+  #viewer img{width:100%;height:100%;min-height:0;object-fit:contain}#viewer p{text-align:center;font-size:var(--fs-sm)}
+  #viewer div{display:flex;gap:10px}#viewer button{min-height:46px;padding:6px 18px;border:1px solid #d9ae6b88;background:none;color:#ffe4aa;font:inherit;cursor:pointer}
+  #viewer button:focus-visible{outline:2px solid #fff}
+  @media(prefers-reduced-motion:reduce){.row :global(img),#play svg{transition:none}}
+</style>

@@ -1,4 +1,5 @@
 ---
+import TourCard from '../../components/TourCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Story from '../../components/Story.astro';
 import site from '../../lib/site';
@@ -41,5 +42,5 @@ const count = enshrinedCount(await allPang());
         ตำหนักตั้งอยู่ที่ {site.address.full_th} ริมถนนพุทธมณฑลสาย ๒
         เวลาเปิดและเส้นทางดูที่<a href="/visit">หน้าการเดินทาง</a>
       </p></Fragment>
-  </Story><a class="wrap" style="display:block;text-align:center;padding-block:24px" href="/tour#art"><img loading="lazy" src="/tour-media/6540.webp" alt="ดอกบัวทองและลายเถาใบที่ฐานแท่น" style="width:100%;max-width:680px;aspect-ratio:3/1;object-fit:cover;object-position:center 67%;border-radius:14px;margin:auto;display:block"/>ชมลายบัวทอง เสามังกร และศิลปกรรมในตำหนัก →</a>
+  </Story><div class="wrap"><TourCard photo="gold-lotus" alt="ดอกบัวทองและลายเถาใบที่ฐานแท่น" title="ศิลปกรรมในตำหนัก" note="บัวทองที่ฐานแท่น เสามังกร และลายพื้นหิน" href="/tour#art" wide /></div>
 </BaseLayout>

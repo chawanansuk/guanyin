@@ -1,0 +1,27 @@
+---
+/** ทางเข้าหน้าเดินชมตำหนัก: ภาพในกรอบทองคู่ข้อความสั้น ใช้แทรกในหน้าอื่น */
+import TourPhoto from './TourPhoto.astro';
+interface Props { photo: any; alt: string; title: string; note: string; href: string; play?: boolean; wide?: boolean }
+const { photo, alt, title, note, href, play = false, wide = false } = Astro.props;
+---
+<a class:list={['tcard', wide && 'tcard--wide']} href={href}>
+  <span class="tcard__pic"><TourPhoto name={photo} alt={alt} sizes={wide ? '(max-width: 760px) 92vw, 760px' : '(max-width: 560px) 38vw, 220px'} />
+    {play && <svg class="tcard__play" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#4a0e12cc" stroke="#f2dca6" stroke-width="1.5" /><path d="M20 16.5v15l12-7.5z" fill="#f2dca6" /></svg>}
+  </span>
+  <span class="tcard__text"><strong>{title}</strong><span>{note}</span></span>
+</a>
+<style>
+  .tcard{display:grid;grid-template-columns:minmax(118px,36%) 1fr;align-items:stretch;max-width:620px;margin:24px auto;background:var(--surface);border:1px solid var(--line-strong);color:var(--ink);text-decoration:none;text-align:left}
+  .tcard__pic{position:relative;display:block;min-height:124px;overflow:hidden;background:#4a0e12}
+  .tcard__pic :global(img){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease-lux)}
+  .tcard:hover .tcard__pic :global(img){transform:scale(1.035)}
+  .tcard__play{position:absolute;inset:0;margin:auto;width:48px;height:48px}
+  .tcard__text{display:flex;flex-direction:column;justify-content:center;gap:4px;padding:16px 20px;line-height:1.55}
+  .tcard__text strong{font:600 var(--fs-h4)/1.45 var(--display);color:var(--lacquer)}
+  .tcard__text span{font-size:var(--fs-sm);color:var(--ink-2)}
+  .tcard:hover{border-color:var(--gold-bright)}
+  .tcard--wide{grid-template-columns:1fr;max-width:760px}
+  .tcard--wide .tcard__pic{min-height:0}
+  .tcard--wide .tcard__pic :global(img){position:static;height:auto;display:block}
+  @media (prefers-reduced-motion:reduce){.tcard__pic :global(img){transition:none}}
+</style>

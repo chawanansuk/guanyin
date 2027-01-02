@@ -1,0 +1,9 @@
+---
+/** ภาพถ่ายในตำหนักที่แต่งแล้ว (scripts/edit-tour-photos.py) */
+import photos from '../data/tour-photos.json';
+interface Props { name: keyof typeof photos; alt: string; sizes?: string; priority?: boolean; class?: string }
+const { name, alt, sizes = '(max-width: 760px) 92vw, 560px', priority = false, class: cls } = Astro.props;
+const p = photos[name], url = (w: number) => `/images/tour/${name}-${w}.webp`;
+---
+<img class={cls} src={url(p.widths.at(-1)!)} srcset={p.widths.map((w) => `${url(w)} ${w}w`).join(', ')} sizes={sizes} alt={alt}
+  width={p.w} height={p.h} loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />
